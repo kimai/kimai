@@ -15,11 +15,23 @@ Perform EACH version specific task between your version and the new one, otherwi
 
 Rename your file `.env` to `.env.local` or even better: move all variables to your webserver/container environment.
 
+### PostgreSQL
+
+Kimai can now be installed on PostgreSQL 18 or later, see `.env.dist` for the `DATABASE_URL` format.
+Only new installations are supported: there is no migration of existing MySQL / MariaDB data.
+
+New PostgreSQL databases are created by `bin/console kimai:install` from the entity mapping (the old migrations contain MySQL specific SQL and are marked as executed).
+Text columns use the case- and accent-insensitive ICU collation `kimai_unicode_ci`, which behaves like `utf8mb4_unicode_ci` on MySQL.
+
 ### Developer
 
 Do not use method chaining: fluent interfaces, especially in Entities, are no longer supported. If they still exist, only for BC, but there is no BC promise and they can change at any time.
 
 - Require PHP 8.5
+- Support for PostgreSQL, plugins need to be adjusted to support it:
+  - Migrations: use the Schema API (`$schema->createTable()`, `$table->addColumn()`, ...) instead of `addSql()` with MySQL specific SQL. Migrations extending `App\Doctrine\AbstractMigration` now run on PostgreSQL as well
+  - Queries: write portable DQL / SQL, e.g. use the DQL functions `YEAR()`, `MONTH()`, `DAY()`, `DATE()` and `JSON_TEXT()` provided by Kimai, compare booleans with `true` / `false` literals and quote reserved words like `end` and `user`
+  - Use `App\Doctrine\NullOrdering::addOrderBy()` when sorting by nullable columns, to get the same NULL ordering on all databases
 - Bump to Symfony 7.4
 - Removed old API token `X-AUTH-USER` and `X-AUTH-TOKEN`
 - Removed `TimesheetConstraint` - use a normal `Constraint` as base class and attach the `#[App\Validator\Attribute\TimesheetConstraint]` attribute 

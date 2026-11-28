@@ -10,6 +10,7 @@
 namespace App\Command;
 
 use App\Constants;
+use App\Doctrine\PostgreSQLInstaller;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -28,7 +29,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCommand(name: 'kimai:install', description: 'Install and update Kimai', aliases: ['kimai:update'])]
 final class InstallCommand extends Command
 {
-    public function __construct(private readonly Connection $connection)
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly PostgreSQLInstaller $postgreSQLInstaller,
+    )
     {
         parent::__construct();
     }
@@ -122,6 +126,15 @@ final class InstallCommand extends Command
 
     private function importMigrations(SymfonyStyle $io, OutputInterface $output): void
     {
+        if ($this->postgreSQLInstaller->isPostgreSQL()) {
+            $this->postgreSQLInstaller->checkRequirements();
+            if ($this->postgreSQLInstaller->isEmptyDatabase()) {
+                $io->text('Creating PostgreSQL schema ...');
+                $this->postgreSQLInstaller->install();
+                $this->markMigrationsAsExecuted($output);
+            }
+        }
+
         $io->text('Creating database ...');
 
         $command = $this->getApplication()->find('doctrine:migrations:migrate');
@@ -131,6 +144,30 @@ final class InstallCommand extends Command
 
         if (0 !== $result) {
             throw new \Exception('Failed updating database.');
+        }
+    }
+
+    /**
+     * The schema of new PostgreSQL databases is created from the entity mapping, which already includes all existing migrations.
+     */
+    private function markMigrationsAsExecuted(OutputInterface $output): void
+    {
+        $application = $this->getApplication();
+        if ($application === null) {
+            throw new \Exception('Missing console application.');
+        }
+
+        $command = $application->find('doctrine:migrations:sync-metadata-storage');
+        if (0 !== $command->run(new ArrayInput([]), $output)) {
+            throw new \Exception('Failed creating the migrations table.');
+        }
+
+        $command = $application->find('doctrine:migrations:version');
+        $cmdInput = new ArrayInput(['--add' => true, '--all' => true]);
+        $cmdInput->setInteractive(false);
+
+        if (0 !== $command->run($cmdInput, $output)) {
+            throw new \Exception('Failed marking migrations as executed.');
         }
     }
 

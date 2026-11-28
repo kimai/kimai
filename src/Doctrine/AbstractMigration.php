@@ -12,6 +12,7 @@ namespace App\Doctrine;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Name\Identifier;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
@@ -39,7 +40,7 @@ abstract class AbstractMigration extends BaseAbstractMigration
      */
     public function preUp(Schema $schema): void
     {
-        $this->abortIfPlatformNotSupported();
+        $this->abortIfPlatformNotSupported($schema);
     }
 
     /**
@@ -47,7 +48,7 @@ abstract class AbstractMigration extends BaseAbstractMigration
      */
     public function preDown(Schema $schema): void
     {
-        $this->abortIfPlatformNotSupported();
+        $this->abortIfPlatformNotSupported($schema);
     }
 
     /**
@@ -55,18 +56,32 @@ abstract class AbstractMigration extends BaseAbstractMigration
      *
      * @throws Exception
      */
-    private function abortIfPlatformNotSupported(): void
+    private function abortIfPlatformNotSupported(Schema $schema): void
     {
         $platform = $this->connection->getDatabasePlatform();
-        if (!($platform instanceof MySQLPlatform) && !($platform instanceof MariaDBPlatform)) {
-            $this->abortIf(true, 'Unsupported database platform: ' . \get_class($platform));
+
+        if ($platform instanceof MySQLPlatform || $platform instanceof MariaDBPlatform) {
+            return;
         }
+
+        if ($platform instanceof PostgreSQLPlatform) {
+            // migrations before PostgreSQL support contain MySQL syntax, they are marked as executed by the installer
+            $this->abortIf(
+                !$schema->hasTable('kimai2_users'),
+                'New PostgreSQL databases must be created with "bin/console kimai:install"'
+            );
+
+            return;
+        }
+
+        $this->abortIf(true, 'Unsupported database platform: ' . \get_class($platform));
     }
 
     protected function preventEmptyMigrationWarning(bool $always = true): void
     {
         if ($always || \count($this->getSql()) === 0) {
-            $this->addSql('#prevent empty warning - no SQL to execute');
+            $comment = $this->connection->getDatabasePlatform() instanceof PostgreSQLPlatform ? '--' : '#';
+            $this->addSql($comment . 'prevent empty warning - no SQL to execute');
         }
     }
 

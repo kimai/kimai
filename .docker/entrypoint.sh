@@ -10,14 +10,19 @@ function waitForDB() {
   DATABASE_HOST=$(awk -F '[/:@]' '{print $6}' <<< "$DATABASE_URL")
   DATABASE_PORT=$(awk -F '[/:@]' '{print $7}' <<< "$DATABASE_URL")
   DATABASE_BASE=$(awk -F '[/?]' '{print $4}' <<< "$DATABASE_URL")
+  DATABASE_SCHEME=$(awk -F ':' '{print $1}' <<< "$DATABASE_URL")
 
   re='^[0-9]+$'
   if ! [[ $DATABASE_PORT =~ $re ]] ; then
-     DATABASE_PORT=3306
+     if [[ $DATABASE_SCHEME == postgres* || $DATABASE_SCHEME == pgsql ]] ; then
+       DATABASE_PORT=5432
+     else
+       DATABASE_PORT=3306
+     fi
   fi
 
   echo "Wait for database connection ..."
-  until php /dbtest.php "$DATABASE_HOST" "$DATABASE_BASE" "$DATABASE_PORT" "$DATABASE_USER" "$DATABASE_PASS"; do
+  until php /dbtest.php "$DATABASE_HOST" "$DATABASE_BASE" "$DATABASE_PORT" "$DATABASE_USER" "$DATABASE_PASS" "$DATABASE_SCHEME"; do
     echo Checking DB: $?
     sleep 3
   done

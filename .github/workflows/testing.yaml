@@ -112,3 +112,79 @@ jobs:
                     DATABASE_URL: mysql://root:kimai@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/kimai?charset=utf8mb4&serverVersion=8.0.35
                     APP_ENV: dev
                     MAILER_URL: null://localhost
+
+    postgresql:
+        name: PostgreSQL (${{ matrix.postgres }})
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: ${{ matrix.image }}
+                env:
+                    POSTGRES_PASSWORD: kimai
+                    POSTGRES_DB: kimai
+                ports:
+                    - 5432/tcp
+                options: --health-cmd="pg_isready -U postgres" --health-interval=10s --health-timeout=5s --health-retries=3
+
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    -   postgres: '18'
+                        image: postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 # 18.7
+                    -   postgres: '19'
+                        image: postgres@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e # 19.0
+
+        steps:
+
+            -   name: Clone Kimai
+                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+                with:
+                    persist-credentials: false
+
+            -   name: Setup PHP
+                uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+                with:
+                    php-version: '8.5'
+                    coverage: none
+                    extensions: ctype, gd, iconv, intl, ldap, mbstring, pgsql, pdo_pgsql, xml, zip
+                    tools: symfony-cli
+                env:
+                    fail-fast: true
+
+            -   name: Determine composer cache directory
+                run: echo "composer_cache_directory=$(composer config cache-dir)" >> $GITHUB_ENV
+
+            -   name: Cache Composer dependencies
+                uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+                with:
+                    path: "${{ env.composer_cache_directory }}"
+                    key: ${{ runner.os }}-8.5-${{ hashFiles('**/composer.lock') }}
+
+            -   name: Install dependencies
+                run: composer install
+
+            -   name: Install LDAP package (for tests)
+                run: composer require laminas/laminas-ldap
+
+            -   name: Setup problem matchers (for PHPUnit)
+                # zizmor: ignore[template-injection] coming from the https://github.com/marketplace/actions/setup-php-action
+                run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
+
+            -   name: Full test-suite
+                run: vendor/bin/phpunit tests/
+                env:
+                    DATABASE_URL: postgresql://postgres:kimai@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/kimai?serverVersion=${{ matrix.postgres }}
+                    MAILER_URL: null://localhost
+                    APP_ENV: test
+
+            -   name: Install on PostgreSQL and validate the schema
+                run: |
+                    bin/console doctrine:database:drop --if-exists --force -n
+                    bin/console kimai:install -n --no-cache
+                    bin/console doctrine:schema:validate -n
+                    bin/console doctrine:migrations:up-to-date -n
+                env:
+                    DATABASE_URL: postgresql://postgres:kimai@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/kimai?serverVersion=${{ matrix.postgres }}
+                    MAILER_URL: null://localhost
+                    APP_ENV: dev

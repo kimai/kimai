@@ -43,11 +43,13 @@ RUN apt-get update && \
         git \
         libicu76 \
         libldap-common \
+        libpq5 \
         libzip5 \
         libxslt1.1 \
         libldap2-dev \
         libicu-dev \
         libzip-dev \
+        libpq-dev \
         libxslt1-dev \
         libpng16-16t64 \
         libpng-dev \
@@ -61,12 +63,14 @@ RUN apt-get update && \
     && docker-php-ext-configure ldap \
     && docker-php-ext-install -j$(nproc) ldap \
     && docker-php-ext-install -j$(nproc) pdo_mysql \
+    && docker-php-ext-install -j$(nproc) pdo_pgsql \
     && docker-php-ext-install -j$(nproc) zip \
     && docker-php-ext-install -j$(nproc) xsl \
     && apt-get remove -y \
         libldap2-dev \
         libicu-dev \
         libzip-dev \
+        libpq-dev \
         libxslt1-dev \
         libpng-dev \
         libfreetype6-dev \

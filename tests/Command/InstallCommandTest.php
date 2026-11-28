@@ -10,7 +10,9 @@
 namespace App\Tests\Command;
 
 use App\Command\InstallCommand;
+use App\Doctrine\PostgreSQLInstaller;
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -30,9 +32,12 @@ class InstallCommandTest extends KernelTestCase
         $container = self::getContainer();
         /** @var Registry $doctrine */
         $doctrine = $container->get('doctrine');
+        /** @var EntityManagerInterface $entityManager */
+        $entityManager = $doctrine->getManager();
 
         $this->application->addCommand(new InstallCommand(
-            $doctrine->getConnection() // @phpstan-ignore argument.type
+            $entityManager->getConnection(),
+            new PostgreSQLInstaller($entityManager)
         ));
     }
 
