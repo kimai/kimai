@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\NullOrdering;
 use App\Entity\Invoice;
 use App\Entity\Team;
 use App\Entity\Timesheet;
@@ -307,7 +308,7 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
                     $orderBy = 'u.' . $orderBy;
                     break;
             }
-            $qb->addOrderBy($orderBy, $order);
+            NullOrdering::addOrderBy($qb, $orderBy, $order);
         }
 
         $this->addPermissionCriteria($qb, $query->getCurrentUser(), $query->getTeams());
@@ -332,11 +333,11 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
         }
 
         if ($query->getRole() !== null) {
-            $rolesWhere = 'u.roles LIKE :role';
+            $rolesWhere = 'JSON_TEXT(u.roles) LIKE :role';
             $qb->setParameter('role', '%' . $query->getRole() . '%');
             // a workaround, because ROLE_USER is not saved in the database
             if ($query->getRole() === User::ROLE_USER) {
-                $rolesWhere .= ' OR u.roles LIKE :role1';
+                $rolesWhere .= ' OR JSON_TEXT(u.roles) LIKE :role1';
                 $qb->setParameter('role1', '%{}');
             }
             $qb->andWhere($rolesWhere);
@@ -424,15 +425,15 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
 
         try {
             if (null !== $replace) {
-                $qb = $em->createQueryBuilder();
-                $qb
-                    ->update(Timesheet::class, 't')
-                    ->set('t.user', ':replace')
-                    ->where('t.user = :delete')
-                    ->setParameter('delete', $delete->getId())
-                    ->setParameter('replace', $replace->getId())
-                    ->getQuery()
-                    ->execute();
+                // DQL bulk updates do not quote join columns, but "user" is a reserved word in PostgreSQL
+                $connection = $em->getConnection();
+                $metadata = $em->getClassMetadata(Timesheet::class);
+                $userColumn = $connection->quoteSingleIdentifier($metadata->getSingleAssociationJoinColumnName('user'));
+                $connection->executeStatement(
+                    \sprintf('UPDATE %s SET %s = ? WHERE %s = ?', $metadata->getTableName(), $userColumn, $userColumn),
+                    [$replace->getId(), $delete->getId()],
+                    [Types::INTEGER, Types::INTEGER],
+                );
 
                 $qb = $em->createQueryBuilder();
                 $qb

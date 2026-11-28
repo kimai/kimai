@@ -9,6 +9,7 @@
 
 namespace App\Doctrine\Extensions;
 
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\Query\AST\Functions\FunctionNode;
 use Doctrine\ORM\Query\AST\Node;
 use Doctrine\ORM\Query\Parser;
@@ -21,7 +22,13 @@ final class Day extends FunctionNode
 
     public function getSql(SqlWalker $sqlWalker): string
     {
-        return 'DAY(' . $sqlWalker->walkArithmeticPrimary($this->value) . ')';
+        $value = $sqlWalker->walkArithmeticPrimary($this->value);
+
+        if ($sqlWalker->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+            return 'CAST(EXTRACT(DAY FROM ' . $value . ') AS INTEGER)';
+        }
+
+        return 'DAY(' . $value . ')';
     }
 
     public function parse(Parser $parser): void

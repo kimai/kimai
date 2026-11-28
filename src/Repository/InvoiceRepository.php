@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\NullOrdering;
 use App\Entity\Customer;
 use App\Entity\Invoice;
 use App\Entity\InvoiceMeta;
@@ -234,7 +235,7 @@ class InvoiceRepository extends EntityRepository
                 break;
         }
 
-        $qb->addOrderBy($orderBy, $query->getOrder());
+        NullOrdering::addOrderBy($qb, $orderBy, $query->getOrder());
 
         $this->addPermissionCriteria($qb, $query->getCurrentUser());
 

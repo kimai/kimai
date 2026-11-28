@@ -51,6 +51,8 @@ doctrine:
                         day: App\Doctrine\Extensions\Day
                         month: App\Doctrine\Extensions\Month
                         year: App\Doctrine\Extensions\Year
+                    string_functions:
+                        json_text: App\Doctrine\Extensions\JsonText
 
 when@test:
     doctrine:

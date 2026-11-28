@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\NullOrdering;
 use App\Entity\Activity;
 use App\Entity\ActivityRate;
 use Doctrine\ORM\EntityRepository;
@@ -47,9 +48,9 @@ class ActivityRateRepository extends EntityRepository
             ->andWhere(
                 $qb->expr()->eq('r.activity', ':activity')
             )
-            ->addOrderBy('u.alias')
             ->setParameter('activity', $activity)
         ;
+        NullOrdering::addOrderBy($qb, 'u.alias');
 
         return $qb->getQuery()->getResult();
     }

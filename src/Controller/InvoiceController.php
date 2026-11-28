@@ -10,6 +10,7 @@
 namespace App\Controller;
 
 use App\Configuration\SystemConfiguration;
+use App\Doctrine\Identifier;
 use App\Entity\Customer;
 use App\Entity\Invoice;
 use App\Entity\InvoiceTemplate;
@@ -317,7 +318,7 @@ final class InvoiceController extends AbstractController
     {
         $invoice = null;
 
-        if (null !== ($id = $request->query->get('id'))) {
+        if (null !== ($id = $request->query->get('id')) && Identifier::isValid($id)) {
             $invoice = $invoiceRepository->find($id);
         }
 

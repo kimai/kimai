@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\NullOrdering;
 use App\Entity\Project;
 use App\Entity\ProjectRate;
 use Doctrine\ORM\EntityRepository;
@@ -47,9 +48,9 @@ class ProjectRateRepository extends EntityRepository
             ->andWhere(
                 $qb->expr()->eq('r.project', ':project')
             )
-            ->addOrderBy('u.alias')
             ->setParameter('project', $project)
         ;
+        NullOrdering::addOrderBy($qb, 'u.alias');
 
         return $qb->getQuery()->getResult();
     }

@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\NullOrdering;
 use App\Entity\Customer;
 use App\Entity\CustomerRate;
 use Doctrine\ORM\EntityRepository;
@@ -47,9 +48,9 @@ class CustomerRateRepository extends EntityRepository
             ->andWhere(
                 $qb->expr()->eq('r.customer', ':customer')
             )
-            ->addOrderBy('u.alias')
             ->setParameter('customer', $customer)
         ;
+        NullOrdering::addOrderBy($qb, 'u.alias');
 
         return $qb->getQuery()->getResult();
     }

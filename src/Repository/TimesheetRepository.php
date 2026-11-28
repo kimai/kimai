@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\NullOrdering;
 use App\Entity\Activity;
 use App\Entity\ActivityRate;
 use App\Entity\Customer;
@@ -577,7 +578,7 @@ class TimesheetRepository extends EntityRepository
                 break;
         }
 
-        $qb->addOrderBy($orderBy, $query->getOrder());
+        NullOrdering::addOrderBy($qb, $orderBy, $query->getOrder());
         // add the primary key as a stable tie-breaker, otherwise records sharing
         // the same value in the sort column have no deterministic order and can be
         // returned on more than one page (or skipped entirely) when paginating (#4881)

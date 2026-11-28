@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\NullOrdering;
 use App\Entity\Activity;
 use App\Entity\ActivityMeta;
 use App\Entity\Project;
@@ -158,9 +159,9 @@ class ActivityRepository extends EntityRepository
 
         $qb->select('a')
             ->from(Activity::class, 'a')
-            ->addOrderBy('a.project', 'DESC')
-            ->addOrderBy('a.name', 'ASC')
         ;
+        NullOrdering::addOrderBy($qb, 'a.project', 'DESC');
+        $qb->addOrderBy('a.name', 'ASC');
 
         $mainQuery = $qb->expr()->andX();
 
@@ -267,7 +268,7 @@ class ActivityRepository extends EntityRepository
                     $orderBy = 'a.' . $orderBy;
                     break;
             }
-            $qb->addOrderBy($orderBy, $order);
+            NullOrdering::addOrderBy($qb, $orderBy, $order);
         }
 
         $where = $qb->expr()->andX();

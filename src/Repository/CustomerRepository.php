@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\NullOrdering;
 use App\Entity\Customer;
 use App\Entity\CustomerComment;
 use App\Entity\CustomerMeta;
@@ -198,7 +199,7 @@ class CustomerRepository extends EntityRepository
                     $orderBy = 'c.' . $orderBy;
                     break;
             }
-            $qb->addOrderBy($orderBy, $order);
+            NullOrdering::addOrderBy($qb, $orderBy, $order);
         }
 
         if ($query->isShowVisible()) {
