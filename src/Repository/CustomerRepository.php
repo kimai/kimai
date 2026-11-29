@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\Identifier;
 use App\Entity\Customer;
 use App\Entity\CustomerComment;
 use App\Entity\CustomerMeta;
@@ -44,9 +45,7 @@ class CustomerRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($customerIDs),
-            function ($value) {
-                return $value > 0;
-            }
+            fn ($value) => Identifier::isValid($value)
         );
 
         if (\count($ids) === 0) {

@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\Identifier;
 use App\Entity\Activity;
 use App\Entity\ActivityMeta;
 use App\Entity\Project;
@@ -44,9 +45,7 @@ class ActivityRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($activityIds),
-            function ($value) {
-                return $value > 0;
-            }
+            fn ($value) => Identifier::isValid($value)
         );
 
         if (\count($ids) === 0) {

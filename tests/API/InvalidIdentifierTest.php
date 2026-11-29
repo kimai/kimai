@@ -12,6 +12,7 @@ namespace App\Tests\API;
 use App\DataFixtures\UserFixtures;
 use App\Doctrine\Identifier;
 use App\Entity\User;
+use App\Repository\Query\BaseFormTypeQuery;
 use App\Repository\UserRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\Attributes\Group;
  * IDs that do not fit into the integer ID column must behave like unknown IDs.
  */
 #[CoversClass(Identifier::class)]
+#[CoversClass(BaseFormTypeQuery::class)]
 #[Group('integration')]
 class InvalidIdentifierTest extends APIControllerBaseTestCase
 {
@@ -31,6 +33,12 @@ class InvalidIdentifierTest extends APIControllerBaseTestCase
      */
     public static function getApiData(): iterable
     {
+        foreach (['customer', 'customers[]', 'project', 'projects[]', 'activity', 'activities[]', 'user', 'users[]'] as $name) {
+            yield ['/api/timesheets?' . $name . '=' . self::OUT_OF_RANGE, 200];
+        }
+        yield ['/api/projects?customers[]=' . self::OUT_OF_RANGE, 200];
+        yield ['/api/activities?projects[]=' . self::OUT_OF_RANGE, 200];
+        yield ['/api/invoices?customers[]=' . self::OUT_OF_RANGE, 200];
         yield ['/api/timesheets/' . self::OUT_OF_RANGE, 404];
         yield ['/api/projects/' . self::OUT_OF_RANGE . '/rates', 404];
         yield ['/api/customers/2147483648', 404];
@@ -50,6 +58,14 @@ class InvalidIdentifierTest extends APIControllerBaseTestCase
      */
     public static function getWebData(): iterable
     {
+        yield ['/en/timesheet/?customers[]=' . self::OUT_OF_RANGE, 200];
+        yield ['/en/timesheet/?projects[]=' . self::OUT_OF_RANGE, 200];
+        yield ['/en/timesheet/?activities[]=' . self::OUT_OF_RANGE, 200];
+        yield ['/en/team/timesheet/?teams[]=' . self::OUT_OF_RANGE, 200];
+        yield ['/en/admin/project/?customers[]=' . self::OUT_OF_RANGE, 200];
+        yield ['/en/admin/activity/?projects[]=' . self::OUT_OF_RANGE, 200];
+        yield ['/en/export/?projects[]=' . self::OUT_OF_RANGE, 200];
+        yield ['/en/invoice/show?id=' . self::OUT_OF_RANGE, 200];
         yield ['/en/admin/project/' . self::OUT_OF_RANGE . '/details', 404];
         yield ['/en/admin/project/2147483648/details', 404];
         yield ['/en/admin/project/foo/details', 404];
