@@ -9,6 +9,7 @@
 
 namespace App\Repository\Query;
 
+use App\Doctrine\Identifier;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Project;
@@ -37,6 +38,10 @@ abstract class BaseFormTypeQuery
 
     public function addActivity(Activity|int $activity): void
     {
+        if (\is_int($activity) && !Identifier::isValid($activity)) {
+            // no entity can exist with this ID (and PostgreSQL would fail querying it)
+            return;
+        }
         $this->activities[] = $activity;
     }
 
@@ -45,7 +50,10 @@ abstract class BaseFormTypeQuery
      */
     public function setActivities(array $activities): void
     {
-        $this->activities = $activities;
+        $this->activities = [];
+        foreach ($activities as $activity) {
+            $this->addActivity($activity);
+        }
     }
 
     /**
@@ -63,6 +71,10 @@ abstract class BaseFormTypeQuery
 
     public function addProject(Project|int $project): void
     {
+        if (\is_int($project) && !Identifier::isValid($project)) {
+            // no entity can exist with this ID (and PostgreSQL would fail querying it)
+            return;
+        }
         $this->projects[] = $project;
     }
 
@@ -71,7 +83,10 @@ abstract class BaseFormTypeQuery
      */
     public function setProjects(array $projects): void
     {
-        $this->projects = $projects;
+        $this->projects = [];
+        foreach ($projects as $project) {
+            $this->addProject($project);
+        }
     }
 
     /**
@@ -92,11 +107,18 @@ abstract class BaseFormTypeQuery
      */
     public function setCustomers(array $customers): void
     {
-        $this->customers = $customers;
+        $this->customers = [];
+        foreach ($customers as $customer) {
+            $this->addCustomer($customer);
+        }
     }
 
     public function addCustomer(Customer|int $customer): void
     {
+        if (\is_int($customer) && !Identifier::isValid($customer)) {
+            // no entity can exist with this ID (and PostgreSQL would fail querying it)
+            return;
+        }
         $this->customers[] = $customer;
     }
 

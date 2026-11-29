@@ -83,7 +83,7 @@ final class TeamController extends AbstractController
         return $this->renderEditScreen($team, $request, true);
     }
 
-    #[Route(path: '/{id}/duplicate', name: 'team_duplicate', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/duplicate', requirements: ['id' => '\d+'], name: 'team_duplicate', methods: ['GET', 'POST'])]
     #[IsGranted('create_team')]
     #[IsGranted('edit', 'team')]
     public function duplicateTeam(Team $team, Request $request): Response
@@ -103,14 +103,14 @@ final class TeamController extends AbstractController
         return $this->renderEditScreen($newTeam, $request, true);
     }
 
-    #[Route(path: '/{id}/edit', name: 'admin_team_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit', requirements: ['id' => '\d+'], name: 'admin_team_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'team')]
     public function editAction(Team $team, Request $request): Response
     {
         return $this->renderEditScreen($team, $request);
     }
 
-    #[Route(path: '/{id}/edit_member', name: 'admin_team_member', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit_member', requirements: ['id' => '\d+'], name: 'admin_team_member', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'team')]
     public function editMemberAction(Team $team, Request $request): Response
     {

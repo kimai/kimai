@@ -26,13 +26,11 @@ final class Identifier
             return $id > 0 && $id <= self::MAX;
         }
 
-        if (!\is_string($id) || $id === '' || \strlen($id) > 10 || !ctype_digit($id)) {
+        if (!\is_string($id) || !ctype_digit($id)) {
             return false;
         }
 
-        $id = (int) $id;
-
-        return $id > 0 && $id <= self::MAX;
+        return !self::isOutOfRange($id) && (int) $id > 0;
     }
 
     /**
@@ -40,6 +38,13 @@ final class Identifier
      */
     public static function isOutOfRange(string $value): bool
     {
-        return $value !== '' && ctype_digit($value) && (\strlen($value) > 10 || (int) $value > self::MAX);
+        if (!ctype_digit($value)) {
+            return false;
+        }
+
+        // leading zeros are allowed by the database, but would exceed the length check
+        $value = ltrim($value, '0');
+
+        return \strlen($value) > 10 || (int) $value > self::MAX;
     }
 }

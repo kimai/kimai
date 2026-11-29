@@ -32,6 +32,7 @@ Do not use method chaining: fluent interfaces, especially in Entities, are no lo
   - Migrations: use the Schema API (`$schema->createTable()`, `$table->addColumn()`, ...) instead of `addSql()` with MySQL specific SQL. Migrations extending `App\Doctrine\AbstractMigration` now run on PostgreSQL as well
   - Queries: write portable DQL / SQL, e.g. use the DQL functions `YEAR()`, `MONTH()`, `DAY()`, `DATE()` and `JSON_TEXT()` provided by Kimai, compare booleans with `true` / `false` literals and quote reserved words like `end` and `user`
   - Use `App\Doctrine\NullOrdering::addOrderBy()` when sorting by nullable columns, to get the same NULL ordering on all databases
+  - Validate IDs from user input before querying: add `requirements: ['id' => '\d+']` to routes with entity IDs and use `App\Doctrine\Identifier::isValid()` for IDs from query parameters (PostgreSQL fails on non-numeric and out-of-range values, where MySQL returns no result)
 - Bump to Symfony 7.4
 - Removed old API token `X-AUTH-USER` and `X-AUTH-TOKEN`
 - Removed `TimesheetConstraint` - use a normal `Constraint` as base class and attach the `#[App\Validator\Attribute\TimesheetConstraint]` attribute 

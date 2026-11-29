@@ -118,7 +118,7 @@ final class TagController extends BaseApiController
     #[IsGranted('delete_tag')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'HTTP code 204 for a successful delete')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Tag ID to delete', required: true)]
-    #[Route(methods: ['DELETE'], path: '/{id}', name: 'delete_tag')]
+    #[Route(methods: ['DELETE'], path: '/{id}', name: 'delete_tag', requirements: ['id' => '\d+'])]
     public function deleteAction(Tag $tag): Response
     {
         $this->repository->deleteTag($tag);

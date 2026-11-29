@@ -115,7 +115,7 @@ final class ActivityController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/details', name: 'activity_details', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/details', requirements: ['id' => '\d+'], name: 'activity_details', methods: ['GET', 'POST'])]
     #[IsGranted('view', 'activity')]
     public function detailsAction(Activity $activity, TeamRepository $teamRepository, ActivityRateRepository $rateRepository, ActivityStatisticService $statisticService, ActivityService $activityService, EventDispatcherInterface $dispatcher): Response
     {
@@ -179,7 +179,7 @@ final class ActivityController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/rate/{rate}', name: 'admin_activity_rate_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/rate/{rate}', requirements: ['id' => '\d+', 'rate' => '\d+'], name: 'admin_activity_rate_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'activity')]
     public function editRateAction(Activity $activity, ActivityRate $rate, Request $request, ActivityRateRepository $repository): Response
     {
@@ -190,7 +190,7 @@ final class ActivityController extends AbstractController
         return $this->rateFormAction($activity, $rate, $request, $repository, $this->generateUrl('admin_activity_rate_edit', ['id' => $activity->getId(), 'rate' => $rate->getId()]));
     }
 
-    #[Route(path: '/{id}/rate', name: 'admin_activity_rate_add', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/rate', requirements: ['id' => '\d+'], name: 'admin_activity_rate_add', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'activity')]
     public function addRateAction(Activity $activity, Request $request, ActivityRateRepository $repository): Response
     {
@@ -227,7 +227,7 @@ final class ActivityController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/create/{project}', name: 'admin_activity_create_with_project', methods: ['GET', 'POST'])]
+    #[Route(path: '/create/{project}', requirements: ['project' => '\d+'], name: 'admin_activity_create_with_project', methods: ['GET', 'POST'])]
     #[IsGranted('create_activity')]
     #[IsGranted('edit', 'project')]
     public function createWithProjectAction(Project $project, Request $request, ActivityService $activityService, SystemConfiguration $configuration): Response
@@ -267,7 +267,7 @@ final class ActivityController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/permissions', name: 'admin_activity_permissions', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/permissions', requirements: ['id' => '\d+'], name: 'admin_activity_permissions', methods: ['GET', 'POST'])]
     #[IsGranted('permissions', 'activity')]
     public function teamPermissionsAction(Activity $activity, Request $request, ActivityService $activityService): Response
     {
@@ -300,7 +300,7 @@ final class ActivityController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/team-create', name: 'activity_team_create', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/team-create', requirements: ['id' => '\d+'], name: 'activity_team_create', methods: ['GET', 'POST'])]
     #[IsGranted('create_team')]
     #[IsGranted('permissions', 'activity')]
     public function createTeam(Activity $activity, Request $request, TeamService $teamService): Response
@@ -334,7 +334,7 @@ final class ActivityController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/edit', name: 'admin_activity_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit', requirements: ['id' => '\d+'], name: 'admin_activity_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'activity')]
     public function editAction(Activity $activity, Request $request, ActivityService $activityService, SystemConfiguration $configuration): Response
     {
@@ -365,7 +365,7 @@ final class ActivityController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/delete', name: 'admin_activity_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/delete', requirements: ['id' => '\d+'], name: 'admin_activity_delete', methods: ['GET', 'POST'])]
     #[IsGranted('delete', 'activity')]
     public function deleteAction(Activity $activity, Request $request, ActivityStatisticService $statisticService, ActivityService $activityService): Response
     {

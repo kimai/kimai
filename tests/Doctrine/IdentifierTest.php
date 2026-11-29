@@ -26,6 +26,8 @@ class IdentifierTest extends TestCase
         yield ['1', true];
         yield [2147483647, true];
         yield ['2147483647', true];
+        yield ['000000000001', true];
+        yield ['0000', false];
         yield [0, false];
         yield ['0', false];
         yield [-1, false];
@@ -53,6 +55,7 @@ class IdentifierTest extends TestCase
         self::assertFalse(Identifier::isOutOfRange('foo'));
         self::assertFalse(Identifier::isOutOfRange('1'));
         self::assertFalse(Identifier::isOutOfRange('2147483647'));
+        self::assertFalse(Identifier::isOutOfRange('0000000000002147483647'));
         self::assertTrue(Identifier::isOutOfRange('2147483648'));
         self::assertTrue(Identifier::isOutOfRange((string) PHP_INT_MAX));
         self::assertTrue(Identifier::isOutOfRange('99999999999999999999999'));

@@ -75,7 +75,7 @@ final class TagController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/edit', name: 'tags_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit', requirements: ['id' => '\d+'], name: 'tags_edit', methods: ['GET', 'POST'])]
     #[IsGranted('manage_tag')]
     public function editAction(Tag $tag, TagRepository $repository, Request $request): Response
     {
