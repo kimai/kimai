@@ -10,8 +10,11 @@
 namespace App\Tests\Doctrine;
 
 use App\Doctrine\PostgreSQLInstaller;
+use App\Entity\User;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\ClassMetadataFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -70,5 +73,35 @@ class PostgreSQLInstallerTest extends KernelTestCase
 
         $this->expectException(\Exception::class);
         $sut->install();
+    }
+
+    public function testGetCoreMetadataExcludesPlugins(): void
+    {
+        $core = new ClassMetadata(User::class);
+        // any class outside of the App\Entity namespace, like the entities of plugins
+        $plugin = new ClassMetadata(\stdClass::class);
+
+        $factory = $this->createMock(ClassMetadataFactory::class);
+        $factory->method('getAllMetadata')->willReturn([$plugin, $core]);
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->method('getMetadataFactory')->willReturn($factory);
+
+        $sut = new PostgreSQLInstaller($entityManager);
+
+        self::assertSame([$core], $sut->getCoreMetadata());
+    }
+
+    public function testGetCoreMetadataContainsAllCoreEntities(): void
+    {
+        $entityManager = $this->getEntityManager();
+        $sut = new PostgreSQLInstaller($entityManager);
+
+        $metadata = $sut->getCoreMetadata();
+        self::assertNotEmpty($metadata);
+        foreach ($entityManager->getMetadataFactory()->getAllMetadata() as $classMetadata) {
+            if (str_starts_with($classMetadata->getName(), 'App\\Entity\\')) {
+                self::assertContains($classMetadata, $metadata);
+            }
+        }
     }
 }

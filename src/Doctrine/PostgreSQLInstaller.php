@@ -14,6 +14,7 @@ use App\Entity\User;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
 
 /**
@@ -28,6 +29,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 final class PostgreSQLInstaller
 {
     public const int MINIMUM_VERSION = 18;
+    private const string CORE_NAMESPACE = 'App\\Entity\\';
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -78,9 +80,24 @@ final class PostgreSQLInstaller
         $this->getConnection()->executeStatement(PostgreSQLCollation::getCreateSQL());
 
         $schemaTool = new SchemaTool($this->entityManager);
-        $schemaTool->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
+        $schemaTool->createSchema($this->getCoreMetadata());
 
         $this->insertInitialData();
+    }
+
+    /**
+     * Returns the entity metadata of the Kimai core.
+     *
+     * Plugins create their tables with their own migrations (see "kimai:plugins --install"),
+     * which would fail if their tables were already created here.
+     *
+     * @return list<ClassMetadata<object>>
+     */
+    public function getCoreMetadata(): array
+    {
+        $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
+
+        return array_values(array_filter($metadata, static fn (ClassMetadata $classMetadata): bool => str_starts_with($classMetadata->getName(), self::CORE_NAMESPACE)));
     }
 
     /**
