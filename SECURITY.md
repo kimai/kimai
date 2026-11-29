@@ -65,7 +65,7 @@ Thank you for your report, your hard work is appreciated!
 
 We had a look at your report and unfortunately, this has been reported before, meaning we will mark this report as duplicate.
 
-Don’t let that discourage you as you still get reputation points, and you are on the correct path of finding valid bugs.
+Don’t let that discourage you, you are on the correct path of finding valid bugs and you still get our love ❤️ and good karma!
 
 Happy hacking & keep up the good work.
 ```
