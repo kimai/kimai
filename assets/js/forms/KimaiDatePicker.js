@@ -11,6 +11,7 @@
 
 import { Litepicker } from 'litepicker';
 import 'litepicker/dist/plugins/mobilefriendly';
+import { DateTime } from 'luxon';
 import KimaiFormPlugin from "./KimaiFormPlugin";
 
 export default class KimaiDatePicker extends KimaiFormPlugin {
@@ -76,20 +77,37 @@ export default class KimaiDatePicker extends KimaiFormPlugin {
                 firstDay: FIRST_DOW, // Litepicker: 0 = Sunday, 1 = Monday
                 setup: (picker) => {
                     const popup = picker.ui;
-                    const closeOnFocusMove = (event) => {
-                        // A mouse click inside the calendar can move focus elsewhere (e.g. a Bootstrap modal) before the click is handled.
-                        if (event.target === element || popup.contains(event.target) || popup.matches(':active')) {
-                            return;
-                        }
+                    const syncInput = () => this.syncInput(picker, element);
+                    let focusListeners, inPopup = false;
+                    const stopWatching = () => {
+                        focusListeners?.abort();
+                        inPopup = false;
+                    };
+                    picker.on('before:show', syncInput);
+                    picker.on('show', () => {
+                        focusListeners = new AbortController();
+                        const {signal} = focusListeners;
+                        popup.addEventListener('pointerdown', () => { inPopup = true; }, {capture: true, signal});
+                        document.addEventListener('pointerup', () => { inPopup = false; }, {capture: true, signal});
+                        document.addEventListener('pointercancel', () => { inPopup = false; }, {capture: true, signal});
+                        document.addEventListener('focusin', (event) => {
+                            // Bootstrap can redirect focus before the calendar receives the click.
+                            if (!inPopup && event.target !== element && !popup.contains(event.target)) {
+                                picker.hide();
+                            }
+                        }, {signal});
+                    });
+                    picker.on('hide', stopWatching);
+                    picker.on('destroy', stopWatching);
 
-                        // Litepicker restores its last selected date on hide, which can overwrite text being edited.
+                    // Litepicker also calls hide() from its document click handler, before a form can submit.
+                    const hide = picker.hide.bind(picker);
+                    picker.hide = () => {
+                        syncInput();
                         const value = element.value;
-                        picker.hide();
+                        hide();
                         element.value = value;
                     };
-                    picker.on('show', () => document.addEventListener('focusin', closeOnFocusMove));
-                    picker.on('hide', () => document.removeEventListener('focusin', closeOnFocusMove));
-                    picker.on('destroy', () => document.removeEventListener('focusin', closeOnFocusMove));
 
                     // nasty hack, because litepicker does not trigger change event on the input and the available
                     // event "selected" is triggered way to often, even when moving the cursor inside the input
@@ -118,6 +136,37 @@ export default class KimaiDatePicker extends KimaiFormPlugin {
         });
 
         this._pickers = this._pickers.concat(newPickers);
+    }
+
+    syncInput(picker, element)
+    {
+        const {format, lang, singleMode, delimiter} = picker.options;
+        const selected = [picker.getStartDate(), picker.getEndDate()].filter(Boolean);
+        const value = element.value;
+        if (value === selected.map((d) => d.format(format, lang)).join(delimiter)) {
+            return;
+        }
+
+        // Accept unpadded dates, but reject impossible dates rather than rolling them into the next month.
+        const inputFormat = format.replace('YYYY', 'yyyy').replace(/D{1,2}/, 'd').replace(/M{1,2}/, 'M');
+        const dates = (singleMode ? [value] : value.split(delimiter)).map((part) =>
+            DateTime.fromFormat(part.trim(), inputFormat, {locale: lang, numberingSystem: 'latn', zone: 'local'})
+        );
+
+        if (dates.length !== (singleMode ? 1 : 2) || dates.some((d) => !d.isValid)) {
+            if (selected.length > 0) {
+                picker.clearSelection();
+                element.value = value;
+            }
+            return;
+        }
+
+        picker.setStartDate(dates[0].toJSDate());
+        if (!singleMode) {
+            picker.setEndDate(dates[1].toJSDate());
+        }
+        picker.gotoDate(picker.getStartDate());
+        element.value = value;
     }
 
     prepareOptions(options)
