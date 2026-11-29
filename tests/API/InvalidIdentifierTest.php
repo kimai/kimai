@@ -67,6 +67,7 @@ class InvalidIdentifierTest extends APIControllerBaseTestCase
         yield ['/api/timesheets', array_merge($timesheet, ['activity' => self::OUT_OF_RANGE])];
         yield ['/api/timesheets', array_merge($timesheet, ['user' => self::OUT_OF_RANGE])];
         yield ['/api/projects', ['name' => 'foo', 'customer' => self::OUT_OF_RANGE]];
+        yield ['/api/projects', ['name' => 'foo', 'customer' => '-2147483649']];
         yield ['/api/activities', ['name' => 'foo', 'project' => self::OUT_OF_RANGE]];
     }
 

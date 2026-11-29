@@ -41,17 +41,21 @@ final class Identifier
     }
 
     /**
-     * Returns true for numeric strings that cannot be an entity ID, because they are out of range.
+     * Returns true for integer strings outside the range of the integer ID column.
+     *
+     * Such values cannot be an entity ID. MySQL finds no row for them, while PostgreSQL raises an error.
      */
     public static function isOutOfRange(string $value): bool
     {
-        if (!ctype_digit($value)) {
+        if (preg_match('/^-?\d+$/', $value) !== 1) {
             return false;
         }
 
+        $negative = str_starts_with($value, '-');
         // leading zeros are allowed by the database, but would exceed the length check
-        $value = ltrim($value, '0');
+        $digits = ltrim(ltrim($value, '-'), '0');
 
-        return \strlen($value) > 10 || (int) $value > self::MAX;
+        // the lower bound of a signed 32-bit integer is -2147483648
+        return \strlen($digits) > 10 || (int) $digits > ($negative ? self::MAX + 1 : self::MAX);
     }
 }

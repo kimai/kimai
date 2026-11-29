@@ -9,6 +9,7 @@
 
 namespace App\Doctrine;
 
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query\Expr\From;
 use Doctrine\ORM\Query\Expr\Join;
@@ -18,11 +19,12 @@ use Doctrine\ORM\QueryBuilder;
  * Sorts NULL values the same way on every database: first for ASC, last for DESC.
  *
  * MySQL and MariaDB treat NULL as the smallest value, PostgreSQL as the largest one.
- * DQL has no "NULLS FIRST / LAST" syntax, so the portable SQL emulation is used:
+ * DQL has no "NULLS FIRST / LAST" syntax, so the portable SQL emulation is used on PostgreSQL:
  * a hidden "is null" flag is sorted before the field itself.
  *
- * The flag is only added for fields that can be NULL (nullable column, or reached via a LEFT JOIN),
- * so ordering by NOT NULL columns can still use an index.
+ * The flag is only added where it is needed: on PostgreSQL and for fields that can be NULL
+ * (nullable column, or reached via a LEFT JOIN). All other queries are unchanged and can still
+ * use an index for the ordering.
  *
  * @see https://www.jooq.org/doc/latest/manual/sql-building/sql-statements/select-statement/order-by-clause/order-by-nulls-ordering
  */
@@ -32,13 +34,21 @@ final class NullOrdering
     {
         $order = strtoupper($order ?? 'ASC') === 'DESC' ? 'DESC' : 'ASC';
 
-        if (self::isNullable($qb, $field)) {
+        if (self::needsNullFlag($qb) && self::isNullable($qb, $field)) {
             $flag = 'nullsort_' . preg_replace('/[^a-zA-Z0-9]/', '_', $field);
             $qb->addSelect(\sprintf('CASE WHEN %s IS NULL THEN 0 ELSE 1 END AS HIDDEN %s', $field, $flag));
             $qb->addOrderBy($flag, $order);
         }
 
         $qb->addOrderBy($field, $order);
+    }
+
+    /**
+     * MySQL and MariaDB already sort NULL values first for ASC and last for DESC.
+     */
+    private static function needsNullFlag(QueryBuilder $qb): bool
+    {
+        return $qb->getEntityManager()->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform;
     }
 
     private static function isNullable(QueryBuilder $qb, string $field): bool

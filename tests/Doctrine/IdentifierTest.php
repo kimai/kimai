@@ -60,6 +60,13 @@ class IdentifierTest extends TestCase
         self::assertTrue(Identifier::isOutOfRange('2147483648'));
         self::assertTrue(Identifier::isOutOfRange((string) PHP_INT_MAX));
         self::assertTrue(Identifier::isOutOfRange('99999999999999999999999'));
+        self::assertFalse(Identifier::isOutOfRange('-1'));
+        self::assertFalse(Identifier::isOutOfRange('-2147483648'));
+        self::assertFalse(Identifier::isOutOfRange('-0002147483648'));
+        self::assertTrue(Identifier::isOutOfRange('-2147483649'));
+        self::assertTrue(Identifier::isOutOfRange('-99999999999999999999999'));
+        self::assertFalse(Identifier::isOutOfRange('-'));
+        self::assertFalse(Identifier::isOutOfRange('1-'));
     }
 
     /**

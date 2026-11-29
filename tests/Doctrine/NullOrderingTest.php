@@ -89,4 +89,12 @@ class NullOrderingTest extends TestCase
         self::assertIsString($sql);
         self::assertStringContainsString('CASE WHEN k0_."end" IS NULL THEN 0 ELSE 1 END AS sclr_', $sql);
     }
+
+    public function testNullableFieldIsSortedDirectlyOnMySql(): void
+    {
+        $qb = $this->createEntityManager('pdo_mysql')->createQueryBuilder()->select('p')->from(Project::class, 'p');
+        NullOrdering::addOrderBy($qb, 'p.end', 'DESC');
+
+        self::assertSame('SELECT p FROM App\\Entity\\Project p ORDER BY p.end DESC', $qb->getDQL());
+    }
 }
