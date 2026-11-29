@@ -38,8 +38,7 @@ abstract class BaseFormTypeQuery
 
     public function addActivity(Activity|int $activity): void
     {
-        if (\is_int($activity) && !Identifier::isValid($activity)) {
-            // no entity can exist with this ID (and PostgreSQL would fail querying it)
+        if (!self::isQueryable($activity)) {
             return;
         }
         $this->activities[] = $activity;
@@ -71,8 +70,7 @@ abstract class BaseFormTypeQuery
 
     public function addProject(Project|int $project): void
     {
-        if (\is_int($project) && !Identifier::isValid($project)) {
-            // no entity can exist with this ID (and PostgreSQL would fail querying it)
+        if (!self::isQueryable($project)) {
             return;
         }
         $this->projects[] = $project;
@@ -115,8 +113,7 @@ abstract class BaseFormTypeQuery
 
     public function addCustomer(Customer|int $customer): void
     {
-        if (\is_int($customer) && !Identifier::isValid($customer)) {
-            // no entity can exist with this ID (and PostgreSQL would fail querying it)
+        if (!self::isQueryable($customer)) {
             return;
         }
         $this->customers[] = $customer;
@@ -168,5 +165,13 @@ abstract class BaseFormTypeQuery
     public function getTeams(): array
     {
         return array_values($this->teams);
+    }
+
+    /**
+     * IDs that no entity can have are ignored (PostgreSQL would fail querying them).
+     */
+    private static function isQueryable(object|int $entity): bool
+    {
+        return !\is_int($entity) || Identifier::isValid($entity);
     }
 }

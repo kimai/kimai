@@ -126,13 +126,10 @@ final class InstallCommand extends Command
 
     private function importMigrations(SymfonyStyle $io, OutputInterface $output): void
     {
-        if ($this->postgreSQLInstaller->isPostgreSQL()) {
-            $this->postgreSQLInstaller->checkRequirements();
-            if ($this->postgreSQLInstaller->isEmptyDatabase()) {
-                $io->text('Creating PostgreSQL schema ...');
-                $this->postgreSQLInstaller->install();
-                $this->markMigrationsAsExecuted($output);
-            }
+        if ($this->postgreSQLInstaller->isPostgreSQL() && $this->postgreSQLInstaller->isEmptyDatabase()) {
+            $io->text('Creating PostgreSQL schema ...');
+            $this->postgreSQLInstaller->install();
+            $this->markMigrationsAsExecuted($output);
         }
 
         $io->text('Creating database ...');

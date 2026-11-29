@@ -9,7 +9,6 @@
 
 namespace App\Doctrine\Extensions;
 
-use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\Query\AST\Functions\FunctionNode;
 use Doctrine\ORM\Query\AST\Node;
 use Doctrine\ORM\Query\Parser;
@@ -20,15 +19,12 @@ final class Date extends FunctionNode
 {
     private Node|string $value;
 
+    /**
+     * CAST() is the SQL standard, supported by MySQL, MariaDB and PostgreSQL.
+     */
     public function getSql(SqlWalker $sqlWalker): string
     {
-        $value = $sqlWalker->walkArithmeticPrimary($this->value);
-
-        if ($sqlWalker->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform) {
-            return 'CAST(' . $value . ' AS DATE)';
-        }
-
-        return 'DATE(' . $value . ')';
+        return 'CAST(' . $sqlWalker->walkArithmeticPrimary($this->value) . ' AS DATE)';
     }
 
     public function parse(Parser $parser): void

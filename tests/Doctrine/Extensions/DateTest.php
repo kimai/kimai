@@ -12,6 +12,7 @@ namespace App\Tests\Doctrine\Extensions;
 use App\Doctrine\Extensions\Date;
 use App\Tests\Doctrine\StandaloneEntityManagerTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Date::class)]
@@ -19,15 +20,14 @@ class DateTest extends TestCase
 {
     use StandaloneEntityManagerTrait;
 
-    public function testMySql(): void
+    /**
+     * @param 'pdo_mysql'|'pdo_pgsql' $driver
+     */
+    #[TestWith(['pdo_mysql'])]
+    #[TestWith(['pdo_pgsql'])]
+    public function testGetSql(string $driver): void
     {
-        $sql = $this->getSql('pdo_mysql', 'SELECT DATE(t.begin) FROM App\Entity\Timesheet t');
-        self::assertStringContainsString('DATE(k0_.start_time)', $sql);
-    }
-
-    public function testPostgreSql(): void
-    {
-        $sql = $this->getSql('pdo_pgsql', 'SELECT DATE(t.begin) FROM App\Entity\Timesheet t');
+        $sql = $this->getSql($driver, 'SELECT DATE(t.begin) FROM App\Entity\Timesheet t');
         self::assertStringContainsString('CAST(k0_.start_time AS DATE)', $sql);
     }
 }

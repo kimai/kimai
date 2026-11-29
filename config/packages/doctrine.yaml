@@ -16,7 +16,7 @@ doctrine:
                 #schema_filter: ~^(?!(bundle_migration_|kimai2_sessions))~
                 url: '%env(resolve:DATABASE_URL)%'
                 driver: 'pdo_mysql'
-                charset: utf8mb4
+                # no "charset": DoctrineBundle uses "utf8mb4" for MySQL / MariaDB and "utf8" for PostgreSQL
                 default_table_options:
                     charset: utf8mb4
                     collation: utf8mb4_unicode_ci

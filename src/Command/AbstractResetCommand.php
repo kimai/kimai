@@ -9,7 +9,6 @@
 
 namespace App\Command;
 
-use App\Doctrine\PostgreSQLInstaller;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
@@ -17,11 +16,9 @@ use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\NullOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Contracts\Service\Attribute\Required;
 
 /**
  * Base class for all re-installation commands, which are not used during application runtime.
@@ -29,17 +26,9 @@ use Symfony\Contracts\Service\Attribute\Required;
  */
 abstract class AbstractResetCommand extends Command
 {
-    private PostgreSQLInstaller $postgreSQLInstaller;
-
     public function __construct(private readonly string $kernelEnvironment)
     {
         parent::__construct();
-    }
-
-    #[Required]
-    public function setPostgreSQLInstaller(PostgreSQLInstaller $postgreSQLInstaller): void
-    {
-        $this->postgreSQLInstaller = $postgreSQLInstaller;
     }
 
     protected function configure(): void
@@ -82,15 +71,13 @@ abstract class AbstractResetCommand extends Command
             }
 
             try {
-                if ($this->postgreSQLInstaller->isPostgreSQL()) {
-                    // the schema is created from the entity mapping, which already includes all existing migrations
-                    $this->postgreSQLInstaller->install();
-                    $this->markMigrationsAsExecuted();
-                }
-                $command = $this->getApplication()->find('doctrine:migrations:migrate');
-                $cmdInput = new ArrayInput([]);
+                // creates the schema the same way as for new installations (migrations or PostgreSQL installer)
+                $command = $this->getApplication()->find('kimai:install');
+                $cmdInput = new ArrayInput(['--no-cache' => true]);
                 $cmdInput->setInteractive(false);
-                $command->run($cmdInput, $output);
+                if (0 !== $command->run($cmdInput, $output)) {
+                    throw new Exception('Failed creating the database schema.');
+                }
             } catch (Exception $ex) {
                 $io->error('Failed to execute a migrations: ' . $ex->getMessage());
 
@@ -118,24 +105,6 @@ abstract class AbstractResetCommand extends Command
         }
 
         return Command::SUCCESS;
-    }
-
-    private function markMigrationsAsExecuted(): void
-    {
-        $application = $this->getApplication();
-        if ($application === null) {
-            throw new Exception('Missing console application.');
-        }
-
-        $application->find('doctrine:migrations:sync-metadata-storage')->run(new ArrayInput([]), new NullOutput());
-
-        $command = $application->find('doctrine:migrations:version');
-        $cmdInput = new ArrayInput(['--add' => true, '--all' => true]);
-        $cmdInput->setInteractive(false);
-
-        if (0 !== $command->run($cmdInput, new NullOutput())) {
-            throw new Exception('Failed marking migrations as executed.');
-        }
     }
 
     protected function dropSchema(SymfonyStyle $io, OutputInterface $output): int
