@@ -76,37 +76,20 @@ export default class KimaiDatePicker extends KimaiFormPlugin {
                 firstDay: FIRST_DOW, // Litepicker: 0 = Sunday, 1 = Monday
                 setup: (picker) => {
                     const popup = picker.ui;
-                    let rendering = false;
-                    const closeOnFocusOut = (event) => {
-                        // A click inside the calendar can move focus back into a Bootstrap modal before the click is handled.
-                        if (rendering || event.relatedTarget === element || popup.contains(event.relatedTarget) || popup.matches(':active')) {
+                    const closeOnFocusMove = (event) => {
+                        // A mouse click inside the calendar can move focus elsewhere (e.g. a Bootstrap modal) before the click is handled.
+                        if (event.target === element || popup.contains(event.target) || popup.matches(':active')) {
                             return;
                         }
 
                         // Litepicker restores its last selected date on hide, which can overwrite text being edited.
                         const value = element.value;
                         picker.hide();
-                        if (element.value !== value) {
-                            element.value = value;
-                        }
+                        element.value = value;
                     };
-                    const watchFocus = () => {
-                        element.addEventListener('focusout', closeOnFocusOut);
-                        popup.addEventListener('focusout', closeOnFocusOut);
-                    };
-                    const unwatchFocus = () => {
-                        element.removeEventListener('focusout', closeOnFocusOut);
-                        popup.removeEventListener('focusout', closeOnFocusOut);
-                    };
-                    picker.on('show', watchFocus);
-                    // Changing months replaces the focused calendar button.
-                    picker.on('before:render', () => { rendering = true; });
-                    picker.on('render', () => { rendering = false; });
-                    // Mobile Litepicker blurs the input as part of opening the calendar.
-                    picker.on('mobilefriendly.before:show', unwatchFocus);
-                    picker.on('mobilefriendly.show', watchFocus);
-                    picker.on('hide', unwatchFocus);
-                    picker.on('destroy', unwatchFocus);
+                    picker.on('show', () => document.addEventListener('focusin', closeOnFocusMove));
+                    picker.on('hide', () => document.removeEventListener('focusin', closeOnFocusMove));
+                    picker.on('destroy', () => document.removeEventListener('focusin', closeOnFocusMove));
 
                     // nasty hack, because litepicker does not trigger change event on the input and the available
                     // event "selected" is triggered way to often, even when moving the cursor inside the input
