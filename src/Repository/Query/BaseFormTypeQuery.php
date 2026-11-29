@@ -9,6 +9,7 @@
 
 namespace App\Repository\Query;
 
+use App\Doctrine\Identifier;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Project;
@@ -37,6 +38,9 @@ abstract class BaseFormTypeQuery
 
     public function addActivity(Activity|int $activity): void
     {
+        if (!self::isQueryable($activity)) {
+            return;
+        }
         $this->activities[] = $activity;
     }
 
@@ -45,7 +49,10 @@ abstract class BaseFormTypeQuery
      */
     public function setActivities(array $activities): void
     {
-        $this->activities = $activities;
+        $this->activities = [];
+        foreach ($activities as $activity) {
+            $this->addActivity($activity);
+        }
     }
 
     /**
@@ -63,6 +70,9 @@ abstract class BaseFormTypeQuery
 
     public function addProject(Project|int $project): void
     {
+        if (!self::isQueryable($project)) {
+            return;
+        }
         $this->projects[] = $project;
     }
 
@@ -71,7 +81,10 @@ abstract class BaseFormTypeQuery
      */
     public function setProjects(array $projects): void
     {
-        $this->projects = $projects;
+        $this->projects = [];
+        foreach ($projects as $project) {
+            $this->addProject($project);
+        }
     }
 
     /**
@@ -92,11 +105,17 @@ abstract class BaseFormTypeQuery
      */
     public function setCustomers(array $customers): void
     {
-        $this->customers = $customers;
+        $this->customers = [];
+        foreach ($customers as $customer) {
+            $this->addCustomer($customer);
+        }
     }
 
     public function addCustomer(Customer|int $customer): void
     {
+        if (!self::isQueryable($customer)) {
+            return;
+        }
         $this->customers[] = $customer;
     }
 
@@ -146,5 +165,13 @@ abstract class BaseFormTypeQuery
     public function getTeams(): array
     {
         return array_values($this->teams);
+    }
+
+    /**
+     * IDs that no entity can have are ignored (PostgreSQL would fail querying them).
+     */
+    private static function isQueryable(object|int $entity): bool
+    {
+        return !\is_int($entity) || Identifier::isValid($entity);
     }
 }

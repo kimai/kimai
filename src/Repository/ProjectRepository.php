@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\Identifier;
 use App\Entity\Activity;
 use App\Entity\Project;
 use App\Entity\ProjectComment;
@@ -47,9 +48,7 @@ class ProjectRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($projectIds),
-            function ($value) {
-                return $value > 0;
-            }
+            fn ($value) => Identifier::isValid($value)
         );
 
         if (\count($ids) === 0) {

@@ -82,6 +82,11 @@ abstract class AbstractBaseFormTypeQueryTestCase extends TestCase
         self::assertEquals([], $sut->getActivities());
         self::assertFalse($sut->hasActivities());
         self::assertFalse($sut->hasActivities());
+        // IDs that cannot exist in the database are ignored
+        $sut->setActivities([0, 99, 2147483648]);
+        self::assertEquals([99], $sut->getActivities());
+        $sut->addActivity(-1);
+        self::assertEquals([99], $sut->getActivities());
     }
 
     public function assertCustomer(BaseFormTypeQuery $sut): void
@@ -102,6 +107,11 @@ abstract class AbstractBaseFormTypeQueryTestCase extends TestCase
         self::assertEquals([], $sut->getCustomers());
         self::assertFalse($sut->hasCustomers());
         self::assertFalse($sut->hasCustomers());
+        // IDs that cannot exist in the database are ignored
+        $sut->setCustomers([0, 99, 2147483648]);
+        self::assertEquals([99], $sut->getCustomers());
+        $sut->addCustomer(-1);
+        self::assertEquals([99], $sut->getCustomers());
     }
 
     public function assertProject(BaseFormTypeQuery $sut): void
@@ -127,6 +137,11 @@ abstract class AbstractBaseFormTypeQueryTestCase extends TestCase
 
         // make sure int is allowed as well
         $sut->setProjects([99]);
+        self::assertEquals([99], $sut->getProjects());
+        // IDs that cannot exist in the database are ignored
+        $sut->setProjects([0, 99, 2147483648]);
+        self::assertEquals([99], $sut->getProjects());
+        $sut->addProject(-1);
         self::assertEquals([99], $sut->getProjects());
     }
 }

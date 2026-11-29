@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\Identifier;
 use App\Entity\Team;
 use App\Entity\TeamMember;
 use App\Entity\User;
@@ -35,9 +36,7 @@ class TeamRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($teamIds),
-            function ($value) {
-                return $value > 0;
-            }
+            fn ($value) => Identifier::isValid($value)
         );
 
         if (\count($ids) === 0) {
