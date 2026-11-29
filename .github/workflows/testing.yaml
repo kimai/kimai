@@ -188,3 +188,4 @@ jobs:
                     DATABASE_URL: postgresql://postgres:kimai@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/kimai?serverVersion=${{ matrix.postgres }}
                     MAILER_URL: null://localhost
                     APP_ENV: dev
+                    APP_SECRET: ci-installation-test
