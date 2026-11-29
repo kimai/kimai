@@ -9,6 +9,7 @@
 
 namespace App\API;
 
+use App\Doctrine\Identifier;
 use App\Entity\Invoice;
 use App\Entity\InvoiceMeta;
 use App\Invoice\InvoiceService;
@@ -99,7 +100,7 @@ final class InvoiceController extends BaseApiController
      */
     #[IsGranted('view_invoice', 'invoice')]
     #[OA\Response(response: 200, description: 'Returns one invoice', content: new OA\JsonContent(ref: '#/components/schemas/Invoice'))]
-    #[Route(methods: ['GET'], path: '/{id}', name: 'get_invoice', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['GET'], path: '/{id}', name: 'get_invoice', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function getAction(Invoice $invoice): Response
     {
         $view = new View($invoice, 200);
@@ -115,7 +116,7 @@ final class InvoiceController extends BaseApiController
     #[OA\Response(response: 200, description: 'Sets the value of configured custom-fields. You cannot create unknown custom-fields.', content: new OA\JsonContent(ref: '#/components/schemas/Invoice'))]
     #[OA\Parameter(name: 'id', description: 'Invoice ID to set the custom-fields for', in: 'path', required: true)]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(type: 'array', items: new OA\Items(new Model(type: InvoiceMeta::class))))]
-    #[Route(path: '/{id}/custom-fields', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    #[Route(path: '/{id}/custom-fields', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['PATCH'])]
     public function updateMetaFields(Invoice $invoice, Request $request, InvoiceService $invoiceService): Response
     {
         $invoiceService->loadMetaFields($invoice);
@@ -173,7 +174,7 @@ final class InvoiceController extends BaseApiController
             new OA\MediaType(mediaType: 'application/octet-stream', schema: new OA\Schema(type: 'string', format: 'binary')),
         ]
     )]
-    #[Route(path: '/{id}/download', name: 'download_invoice', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route(path: '/{id}/download', name: 'download_invoice', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['GET'])]
     public function downloadAction(Invoice $invoice, InvoiceService $service): Response
     {
         $file = $service->getInvoiceFile($invoice);

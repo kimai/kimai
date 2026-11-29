@@ -1,0 +1,74 @@
+<?php
+
+/*
+ * This file is part of the Kimai time-tracking app.
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace App\Tests\API;
+
+use App\DataFixtures\UserFixtures;
+use App\Doctrine\Identifier;
+use App\Entity\User;
+use App\Repository\UserRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
+/**
+ * IDs that do not fit into the integer ID column must behave like unknown IDs.
+ */
+#[CoversClass(Identifier::class)]
+#[Group('integration')]
+class InvalidIdentifierTest extends APIControllerBaseTestCase
+{
+    private const string OUT_OF_RANGE = '99999999999';
+
+    /**
+     * @return iterable<array{0: string, 1: int}>
+     */
+    public static function getApiData(): iterable
+    {
+        yield ['/api/timesheets/' . self::OUT_OF_RANGE, 404];
+        yield ['/api/projects/' . self::OUT_OF_RANGE . '/rates', 404];
+        yield ['/api/customers/2147483648', 404];
+        yield ['/api/activities/foo', 404];
+    }
+
+    #[DataProvider('getApiData')]
+    public function testApi(string $url, int $expectedStatus): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $client->request('GET', $url);
+        self::assertSame($expectedStatus, $client->getResponse()->getStatusCode());
+    }
+
+    /**
+     * @return iterable<array{0: string, 1: int}>
+     */
+    public static function getWebData(): iterable
+    {
+        yield ['/en/admin/project/' . self::OUT_OF_RANGE . '/details', 404];
+        yield ['/en/admin/project/2147483648/details', 404];
+        yield ['/en/admin/project/foo/details', 404];
+        yield ['/en/admin/customer/foo/details', 404];
+        yield ['/en/admin/activity/foo/details', 404];
+        yield ['/en/admin/teams/' . self::OUT_OF_RANGE . '/edit', 404];
+    }
+
+    #[DataProvider('getWebData')]
+    public function testWeb(string $url, int $expectedStatus): void
+    {
+        $client = self::createClient();
+        /** @var UserRepository $repository */
+        $repository = self::getContainer()->get(UserRepository::class);
+        $user = $repository->findByUsername(UserFixtures::USERNAME_SUPER_ADMIN);
+        self::assertNotNull($user);
+        $client->loginUser($user, 'secured_area');
+
+        $client->request('GET', $url);
+        self::assertSame($expectedStatus, $client->getResponse()->getStatusCode());
+    }
+}

@@ -209,7 +209,7 @@
                         return createUrl;
                     },
                     edit: (timesheetId) => {
-                        return '{{ path(editRoute, {id: '-XX-'}) }}'.replace('-XX-', timesheetId);
+                        return '{{ path(editRoute, {id: '000'}) }}'.replace('/000/', '/' + timesheetId + '/');
                     },
                     actions: (timesheetId) => {
                         return '{{ path('get_timesheet_actions', {id: 1, 'view': 'calendar', 'locale': (app.locale)}) }}'.replace('1', timesheetId);
