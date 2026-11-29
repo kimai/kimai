@@ -586,7 +586,7 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/document/{id}/delete/{token}', requirements: ['id' => '\d+'], name: 'invoice_document_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/document/{id}/delete/{token}', name: 'invoice_document_delete', methods: ['GET', 'POST'])]
     #[IsGranted('manage_invoice_template')]
     public function deleteDocument(string $id, string $token, CsrfTokenManagerInterface $csrfTokenManager, InvoiceDocumentRepository $documentRepository, InvoiceTemplateRepository $templateRepository): Response
     {
