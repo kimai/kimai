@@ -185,10 +185,11 @@ class ProjectServiceTest extends TestCase
             ]
         ]);
 
+        $timezone = 'UTC';
         $customer = new Customer('foo');
-        $customer->setTimezone('UTC');
+        $customer->setTimezone($timezone);
         // the project number uses the date in the customer timezone
-        $date = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $date = new \DateTimeImmutable('now', new \DateTimeZone($timezone));
         $sut = $this->getSut(null, null, $configuration);
         $project = $sut->createNewProject($customer);
 
