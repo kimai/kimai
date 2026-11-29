@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Year::class)]
 #[CoversClass(Month::class)]
 #[CoversClass(Day::class)]
-class DatePartTest extends TestCase
+class AbstractDatePartTest extends TestCase
 {
     use StandaloneEntityManagerTrait;
 

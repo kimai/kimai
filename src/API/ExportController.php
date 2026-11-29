@@ -9,6 +9,7 @@
 
 namespace App\API;
 
+use App\Doctrine\Identifier;
 use App\Entity\ExportTemplate;
 use App\Repository\ExportTemplateRepository;
 use FOS\RestBundle\View\View;
@@ -29,7 +30,7 @@ final class ExportController extends BaseApiController
     #[IsGranted('create_export_template')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete export template')], x: ['internal' => true])]
     #[OA\Parameter(name: 'id', description: 'Export template ID to delete', in: 'path', required: true)]
-    #[Route(path: '/{id}', name: 'delete_export_template', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete_export_template', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function deleteTemplate(ExportTemplate $exportTemplate, ExportTemplateRepository $repository, ViewHandlerInterface $viewHandler): Response
     {
         $repository->removeExportTemplate($exportTemplate);

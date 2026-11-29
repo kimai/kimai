@@ -9,6 +9,7 @@
 
 namespace App\Controller;
 
+use App\Doctrine\Identifier;
 use App\Entity\Timesheet;
 use App\Timesheet\FavoriteRecordService;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,7 +27,7 @@ final class FavoriteController extends AbstractController
         return $this->render('favorite/index.html.twig');
     }
 
-    #[Route(path: '/timesheet/add/{id}', requirements: ['id' => '\d+'], name: 'favorites_timesheets_add', methods: ['GET'])]
+    #[Route(path: '/timesheet/add/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'favorites_timesheets_add', methods: ['GET'])]
     #[IsGranted('start_own_timesheet')]
     #[IsGranted('is_owner', 'timesheet')]
     public function add(Timesheet $timesheet, FavoriteRecordService $favoriteRecordService): Response
@@ -36,7 +37,7 @@ final class FavoriteController extends AbstractController
         return $this->redirectToRoute('favorites_timesheets');
     }
 
-    #[Route(path: '/timesheet/remove/{id}', requirements: ['id' => '\d+'], name: 'favorites_timesheets_remove', methods: ['GET'])]
+    #[Route(path: '/timesheet/remove/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'favorites_timesheets_remove', methods: ['GET'])]
     #[IsGranted('start_own_timesheet')]
     #[IsGranted('is_owner', 'timesheet')]
     public function remove(Timesheet $timesheet, FavoriteRecordService $favoriteRecordService): Response

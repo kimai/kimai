@@ -94,6 +94,7 @@ class InvalidIdentifierTest extends APIControllerBaseTestCase
         yield ['/en/admin/activity/?projects[]=' . self::OUT_OF_RANGE, 200];
         yield ['/en/export/?projects[]=' . self::OUT_OF_RANGE, 200];
         yield ['/en/admin/project/' . self::OUT_OF_RANGE . '/details', 404];
+        yield ['/en/admin/project/2147483648/details', 404];
         yield ['/en/admin/project/foo/details', 404];
         yield ['/en/admin/customer/foo/details', 404];
         yield ['/en/admin/activity/foo/details', 404];

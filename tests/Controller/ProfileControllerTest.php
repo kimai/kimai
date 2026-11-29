@@ -125,6 +125,20 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         self::assertFalse($client->getResponse()->isSuccessful());
     }
 
+    public function testIndexActionWithNumericUsername(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+
+        // numeric usernames are valid, even if they exceed the range of an entity ID
+        $user = $this->getUserByRole(User::ROLE_TEAMLEAD);
+        $this->getEntityManager()
+            ->createQuery('UPDATE App\Entity\User u SET u.username = :username WHERE u.id = :id')
+            ->execute(['username' => '3100000000', 'id' => $user->getId()]);
+
+        $this->request($client, '/profile/3100000000');
+        self::assertTrue($client->getResponse()->isSuccessful());
+    }
+
     public function testEditAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);

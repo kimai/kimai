@@ -9,6 +9,7 @@
 
 namespace App\Controller;
 
+use App\Doctrine\Identifier;
 use App\Entity\User;
 use App\Event\PrepareUserEvent;
 use App\Event\UserPreferenceDisplayEvent;
@@ -134,7 +135,7 @@ final class UserController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/delete', requirements: ['id' => '\d+'], name: 'admin_user_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/delete', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_user_delete', methods: ['GET', 'POST'])]
     #[IsGranted('delete', 'userToDelete')]
     public function deleteAction(User $userToDelete, Request $request, TimesheetRepository $repository, UserService $userService): Response
     {
