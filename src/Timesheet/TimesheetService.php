@@ -85,7 +85,9 @@ final class TimesheetService
         $mode = $this->trackingModeService->getActiveMode();
         $mode->create($timesheet, $request);
 
-        $timesheet->setBillableMode(Timesheet::BILLABLE_AUTOMATIC);
+        if ($timesheet->getBillableMode() === Timesheet::BILLABLE_DEFAULT) {
+            $timesheet->setBillableMode(Timesheet::BILLABLE_AUTOMATIC);
+        }
 
         return $timesheet;
     }
