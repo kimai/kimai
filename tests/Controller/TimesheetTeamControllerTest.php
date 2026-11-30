@@ -241,6 +241,39 @@ class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
         }
     }
 
+    public function testCreateForMultipleUsersActionWithBillableMode(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $this->request($client, '/team/timesheet/create_mu');
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $form = $client->getCrawler()->filter('form[name=timesheet_multi_user_edit_form]')->form();
+        $client->submit($form, [
+            'timesheet_multi_user_edit_form' => [
+                'description' => 'Testing is not billable!',
+                'project' => 1,
+                'activity' => 1,
+                'teams' => '1',
+                'billableMode' => Timesheet::BILLABLE_NO,
+            ]
+        ]);
+
+        $this->assertIsRedirect($client, $this->createUrl('/team/timesheet/'));
+        $client->followRedirect();
+        self::assertTrue($client->getResponse()->isSuccessful());
+        $this->assertHasFlashSuccess($client);
+
+        $em = $this->getEntityManager();
+        /** @var Timesheet[] $timesheets */
+        $timesheets = $em->getRepository(Timesheet::class)->findAll();
+        self::assertCount(2, $timesheets);
+        foreach ($timesheets as $timesheet) {
+            self::assertEquals('Testing is not billable!', $timesheet->getDescription());
+            self::assertFalse($timesheet->isBillable());
+        }
+    }
+
     public function testCreateForMultipleUsersActionWithoutUserOrTeam(): void
     {
         $begin = new \DateTime();
