@@ -57,6 +57,8 @@
             {{ icon('collapse', true) }}
         </button>
     </div>
+    {% from '@theme/components/buttons.html.twig' import submit_button %}
+    {{ submit_button('download', {'attr': {'formaction': path('report_project_daterange_export')}, 'icon': 'download', 'combined': false}) }}
 {% endblock %}
 
 {% block report %}
