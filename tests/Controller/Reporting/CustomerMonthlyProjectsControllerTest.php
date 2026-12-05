@@ -99,4 +99,17 @@ class CustomerMonthlyProjectsControllerTest extends AbstractControllerBaseTestCa
         self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
         self::assertStringContainsString('attachment; filename=kimai-export-users-', $response->headers->get('Content-Disposition'));
     }
+
+    public function testExportWithRates(): void
+    {
+        $client = $this->prepareReport();
+
+        $this->assertAccessIsGranted($client, '/reporting/customer/monthly_projects/export?sumType=rate');
+
+        $response = $client->getResponse();
+        self::assertTrue($response->isSuccessful());
+        self::assertInstanceOf(BinaryFileResponse::class, $response);
+        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
+        self::assertMatchesRegularExpression('/attachment; filename=kimai-export-users-monthly_\d{4}-\d{2}\.xlsx/', (string) $response->headers->get('Content-Disposition'));
+    }
 }

@@ -43,9 +43,9 @@ abstract class AbstractUserPeriodControllerTestCase extends AbstractControllerBa
     public static function getTestData(): array
     {
         return [
-            [4, 'duration', 'Total'],
-            [4, 'rate', 'Total revenue'],
-            [4, 'internalRate', 'Internal price'],
+            [4, 'duration', 'Duration'],
+            [4, 'rate', 'Revenue'],
+            [4, 'internalRate', 'Costs'],
         ];
     }
 
@@ -94,6 +94,6 @@ abstract class AbstractUserPeriodControllerTestCase extends AbstractControllerBa
         $select = $client->getCrawler()->filterXPath("//select[@id='user']");
         self::assertEquals(0, $select->count());
         $cell = $client->getCrawler()->filterXPath("//th[contains(@class, 'reportDataTypeTitle')]");
-        self::assertEquals('Total', $cell->text());
+        self::assertEquals('Duration', $cell->text());
     }
 }

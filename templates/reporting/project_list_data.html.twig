@@ -22,7 +22,7 @@
     'today':            {'class': 'd-none text-end hw-min w-min', 'title': 'stats.durationToday'|trans},
     'week':             {'class': 'd-none text-end hw-min w-min', 'title': 'stats.durationWeek'|trans},
     'month':            {'class': 'd-none d-lg-table-cell text-end hw-min w-min', 'title': 'stats.durationMonth'|trans},
-    'durationTotal':    {'class': 'text-end hw-min w-min', 'title': 'stats.durationTotal'|trans, 'columnClass': 'w-min'},
+    'durationTotal':    {'class': 'text-end hw-min w-min', 'title': 'duration'|trans, 'columnClass': 'w-min'},
 }) %}
 {% if showTimeBudget and is_granted('create_export') %}
     {% set availableColumns = availableColumns|merge({

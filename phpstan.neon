@@ -719,16 +719,6 @@ parameters:
             path: src/Controller/Reporting/AbstractUserReportController.php
 
         -
-            message: "#^Method App\\\\Controller\\\\Reporting\\\\CustomerMonthlyProjectsController\\:\\:getData\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Controller/Reporting/CustomerMonthlyProjectsController.php
-
-        -
-            message: "#^Parameter \\#1 \\$content of method PhpOffice\\\\PhpSpreadsheet\\\\Reader\\\\Html\\:\\:loadFromString\\(\\) expects string, string\\|false given\\.$#"
-            count: 1
-            path: src/Controller/Reporting/CustomerMonthlyProjectsController.php
-
-        -
             message: "#^Cannot call method getId\\(\\) on App\\\\Entity\\\\Customer\\|null\\.$#"
             count: 3
             path: src/Controller/Reporting/ProjectInactiveController.php
@@ -2197,11 +2187,6 @@ parameters:
             message: "#^Parameter \\#2 \\$statistic of class App\\\\Event\\\\ProjectStatisticEvent constructor expects App\\\\Model\\\\ProjectStatistic, App\\\\Model\\\\ProjectStatistic\\|null given\\.$#"
             count: 1
             path: src/Project/ProjectStatisticService.php
-
-        -
-            message: "#^Method App\\\\Reporting\\\\CustomerMonthlyProjects\\\\CustomerMonthlyProjectsRepository\\:\\:getGroupedByCustomerProjectActivityUser\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Reporting/CustomerMonthlyProjects/CustomerMonthlyProjectsRepository.php
 
         -
             message: "#^Cannot access offset 'project' on mixed\\.$#"
