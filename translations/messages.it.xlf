@@ -1542,9 +1542,9 @@
         <source>You have submitted %used% of your available %days% vacation days so far.</source>
         <target state="final">Finora hai usato %used% dei tuoi %days% giorni di ferie disponibili.</target>
       </trans-unit>
-      <trans-unit id="YPO294a" resname="absence_other.intro" approved="no">
+      <trans-unit id="YPO294a" resname="absence_other.intro" approved="yes">
         <source>absence_other.intro</source>
-        <target state="needs-translation">Eventi familiari, trasloco, calamità naturali, ecc.</target>
+        <target state="final">Formazione, aggiornamento professionale e altri impegni lavorativi o personali.</target>
       </trans-unit>
       <trans-unit id="DA1.Ln_" resname="time_off.intro" approved="yes">
         <source>time_off.intro</source>
@@ -2133,6 +2133,106 @@
       <trans-unit id="udkGKEU" resname="authentication" approved="yes">
         <source>authentication</source>
         <target state="final">Autenticazione</target>
+      </trans-unit>
+      <trans-unit id="fxkWjGQ" resname="password_current" approved="yes">
+        <source>password_current</source>
+        <target state="final">Password attuale</target>
+      </trans-unit>
+      <trans-unit id="8MwThZv" resname="export.too_many_entries" approved="yes">
+        <source>export.too_many_entries</source>
+        <target state="final">La ricerca richiesta restituisce %count% risultati. Poiché è possibile esportare al massimo %limit% voci alla volta, occorre restringere ulteriormente la ricerca.</target>
+      </trans-unit>
+      <trans-unit id="LQXTGjm" resname="authentication.help" approved="yes">
+        <source>authentication.help</source>
+        <target state="final">Il passaggio a "Interna" rimuove la password. Successivamente imposta una nuova password o usa "Password dimenticata".</target>
+      </trans-unit>
+      <trans-unit id="NvQBTxG" resname="authentication.internal" approved="yes">
+        <source>authentication.internal</source>
+        <target state="final">Interna</target>
+      </trans-unit>
+      <trans-unit id="DI8vH1J" resname="copy_to_clipboard" approved="yes">
+        <source>copy_to_clipboard</source>
+        <target state="final">Copia negli appunti</target>
+      </trans-unit>
+      <trans-unit id="LHDhK3o" resname="key" approved="yes">
+        <source>key</source>
+        <target state="final">Titolo interno</target>
+      </trans-unit>
+      <trans-unit id="Q3gmLM6" resname="key_help" approved="yes">
+        <source>key_help</source>
+        <target state="final">Nome tecnico univoco, che non può essere modificato in seguito. Sono consentiti lettere minuscole (a-z), cifre (0-9) e trattino basso (_).</target>
+      </trans-unit>
+      <trans-unit id="netluHi" resname="approval" approved="yes">
+        <source>approval</source>
+        <target state="final">Approvazione</target>
+      </trans-unit>
+      <trans-unit id="9SkAbbx" resname="approval_required" approved="yes">
+        <source>approval_required</source>
+        <target state="final">Richiede approvazione</target>
+      </trans-unit>
+      <trans-unit id="7dLJTuj" resname="fill_day" approved="yes">
+        <source>fill_day</source>
+        <target state="final">Completa l'orario di lavoro previsto</target>
+      </trans-unit>
+      <trans-unit id="O6IGTDm" resname="Absence types" approved="yes">
+        <source>Absence types</source>
+        <target state="final">Tipi di congedo</target>
+      </trans-unit>
+      <trans-unit id="2mFc5.v" resname="absence_type.category.help" approved="yes">
+        <source>absence_type.category.help</source>
+        <target state="final">La categoria definisce come vengono calcolate le prenotazioni (ad es. sui giorni di ferie o sul conteggio delle ore lavorative) e dove viene mostrato il tipo. Non può essere modificata in seguito.</target>
+      </trans-unit>
+      <trans-unit id="4YKqwfo" resname="absence_type.half_day" approved="yes">
+        <source>absence_type.half_day</source>
+        <target state="final">Consenti mezze giornate</target>
+      </trans-unit>
+      <trans-unit id="ukwjp0C" resname="absence_type.date_range" approved="yes">
+        <source>absence_type.date_range</source>
+        <target state="final">Consenti la prenotazione di più giorni</target>
+      </trans-unit>
+      <trans-unit id="j6S5GDf" resname="absence_type.duration" approved="yes">
+        <source>absence_type.duration</source>
+        <target state="final">Consenti l'inserimento di una durata</target>
+      </trans-unit>
+      <trans-unit id="E7XVJxv" resname="absence_type.duration_required" approved="yes">
+        <source>absence_type.duration_required</source>
+        <target state="final">La durata è un campo obbligatorio</target>
+      </trans-unit>
+      <trans-unit id="W_6BSlE" resname="absence_type.max_days" approved="yes">
+        <source>absence_type.max_days</source>
+        <target state="final">Numero massimo di giorni per prenotazione</target>
+      </trans-unit>
+      <trans-unit id="_cQHZDu" resname="fill_day.help" approved="yes">
+        <source>fill_day.help</source>
+        <target state="final">Se non viene inserita alcuna durata, viene usato l'orario di lavoro previsto rimanente della giornata.</target>
+      </trans-unit>
+      <trans-unit id="dIuCbHU" resname="absence_type.overbooking" approved="yes">
+        <source>absence_type.overbooking</source>
+        <target state="final">Consenti overbooking fino a</target>
+      </trans-unit>
+      <trans-unit id="Y9NoM.U" resname="absence_type.overbooking.help.holiday" approved="yes">
+        <source>absence_type.overbooking.help.holiday</source>
+        <target state="final">0 = overbooking non consentito. Numero di giorni che possono essere prenotati oltre i giorni di ferie disponibili.</target>
+      </trans-unit>
+      <trans-unit id="c1z3ItA" resname="absence_type.overbooking.help.time_off" approved="yes">
+        <source>absence_type.overbooking.help.time_off</source>
+        <target state="final">0 = overbooking non consentito. Numero di ore per cui il conteggio delle ore lavorative può andare in negativo.</target>
+      </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview" approved="yes">
+        <source>year_overview</source>
+        <target state="final">Panoramica annuale</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization" approved="yes">
+        <source>utilization</source>
+        <target state="final">Utilizzo</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used" approved="yes">
+        <source>holidays_used</source>
+        <target state="final">Godute</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left" approved="yes">
+        <source>holidays_left</source>
+        <target state="final">Ferie rimanenti</target>
       </trans-unit>
     </body>
   </file>

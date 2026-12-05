@@ -20,7 +20,7 @@
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="translated">Pozastavit zpracování</target>
+        <target state="needs-translation">Pozastavit zpracování</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign" xml:space="preserve" approved="no">
         <source>task.assign</source>
@@ -56,15 +56,15 @@
       </trans-unit>
       <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="translated">Znovu otevřít úkol</target>
+        <target state="needs-translation">Znovu otevřít úkol</target>
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">Zahájit zpracování</target>
+        <target state="needs-translation">Zahájit zpracování</target>
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="translated">Dokončit úkol</target>
+        <target state="needs-translation">Dokončit úkol</target>
       </trans-unit>
       <trans-unit id="SzbkpWy" resname="task.help.description" xml:space="preserve" approved="no">
         <source>task.help.description</source>

@@ -314,6 +314,42 @@
         <source>user_auth_wizard</source>
         <target state="final">Mostra la procedura guidata di configurazione per i nuovi utenti</target>
       </trans-unit>
+      <trans-unit id="6pqJCWV" resname="user_auth_password_strength" approved="yes">
+        <source>user_auth_password_strength</source>
+        <target state="final">Sicurezza della password</target>
+      </trans-unit>
+      <trans-unit id="0hLoKXm" resname="user_auth_password_strength.help" approved="yes">
+        <source>user_auth_password_strength.help</source>
+        <target state="final">Si applica ogni volta che viene impostata una password. La sicurezza viene stimata in base alla lunghezza e ai tipi di caratteri usati.</target>
+      </trans-unit>
+      <trans-unit id="svXdXTq" resname="password_strength.none" approved="yes">
+        <source>password_strength.none</source>
+        <target state="final">Nessun requisito (solo lunghezza minima)</target>
+      </trans-unit>
+      <trans-unit id="3jD52PB" resname="password_strength.normal" approved="yes">
+        <source>password_strength.normal</source>
+        <target state="final">Normale</target>
+      </trans-unit>
+      <trans-unit id="0e4HBxu" resname="password_strength.medium" approved="yes">
+        <source>password_strength.medium</source>
+        <target state="final">Media</target>
+      </trans-unit>
+      <trans-unit id="VlOVWX7" resname="password_strength.strong" approved="yes">
+        <source>password_strength.strong</source>
+        <target state="final">Forte</target>
+      </trans-unit>
+      <trans-unit id="R5QYeOG" resname="password_strength.very_strong" approved="yes">
+        <source>password_strength.very_strong</source>
+        <target state="final">Molto forte</target>
+      </trans-unit>
+      <trans-unit id="iobaZJS" resname="user_auth_change" approved="yes">
+        <source>user_auth_change</source>
+        <target state="final">Modifica l'autenticazione degli utenti con accesso esterno</target>
+      </trans-unit>
+      <trans-unit id="iMmgno5" resname="user_auth_change.help" approved="yes">
+        <source>user_auth_change.help</source>
+        <target state="final">Consente agli amministratori di sistema di riportare all'accesso interno, nel profilo utente, gli utenti con accesso esterno.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

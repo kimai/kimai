@@ -2144,7 +2144,7 @@
       </trans-unit>
       <trans-unit id="NvQBTxG" resname="authentication.internal">
         <source>authentication.internal</source>
-        <target state="translated">Internal</target>
+        <target state="translated">Внутренний</target>
       </trans-unit>
       <trans-unit id="DI8vH1J" resname="copy_to_clipboard">
         <source>copy_to_clipboard</source>
@@ -2217,6 +2217,22 @@
       <trans-unit id="c1z3ItA" resname="absence_type.overbooking.help.time_off">
         <source>absence_type.overbooking.help.time_off</source>
         <target state="translated">0 = перебронирование не разрешено. Число часов, на которое счёт рабочего времени может уйти в минус.</target>
+      </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target state="translated">Обзор за год</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target state="translated">Использование</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target state="translated">Взятый</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target state="translated">Оставшиеся праздники</target>
       </trans-unit>
     </body>
   </file>
