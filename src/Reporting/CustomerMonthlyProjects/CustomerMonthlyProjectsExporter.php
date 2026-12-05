@@ -107,9 +107,9 @@ final class CustomerMonthlyProjectsExporter
         $projectStyle->setCellVerticalAlignment(CellVerticalAlignment::CENTER);
 
         $valueTitle = $this->translator->trans(match ($dataType) {
-            'rate' => 'stats.amountTotal',
-            'internalRate' => 'internalRate',
-            default => 'stats.durationTotal',
+            'rate' => 'revenue',
+            'internalRate' => 'costs',
+            default => 'duration',
         });
 
         // ---------------- header: two rows ----------------
