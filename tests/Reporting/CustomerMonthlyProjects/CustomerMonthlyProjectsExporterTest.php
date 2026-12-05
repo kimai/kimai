@@ -139,9 +139,9 @@ class CustomerMonthlyProjectsExporterTest extends TestCase
         self::assertEquals('project', $sheet->getCell('B1')->getValue());
         self::assertEquals('Activity 5', $sheet->getCell('C1')->getValue());
         self::assertEquals('Activity 7', $sheet->getCell('F1')->getValue());
-        self::assertEquals('stats.durationTotal', $sheet->getCell('I1')->getValue());
+        self::assertEquals('duration', $sheet->getCell('I1')->getValue());
         self::assertEquals('user', $sheet->getCell('C2')->getValue());
-        self::assertEquals('stats.durationTotal', $sheet->getCell('D2')->getValue());
+        self::assertEquals('duration', $sheet->getCell('D2')->getValue());
         self::assertEquals('sum.total', $sheet->getCell('E2')->getValue());
         self::assertEquals('user', $sheet->getCell('F2')->getValue());
 
@@ -205,7 +205,7 @@ class CustomerMonthlyProjectsExporterTest extends TestCase
         $sut = $this->createExporter();
         $sheet = $this->loadSheet($sut->export($this->getStats(), 'rate'));
 
-        self::assertEquals('stats.amountTotal', $sheet->getCell('I1')->getValue());
+        self::assertEquals('revenue', $sheet->getCell('I1')->getValue());
         self::assertSame(12.34, $sheet->getCell('D4')->getValue());
         self::assertSame(112.35, $sheet->getCell('E4')->getValue());
         self::assertSame(100.01, $sheet->getCell('D5')->getValue());
@@ -221,7 +221,7 @@ class CustomerMonthlyProjectsExporterTest extends TestCase
         $sut = $this->createExporter();
         $sheet = $this->loadSheet($sut->export($this->getStats(), 'internalRate'));
 
-        self::assertEquals('internalRate', $sheet->getCell('I1')->getValue());
+        self::assertEquals('costs', $sheet->getCell('I1')->getValue());
         self::assertSame(6.5, $sheet->getCell('D4')->getValue());
         self::assertSame(57, $sheet->getCell('I4')->getValue());
         self::assertSame(5, $sheet->getCell('D7')->getValue());
@@ -234,7 +234,7 @@ class CustomerMonthlyProjectsExporterTest extends TestCase
 
         self::assertEquals('customer', $sheet->getCell('A1')->getValue());
         self::assertEquals('project', $sheet->getCell('B1')->getValue());
-        self::assertEquals('stats.durationTotal', $sheet->getCell('C1')->getValue());
+        self::assertEquals('duration', $sheet->getCell('C1')->getValue());
         // the second header row only holds activity sub-headers, so it stays empty
         self::assertEquals(1, $sheet->getHighestDataRow());
         // without activities there is nothing to filter
