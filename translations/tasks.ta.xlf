@@ -10,13 +10,13 @@
         <source>report_tasks_teams</source>
         <target state="final">குழுப் பணிகள்</target>
       </trans-unit>
-      <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="yes">
+      <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="final">செயலாக்கத்தைத் தொடங்குங்கள்</target>
+        <target state="needs-translation">செயலாக்கத்தைத் தொடங்குங்கள்</target>
       </trans-unit>
-      <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="yes">
+      <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="final">இடைநிறுத்தச் செயலாக்கம்</target>
+        <target state="needs-translation">இடைநிறுத்தச் செயலாக்கம்</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign" xml:space="preserve" approved="yes">
         <source>task.assign</source>
@@ -26,13 +26,13 @@
         <source>task.unassign</source>
         <target state="final">வெளியீட்டு பணி</target>
       </trans-unit>
-      <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="yes">
+      <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="final">பணி மீண்டும் திற</target>
+        <target state="needs-translation">பணி மீண்டும் திற</target>
       </trans-unit>
-      <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="yes">
+      <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="final">முழுமையான பணி</target>
+        <target state="needs-translation">முழுமையான பணி</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create" xml:space="preserve" approved="yes">
         <source>task.create</source>
