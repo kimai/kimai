@@ -7,11 +7,11 @@
 {%- set totalsRate = {} -%}
 {%- set with_links = with_links is defined ? with_links : false -%}
 {% if dataType == 'rate' %}
-    {% set dataTypeTitle = 'stats.amountTotal' %}
+    {% set dataTypeTitle = 'revenue' %}
 {% elseif dataType == 'internalRate' %}
-    {% set dataTypeTitle = 'internalRate' %}
+    {% set dataTypeTitle = 'costs' %}
 {% else %}
-    {% set dataTypeTitle = 'stats.durationTotal' %}
+    {% set dataTypeTitle = 'duration' %}
 {% endif %}
 {% set columns = 0 %}
 {% set totalCurrency = false %}
