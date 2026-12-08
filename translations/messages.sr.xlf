@@ -104,11 +104,11 @@
       </trans-unit>
       <trans-unit id="0M_Gylq" resname="rates.empty" xml:space="preserve">
         <source>rates.empty</source>
-        <target state="translated">Сатнице још нису конфигурисане.</target>
+        <target state="translated">Цене нису подешене.</target>
       </trans-unit>
       <trans-unit id="mflwMcX" resname="rates.title" xml:space="preserve">
         <source>rates.title</source>
-        <target state="translated">Накнаде</target>
+        <target state="translated">Цене</target>
       </trans-unit>
       <trans-unit id="zFfl7jw" resname="sum.total" xml:space="preserve">
         <source>sum.total</source>
@@ -132,7 +132,7 @@
       </trans-unit>
       <trans-unit id="ACcM9j_" resname="logout" xml:space="preserve">
         <source>logout</source>
-        <target state="translated">Ођава</target>
+        <target state="translated">Одјава</target>
       </trans-unit>
       <trans-unit id="_x2He8M" resname="user_profile" xml:space="preserve">
         <source>user_profile</source>
@@ -152,11 +152,11 @@
       </trans-unit>
       <trans-unit id=".ndupSK" resname="registration.check_email" xml:space="preserve">
         <source>An e-mail has been sent to %email%. It contains a link you must click to activate your account.</source>
-        <target state="translated">Е-маил је послат на %email%. Садржи линк на који морате кликнути да бисте активирали налог.</target>
+        <target state="translated">Е-порука је послата на %email%. Садржи линк на који морате кликнути да бисте активирали налог.</target>
       </trans-unit>
       <trans-unit id="_cY.wHP" resname="resetting.check_email" approved="no" xml:space="preserve">
         <source>An email has been sent with a link to reset your password. Note: You can only request a new password once every %tokenLifetime% hours. If you don't receive the email, please check your spam folder or try again.</source>
-        <target state="translated">Е-маил са линком за ресетовање лозинке је послат. Напомена: нову лозинку можете затражити само једном у %tokenLifetime% сати. Ако не добијете е-маил, проверите фолдер за нежељену пошту или покушајте поново.</target>
+        <target state="translated">Е-порука са линком за ресетовање лозинке је послат. Напомена: нову лозинку можете затражити само једном у %tokenLifetime% сати. Ако не добијете е-поруку, проверите фолдер за нежељену пошту или покушајте поново.</target>
       </trans-unit>
       <trans-unit id="fQ3Prt4" resname="security.unlock.title" xml:space="preserve">
         <source>security.unlock.title</source>
@@ -188,7 +188,7 @@
       </trans-unit>
       <trans-unit id="wBTFKFR" resname="menu.logout" xml:space="preserve">
         <source>menu.logout</source>
-        <target state="translated">Ођава</target>
+        <target state="translated">Одјава</target>
       </trans-unit>
       <trans-unit id="ebTjBb9" resname="my_times" xml:space="preserve">
         <source>my_times</source>
@@ -240,7 +240,7 @@
       </trans-unit>
       <trans-unit id="JGaf9IK" resname="Doctor" xml:space="preserve">
         <source>Doctor</source>
-        <target state="translated">Доктор</target>
+        <target state="translated">Дијагностика</target>
       </trans-unit>
       <trans-unit id="Vz3Igj3" resname="error.no_entries_found" xml:space="preserve">
         <source>error.no_entries_found</source>
@@ -308,7 +308,7 @@
       </trans-unit>
       <trans-unit id="OJ.wI1U" resname="invoiceText" xml:space="preserve">
         <source>invoiceText</source>
-        <target state="translated">Информације рачуна</target>
+        <target state="translated">Подаци за фактурисање</target>
       </trans-unit>
       <trans-unit id="aOJITgv" resname="help.invoiceText" xml:space="preserve">
         <source>help.invoiceText</source>
@@ -332,7 +332,7 @@
       </trans-unit>
       <trans-unit id="pWFFJwz" resname="id" xml:space="preserve">
         <source>id</source>
-        <target state="translated">ИД</target>
+        <target state="translated">ID</target>
       </trans-unit>
       <trans-unit id="1C7xSXk" resname="visible" xml:space="preserve">
         <source>Visible</source>
@@ -396,7 +396,7 @@
       </trans-unit>
       <trans-unit id="Cxv_0wG" resname="help.internalRate" xml:space="preserve">
         <source>help.internalRate</source>
-        <target state="translated">Интерни трошкови (ако није одређено, користи се уобичајена цена)</target>
+        <target state="translated">Ако није наведено, користи се уобичајена цена</target>
       </trans-unit>
       <trans-unit id="Qc5nsFn" resname="recalculate_rates" xml:space="preserve">
         <source>recalculate_rates</source>
@@ -468,7 +468,7 @@
       </trans-unit>
       <trans-unit id="wv3n.FT" resname="dashboard.edit_mode" xml:space="preserve">
         <source>dashboard.edit_mode</source>
-        <target state="translated">Виџете можете распоредити превлачењем (драг &amp; дроп). Додавање виџета чува измене на чекању.</target>
+        <target state="translated">Виџете можете распоредити превлачењем и отпуштањем. Додавање виџета чува измене на чекању.</target>
       </trans-unit>
       <trans-unit id="muzkQpM" resname="toggle_dropdown" xml:space="preserve">
         <source>toggle_dropdown</source>
@@ -852,7 +852,7 @@
       </trans-unit>
       <trans-unit id="E7G60OF" resname="Allowed character: A-Z and _" xml:space="preserve">
         <source>Allowed character: A-Z and _ (min. 5 uppercase characters)</source>
-        <target state="translated">Дозвољени знакови: А-З и _ (мин. 5 великих слова)</target>
+        <target state="translated">Дозвољени знакови: A-Z и _ (мин. 5 великих слова)</target>
       </trans-unit>
       <trans-unit id="XKTzhQz" resname="version" xml:space="preserve">
         <source>version</source>
@@ -864,7 +864,7 @@
       </trans-unit>
       <trans-unit id="WRuKTcz" resname="ROLE_SUPER_ADMIN" xml:space="preserve">
         <source>ROLE_SUPER_ADMIN</source>
-        <target state="translated">Систем-Администратор</target>
+        <target state="translated">Системски администратор</target>
       </trans-unit>
       <trans-unit id="718iPw6" resname="ROLE_ADMIN" xml:space="preserve">
         <source>ROLE_ADMIN</source>
@@ -1088,7 +1088,7 @@
       </trans-unit>
       <trans-unit id="lmUO63g" resname="ods" xml:space="preserve">
         <source>ods</source>
-        <target state="translated">ОДС</target>
+        <target state="translated">ODS</target>
       </trans-unit>
       <trans-unit id="zPcx3O_" resname="invoice_print" xml:space="preserve">
         <source>invoice_print</source>
@@ -1240,7 +1240,7 @@
       </trans-unit>
       <trans-unit id="TTL.5NF" resname="status.todo" xml:space="preserve">
         <source>status.todo</source>
-        <target state="translated">За урадити</target>
+        <target state="translated">Треба урадити</target>
       </trans-unit>
       <trans-unit id="j_0FPm3" resname="status.waiting" xml:space="preserve">
         <source>status.waiting</source>
@@ -1288,7 +1288,7 @@
       </trans-unit>
       <trans-unit id="vjmoQGo" resname="export.period" xml:space="preserve">
         <source>export.period</source>
-        <target state="translated">Раздобље</target>
+        <target state="translated">Период</target>
       </trans-unit>
       <trans-unit id="3CQ7A2m" resname="export.document_title" xml:space="preserve">
         <source>export.document_title</source>
@@ -1320,7 +1320,7 @@
       </trans-unit>
       <trans-unit id="OxdYMR3" resname="active.entries" xml:space="preserve">
         <source>active.entries</source>
-        <target state="translated">Ваша активна мерења времена</target>
+        <target state="translated">Ваша активна евидентирања времена</target>
       </trans-unit>
       <trans-unit id="WVU_S.A" resname="recent.activities" xml:space="preserve">
         <source>recent.activities</source>
@@ -1328,11 +1328,11 @@
       </trans-unit>
       <trans-unit id="dTHY7Mw" resname="timesheet.start" xml:space="preserve">
         <source>timesheet.start</source>
-        <target state="translated">Покрени мерење времена</target>
+        <target state="translated">Покрени евидентирање времена</target>
       </trans-unit>
       <trans-unit id="mR_Y5Mv" resname="timesheet.stop" xml:space="preserve">
         <source>timesheet.stop</source>
-        <target state="translated">Заустави мерење времена</target>
+        <target state="translated">Заустави евидентирање времена</target>
       </trans-unit>
       <trans-unit id="igCkqAP" resname="pageSize" xml:space="preserve">
         <source>pageSize</source>
@@ -1444,7 +1444,7 @@
       </trans-unit>
       <trans-unit id="KH2hgil" resname="account_number" xml:space="preserve">
         <source>account_number</source>
-        <target state="translated">Матични број запосленог</target>
+        <target state="translated">Број запосленог</target>
       </trans-unit>
       <trans-unit id="4Ndj7Xo" resname="budgetType" xml:space="preserve">
         <source>budgetType</source>
@@ -1460,7 +1460,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats" xml:space="preserve">
         <source>delete_warning.short_stats</source>
-        <target state="translated">Тренутно постоји %records% евиденција времена, са укупним трајањем од %duration%.</target>
+        <target state="translated">Тренутно постоји %records% уноса времена, укупног трајања %duration%.</target>
       </trans-unit>
       <trans-unit id="Zif614Q" resname="add_user.label" xml:space="preserve">
         <source>add_user.label</source>
@@ -1576,11 +1576,11 @@
       </trans-unit>
       <trans-unit id="95DUED0" resname="send_to" xml:space="preserve">
         <source>send_to</source>
-        <target state="translated">Пошаљи за %name%</target>
+        <target state="translated">Пошаљи у %name%</target>
       </trans-unit>
       <trans-unit id="5buBUCm" resname="receive_from" xml:space="preserve">
         <source>receive_from</source>
-        <target state="translated">Прими од %name%</target>
+        <target state="translated">Преузми из %name%</target>
       </trans-unit>
       <trans-unit id="fWuGTog" resname="public_holiday" xml:space="preserve">
         <source>public_holiday</source>
@@ -1712,7 +1712,7 @@
       </trans-unit>
       <trans-unit id="q59lI2y" resname="user_identifier" xml:space="preserve">
         <source>user_identifier</source>
-        <target state="translated">ИД корисника</target>
+        <target state="translated">ID корисника</target>
       </trans-unit>
       <trans-unit id="uqv2Lrv" resname="user_identifier.help" xml:space="preserve">
         <source>user_identifier.help</source>
@@ -1928,7 +1928,7 @@
       </trans-unit>
       <trans-unit id="f0kKHXR" resname="sessions_logout" xml:space="preserve">
         <source>Log out of all devices</source>
-        <target state="translated">Ођави се са свих уређаја</target>
+        <target state="translated">Одјави се са свих уређаја</target>
       </trans-unit>
       <trans-unit id="9qIU96X" resname="result" xml:space="preserve">
         <source>result</source>
@@ -1980,7 +1980,7 @@
       </trans-unit>
       <trans-unit id="rLlV34K" resname="landscape" xml:space="preserve">
         <source>Landscape</source>
-        <target state="translated">Положено</target>
+        <target state="translated">Водоравно</target>
       </trans-unit>
       <trans-unit id="UZUFKZg" resname="remaining_budget" xml:space="preserve">
         <source>remaining_budget</source>
@@ -2008,11 +2008,11 @@
       </trans-unit>
       <trans-unit id="uXB48Vj" resname="SEPA Credit Transfer" xml:space="preserve">
         <source>SEPA Credit Transfer</source>
-        <target state="translated">СЕПА кредитни трансфер</target>
+        <target state="translated">SEPA кредитни трансфер</target>
       </trans-unit>
       <trans-unit id="s42A2gm" resname="SEPA Direct Debit" xml:space="preserve">
         <source>SEPA Direct Debit</source>
-        <target state="translated">СЕПА директно задужење</target>
+        <target state="translated">SEPA директно задужење</target>
       </trans-unit>
       <trans-unit id="4toQj2M" resname="Cash" xml:space="preserve">
         <source>Cash</source>
@@ -2100,7 +2100,7 @@
       </trans-unit>
       <trans-unit id="pNRR7CN" resname="release" xml:space="preserve">
         <source>release</source>
-        <target state="translated">Отпусти</target>
+        <target state="translated">Ослободи</target>
       </trans-unit>
       <trans-unit id="kwC00lZ" resname="assign" xml:space="preserve">
         <source>assign</source>
@@ -2132,7 +2132,7 @@
       </trans-unit>
       <trans-unit id="udkGKEU" resname="authentication">
         <source>authentication</source>
-        <target state="translated">Аутентикација</target>
+        <target state="translated">Аутентификација</target>
       </trans-unit>
       <trans-unit id="LQXTGjm" resname="authentication.help">
         <source>authentication.help</source>
@@ -2164,23 +2164,23 @@
       </trans-unit>
       <trans-unit id="7dLJTuj" resname="fill_day">
         <source>fill_day</source>
-        <target state="translated">Употпуњује очекивано време рада</target>
+        <target state="translated">Допуњује до очекиваног радног времена</target>
       </trans-unit>
       <trans-unit id="O6IGTDm" resname="Absence types">
         <source>Absence types</source>
-        <target state="translated">Типови одсуства</target>
+        <target state="translated">Врсте одсуства</target>
       </trans-unit>
       <trans-unit id="2mFc5.v" resname="absence_type.category.help">
         <source>absence_type.category.help</source>
-        <target state="translated">Категорија описује како су заказивања израчуната (нпр. по основу годишњег одмора или радног времена) и где је тип приказан. Не може се променити касније.</target>
+        <target state="translated">Категорија одређује како се уноси обрачунавају (нпр. на терет дана годишњег одмора или салда радног времена) и где се врста приказује. Касније се не може променити.</target>
       </trans-unit>
       <trans-unit id="4YKqwfo" resname="absence_type.half_day">
         <source>absence_type.half_day</source>
-        <target state="translated">Дозволи полудане</target>
+        <target state="translated">Дозволи половину дана</target>
       </trans-unit>
       <trans-unit id="ukwjp0C" resname="absence_type.date_range">
         <source>absence_type.date_range</source>
-        <target state="translated">Дозволи заказивање више дана</target>
+        <target state="translated">Дозволи унос више дана</target>
       </trans-unit>
       <trans-unit id="j6S5GDf" resname="absence_type.duration">
         <source>absence_type.duration</source>
@@ -2192,7 +2192,7 @@
       </trans-unit>
       <trans-unit id="W_6BSlE" resname="absence_type.max_days">
         <source>absence_type.max_days</source>
-        <target state="translated">Максималан број дана по заказивању</target>
+        <target state="translated">Максималан број дана по уносу</target>
       </trans-unit>
       <trans-unit id="_cQHZDu" resname="fill_day.help">
         <source>fill_day.help</source>
@@ -2217,6 +2217,22 @@
       <trans-unit id="8MwThZv" resname="export.too_many_entries">
         <source>export.too_many_entries</source>
         <target state="translated">Тражена претрага враћа %count% резултата. Пошто се одједном може извести највише %limit% уноса, потребно је додатно сузити претрагу.</target>
+      </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target state="translated">Годишњи преглед</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target state="translated">Искоришћеност</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target state="translated">Искоришћено</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target state="translated">Преостали дани одмора</target>
       </trans-unit>
     </body>
   </file>

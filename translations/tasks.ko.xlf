@@ -12,11 +12,11 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">프로세스 개시</target>
+        <target state="needs-translation">프로세스 개시</target>
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="translated">프로세스 중단하기</target>
+        <target state="needs-translation">프로세스 중단하기</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign" xml:space="preserve" approved="no">
         <source>task.assign</source>

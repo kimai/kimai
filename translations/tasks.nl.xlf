@@ -8,7 +8,7 @@
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="translated">Pauzeer de verwerking</target>
+        <target state="translated">Pauzeer werken</target>
       </trans-unit>
       <trans-unit id="8c0YWZm" resname="report_tasks_teams" xml:space="preserve" approved="no">
         <source>report_tasks_teams</source>
@@ -16,7 +16,7 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">Start verwerken</target>
+        <target state="translated">Start werken</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create" xml:space="preserve" approved="no">
         <source>task.create</source>
@@ -48,7 +48,7 @@
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="translated">Taak voltooien</target>
+        <target state="translated">Voltooien</target>
       </trans-unit>
       <trans-unit id="FhEb.Hn" resname="task.help.title" xml:space="preserve" approved="no">
         <source>task.help.title</source>
@@ -104,7 +104,7 @@
       </trans-unit>
       <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="translated">Heropen de taak</target>
+        <target state="translated">Heropenen</target>
       </trans-unit>
       <trans-unit id="agwwK.J" resname="task_no_estimation" xml:space="preserve" approved="no">
         <source>task_no_estimation</source>
@@ -177,6 +177,14 @@
       <trans-unit id="9rA4ixj" resname="board.only_mine" xml:space="preserve" approved="no">
         <source>board.only_mine</source>
         <target state="translated">Alleen mijn taken</target>
+      </trans-unit>
+      <trans-unit id="CDvqk17" resname="board.reopen_task" approved="no">
+        <source>board.reopen_task</source>
+        <target state="translated">Heropen deze taak?</target>
+      </trans-unit>
+      <trans-unit id="bhxY_gb" resname="board.my_boards" approved="no">
+        <source>board.my_boards</source>
+        <target state="translated">Mijn borden</target>
       </trans-unit>
     </body>
   </file>

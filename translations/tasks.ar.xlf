@@ -36,7 +36,7 @@
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="translated">إكمال المهمة</target>
+        <target state="needs-translation">إكمال المهمة</target>
       </trans-unit>
       <trans-unit id="tLV1hoP" resname="report_tasks_assigned" xml:space="preserve" approved="no">
         <source>report_tasks_assigned</source>
@@ -48,7 +48,7 @@
       </trans-unit>
       <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="translated">إعادة فتح المهمة</target>
+        <target state="needs-translation">إعادة فتح المهمة</target>
       </trans-unit>
       <trans-unit id="s6YOYaU" resname="Tasks" xml:space="preserve" approved="no">
         <source>Tasks</source>
@@ -96,11 +96,11 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">بدء المعالجة</target>
+        <target state="needs-translation">بدء المعالجة</target>
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="translated">إيقاف المعالجة مؤقتًا</target>
+        <target state="needs-translation">إيقاف المعالجة مؤقتًا</target>
       </trans-unit>
       <trans-unit id="qLewfPg" resname="task.unassign" xml:space="preserve" approved="no">
         <source>task.unassign</source>

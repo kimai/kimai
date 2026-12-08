@@ -1970,6 +1970,14 @@
         <source>copy_to_clipboard</source>
         <target state="translated">Vágólapra másol</target>
       </trans-unit>
+      <trans-unit id="fxkWjGQ" resname="password_current">
+        <source>password_current</source>
+        <target state="translated">Jelenlegi jelszó</target>
+      </trans-unit>
+      <trans-unit id="8MwThZv" resname="export.too_many_entries">
+        <source>export.too_many_entries</source>
+        <target state="translated">A kért keresés %count% bejegyzéssel tért vissza. Mivel a maximum %limit% bejegyzést lehet exportálni, a keresést szűkíteni kell még.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
