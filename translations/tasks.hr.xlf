@@ -24,7 +24,7 @@
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="translated">Prekini obavljati zadatak</target>
+        <target state="translated">Zaustavi obavljati zadatak</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign" xml:space="preserve" approved="no">
         <source>task.assign</source>
@@ -36,11 +36,11 @@
       </trans-unit>
       <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="translated">Ponovo otvori zadatak</target>
+        <target state="translated">Otvori ponovo</target>
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="translated">Završi zadatak</target>
+        <target state="translated">Završi</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create" xml:space="preserve" approved="no">
         <source>task.create</source>
@@ -177,6 +177,14 @@
       <trans-unit id="9rA4ixj" resname="board.only_mine" xml:space="preserve" approved="no">
         <source>board.only_mine</source>
         <target state="translated">Samo moji zadaci</target>
+      </trans-unit>
+      <trans-unit id="CDvqk17" resname="board.reopen_task" approved="no">
+        <source>board.reopen_task</source>
+        <target state="translated">Ponovo otvoriti ovaj zadatak?</target>
+      </trans-unit>
+      <trans-unit id="bhxY_gb" resname="board.my_boards" approved="no">
+        <source>board.my_boards</source>
+        <target state="translated">Moje ploče</target>
       </trans-unit>
     </body>
   </file>
