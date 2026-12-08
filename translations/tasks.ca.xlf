@@ -13,13 +13,13 @@
         <source>report_tasks_teams</source>
         <target state="final">Tasques d'Equip</target>
       </trans-unit>
-      <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="yes">
+      <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="final">Processar</target>
+        <target state="needs-translation">Processar</target>
       </trans-unit>
-      <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="yes">
+      <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="final">Pausa processament</target>
+        <target state="needs-translation">Pausa processament</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign" xml:space="preserve" approved="yes">
         <source>task.assign</source>
@@ -29,13 +29,13 @@
         <source>task.unassign</source>
         <target state="final">Alliberar tasca</target>
       </trans-unit>
-      <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="yes">
+      <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="final">Reobre tasca</target>
+        <target state="needs-translation">Reobre tasca</target>
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="translated">Tasca completa</target>
+        <target state="needs-translation">Tasca completa</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create" xml:space="preserve" approved="no">
         <source>task.create</source>

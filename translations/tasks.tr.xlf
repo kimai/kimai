@@ -12,11 +12,11 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">İşlemeye başla</target>
+        <target state="needs-translation">İşlemeye başla</target>
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="translated">İşlemeyi duraklat</target>
+        <target state="needs-translation">İşlemeyi duraklat</target>
       </trans-unit>
       <trans-unit id="s6YOYaU" resname="Tasks" xml:space="preserve" approved="no">
         <source>Tasks</source>
@@ -52,7 +52,7 @@
       </trans-unit>
       <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="translated">Görevi yeniden aç</target>
+        <target state="needs-translation">Görevi yeniden aç</target>
       </trans-unit>
       <trans-unit id="rLKr7Zu" resname="tasks.my" xml:space="preserve" approved="no">
         <source>tasks.my</source>
@@ -100,7 +100,7 @@
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="translated">Görevi tamamla</target>
+        <target state="needs-translation">Görevi tamamla</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create" xml:space="preserve" approved="no">
         <source>task.create</source>

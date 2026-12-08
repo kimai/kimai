@@ -12,7 +12,7 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">Empezar a procesar</target>
+        <target state="needs-translation">Empezar a procesar</target>
       </trans-unit>
       <trans-unit id="1ltxm9V" resname="task_todo" xml:space="preserve" approved="no">
         <source>task_todo</source>
@@ -20,7 +20,7 @@
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="translated">Pausar el procesamiento</target>
+        <target state="needs-translation">Pausar el procesamiento</target>
       </trans-unit>
       <trans-unit id="7f4C38O" resname="tasks.pending" xml:space="preserve" approved="no">
         <source>tasks.pending</source>
@@ -64,11 +64,11 @@
       </trans-unit>
       <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="translated">Reabrir tarea</target>
+        <target state="needs-translation">Reabrir tarea</target>
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="translated">Tarea completa</target>
+        <target state="needs-translation">Tarea completa</target>
       </trans-unit>
       <trans-unit id="s6YOYaU" resname="Tasks" xml:space="preserve" approved="no">
         <source>Tasks</source>
