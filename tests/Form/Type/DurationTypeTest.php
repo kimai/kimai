@@ -173,6 +173,54 @@ class DurationTypeTest extends TypeTestCase
         self::assertEquals(new TypeTestModel(['duration' => -5400]), $model);
     }
 
+    public function testSubmitNegativeValueIsRejectedByDefault(): void
+    {
+        $model = new TypeTestModel(['duration' => 3600]);
+
+        $form = $this->factory->createBuilder(FormType::class, $model);
+        $form->add('duration', DurationType::class);
+        $form = $form->getForm();
+
+        $form->submit(['duration' => '-1:30']);
+
+        self::assertFalse($form->get('duration')->isSynchronized());
+        self::assertEquals(new TypeTestModel(['duration' => 3600]), $model);
+    }
+
+    public function testConstraintRejectsNegativeValuesByDefault(): void
+    {
+        $form = $this->factory->create(DurationType::class);
+
+        $constraints = $form->getConfig()->getOption('constraints');
+        self::assertIsArray($constraints);
+        self::assertCount(1, $constraints);
+        self::assertInstanceOf(DurationConstraint::class, $constraints[0]);
+        self::assertFalse($constraints[0]->allowNegative);
+    }
+
+    public function testConstraintAllowsNegativeValuesWithOption(): void
+    {
+        $form = $this->factory->create(DurationType::class, null, [
+            'allow_negative' => true,
+        ]);
+
+        $constraints = $form->getConfig()->getOption('constraints');
+        self::assertIsArray($constraints);
+        self::assertCount(1, $constraints);
+        self::assertInstanceOf(DurationConstraint::class, $constraints[0]);
+        self::assertTrue($constraints[0]->allowNegative);
+    }
+
+    public function testValidationPatternWithAllowNegative(): void
+    {
+        $view = $this->factory->create(DurationType::class, 3600, [
+            'allow_negative' => true,
+        ])->createView();
+
+        self::assertEquals((new DurationConstraint(['allowNegative' => true]))->getHtmlPattern(), $view->vars['attr']['pattern']);
+        self::assertNotEquals((new DurationConstraint())->getHtmlPattern(), $view->vars['attr']['pattern']);
+    }
+
     public function testInvalidParseModeThrowsException(): void
     {
         $this->expectException(InvalidOptionsException::class);
