@@ -59,6 +59,9 @@ export default class KimaiActiveRecords extends KimaiPlugin {
         this._updatesHandler = setInterval(handle, 10000);
         document.addEventListener('kimai.timesheetUpdate', handle);
         document.addEventListener('kimai.reloadedContent', handle);
+
+        // show the running state in the browser title and favicon right away, not only after the first interval
+        this._updateDuration();
     }
 
     // TODO we could unregister all handler and listener
