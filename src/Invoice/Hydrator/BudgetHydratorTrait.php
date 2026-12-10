@@ -14,6 +14,9 @@ use App\Model\BudgetStatisticModel;
 
 trait BudgetHydratorTrait
 {
+    /**
+     * @return non-empty-array<non-falsy-string, float|int|string>
+     */
     protected function getBudgetValues(string $prefix, BudgetStatisticModel $statistic, InvoiceModel $model): array
     {
         $formatter = $model->getFormatter();

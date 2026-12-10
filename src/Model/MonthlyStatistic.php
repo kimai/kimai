@@ -69,7 +69,8 @@ final class MonthlyStatistic implements DateStatisticInterface
     {
         $this->setupYears();
 
-        return array_keys($this->years);
+        // numeric string keys like "2026" are converted to integers by PHP
+        return array_map(strval(...), array_keys($this->years));
     }
 
     public function getYear(string $year): ?array

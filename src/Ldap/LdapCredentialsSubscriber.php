@@ -35,7 +35,7 @@ final class LdapCredentialsSubscriber implements EventSubscriberInterface
 
     public static function getSubscribedEvents(): array
     {
-        return [CheckPassportEvent::class => ['onCheckPassport']];
+        return [CheckPassportEvent::class => 'onCheckPassport'];
     }
 
     public function onCheckPassport(CheckPassportEvent $event)
