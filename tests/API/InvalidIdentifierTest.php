@@ -46,7 +46,7 @@ class InvalidIdentifierTest extends APIControllerBaseTestCase
     }
 
     /**
-     * @return iterable<array{0: string, 1: int}>
+     * @return iterable<array{0: string, 1: int, 2?: string}>
      */
     public static function getWebData(): iterable
     {
@@ -56,10 +56,13 @@ class InvalidIdentifierTest extends APIControllerBaseTestCase
         yield ['/en/admin/customer/foo/details', 404];
         yield ['/en/admin/activity/foo/details', 404];
         yield ['/en/admin/teams/' . self::OUT_OF_RANGE . '/edit', 404];
+        yield ['/en/admin/permissions/roles/' . self::OUT_OF_RANGE . '/delete/token', 404];
+        yield ['/en/admin/permissions/roles/' . self::OUT_OF_RANGE . '/view_user/1/token', 404, 'POST'];
+        yield ['/en/admin/permissions/roles/foo/view_user/1/token', 404, 'POST'];
     }
 
     #[DataProvider('getWebData')]
-    public function testWeb(string $url, int $expectedStatus): void
+    public function testWeb(string $url, int $expectedStatus, string $method = 'GET'): void
     {
         $client = self::createClient();
         /** @var UserRepository $repository */
@@ -68,7 +71,7 @@ class InvalidIdentifierTest extends APIControllerBaseTestCase
         self::assertNotNull($user);
         $client->loginUser($user, 'secured_area');
 
-        $client->request('GET', $url);
+        $client->request($method, $url);
         self::assertSame($expectedStatus, $client->getResponse()->getStatusCode());
     }
 }
