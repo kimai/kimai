@@ -10,6 +10,7 @@
 namespace App\Tests\API;
 
 use App\DataFixtures\UserFixtures;
+use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Project;
 use App\Entity\ProjectComment;
@@ -19,8 +20,10 @@ use App\Entity\RateInterface;
 use App\Entity\Team;
 use App\Entity\User;
 use App\Entity\UserPreference;
+use App\Repository\ActivityRepository;
 use App\Repository\ProjectRateRepository;
 use App\Repository\ProjectRepository;
+use App\Repository\Query\ActivityQuery;
 use App\Repository\Query\VisibilityInterface;
 use App\Tests\DataFixtures\ProjectFixtures;
 use App\Tests\Mocks\ProjectTestMetaFieldSubscriberMock;
@@ -1305,6 +1308,60 @@ class ProjectControllerTest extends APIControllerBaseTestCase
 
         $this->getEntityManager()->clear();
         self::assertEquals($before + 1, $this->getEntityManager()->getRepository(Project::class)->count([]));
+    }
+
+    public function testDuplicateCopiesHiddenActivities(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $project = $this->getEntityManager()->getRepository(Project::class)->find(1);
+        self::assertInstanceOf(Project::class, $project);
+
+        /** @var ActivityRepository $activityRepository */
+        $activityRepository = $this->getEntityManager()->getRepository(Activity::class);
+
+        $visible = new Activity();
+        $visible->setName('duplicate visible activity');
+        $visible->setProject($project);
+        $visible->setVisible(true);
+        $activityRepository->saveActivity($visible);
+
+        $hidden = new Activity();
+        $hidden->setName('duplicate hidden activity');
+        $hidden->setProject($project);
+        $hidden->setVisible(false);
+        $activityRepository->saveActivity($hidden);
+
+        $this->request($client, '/api/projects/1/duplicate', 'POST');
+        self::assertEquals(Response::HTTP_CREATED, $client->getResponse()->getStatusCode());
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertIsInt($result['id']);
+
+        $this->getEntityManager()->clear();
+        $copy = $this->getEntityManager()->getRepository(Project::class)->find($result['id']);
+        self::assertInstanceOf(Project::class, $copy);
+
+        /** @var ActivityRepository $activityRepository */
+        $activityRepository = $this->getEntityManager()->getRepository(Activity::class);
+
+        $query = new ActivityQuery();
+        $query->addProject($copy);
+        $query->setExcludeGlobals(true);
+        $query->setVisibility(VisibilityInterface::SHOW_BOTH);
+
+        $byName = [];
+        foreach ($activityRepository->getActivitiesForQuery($query) as $activity) {
+            $byName[$activity->getName()] = $activity->isVisible();
+        }
+
+        self::assertArrayHasKey('duplicate visible activity', $byName);
+        self::assertTrue($byName['duplicate visible activity']);
+        self::assertArrayHasKey('duplicate hidden activity', $byName);
+        self::assertFalse($byName['duplicate hidden activity']);
     }
 
     public function testPostActionWithLockedUntil(): void
