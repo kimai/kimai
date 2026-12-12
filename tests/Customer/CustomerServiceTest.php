@@ -148,10 +148,11 @@ class CustomerServiceTest extends TestCase
     #[DataProvider('getTestData')]
     public function testCustomerNumber(string $format, \Closure $expected): void
     {
+        $timezone = 'Europe/Vienna';
         $configuration = SystemConfigurationFactory::createStub([
             'defaults' => [
                 'customer' => [
-                    'timezone' => 'Europe/Vienna',
+                    'timezone' => $timezone,
                     'country' => 'IN',
                     'currency' => 'RUB',
                 ]
@@ -163,7 +164,8 @@ class CustomerServiceTest extends TestCase
 
         $sut = $this->getSut(null, null, $configuration);
 
-        $date = new \DateTimeImmutable();
+        // the customer number uses the date in the customer timezone
+        $date = new \DateTimeImmutable('now', new \DateTimeZone($timezone));
         $customer = $sut->createNewCustomer('Test');
 
         self::assertEquals($expected($date), $customer->getNumber());
