@@ -47,6 +47,9 @@ final class DatatableExtensions extends AbstractExtension
         return $this->tableNames[$dataTable];
     }
 
+    /**
+     * @return array<array<string, bool|string>>
+     */
     public function initializeDatatable(User $user, Session $session, string $dataTable, array $defaultColumns): array
     {
         if ($this->prefix === null) {

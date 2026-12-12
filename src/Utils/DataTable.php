@@ -43,6 +43,9 @@ final class DataTable implements \Countable, \IteratorAggregate
         return $this->pagination !== null && $this->pagination->count() > 0;
     }
 
+    /**
+     * @return Pagination<T>|null
+     */
     public function getResults(): ?iterable
     {
         return $this->pagination;
@@ -171,6 +174,9 @@ final class DataTable implements \Countable, \IteratorAggregate
         $this->paginationRoute = $paginationRoute;
     }
 
+    /**
+     * @return array{columnConfig: bool, sticky: bool, reload?: string}
+     */
     public function getOptions(): array
     {
         $options = [

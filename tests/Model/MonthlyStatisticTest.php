@@ -84,6 +84,7 @@ class MonthlyStatisticTest extends TestCase
         }
 
         $year = $sut->getYear('2017');
+        self::assertNotNull($year);
         self::assertCount(9, $year);
         foreach ($year as $month) {
             self::assertInstanceOf(StatisticDate::class, $month);
@@ -118,7 +119,7 @@ class MonthlyStatisticTest extends TestCase
         $end = new \DateTime('2026-12-30 23:59:59');
         $sut = new MonthlyStatistic($begin, $end, new User());
 
-        self::assertEquals(['2025', '2026'], $sut->getYears());
+        self::assertSame(['2025', '2026'], $sut->getYears());
         self::assertCount(13, $sut->getMonths());
 
         $expectedDateTimes = [

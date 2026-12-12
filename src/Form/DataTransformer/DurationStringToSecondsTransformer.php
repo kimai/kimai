@@ -19,6 +19,10 @@ use Symfony\Component\Form\Exception\TransformationFailedException;
  */
 final class DurationStringToSecondsTransformer implements DataTransformerInterface
 {
+    public function __construct(private readonly bool $allowNegative = false)
+    {
+    }
+
     public function transform(mixed $value): ?string
     {
         if ($value === null) {
@@ -56,7 +60,7 @@ final class DurationStringToSecondsTransformer implements DataTransformerInterfa
         }
 
         // we need this one here, because the data transformer is executed BEFORE the constraint is called
-        if (!preg_match((new DurationConstraint())->pattern, $value)) {
+        if (!preg_match((new DurationConstraint(['allowNegative' => $this->allowNegative]))->pattern, $value)) {
             throw new TransformationFailedException('Invalid duration format given');
         }
 

@@ -35,6 +35,9 @@ final class CustomerType extends AbstractType
         return $this->customerHelper->getChoiceLabel($customer);
     }
 
+    /**
+     * @return array<string, string|null>
+     */
     public function getChoiceAttributes(Customer $customer, $key, $value): array
     {
         return ['data-currency' => $customer->getCurrency()];

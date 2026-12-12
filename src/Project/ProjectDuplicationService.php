@@ -15,15 +15,16 @@ use App\Repository\ActivityRateRepository;
 use App\Repository\ActivityRepository;
 use App\Repository\ProjectRateRepository;
 use App\Repository\Query\ActivityQuery;
+use App\Repository\Query\VisibilityInterface;
 
-final class ProjectDuplicationService
+final readonly class ProjectDuplicationService
 {
     public function __construct(
-        private readonly ProjectService $projectService,
-        private readonly ActivityRepository $activityRepository,
-        private readonly ProjectRateRepository $projectRateRepository,
-        private readonly ActivityRateRepository $activityRateRepository,
-        private readonly ActivityService $activityService
+        private ProjectService $projectService,
+        private ActivityRepository $activityRepository,
+        private ProjectRateRepository $projectRateRepository,
+        private ActivityRateRepository $activityRateRepository,
+        private ActivityService $activityService
     ) {
     }
 
@@ -59,6 +60,7 @@ final class ProjectDuplicationService
         $query = new ActivityQuery();
         $query->addProject($project);
         $query->setExcludeGlobals(true);
+        $query->setVisibility(VisibilityInterface::SHOW_BOTH);
 
         $allActivities = $this->activityRepository->getActivitiesForQuery($query);
         foreach ($allActivities as $activity) {

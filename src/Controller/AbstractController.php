@@ -82,7 +82,7 @@ abstract class AbstractController extends BaseAbstractController implements Serv
      */
     protected function createFormWithName(string $name, string $type, mixed $data, array $options = []): FormInterface
     {
-        return $this->container->get('form.factory')->createNamed($name, $type, $data, $options);
+        return $this->container->get('form.factory')->createNamed($name, $type, $data, $options); // @phpstan-ignore return.type
     }
 
     /**
