@@ -38,10 +38,7 @@ abstract class BaseFormTypeQuery
 
     public function addActivity(Activity|int $activity): void
     {
-        if (!self::isQueryable($activity)) {
-            return;
-        }
-        $this->activities[] = $activity;
+        $this->activities[] = \is_int($activity) ? self::queryableId($activity) : $activity;
     }
 
     /**
@@ -70,10 +67,7 @@ abstract class BaseFormTypeQuery
 
     public function addProject(Project|int $project): void
     {
-        if (!self::isQueryable($project)) {
-            return;
-        }
-        $this->projects[] = $project;
+        $this->projects[] = \is_int($project) ? self::queryableId($project) : $project;
     }
 
     /**
@@ -113,10 +107,7 @@ abstract class BaseFormTypeQuery
 
     public function addCustomer(Customer|int $customer): void
     {
-        if (!self::isQueryable($customer)) {
-            return;
-        }
-        $this->customers[] = $customer;
+        $this->customers[] = \is_int($customer) ? self::queryableId($customer) : $customer;
     }
 
     /**
@@ -168,10 +159,11 @@ abstract class BaseFormTypeQuery
     }
 
     /**
-     * IDs that no entity can have are ignored (PostgreSQL would fail querying them).
+     * IDs outside the range of the ID column are replaced by 0, an ID that no entity has.
+     * The filter still matches nothing, as before, and PostgreSQL can run the query.
      */
-    private static function isQueryable(object|int $entity): bool
+    private static function queryableId(int $id): int
     {
-        return !\is_int($entity) || Identifier::isValid($entity);
+        return $id < 0 || $id > Identifier::MAX ? 0 : $id;
     }
 }

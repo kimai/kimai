@@ -42,6 +42,14 @@ class IdentifierTest extends TestCase
         yield ['Invoice', false];
         yield [null, false];
         yield [1.0, false];
+        yield [' 1', false];
+        yield ['+1', false];
+        yield ['1e3', false];
+        yield [true, false];
+        yield [[1], false];
+        yield ['9999999999', false];
+        yield ['99999999999999999999999', false];
+        yield ['0000000000002147483647', true];
     }
 
     #[DataProvider('getIsValidData')]
@@ -50,23 +58,11 @@ class IdentifierTest extends TestCase
         self::assertSame($expected, Identifier::isValid($id));
     }
 
-    public function testIsOutOfRange(): void
+    public function testFilterValid(): void
     {
-        self::assertFalse(Identifier::isOutOfRange(''));
-        self::assertFalse(Identifier::isOutOfRange('foo'));
-        self::assertFalse(Identifier::isOutOfRange('1'));
-        self::assertFalse(Identifier::isOutOfRange('2147483647'));
-        self::assertFalse(Identifier::isOutOfRange('0000000000002147483647'));
-        self::assertTrue(Identifier::isOutOfRange('2147483648'));
-        self::assertTrue(Identifier::isOutOfRange((string) PHP_INT_MAX));
-        self::assertTrue(Identifier::isOutOfRange('99999999999999999999999'));
-        self::assertFalse(Identifier::isOutOfRange('-1'));
-        self::assertFalse(Identifier::isOutOfRange('-2147483648'));
-        self::assertFalse(Identifier::isOutOfRange('-0002147483648'));
-        self::assertTrue(Identifier::isOutOfRange('-2147483649'));
-        self::assertTrue(Identifier::isOutOfRange('-99999999999999999999999'));
-        self::assertFalse(Identifier::isOutOfRange('-'));
-        self::assertFalse(Identifier::isOutOfRange('1-'));
+        self::assertSame([], Identifier::filterValid([]));
+        self::assertSame([], Identifier::filterValid([0, -1, '', 'foo', null, 2147483648, '99999999999999999999999']));
+        self::assertSame([1, '2', 2147483647], Identifier::filterValid([0, 1, '1', '2', 1, 'foo', 2147483647, 2147483648]));
     }
 
     /**

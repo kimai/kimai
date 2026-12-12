@@ -9,6 +9,7 @@
 
 namespace App\Form\MultiUpdate;
 
+use App\Doctrine\Identifier;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
@@ -44,7 +45,8 @@ final class MultiUpdateTable extends AbstractType
                         return [];
                     }
 
-                    $temp = explode(',', $ids);
+                    // IDs that no entity can have are skipped (PostgreSQL would fail querying them)
+                    $temp = Identifier::filterValid(explode(',', $ids));
                     if (\count($temp) === 0) {
                         return [];
                     }

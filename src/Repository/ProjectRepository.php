@@ -46,10 +46,7 @@ class ProjectRepository extends EntityRepository
      */
     public function findByIds(array $projectIds): array
     {
-        $ids = array_filter(
-            array_unique($projectIds),
-            fn ($value) => Identifier::isValid($value)
-        );
+        $ids = Identifier::filterValid($projectIds);
 
         if (\count($ids) === 0) {
             return [];

@@ -82,11 +82,11 @@ abstract class AbstractBaseFormTypeQueryTestCase extends TestCase
         self::assertEquals([], $sut->getActivities());
         self::assertFalse($sut->hasActivities());
         self::assertFalse($sut->hasActivities());
-        // IDs that cannot exist in the database are ignored
+        // IDs outside the ID column range are replaced by 0, so the filter still matches nothing
         $sut->setActivities([0, 99, 2147483648]);
-        self::assertEquals([99], $sut->getActivities());
+        self::assertEquals([0, 99, 0], $sut->getActivities());
         $sut->addActivity(-1);
-        self::assertEquals([99], $sut->getActivities());
+        self::assertEquals([0, 99, 0, 0], $sut->getActivities());
     }
 
     public function assertCustomer(BaseFormTypeQuery $sut): void
@@ -107,11 +107,11 @@ abstract class AbstractBaseFormTypeQueryTestCase extends TestCase
         self::assertEquals([], $sut->getCustomers());
         self::assertFalse($sut->hasCustomers());
         self::assertFalse($sut->hasCustomers());
-        // IDs that cannot exist in the database are ignored
+        // IDs outside the ID column range are replaced by 0, so the filter still matches nothing
         $sut->setCustomers([0, 99, 2147483648]);
-        self::assertEquals([99], $sut->getCustomers());
+        self::assertEquals([0, 99, 0], $sut->getCustomers());
         $sut->addCustomer(-1);
-        self::assertEquals([99], $sut->getCustomers());
+        self::assertEquals([0, 99, 0, 0], $sut->getCustomers());
     }
 
     public function assertProject(BaseFormTypeQuery $sut): void
@@ -138,10 +138,10 @@ abstract class AbstractBaseFormTypeQueryTestCase extends TestCase
         // make sure int is allowed as well
         $sut->setProjects([99]);
         self::assertEquals([99], $sut->getProjects());
-        // IDs that cannot exist in the database are ignored
+        // IDs outside the ID column range are replaced by 0, so the filter still matches nothing
         $sut->setProjects([0, 99, 2147483648]);
-        self::assertEquals([99], $sut->getProjects());
+        self::assertEquals([0, 99, 0], $sut->getProjects());
         $sut->addProject(-1);
-        self::assertEquals([99], $sut->getProjects());
+        self::assertEquals([0, 99, 0, 0], $sut->getProjects());
     }
 }

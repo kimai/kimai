@@ -210,7 +210,7 @@ final class InvoiceCreateCommand extends Command
             /** @var Customer[] $customers */
             $customers = [];
 
-            $customersIDs = explode(',', $customersIDs);
+            $customersIDs = array_map('trim', explode(',', $customersIDs));
             foreach ($customersIDs as $id) {
                 $tmp = Identifier::isValid($id) ? $this->customerRepository->find($id) : null;
                 if (null === $tmp) {
@@ -225,7 +225,7 @@ final class InvoiceCreateCommand extends Command
             /** @var Project[] $projects */
             $projects = [];
 
-            $projectIDs = explode(',', $projectIDs);
+            $projectIDs = array_map('trim', explode(',', $projectIDs));
             foreach ($projectIDs as $id) {
                 $tmp = Identifier::isValid($id) ? $this->projectRepository->find($id) : null;
                 if (null === $tmp) {

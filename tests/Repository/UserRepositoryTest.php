@@ -76,6 +76,22 @@ class UserRepositoryTest extends AbstractRepositoryTestCase
         return $user;
     }
 
+    public function testFindByIdsIgnoresInvalidIds(): void
+    {
+        $user = $this->createUser('find_by_ids');
+        $id = $user->getId();
+        self::assertNotNull($id);
+
+        /** @var UserRepository $repository */
+        $repository = $this->getEntityManager()->getRepository(User::class);
+
+        self::assertSame([], $repository->findByIds([0, -1, 2147483648]));
+
+        $result = $repository->findByIds([$id, $id, 0, 2147483648]);
+        self::assertCount(1, $result);
+        self::assertSame($id, $result[0]->getId());
+    }
+
     /**
      * Full flow: two subsequent "API calls" for the same user.
      * The first login writes the "last_login" field, the second one happens within the
