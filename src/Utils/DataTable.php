@@ -198,6 +198,12 @@ final class DataTable implements \Countable, \IteratorAggregate
         return array_merge($this->options, $options);
     }
 
+    /**
+     * Supported options:
+     * - marginTop: int
+     * - sticky: bool
+     * - title: string
+     */
     public function setOption(string $name, mixed $value): void
     {
         $this->options[$name] = $value;
