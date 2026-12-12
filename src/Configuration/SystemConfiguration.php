@@ -526,9 +526,8 @@ final class SystemConfiguration
 
     /**
      * @deprecated will be removed in 3.0
-     * @phpstan-ignore return.unusedType
      */
-    public function getFinancialYearStart(): ?string
+    public function getFinancialYearStart(): null
     {
         @trigger_error('The method "SystemConfiguration::getFinancialYearStart()" is deprecated', E_USER_DEPRECATED);
 

@@ -183,6 +183,9 @@ final class LocaleFormatExtensions extends AbstractExtension implements LocaleAw
         return $this->getFormatter()->dayName($dateTime, $short);
     }
 
+    /**
+     * @return array{locale: string|null, language: string, formatDuration: string, formatDate: string, defaultColor: string, twentyFourHours: bool, updateBrowserTitle: bool, timezone: string, user: array{id: int|null, name: string, admin: bool, superAdmin: bool, roles: array<string>}}
+     */
     public function getJavascriptConfiguration(?User $user = null, ?string $language = null): array
     {
         $browserTitle = false;

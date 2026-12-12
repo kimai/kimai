@@ -21,6 +21,7 @@ use App\Repository\Query\VisibilityInterface;
 use App\Repository\UserRepository;
 use App\Timesheet\TimesheetStatisticService;
 use PhpOffice\PhpSpreadsheet\Reader\Html;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -54,6 +55,9 @@ final class ReportUsersWeekController extends AbstractController
         return $writer->getFileResponse($spreadsheet);
     }
 
+    /**
+     * @return non-empty-array<string, non-empty-array<DailyStatistic>|bool|\DateTimeInterface|string|FormView|null>
+     */
     private function getData(Request $request, TimesheetStatisticService $statisticService, UserRepository $userRepository): array
     {
         $currentUser = $this->getUser();

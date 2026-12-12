@@ -80,6 +80,9 @@ class Kernel extends BaseKernel
         }
     }
 
+    /**
+     * @return list<PluginInterface>
+     */
     private function getBundleClasses(): array
     {
         $pluginsDir = $this->getProjectDir() . self::PLUGIN_DIRECTORY;

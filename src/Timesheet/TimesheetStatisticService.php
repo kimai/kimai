@@ -102,7 +102,7 @@ final class TimesheetStatisticService
 
     /**
      * @internal only for core development
-     * @return array
+     * @return array<int|string, array<int, array{project: decimal-int-string, activities: array<int, array{activity: decimal-int-string, data: DailyStatistic}>}>>
      */
     public function getDailyStatisticsGrouped(TimesheetStatisticQuery $query): array
     {
@@ -182,7 +182,7 @@ final class TimesheetStatisticService
 
     /**
      * @internal only for core development
-     * @return array
+     * @return array<int|string, array<int, array{project: decimal-int-string, activities: array<int, array{activity: decimal-int-string, data: MonthlyStatistic}>}>>
      */
     public function getMonthlyStatisticsGrouped(TimesheetStatisticQuery $query): array
     {

@@ -127,6 +127,9 @@ final class ThemeExtension implements RuntimeExtensionInterface
         return (new Color())->getRandom($identifier);
     }
 
+    /**
+     * @return list<bool|\DateTimeImmutable>
+     */
     public function getTimePresets(string $timezone): array
     {
         $intervalMinutes = $this->configuration->getTimesheetIncrementMinutes();

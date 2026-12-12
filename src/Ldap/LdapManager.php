@@ -149,6 +149,9 @@ class LdapManager
         }
     }
 
+    /**
+     * @return array{count: int, 0: array<string, array<int, string>|string>}
+     */
     private function getRoles(string $dn, array $roleParameter): array
     {
         $filter = $roleParameter['filter'] ?? '';

@@ -21,6 +21,7 @@ use App\Repository\Query\VisibilityInterface;
 use App\Repository\UserRepository;
 use App\Timesheet\TimesheetStatisticService;
 use PhpOffice\PhpSpreadsheet\Reader\Html;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -54,6 +55,9 @@ final class ReportUsersYearController extends AbstractController
         return $writer->getFileResponse($spreadsheet);
     }
 
+    /**
+     * @return array{subReportDate: \DateTimeInterface|null, period_attribute: string, dataType: string, report_title: string, box_id: string, export_route: string, decimal: bool, form: FormView, stats: non-empty-array<MonthlyStatistic>, hasData: bool}
+     */
     private function getData(Request $request, TimesheetStatisticService $statisticService, UserRepository $userRepository): array
     {
         $currentUser = $this->getUser();

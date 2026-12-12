@@ -38,7 +38,7 @@ final class LdapCredentialsSubscriber implements EventSubscriberInterface
         return [CheckPassportEvent::class => 'onCheckPassport'];
     }
 
-    public function onCheckPassport(CheckPassportEvent $event)
+    public function onCheckPassport(CheckPassportEvent $event): void
     {
         $passport = $event->getPassport();
         if (!$passport->hasBadge(LdapBadge::class)) {
