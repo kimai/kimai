@@ -60,14 +60,14 @@
                             const customerId = checkbox.value;
                             if (checkbox.checked) {
                                 API.post(
-                                    '{{ path('post_team_customer', {'id': team.id, 'customerId': '000'}) }}'.replace(/000/, customerId),
+                                    '{{ path('post_team_customer', {'id': team.id, 'customerId': '000'}) }}'.replace(/\/000(?=\/|$)/, '/' + customerId),
                                     {},
                                     successHandle,
                                     errorHandle,
                                 );
                             } else {
                                 API.delete(
-                                    '{{ path('delete_team_customer', {'id': team.id, 'customerId': '000'}) }}'.replace(/000/, customerId),
+                                    '{{ path('delete_team_customer', {'id': team.id, 'customerId': '000'}) }}'.replace(/\/000(?=\/|$)/, '/' + customerId),
                                     successHandle,
                                     errorHandle,
                                 );
@@ -86,14 +86,14 @@
                             const projectId = checkbox.value;
                             if (checkbox.checked) {
                                 API.post(
-                                    '{{ path('post_team_project', {'id': team.id, 'projectId': '000'}) }}'.replace(/000/, projectId),
+                                    '{{ path('post_team_project', {'id': team.id, 'projectId': '000'}) }}'.replace(/\/000(?=\/|$)/, '/' + projectId),
                                     {},
                                     successHandle,
                                     errorHandle,
                                 );
                             } else {
                                 API.delete(
-                                    '{{ path('delete_team_project', {'id': team.id, 'projectId': '000'}) }}'.replace(/000/, projectId),
+                                    '{{ path('delete_team_project', {'id': team.id, 'projectId': '000'}) }}'.replace(/\/000(?=\/|$)/, '/' + projectId),
                                     successHandle,
                                     errorHandle,
                                 );

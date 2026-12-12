@@ -10,6 +10,7 @@
 namespace App\Controller;
 
 use App\Configuration\SystemConfiguration;
+use App\Doctrine\Identifier;
 use App\Entity\Customer;
 use App\Entity\Invoice;
 use App\Entity\InvoiceTemplate;
@@ -131,7 +132,7 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/preview/{customer}/{token}', name: 'invoice_preview', methods: ['GET'])]
+    #[Route(path: '/preview/{customer}/{token}', requirements: ['customer' => Identifier::ROUTE_REQUIREMENT], name: 'invoice_preview', methods: ['GET'])]
     #[IsGranted('create_invoice')]
     #[IsGranted('access', 'customer')]
     public function previewAction(Customer $customer, string $token, Request $request, InvoiceService $service): Response
@@ -169,7 +170,7 @@ final class InvoiceController extends AbstractController
         return $this->redirectToRoute('invoice');
     }
 
-    #[Route(path: '/save-invoice/{customer}/{token}', name: 'invoice_create', methods: ['GET'])]
+    #[Route(path: '/save-invoice/{customer}/{token}', requirements: ['customer' => Identifier::ROUTE_REQUIREMENT], name: 'invoice_create', methods: ['GET'])]
     #[IsGranted('create_invoice')]
     #[IsGranted('access', 'customer')]
     public function createInvoiceAction(Customer $customer, string $token, Request $request, CustomerRepository $customerRepository, InvoiceService $service): Response
@@ -213,7 +214,7 @@ final class InvoiceController extends AbstractController
         return $this->redirectToRoute('invoice');
     }
 
-    #[Route(path: '/change-status/{id}/{status}/{token}', name: 'admin_invoice_status', methods: ['GET', 'POST'])]
+    #[Route(path: '/change-status/{id}/{status}/{token}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_status', methods: ['GET', 'POST'])]
     #[IsGranted('edit_invoice', 'invoice')]
     public function changeStatusAction(Invoice $invoice, string $status, string $token, Request $request, CsrfTokenManagerInterface $csrfTokenManager, InvoiceService $InvoiceService): Response
     {
@@ -249,7 +250,7 @@ final class InvoiceController extends AbstractController
         return $this->redirectToRoute('admin_invoice_list');
     }
 
-    #[Route(path: '/edit/{id}', name: 'admin_invoice_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/edit/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit_invoice', 'invoice')]
     public function editAction(Invoice $invoice, Request $request, InvoiceService $InvoiceService): Response
     {
@@ -274,7 +275,7 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/delete/{id}/{token}', name: 'admin_invoice_delete', methods: ['GET'])]
+    #[Route(path: '/delete/{id}/{token}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_delete', methods: ['GET'])]
     #[IsGranted('delete_invoice', 'invoice')]
     public function deleteInvoiceAction(Invoice $invoice, string $token, CsrfTokenManagerInterface $csrfTokenManager, InvoiceService $service): Response
     {
@@ -296,7 +297,7 @@ final class InvoiceController extends AbstractController
         return $this->redirectToRoute('admin_invoice_list');
     }
 
-    #[Route(path: '/download/{id}', name: 'admin_invoice_download', methods: ['GET'])]
+    #[Route(path: '/download/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_download', methods: ['GET'])]
     #[IsGranted('view_invoice', 'invoice')]
     public function downloadAction(Invoice $invoice, InvoiceService $service): Response
     {
@@ -428,7 +429,7 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/template/{id}/edit', name: 'admin_invoice_template_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/template/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_template_edit', methods: ['GET', 'POST'])]
     #[IsGranted('manage_invoice_template')]
     public function editTemplateAction(InvoiceTemplate $template, Request $request, InvoiceTemplateRepository $templateRepository): Response
     {
@@ -628,7 +629,7 @@ final class InvoiceController extends AbstractController
         return $this->redirectToRoute('admin_invoice_document_upload');
     }
 
-    #[Route(path: '/template/create/{id}', name: 'admin_invoice_template_copy', methods: ['GET', 'POST'])]
+    #[Route(path: '/template/create/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_template_copy', methods: ['GET', 'POST'])]
     #[IsGranted('manage_invoice_template')]
     public function copyTemplateAction(Request $request, InvoiceTemplate $copyFrom, InvoiceTemplateRepository $templateRepository): Response
     {
@@ -655,7 +656,7 @@ final class InvoiceController extends AbstractController
         return $this->renderTemplateForm($template, $request, $templateRepository);
     }
 
-    #[Route(path: '/template/{id}/delete/{csrfToken}', name: 'admin_invoice_template_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/template/{id}/delete/{csrfToken}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_template_delete', methods: ['GET', 'POST'])]
     #[IsGranted('manage_invoice_template')]
     public function deleteTemplate(InvoiceTemplate $template, string $csrfToken, CsrfTokenManagerInterface $csrfTokenManager, InvoiceTemplateRepository $templateRepository): Response
     {

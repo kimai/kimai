@@ -9,6 +9,7 @@
 
 namespace App\Controller;
 
+use App\Doctrine\Identifier;
 use App\Entity\Tag;
 use App\Form\MultiUpdate\MultiUpdateTable;
 use App\Form\MultiUpdate\MultiUpdateTableDTO;
@@ -75,7 +76,7 @@ final class TagController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/edit', name: 'tags_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'tags_edit', methods: ['GET', 'POST'])]
     #[IsGranted('manage_tag')]
     public function editAction(Tag $tag, TagRepository $repository, Request $request): Response
     {
