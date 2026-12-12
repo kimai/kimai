@@ -250,6 +250,21 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(1, $node->count());
     }
 
+    public function testAddRateWithEmptyRateHasValidationError(): void
+    {
+        $this->assertFormHasValidationError(
+            User::ROLE_ADMIN,
+            '/admin/customer/1/rate',
+            'form[name=customer_rate_form]',
+            [
+                'customer_rate_form' => [
+                    'rate' => '',
+                ]
+            ],
+            ['#customer_rate_form_rate']
+        );
+    }
+
     public function testAddRateAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);

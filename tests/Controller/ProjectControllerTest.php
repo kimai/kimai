@@ -344,6 +344,21 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(1, $node->count());
     }
 
+    public function testAddRateWithEmptyRateHasValidationError(): void
+    {
+        $this->assertFormHasValidationError(
+            User::ROLE_ADMIN,
+            '/admin/project/1/rate',
+            'form[name=project_rate_form]',
+            [
+                'project_rate_form' => [
+                    'rate' => '',
+                ]
+            ],
+            ['#project_rate_form_rate']
+        );
+    }
+
     public function testAddRateAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);

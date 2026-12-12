@@ -271,6 +271,21 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(1, $node->count());
     }
 
+    public function testAddRateWithEmptyRateHasValidationError(): void
+    {
+        $this->assertFormHasValidationError(
+            User::ROLE_ADMIN,
+            '/admin/activity/1/rate',
+            'form[name=activity_rate_form]',
+            [
+                'activity_rate_form' => [
+                    'rate' => '',
+                ]
+            ],
+            ['#activity_rate_form_rate']
+        );
+    }
+
     public function testAddRateAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
