@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\Identifier;
 use App\Entity\Invoice;
 use App\Entity\Team;
 use App\Entity\Timesheet;
@@ -114,12 +115,7 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
      */
     public function findByIds(array $userIds): array
     {
-        $ids = array_filter(
-            array_unique($userIds),
-            function ($value) {
-                return $value > 0;
-            }
-        );
+        $ids = Identifier::filterValid($userIds);
 
         if (\count($ids) === 0) {
             return [];

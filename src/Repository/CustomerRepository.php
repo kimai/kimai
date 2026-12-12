@@ -9,6 +9,7 @@
 
 namespace App\Repository;
 
+use App\Doctrine\Identifier;
 use App\Entity\Customer;
 use App\Entity\CustomerComment;
 use App\Entity\CustomerMeta;
@@ -42,12 +43,7 @@ class CustomerRepository extends EntityRepository
      */
     public function findByIds(array $customerIDs): array
     {
-        $ids = array_filter(
-            array_unique($customerIDs),
-            function ($value) {
-                return $value > 0;
-            }
-        );
+        $ids = Identifier::filterValid($customerIDs);
 
         if (\count($ids) === 0) {
             return [];

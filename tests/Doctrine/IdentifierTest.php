@@ -19,6 +19,53 @@ use Symfony\Component\Routing\Route;
 class IdentifierTest extends TestCase
 {
     /**
+     * @return iterable<array{0: mixed, 1: bool}>
+     */
+    public static function getIsValidData(): iterable
+    {
+        yield [1, true];
+        yield ['1', true];
+        yield [2147483647, true];
+        yield ['2147483647', true];
+        yield ['000000000001', true];
+        yield ['0000', false];
+        yield [0, false];
+        yield ['0', false];
+        yield [-1, false];
+        yield ['-1', false];
+        yield [2147483648, false];
+        yield ['2147483648', false];
+        yield [PHP_INT_MAX, false];
+        yield [(string) PHP_INT_MAX, false];
+        yield ['', false];
+        yield ['1.5', false];
+        yield ['Invoice', false];
+        yield [null, false];
+        yield [1.0, false];
+        yield [' 1', false];
+        yield ['+1', false];
+        yield ['1e3', false];
+        yield [true, false];
+        yield [[1], false];
+        yield ['9999999999', false];
+        yield ['99999999999999999999999', false];
+        yield ['0000000000002147483647', true];
+    }
+
+    #[DataProvider('getIsValidData')]
+    public function testIsValid(mixed $id, bool $expected): void
+    {
+        self::assertSame($expected, Identifier::isValid($id));
+    }
+
+    public function testFilterValid(): void
+    {
+        self::assertSame([], Identifier::filterValid([]));
+        self::assertSame([], Identifier::filterValid([0, -1, '', 'foo', null, 2147483648, '99999999999999999999999']));
+        self::assertSame([1, '2', 2147483647], Identifier::filterValid([0, 1, '1', '2', 1, 'foo', 2147483647, 2147483648]));
+    }
+
+    /**
      * @return iterable<array{0: string, 1: bool}>
      */
     public static function getRouteRequirementData(): iterable
@@ -53,12 +100,11 @@ class IdentifierTest extends TestCase
         self::assertSame($expected, preg_match($regex, '/foo/' . $id . '/bar') === 1);
     }
 
-    public function testRouteRequirementMatchesMax(): void
+    public function testRouteRequirementMatchesIsValid(): void
     {
-        // every value up to MAX matches, every value above does not
         foreach ([1, 9, 10, 99, 1000, 65535, 999999999, 1000000000, 2147483646, 2147483647, 2147483648, 4294967295, 9999999999] as $id) {
             $matches = preg_match('#^(?:' . Identifier::ROUTE_REQUIREMENT . ')$#', (string) $id) === 1;
-            self::assertSame($id <= Identifier::MAX, $matches, 'ID ' . $id);
+            self::assertSame(Identifier::isValid((string) $id), $matches, 'ID ' . $id);
         }
     }
 }
