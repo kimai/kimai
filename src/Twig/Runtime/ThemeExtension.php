@@ -128,7 +128,7 @@ final class ThemeExtension implements RuntimeExtensionInterface
     }
 
     /**
-     * @return list<bool|\DateTimeImmutable>
+     * @return list<\DateTimeImmutable>
      */
     public function getTimePresets(string $timezone): array
     {
@@ -147,6 +147,9 @@ final class ThemeExtension implements RuntimeExtensionInterface
 
         for ($minutes = $intervalMinutes; $minutes <= $maxMinutes; $minutes += $intervalMinutes) {
             $date = $date->modify('+' . $intervalMinutes . ' minutes');
+            if ($date === false) {
+                break;
+            }
 
             $presets[] = $date;
         }

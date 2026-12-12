@@ -24,6 +24,7 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
+use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -81,7 +82,7 @@ class Kernel extends BaseKernel
     }
 
     /**
-     * @return list<PluginInterface>
+     * @return list<BundleInterface&PluginInterface>
      */
     private function getBundleClasses(): array
     {
@@ -118,6 +119,10 @@ class Kernel extends BaseKernel
             $plugin = new $pluginClass();
             if (!$plugin instanceof PluginInterface) {
                 throw new \Exception(\sprintf('Bundle "%s" does not implement %s, which is not supported since 2.0.', $bundleName, PluginInterface::class));
+            }
+
+            if (!$plugin instanceof BundleInterface) {
+                throw new \Exception(\sprintf('Bundle "%s" does not implement %s, which is not supported.', $bundleName, BundleInterface::class));
             }
 
             $meta = PluginMetadata::createFromPath($fullPath);
