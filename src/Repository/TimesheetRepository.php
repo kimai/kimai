@@ -773,20 +773,24 @@ class TimesheetRepository extends EntityRepository
     }
 
     /**
+     * @param User $user the user whose recent activities are fetched
+     * @param User|null $currentUser the user who requests the data and whose permissions apply (defaults to $user)
      * @return Timesheet[]
      */
-    public function getRecentActivities(User $user, ?\DateTimeInterface $startFrom = null, int $limit = 10): array
+    public function getRecentActivities(User $user, ?\DateTimeInterface $startFrom = null, int $limit = 10, ?User $currentUser = null): array
     {
         return $this->findTimesheetsById(
-            $user,
-            $this->getRecentActivityIds($user, $startFrom, $limit)
+            $currentUser ?? $user,
+            $this->getRecentActivityIds($user, $startFrom, $limit, $currentUser)
         );
     }
 
     /**
+     * @param User $user the user whose recent activities are fetched
+     * @param User|null $currentUser the user who requests the data and whose permissions apply (defaults to $user)
      * @return array<int>
      */
-    public function getRecentActivityIds(User $user, ?\DateTimeInterface $startFrom = null, int $limit = 10): array
+    public function getRecentActivityIds(User $user, ?\DateTimeInterface $startFrom = null, int $limit = 10, ?User $currentUser = null): array
     {
         // find the highest timesheet ID per project/activity combination used by the user,
         // then return the $limit most recently used combinations (highest ID = most recent).
@@ -805,7 +809,7 @@ class TimesheetRepository extends EntityRepository
                 ->setParameter('begin', \DateTimeImmutable::createFromInterface($startFrom), Types::DATETIME_IMMUTABLE);
         }
 
-        $permissionAliases = $this->addPermissionCriteria($qb, $user);
+        $permissionAliases = $this->addPermissionCriteria($qb, $currentUser ?? $user);
 
         if (\in_array('p', $permissionAliases, true) || \in_array('c', $permissionAliases, true)) {
             $qb->join('t.project', 'p');
@@ -823,10 +827,11 @@ class TimesheetRepository extends EntityRepository
     }
 
     /**
+     * @param User $currentUser the user who requests the data and whose permissions apply
      * @param array<int> $ids
      * @return array<Timesheet>
      */
-    public function findTimesheetsById(User $user, array $ids): array
+    public function findTimesheetsById(User $currentUser, array $ids): array
     {
         if (\count($ids) === 0) {
             return [];
@@ -845,7 +850,7 @@ class TimesheetRepository extends EntityRepository
             $qb->leftJoin('t.activity', 'a');
         }
 
-        $this->addPermissionCriteria($qb, $user);
+        $this->addPermissionCriteria($qb, $currentUser);
 
         return $this->getHydratedResultsByQuery($qb);
     }

@@ -530,6 +530,102 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
     }
 
     /**
+     * A teamlead viewing the calendar of a member they share a team with must not see recent activities of that member
+     * on projects restricted to another team (one the teamlead is not part of).
+     * The permissions of the requesting user apply, not the ones of the member.
+     */
+    public function testGetRecentActivitiesAppliesPermissionsOfCurrentUser(): void
+    {
+        $em = $this->getEntityManager();
+
+        $teamlead = $this->getUserByRole(User::ROLE_TEAMLEAD);
+        $member = $this->getUserByRole(User::ROLE_USER);
+
+        $sharedTeam = new Team('recent-activities shared team');
+        $sharedTeam->addTeamlead($teamlead);
+        $sharedTeam->addUser($member);
+        $em->persist($sharedTeam);
+
+        // the teamlead is not part of this team
+        $foreignTeam = new Team('recent-activities member-only team');
+        $foreignTeam->addTeamlead($member);
+        $em->persist($foreignTeam);
+
+        $customer = new Customer('recent-activities shared customer');
+        $customer->setCountry('DE');
+        $customer->setTimezone('Europe/Berlin');
+        $em->persist($customer);
+
+        $visibleProject = new Project();
+        $visibleProject->setName('recent-activities shared visible project');
+        $visibleProject->setCustomer($customer);
+        $em->persist($visibleProject);
+
+        $restrictedProject = new Project();
+        $restrictedProject->setName('recent-activities member-only project');
+        $restrictedProject->setCustomer($customer);
+        $foreignTeam->addProject($restrictedProject);
+        $em->persist($restrictedProject);
+
+        $activity = new Activity();
+        $activity->setName('recent-activities shared activity');
+        $em->persist($activity);
+
+        $em->flush();
+
+        $visible = new Timesheet();
+        $visible->setBegin(new \DateTime('2020-03-01 10:00:00'))
+            ->setEnd(new \DateTime('2020-03-01 11:00:00'))
+            ->setUser($member)
+            ->setProject($visibleProject)
+            ->setActivity($activity);
+        $em->persist($visible);
+
+        $restricted = new Timesheet();
+        $restricted->setBegin(new \DateTime('2020-03-01 12:00:00'))
+            ->setEnd(new \DateTime('2020-03-01 13:00:00'))
+            ->setUser($member)
+            ->setProject($restrictedProject)
+            ->setActivity($activity);
+        $em->persist($restricted);
+
+        $em->flush();
+        $visibleId = $visible->getId();
+        $restrictedId = $restricted->getId();
+        self::assertIsInt($visibleId);
+        self::assertIsInt($restrictedId);
+        $em->clear();
+
+        $teamlead = $this->getUserByRole(User::ROLE_TEAMLEAD);
+        $member = $this->getUserByRole(User::ROLE_USER);
+
+        /** @var TimesheetRepository $repository */
+        $repository = $em->getRepository(Timesheet::class);
+
+        // the member sees both records
+        $ids = $repository->getRecentActivityIds($member, null, 50);
+        self::assertContains($visibleId, $ids);
+        self::assertContains($restrictedId, $ids);
+
+        $ids = array_map(fn (Timesheet $t) => $t->getId(), $repository->getRecentActivities($member, null, 50));
+        self::assertContains($visibleId, $ids);
+        self::assertContains($restrictedId, $ids);
+
+        // the teamlead only sees the record on the project accessible to them
+        $ids = $repository->getRecentActivityIds($member, null, 50, $teamlead);
+        self::assertContains($visibleId, $ids);
+        self::assertNotContains($restrictedId, $ids);
+
+        $ids = array_map(fn (Timesheet $t) => $t->getId(), $repository->getRecentActivities($member, null, 50, $teamlead));
+        self::assertContains($visibleId, $ids);
+        self::assertNotContains($restrictedId, $ids);
+
+        // the restricted combination must not consume one of the limited slots
+        $ids = $repository->getRecentActivityIds($member, null, 1, $teamlead);
+        self::assertSame([$visibleId], array_map('intval', $ids));
+    }
+
+    /**
      * @return array{0: Customer, 1: Project, 2: Activity}
      */
     private function createRatesFixture(User $user, User $otherUser): array

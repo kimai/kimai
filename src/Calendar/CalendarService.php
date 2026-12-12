@@ -27,11 +27,12 @@ final class CalendarService
     }
 
     /**
-     * @param User $user
+     * @param User $user the user whose calendar is displayed
+     * @param User|null $currentUser the user who views the calendar and whose permissions apply (defaults to $user)
      * @return DragAndDropSource[]
      * @throws \Exception
      */
-    public function getDragAndDropResources(User $user): array
+    public function getDragAndDropResources(User $user, ?User $currentUser = null): array
     {
         $maxAmount = $this->configuration->getCalendarDragAndDropMaxEntries();
         $event = new CalendarDragAndDropSourceEvent($user, $maxAmount);
@@ -40,7 +41,7 @@ final class CalendarService
             return [];
         }
 
-        $data = $this->repository->getRecentActivities($user, null, $maxAmount);
+        $data = $this->repository->getRecentActivities($user, null, $maxAmount, $currentUser);
 
         $recentActivity = new RecentActivityEvent($user, $data);
         $this->dispatcher->dispatch($recentActivity);
