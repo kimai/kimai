@@ -34,10 +34,7 @@ class TeamRepository extends EntityRepository
      */
     public function findByIds(array $teamIds): array
     {
-        $ids = array_filter(
-            array_unique($teamIds),
-            fn ($value) => Identifier::isValid($value)
-        );
+        $ids = Identifier::filterValid($teamIds);
 
         if (\count($ids) === 0) {
             return [];

@@ -9,6 +9,7 @@
 
 namespace App\Form\MultiUpdate;
 
+use App\Doctrine\Identifier;
 use App\Form\Type\ActivityType;
 use App\Form\Type\CustomerType;
 use App\Form\Type\DescriptionType;
@@ -252,7 +253,8 @@ final class TimesheetMultiUpdate extends AbstractType
                         return [];
                     }
 
-                    $temp = explode(',', $ids);
+                    // IDs that no entity can have are skipped (PostgreSQL would fail querying them)
+                    $temp = Identifier::filterValid(explode(',', $ids));
                     if (\count($temp) === 0) {
                         return [];
                     }

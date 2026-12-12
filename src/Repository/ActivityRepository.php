@@ -43,10 +43,7 @@ class ActivityRepository extends EntityRepository
      */
     public function findByIds(array $activityIds): array
     {
-        $ids = array_filter(
-            array_unique($activityIds),
-            fn ($value) => Identifier::isValid($value)
-        );
+        $ids = Identifier::filterValid($activityIds);
 
         if (\count($ids) === 0) {
             return [];

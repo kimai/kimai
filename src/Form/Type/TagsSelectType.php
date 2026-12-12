@@ -9,6 +9,7 @@
 
 namespace App\Form\Type;
 
+use App\Doctrine\Identifier;
 use App\Entity\Tag;
 use App\Repository\Query\TagFormTypeQuery;
 use App\Repository\TagRepository;
@@ -52,7 +53,7 @@ final class TagsSelectType extends AbstractType
             foreach ($tagIds as $tagId) {
                 $tag = null;
 
-                if (is_numeric($tagId)) {
+                if (Identifier::isValid($tagId)) {
                     $tag = $this->tagRepository->find($tagId);
                 }
 

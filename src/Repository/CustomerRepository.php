@@ -43,10 +43,7 @@ class CustomerRepository extends EntityRepository
      */
     public function findByIds(array $customerIDs): array
     {
-        $ids = array_filter(
-            array_unique($customerIDs),
-            fn ($value) => Identifier::isValid($value)
-        );
+        $ids = Identifier::filterValid($customerIDs);
 
         if (\count($ids) === 0) {
             return [];

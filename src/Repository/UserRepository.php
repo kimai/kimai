@@ -115,10 +115,7 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
      */
     public function findByIds(array $userIds): array
     {
-        $ids = array_filter(
-            array_unique($userIds),
-            fn ($value) => Identifier::isValid($value)
-        );
+        $ids = Identifier::filterValid($userIds);
 
         if (\count($ids) === 0) {
             return [];
