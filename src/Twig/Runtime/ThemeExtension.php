@@ -74,6 +74,9 @@ final class ThemeExtension implements RuntimeExtensionInterface
         return $themeEvent;
     }
 
+    /**
+     * @return array<string>
+     */
     public function getJavascriptTranslations(): array
     {
         $event = new ThemeJavascriptTranslationsEvent(); // @phpstan-ignore new.deprecatedClass

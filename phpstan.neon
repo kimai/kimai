@@ -454,11 +454,6 @@ parameters:
             path: src/Command/TranslationCommand.php
 
         -
-            message: "#^Method App\\\\Command\\\\TranslationCommand\\:\\:getTranslations\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Command/TranslationCommand.php
-
-        -
             message: "#^Method App\\\\Command\\\\TranslationCommand\\:\\:writeXliffFile\\(\\) has parameter \\$translations with no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Command/TranslationCommand.php
@@ -504,22 +499,12 @@ parameters:
             path: src/Configuration/LdapConfiguration.php
 
         -
-            message: "#^Method App\\\\Configuration\\\\SamlConfiguration\\:\\:getAttributeMapping\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Configuration/SamlConfiguration.php
-
-        -
             message: "#^Method App\\\\Configuration\\\\SamlConfiguration\\:\\:getConnection\\(\\) return type has no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Configuration/SamlConfiguration.php
 
         -
             message: "#^Method App\\\\Configuration\\\\SamlConfiguration\\:\\:getProvider\\(\\) should return string but returns string\\|null\\.$#"
-            count: 1
-            path: src/Configuration/SamlConfiguration.php
-
-        -
-            message: "#^Method App\\\\Configuration\\\\SamlConfiguration\\:\\:getRolesMapping\\(\\) return type has no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Configuration/SamlConfiguration.php
 
@@ -635,16 +620,6 @@ parameters:
 
         -
             message: "#^Method App\\\\Controller\\\\DoctorController\\:\\:getComposerPackages\\(\\) should return array\\<string, string\\> but returns array\\<string, string\\|null\\>\\.$#"
-            count: 1
-            path: src/Controller/DoctorController.php
-
-        -
-            message: "#^Method App\\\\Controller\\\\DoctorController\\:\\:getFilePermissions\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Controller/DoctorController.php
-
-        -
-            message: "#^Method App\\\\Controller\\\\DoctorController\\:\\:getIniSettings\\(\\) return type has no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Controller/DoctorController.php
 
@@ -849,11 +824,6 @@ parameters:
             path: src/Customer/CustomerStatisticService.php
 
         -
-            message: "#^Method App\\\\DataFixtures\\\\TeamFixtures\\:\\:getGroups\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/DataFixtures/TeamFixtures.php
-
-        -
             message: "#^Cannot clone DateTime\\|null\\.$#"
             count: 1
             path: src/DataFixtures/TimesheetFixtures.php
@@ -865,11 +835,6 @@ parameters:
 
         -
             message: "#^Method App\\\\DependencyInjection\\\\AppExtension\\:\\:extractSinglePermissionsFromSet\\(\\) has parameter \\$permissions with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/DependencyInjection/AppExtension.php
-
-        -
-            message: "#^Method App\\\\DependencyInjection\\\\AppExtension\\:\\:extractSinglePermissionsFromSet\\(\\) return type has no value type specified in iterable type array\\.$#"
             count: 1
             path: src/DependencyInjection/AppExtension.php
 
@@ -1154,34 +1119,9 @@ parameters:
             path: src/Event/CalendarConfigurationEvent.php
 
         -
-            message: "#^Method App\\\\Event\\\\PermissionsEvent\\:\\:getPermissions\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Event/PermissionsEvent.php
-
-        -
-            message: "#^Method App\\\\Event\\\\PermissionsEvent\\:\\:getSection\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Event/PermissionsEvent.php
-
-        -
-            message: "#^Method App\\\\Event\\\\RevenueStatisticEvent\\:\\:getRevenue\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Event/RevenueStatisticEvent.php
-
-        -
-            message: "#^Method App\\\\Event\\\\ThemeJavascriptTranslationsEvent\\:\\:getTranslations\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Event/ThemeJavascriptTranslationsEvent.php
-
-        -
             message: "#^Parameter \\#1 \\$string of function strtolower expects string, string\\|null given\\.$#"
             count: 2
             path: src/Event/UserPreferenceEvent.php
-
-        -
-            message: "#^Method App\\\\Event\\\\UserRevenueStatisticEvent\\:\\:getRevenue\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Event/UserRevenueStatisticEvent.php
 
         -
             message: "#^Method App\\\\EventSubscriber\\\\Actions\\\\AbstractActionsSubscriber\\:\\:isGranted\\(\\) has parameter \\$attributes with no type specified\\.$#"
@@ -1232,16 +1172,6 @@ parameters:
             message: "#^Method App\\\\Export\\\\Annotation\\\\Order\\:\\:__construct\\(\\) has parameter \\$order with no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Export/Annotation/Order.php
-
-        -
-            message: "#^Method App\\\\Export\\\\Base\\\\HtmlRenderer\\:\\:getOptions\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Export/Base/HtmlRenderer.php
-
-        -
-            message: "#^Method App\\\\Export\\\\Base\\\\PDFRenderer\\:\\:getOptions\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Export/Base/PDFRenderer.php
 
         -
             message: "#^Method App\\\\Export\\\\Base\\\\PDFRenderer\\:\\:getPdfOptions\\(\\) return type has no value type specified in iterable type array\\.$#"
@@ -1704,11 +1634,6 @@ parameters:
             path: src/Form/Type/CustomerType.php
 
         -
-            message: "#^Method App\\\\Form\\\\Type\\\\CustomerType\\:\\:getChoiceAttributes\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Form/Type/CustomerType.php
-
-        -
             message: "#^Parameter \\#1 \\$inputTimezone of class Symfony\\\\Component\\\\Form\\\\Extension\\\\Core\\\\DataTransformer\\\\DateTimeToArrayTransformer constructor expects string\\|null, mixed given\\.$#"
             count: 1
             path: src/Form/Type/DateTimePickerType.php
@@ -1837,11 +1762,6 @@ parameters:
             message: "#^Method App\\\\Invoice\\\\Hydrator\\\\InvoiceModelProjectHydrator\\:\\:hydrate\\(\\) return type has no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Invoice/Hydrator/InvoiceModelProjectHydrator.php
-
-        -
-            message: "#^Method App\\\\Invoice\\\\Hydrator\\\\InvoiceModelUserHydrator\\:\\:hydrate\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Invoice/Hydrator/InvoiceModelUserHydrator.php
 
         -
             message: "#^Parameter \\#1 \\$filename of method App\\\\Invoice\\\\InvoiceFilename\\:\\:convert\\(\\) expects string, string\\|null given\\.$#"
@@ -2052,11 +1972,6 @@ parameters:
             message: "#^Parameter \\#3 \\$length of function substr expects int\\|null, int\\<0, max\\>\\|false given\\.$#"
             count: 1
             path: src/Model/InvoiceDocument.php
-
-        -
-            message: "#^Method App\\\\Model\\\\MonthlyStatistic\\:\\:getYear\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Model/MonthlyStatistic.php
 
         -
             message: "#^Method App\\\\Model\\\\Statistic\\\\Day\\:\\:getDetails\\(\\) return type has no value type specified in iterable type array\\.$#"
@@ -2404,11 +2319,6 @@ parameters:
             path: src/Security/KimaiUserProvider.php
 
         -
-            message: "#^Method App\\\\Security\\\\RoleService\\:\\:getSystemRoles\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Security/RoleService.php
-
-        -
             message: "#^Parameter \\#1 \\$pdoOrDsn of method Symfony\\\\Component\\\\HttpFoundation\\\\Session\\\\Storage\\\\Handler\\\\PdoSessionHandler\\:\\:__construct\\(\\) expects PDO\\|string\\|null, object\\|resource given\\.$#"
             count: 1
             path: src/Security/SessionHandler.php
@@ -2549,11 +2459,6 @@ parameters:
             path: src/Twig/DatatableExtensions.php
 
         -
-            message: "#^Method App\\\\Twig\\\\DatatableExtensions\\:\\:initializeDatatable\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Twig/DatatableExtensions.php
-
-        -
             message: "#^Property App\\\\Twig\\\\DatatableExtensions\\:\\:\\$tableNames type has no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Twig/DatatableExtensions.php
@@ -2614,11 +2519,6 @@ parameters:
             path: src/Twig/Runtime/ThemeExtension.php
 
         -
-            message: "#^Method App\\\\Twig\\\\Runtime\\\\ThemeExtension\\:\\:getJavascriptTranslations\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Twig/Runtime/ThemeExtension.php
-
-        -
             message: "#^Method App\\\\Twig\\\\Runtime\\\\ThemeExtension\\:\\:getTimePresets\\(\\) return type has no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Twig/Runtime/ThemeExtension.php
@@ -2660,16 +2560,6 @@ parameters:
 
         -
             message: "#^Method App\\\\Utils\\\\DataTable\\:\\:getColumns\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Utils/DataTable.php
-
-        -
-            message: "#^Method App\\\\Utils\\\\DataTable\\:\\:getOptions\\(\\) return type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Utils/DataTable.php
-
-        -
-            message: "#^Method App\\\\Utils\\\\DataTable\\:\\:getResults\\(\\) return type has no value type specified in iterable type iterable\\.$#"
             count: 1
             path: src/Utils/DataTable.php
 

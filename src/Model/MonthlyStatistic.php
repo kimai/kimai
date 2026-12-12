@@ -73,6 +73,9 @@ final class MonthlyStatistic implements DateStatisticInterface
         return array_map(strval(...), array_keys($this->years));
     }
 
+    /**
+     * @return array<int<1, 12>, StatisticDate>|null
+     */
     public function getYear(string $year): ?array
     {
         $this->setupYears();

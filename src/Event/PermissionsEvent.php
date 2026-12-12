@@ -58,6 +58,9 @@ final class PermissionsEvent extends Event
         return $this;
     }
 
+    /**
+     * @return array<string>|null
+     */
     public function getSection(string $section): ?array
     {
         if (\array_key_exists($section, $this->sections)) {
@@ -67,6 +70,9 @@ final class PermissionsEvent extends Event
         return null;
     }
 
+    /**
+     * @return array<string, array<string>>
+     */
     public function getPermissions(): array
     {
         return $this->sections;

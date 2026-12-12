@@ -256,6 +256,9 @@ final class DoctorController extends AbstractController
         return $result;
     }
 
+    /**
+     * @return array<string, bool>
+     */
     private function getFilePermissions(): array
     {
         $testPaths = [];
@@ -289,6 +292,9 @@ final class DoctorController extends AbstractController
         return $results;
     }
 
+    /**
+     * @return array<string, bool|string>
+     */
     private function getIniSettings(): array
     {
         $ini = [

@@ -31,6 +31,9 @@ final class TeamFixtures extends Fixture
     public const MAX_USERS_PER_TEAM = 15;
     public const MAX_PROJECTS_PER_TEAM = 5;
 
+    /**
+     * @return array<string>
+     */
     public static function getGroups(): array
     {
         return ['users', 'team'];

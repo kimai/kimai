@@ -84,6 +84,7 @@ class MonthlyStatisticTest extends TestCase
         }
 
         $year = $sut->getYear('2017');
+        self::assertNotNull($year);
         self::assertCount(9, $year);
         foreach ($year as $month) {
             self::assertInstanceOf(StatisticDate::class, $month);

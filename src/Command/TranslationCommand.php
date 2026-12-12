@@ -396,6 +396,9 @@ final class TranslationCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function getTranslations(string $file): array
     {
         $translations = [];

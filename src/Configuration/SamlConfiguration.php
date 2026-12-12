@@ -30,6 +30,9 @@ final class SamlConfiguration implements SamlConfigurationInterface
         return $this->configuration->getSamlProvider();
     }
 
+    /**
+     * @return array<int, array<string, string>>
+     */
     public function getAttributeMapping(): array
     {
         return $this->configuration->getSamlAttributeMapping();
@@ -40,6 +43,9 @@ final class SamlConfiguration implements SamlConfigurationInterface
         return $this->configuration->getSamlRolesAttribute();
     }
 
+    /**
+     * @return array<int, array<string, string>>
+     */
     public function getRolesMapping(): array
     {
         return $this->configuration->getSamlRolesMapping();
