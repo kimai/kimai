@@ -27,9 +27,12 @@ final class DataTable implements \Countable, \IteratorAggregate
     private ?FormInterface $batchForm = null;
     private array $columns = [];
     private array $reloadEvents = [];
+    /** @var array<string, mixed> */
+    private array $options = [];
     private bool $configuration = true;
     private bool $sticky = true;
     private ?string $paginationRoute = null;
+    private ?string $title = null;
 
     public function __construct(
         private readonly string $tableName,
@@ -175,7 +178,7 @@ final class DataTable implements \Countable, \IteratorAggregate
     }
 
     /**
-     * @return array{columnConfig: bool, sticky: bool, reload?: string}
+     * @return array{columnConfig: bool, sticky: bool, ...<string, mixed>}
      */
     public function getOptions(): array
     {
@@ -184,11 +187,20 @@ final class DataTable implements \Countable, \IteratorAggregate
             'sticky' => $this->sticky,
         ];
 
+        if ($this->title !== null) {
+            $options['title'] = $this->title;
+        }
+
         if (\count($this->reloadEvents) > 0) {
             $options['reload'] = $this->getReloadEvents();
         }
 
-        return $options;
+        return array_merge($this->options, $options);
+    }
+
+    public function setOption(string $name, mixed $value): void
+    {
+        $this->options[$name] = $value;
     }
 
     public function getReloadEvents(): string
@@ -212,6 +224,16 @@ final class DataTable implements \Countable, \IteratorAggregate
     public function setSticky(bool $sticky = true): void
     {
         $this->sticky = $sticky;
+    }
+
+    public function getTitle(): ?string
+    {
+        return $this->title;
+    }
+
+    public function setTitle(?string $title): void
+    {
+        $this->title = $title;
     }
 
     public function getIterator(): Traversable
