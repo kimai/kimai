@@ -222,24 +222,28 @@ class UserTest extends TestCase
         self::assertFalse($user->isLdapUser());
         self::assertFalse($user->isSamlUser());
         self::assertTrue($user->isInternalUser());
+        self::assertTrue($user->isPasswordLogin());
 
         $user->setAuth(User::AUTH_LDAP);
         self::assertEquals(User::AUTH_LDAP, $user->getAuth());
         self::assertTrue($user->isLdapUser());
         self::assertFalse($user->isSamlUser());
         self::assertFalse($user->isInternalUser());
+        self::assertTrue($user->isPasswordLogin());
 
         $user->setAuth(User::AUTH_SAML);
         self::assertEquals(User::AUTH_SAML, $user->getAuth());
         self::assertFalse($user->isLdapUser());
         self::assertTrue($user->isSamlUser());
         self::assertFalse($user->isInternalUser());
+        self::assertFalse($user->isPasswordLogin());
 
         $user->setAuth(User::AUTH_INTERNAL);
         self::assertEquals(User::AUTH_INTERNAL, $user->getAuth());
         self::assertFalse($user->isLdapUser());
         self::assertFalse($user->isSamlUser());
         self::assertTrue($user->isInternalUser());
+        self::assertTrue($user->isPasswordLogin());
     }
 
     public function testSwitchToInternalAuth(): void

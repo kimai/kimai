@@ -10,6 +10,7 @@
 namespace App\Controller\Security;
 
 use App\Configuration\SamlConfigurationInterface;
+use App\Configuration\SystemConfiguration;
 use App\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -18,7 +19,11 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 final class SecurityController extends AbstractController
 {
-    public function __construct(private CsrfTokenManagerInterface $tokenManager, private SamlConfigurationInterface $samlConfiguration)
+    public function __construct(
+        private readonly CsrfTokenManagerInterface $tokenManager,
+        private readonly SamlConfigurationInterface $samlConfiguration,
+        private readonly SystemConfiguration $systemConfiguration,
+    )
     {
     }
 
@@ -33,19 +38,19 @@ final class SecurityController extends AbstractController
         $lastUsername = $authenticationUtils->getLastUsername();
         $csrfToken = $this->tokenManager->getToken('authenticate')->getValue();
 
-        if ($this->isGranted('IS_AUTHENTICATED_REMEMBERED') && $this->getUser()->isInternalUser()) {
-            return $this->render('security/unlock.html.twig', [
-                'error' => $error,
-                'csrf_token' => $csrfToken,
-            ]);
-        }
-
-        return $this->render('security/login.html.twig', [
+        $params = [
             'last_username' => $lastUsername,
             'error' => $error,
             'csrf_token' => $csrfToken,
             'saml_config' => $this->samlConfiguration,
-        ]);
+        ];
+
+        // the unlock screen only makes sense for password logins, otherwise the user must use the regular login page
+        if ($this->isGranted('IS_AUTHENTICATED_REMEMBERED') && $this->getUser()->isPasswordLogin() && $this->systemConfiguration->isLoginFormActive()) {
+            return $this->render('security/unlock.html.twig', $params);
+        }
+
+        return $this->render('security/login.html.twig', $params);
     }
 
     #[Route(path: '/login_check', name: 'security_check', methods: ['POST'], condition: "service('system_configuration').isLoginFormActive()")]

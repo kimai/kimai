@@ -19,7 +19,10 @@ use App\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Validator\Constraints\GreaterThanOrEqual;
+use Symfony\Component\Validator\Validation;
 
 #[CoversClass(Timesheet::class)]
 class TimesheetTest extends TestCase
@@ -259,5 +262,35 @@ class TimesheetTest extends TestCase
         self::assertSame(7200, $sut->getDuration(true));
         self::assertSame(7200, $sut->getDuration(false));
         self::assertEquals(3600, $sut->getCalculatedDuration());
+    }
+
+    /**
+     * @return iterable<array{0: int|null, 1: int}>
+     */
+    public static function getBreakValidationData(): iterable
+    {
+        yield [null, 0];
+        yield [0, 0];
+        yield [1, 0];
+        yield [1800, 0];
+        yield [-1, 1];
+        yield [-1800, 1];
+    }
+
+    #[DataProvider('getBreakValidationData')]
+    public function testBreakValidation(?int $break, int $expectedViolations): void
+    {
+        $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
+
+        $sut = new Timesheet();
+        $sut->setBreak($break);
+
+        $violations = $validator->validateProperty($sut, 'break');
+        self::assertCount($expectedViolations, $violations);
+
+        if ($expectedViolations > 0) {
+            self::assertEquals('break', $violations->get(0)->getPropertyPath());
+            self::assertEquals(GreaterThanOrEqual::TOO_LOW_ERROR, $violations->get(0)->getCode());
+        }
     }
 }

@@ -47,12 +47,16 @@ final class DatatableExtensions extends AbstractExtension
         return $this->tableNames[$dataTable];
     }
 
+    /**
+     * @return array<array<string, bool|string>>
+     */
     public function initializeDatatable(User $user, Session $session, string $dataTable, array $defaultColumns): array
     {
         if ($this->prefix === null) {
             $this->prefix = $this->profileManager->getProfileFromSession($session);
-            $dataTable = $this->getDatatableName($dataTable);
         }
+
+        $dataTable = $this->getDatatableName($dataTable);
 
         if (!\array_key_exists($dataTable, $this->dataTables)) {
             $columns = [];

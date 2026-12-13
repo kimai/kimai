@@ -47,6 +47,9 @@ final class ThemeJavascriptTranslationsEvent extends Event
         'select.search.create' => ['select.add_new', 'messages'],
     ];
 
+    /**
+     * @return array<string, array<int, string>>
+     */
     public function getTranslations(): array
     {
         return $this->translations;

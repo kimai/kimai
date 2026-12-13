@@ -16,6 +16,12 @@ use Doctrine\ORM\QueryBuilder;
 
 final class SearchHelper
 {
+    /**
+     * Do not use the backslash: MySQL without NO_BACKSLASH_ESCAPES would read ESCAPE '\' as an unterminated string.
+     */
+    private const LIKE_ESCAPE_CHAR = '!';
+    private const LIKE_ESCAPE = ' ESCAPE \'' . self::LIKE_ESCAPE_CHAR . '\'';
+
     public function __construct(private readonly SearchConfigurationInterface $configuration)
     {
     }
@@ -90,16 +96,16 @@ final class SearchHelper
                 } else {
                     $and->add($qb->expr()->eq($alias . '.name', ':' . $paramName));
                     if (!$part->isExcluded()) {
-                        $and->add($qb->expr()->like($field, ':' . $paramValue));
+                        $and->add($qb->expr()->like($field, ':' . $paramValue . self::LIKE_ESCAPE));
                     } else {
                         $and->add(
                             $qb->expr()->orX()->addMultiple([
                                 $qb->expr()->isNull($field),
-                                $qb->expr()->notLike($field, ':' . $paramValue),
+                                $qb->expr()->notLike($field, ':' . $paramValue . self::LIKE_ESCAPE),
                             ])
                         );
                     }
-                    $qb->setParameter($paramValue, '%' . $metaValue . '%');
+                    $qb->setParameter($paramValue, $this->likeContains($metaValue));
                 }
 
                 $qb->setParameter($paramName, $metaName);
@@ -127,15 +133,15 @@ final class SearchHelper
                         $searchAnd->add(
                             $qb->expr()->orX()->addMultiple([
                                 $qb->expr()->isNull($field),
-                                $qb->expr()->notLike($field, ':' . $param),
+                                $qb->expr()->notLike($field, ':' . $param . self::LIKE_ESCAPE),
                             ])
                         );
                     } else {
                         $or->add(
-                            $qb->expr()->like($field, ':' . $param),
+                            $qb->expr()->like($field, ':' . $param . self::LIKE_ESCAPE),
                         );
                     }
-                    $qb->setParameter($param, '%' . $part->getTerm() . '%');
+                    $qb->setParameter($param, $this->likeContains($part->getTerm()));
                 }
                 if ($or->count() > 0) {
                     $and->add($or);
@@ -149,5 +155,19 @@ final class SearchHelper
         if ($searchAnd->count() > 0) {
             $qb->andWhere($searchAnd);
         }
+    }
+
+    /**
+     * Wildcards in the search term (% and _) are matched literally.
+     */
+    private function likeContains(string $value): string
+    {
+        $escaped = strtr($value, [
+            self::LIKE_ESCAPE_CHAR => self::LIKE_ESCAPE_CHAR . self::LIKE_ESCAPE_CHAR,
+            '%' => self::LIKE_ESCAPE_CHAR . '%',
+            '_' => self::LIKE_ESCAPE_CHAR . '_',
+        ]);
+
+        return '%' . $escaped . '%';
     }
 }

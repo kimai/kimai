@@ -275,7 +275,7 @@ final class TimesheetService
      *
      * @param Timesheet $timesheet
      */
-    private function fixTimezone(Timesheet $timesheet)
+    private function fixTimezone(Timesheet $timesheet): void
     {
         if (null !== ($timezone = $timesheet->getTimezone()) && $timezone !== $timesheet->getUser()->getTimezone()) {
             $timesheet->setTimezone($timesheet->getUser()->getTimezone());

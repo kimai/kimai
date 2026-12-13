@@ -50,6 +50,9 @@ final class RoleService
         return $this->roleNames;
     }
 
+    /**
+     * @return array<string>
+     */
     public function getSystemRoles(): array
     {
         return $this->roles;

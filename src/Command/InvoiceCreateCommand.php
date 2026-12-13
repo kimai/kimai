@@ -321,6 +321,10 @@ final class InvoiceCreateCommand extends Command
             }
         }
 
+        if (!\is_string($filename)) {
+            throw new \Exception('Invalid filename received, expected string.');
+        }
+
         if ($response instanceof BinaryFileResponse) {
             $file = $response->getFile();
             $file->move($directory, $filename);

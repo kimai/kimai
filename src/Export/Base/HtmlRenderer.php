@@ -71,6 +71,9 @@ class HtmlRenderer implements ExportRendererInterface
         return $event->getFields();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getOptions(TimesheetQuery $query): array
     {
         $decimal = false;

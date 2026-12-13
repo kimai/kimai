@@ -66,6 +66,9 @@ class PDFRenderer implements DispositionInlineInterface, ExportRendererInterface
         return $this->template;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getOptions(TimesheetQuery $query): array
     {
         $decimal = false;

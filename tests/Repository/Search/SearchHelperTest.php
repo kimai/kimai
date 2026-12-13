@@ -104,7 +104,7 @@ class SearchHelperTest extends TestCase
         self::assertInstanceOf(Comparison::class, $compareParts[1]);
         self::assertEquals('meta0.value', $compareParts[1]->getLeftExpr());
         self::assertEquals('LIKE', $compareParts[1]->getOperator());
-        self::assertEquals(':metaValue0', $compareParts[1]->getRightExpr());
+        self::assertEquals(':metaValue0 ESCAPE \'!\'', $compareParts[1]->getRightExpr());
 
         // negated search terms
         $where = $whereAnd->getParts()[1];
@@ -117,7 +117,7 @@ class SearchHelperTest extends TestCase
         self::assertInstanceOf(Comparison::class, $compareParts[1]);
         self::assertEquals('testFoo.bar', $compareParts[1]->getLeftExpr());
         self::assertEquals('NOT LIKE', $compareParts[1]->getOperator());
-        self::assertEquals(':searchTerm0', $compareParts[1]->getRightExpr());
+        self::assertEquals(':searchTerm0 ESCAPE \'!\'', $compareParts[1]->getRightExpr());
 
         $where = $whereAnd->getParts()[2];
         self::assertInstanceOf(Orx::class, $where);
@@ -129,7 +129,7 @@ class SearchHelperTest extends TestCase
         self::assertInstanceOf(Comparison::class, $compareParts[1]);
         self::assertEquals('testFoo.tmp', $compareParts[1]->getLeftExpr());
         self::assertEquals('NOT LIKE', $compareParts[1]->getOperator());
-        self::assertEquals(':searchTerm1', $compareParts[1]->getRightExpr());
+        self::assertEquals(':searchTerm1 ESCAPE \'!\'', $compareParts[1]->getRightExpr());
 
         // regular search terms
         $where = $whereAnd->getParts()[3];
@@ -143,12 +143,12 @@ class SearchHelperTest extends TestCase
         self::assertInstanceOf(Comparison::class, $orParts[0]);
         self::assertEquals('testFoo.bar', $orParts[0]->getLeftExpr());
         self::assertEquals('LIKE', $orParts[0]->getOperator());
-        self::assertEquals(':searchTerm2', $orParts[0]->getRightExpr());
+        self::assertEquals(':searchTerm2 ESCAPE \'!\'', $orParts[0]->getRightExpr());
 
         self::assertInstanceOf(Comparison::class, $orParts[1]);
         self::assertEquals('testFoo.tmp', $orParts[1]->getLeftExpr());
         self::assertEquals('LIKE', $orParts[1]->getOperator());
-        self::assertEquals(':searchTerm3', $orParts[1]->getRightExpr());
+        self::assertEquals(':searchTerm3 ESCAPE \'!\'', $orParts[1]->getRightExpr());
 
         /** @var array<Parameter> $parameters */
         $parameters = $qb->getParameters();
@@ -199,6 +199,42 @@ class SearchHelperTest extends TestCase
         $sut = new SearchHelper($configuration);
 
         $sut->addSearchTerm($qb, $query);
+    }
+
+    public function testLikeWildcardsAreEscaped(): void
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->method('getExpressionBuilder')->willReturn(new Expr());
+        $qb = new QueryBuilder($em);
+        $qb->from(Timesheet::class, 'testFoo');
+
+        $query = new BaseQuery();
+        $query->setSearchTerm(new SearchTerm('foo:1%_! !a_b% c!d\\e'));
+        $configuration = new SearchConfiguration(['bar'], 'MetaFieldClass', 'metaFieldName');
+        $configuration->setEntityFieldName('entityFieldName');
+
+        $sut = new SearchHelper($configuration);
+        $sut->addSearchTerm($qb, $query);
+
+        $values = [];
+        /** @var Parameter $parameter */
+        foreach ($qb->getParameters() as $parameter) {
+            $values[$parameter->getName()] = $parameter->getValue();
+        }
+
+        self::assertSame([
+            'metaValue0' => '%1!%!_!!%',
+            'metaName0' => 'foo',
+            'searchTerm0' => '%a!_b!%%',
+            'searchTerm1' => '%c!!d\\e%',
+        ], $values);
+
+        $wherePart = $qb->getDQLPart('where');
+        self::assertInstanceOf(Andx::class, $wherePart);
+        $where = (string) $wherePart;
+        self::assertStringContainsString("meta0.value LIKE :metaValue0 ESCAPE '!'", $where);
+        self::assertStringContainsString("testFoo.bar NOT LIKE :searchTerm0 ESCAPE '!'", $where);
+        self::assertStringContainsString("testFoo.bar LIKE :searchTerm1 ESCAPE '!'", $where);
     }
 
     /**
@@ -258,8 +294,9 @@ class SearchHelperTest extends TestCase
         $exploitPayload = "metaNotExists1\tFROM\tApp\\Entity\\User\tmetaNotExists1\tWHERE\tmetaNotExists1.id=1)--";
 
         return [
-            'dot and parenthesis characters' => ['x.y:~ x):""', ['x.y', 'x)']],
-            'tab and comment injection payloads' => [$exploitPayload . ':~ ' . $exploitPayload . ':""', ['metaNotExists1.id=1)--', 'metaNotExists1.id=1)--']],
+            // invalid field names like "x)" are removed by SearchTerm and never reach the SearchHelper
+            'dot and parenthesis characters' => ['x.y:~ x):""', ['x.y']],
+            'tab and comment injection payloads' => [$exploitPayload . ':~ ' . $exploitPayload . ':""', []],
         ];
     }
 
@@ -287,8 +324,10 @@ class SearchHelperTest extends TestCase
         self::assertInstanceOf(Andx::class, $wherePart);
         $where = (string) $wherePart;
 
-        self::assertStringContainsString('metaNotExists0', $where);
-        self::assertStringContainsString('metaNotExists1', $where);
+        foreach ($expectedMetaNames as $i => $name) {
+            self::assertStringContainsString('metaNotExists' . $i, $where);
+        }
+        self::assertStringNotContainsString('metaNotExists' . \count($expectedMetaNames), $where);
         self::assertStringNotContainsString('App\\Entity\\User', $where);
         self::assertStringNotContainsString('--', $where);
         self::assertStringNotContainsString("\tFROM\t", $where);
@@ -301,8 +340,6 @@ class SearchHelperTest extends TestCase
             }
         }
 
-        self::assertCount(2, $metaNames);
-        self::assertEquals($expectedMetaNames[0], $metaNames[0]);
-        self::assertEquals($expectedMetaNames[1], $metaNames[1]);
+        self::assertEquals($expectedMetaNames, $metaNames);
     }
 }

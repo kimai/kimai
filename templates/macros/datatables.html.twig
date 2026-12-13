@@ -173,7 +173,12 @@
     {% set tableClasses = options.tableClasses ?? '' %}
     {% set contextMenuId = options.contextMenuId is defined ? options.contextMenuId : 'datatable_' ~ tableName ~ '_contextmenu' %}
 
-    <div class="{{ boxClass }} datatable_{{ tableName }}">
+    <div class="{{ boxClass }} datatable_{{ tableName }}{% if options.marginTop is defined %} mt-3{% endif %}">
+        {% if options.title is defined and options.title is not empty %}
+        <div class="card-header">
+            <div class="card-title">{{ options.title|trans }}</div>
+        </div>
+        {% endif %}
         <div class="card-body p-0{% if responsive %} table-responsive{% endif %}">
             <div class="dataTables_wrapper form-inline">
                 <div id="{{ contextMenuId }}" class="dropdown-menu d-none"></div>

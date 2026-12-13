@@ -74,6 +74,9 @@ final class ThemeExtension implements RuntimeExtensionInterface
         return $themeEvent;
     }
 
+    /**
+     * @return array<string>
+     */
     public function getJavascriptTranslations(): array
     {
         $event = new ThemeJavascriptTranslationsEvent(); // @phpstan-ignore new.deprecatedClass
@@ -124,6 +127,9 @@ final class ThemeExtension implements RuntimeExtensionInterface
         return (new Color())->getRandom($identifier);
     }
 
+    /**
+     * @return list<\DateTimeImmutable>
+     */
     public function getTimePresets(string $timezone): array
     {
         $intervalMinutes = $this->configuration->getTimesheetIncrementMinutes();
@@ -141,6 +147,9 @@ final class ThemeExtension implements RuntimeExtensionInterface
 
         for ($minutes = $intervalMinutes; $minutes <= $maxMinutes; $minutes += $intervalMinutes) {
             $date = $date->modify('+' . $intervalMinutes . ' minutes');
+            if ($date === false) {
+                break;
+            }
 
             $presets[] = $date;
         }

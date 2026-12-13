@@ -14,6 +14,7 @@ use App\Entity\CustomerRate;
 use App\Entity\ProjectRate;
 use App\Entity\RateInterface;
 use App\Entity\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 trait RateControllerTestTrait
 {
@@ -52,6 +53,33 @@ trait RateControllerTestTrait
         $response = $client->getResponse();
         self::assertEquals(400, $response->getStatusCode());
         $this->assertApiCallValidationError($response, ['user']);
+    }
+
+    public static function getMissingRateData(): iterable
+    {
+        yield 'only internal rate' => [['internalRate' => 7.5, 'isFixed' => false]];
+        yield 'empty body' => [[]];
+        yield 'rate is null' => [['rate' => null, 'internalRate' => 7.5]];
+        yield 'rate is empty string' => [['rate' => '', 'internalRate' => 7.5]];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    #[DataProvider('getMissingRateData')]
+    public function testAddRateWithoutRateFails(array $data): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $this->request($client, $this->getRateUrl(), 'POST', [], json_encode($data, JSON_THROW_ON_ERROR));
+
+        $response = $client->getResponse();
+        self::assertEquals(400, $response->getStatusCode());
+        $this->assertApiCallValidationError($response, ['rate']);
+
+        $this->request($client, $this->getRateUrl());
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertEquals([], json_decode($content, true));
     }
 
     public function testAddRateActionWithInvalidUser(): void

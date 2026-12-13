@@ -923,6 +923,11 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->auth === self::AUTH_SAML;
     }
 
+    public function isPasswordLogin(): bool
+    {
+        return !$this->isSamlUser();
+    }
+
     public function isLdapUser(): bool
     {
         return $this->auth === self::AUTH_LDAP;

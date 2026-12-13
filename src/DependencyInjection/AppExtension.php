@@ -183,7 +183,7 @@ final class AppExtension extends Extension
             $names = array_merge($names, $perms);
         }
 
-        /** @var array<string, array<string>> $roles */
+        /** @var array<string, array<string>> $securityRoles */
         $securityRoles = $container->getParameter('security.role_hierarchy.roles');
         $roles = [];
         foreach ($securityRoles as $key => $value) {
@@ -198,6 +198,9 @@ final class AppExtension extends Extension
         $container->setParameter('kimai.permission_roles', array_map('strtoupper', array_values(array_unique($roles))));
     }
 
+    /**
+     * @return array<bool>
+     */
     private function extractSinglePermissionsFromSet(array $permissions, string $name): array
     {
         if (!isset($permissions['sets'][$name])) {

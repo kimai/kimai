@@ -7,7 +7,7 @@
 {% if is_granted('budget_time', 'project') %}
     {% set columns = columns|merge({
         'timeBudget': {'title': 'timeBudget'|trans},
-        'durationTotal': {'title': 'stats.durationTotal'|trans},
+        'durationTotal': {'title': 'duration'|trans},
         'billableTime': {'title': 'billable'|trans},
         'exported': {'title': 'not_exported'|trans},
     }) %}
@@ -19,8 +19,8 @@
         'billableMoney': {'title': 'billable'|trans},
         'internalRate': {'title': 'internalRate'|trans},
         'revenue': {'title': ('revenue'|trans ~ ' (' ~ 'billable'|trans ~ ' - ' ~ 'internalRate'|trans ~ ')')},
-        'hourlyBillable': {'title': ('hourlyRate'|trans ~ ' (' ~ 'billable'|trans ~ ' / ' ~  'stats.durationTotal'|trans ~ ')')},
-        'hourlyTotal': {'title': ('hourlyRate'|trans ~ ' (' ~ 'revenue'|trans ~ ' / ' ~ 'stats.durationTotal'|trans ~ ')')},
+        'hourlyBillable': {'title': ('hourlyRate'|trans ~ ' (' ~ 'billable'|trans ~ ' / ' ~  'duration'|trans ~ ')')},
+        'hourlyTotal': {'title': ('hourlyRate'|trans ~ ' (' ~ 'revenue'|trans ~ ' / ' ~ 'duration'|trans ~ ')')},
         'invoiced': {'title': 'not_invoiced'|trans},
     }) %}
 {% endif %}
