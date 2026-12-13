@@ -73,7 +73,10 @@ final class ValidationFailedExceptionErrorHandler implements SubscribingHandlerI
         return $this->exceptionHandler->serializeToJson($visitor, $exception, $type, $context); // @phpstan-ignore method.internalClass
     }
 
-    public function serializeValidationExceptionToJson(JsonSerializationVisitor $visitor, ValidationFailedException $exception, array $type, Context $context)
+    /**
+     * @return array{code: string, message: string, errors: array{children: array<string, array{errors: non-empty-list<string>}>}}
+     */
+    public function serializeValidationExceptionToJson(JsonSerializationVisitor $visitor, ValidationFailedException $exception, array $type, Context $context): array
     {
         $locale = \Locale::getDefault();
         /** @var User $user */

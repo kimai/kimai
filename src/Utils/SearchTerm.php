@@ -29,13 +29,31 @@ final class SearchTerm
 
         foreach ($terms as $term) {
             $part = new SearchTermPart($term);
-            if ($part->getField() === null) {
+            $field = $part->getField();
+            if ($field === null) {
                 $finalTerm[] = $part->getTerm();
+            } elseif (!$this->isAllowedFieldName($field)) {
+                continue;
             }
             $this->parts[] = $part;
         }
 
         $this->term = implode(' ', $finalTerm);
+    }
+
+    /**
+     * Internal fields (like User::PREFERENCE_PASSWORD_RESET) start with "__" and may never be searched.
+     *
+     * Field names are restricted to ASCII, because the database collation treats some
+     * Unicode characters as equal to their ASCII counterpart: "＿＿name" would match "__name".
+     */
+    private function isAllowedFieldName(string $field): bool
+    {
+        if (str_starts_with($field, '__')) {
+            return false;
+        }
+
+        return preg_match('/^[a-zA-Z0-9_.\-]+$/', $field) === 1;
     }
 
     /**

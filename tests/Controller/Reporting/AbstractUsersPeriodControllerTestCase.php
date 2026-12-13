@@ -43,9 +43,9 @@ abstract class AbstractUsersPeriodControllerTestCase extends AbstractControllerB
     public static function getTestData(): array
     {
         return [
-            ['duration', 'Total'],
-            ['rate', 'Total revenue'],
-            ['internalRate', 'Internal price'],
+            ['duration', 'Duration'],
+            ['rate', 'Revenue'],
+            ['internalRate', 'Costs'],
         ];
     }
 

@@ -30,6 +30,7 @@ use App\Utils\Pagination;
 use App\Utils\SearchTerm;
 use Doctrine\ORM\PersistentCollection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 #[CoversClass(TimesheetRepository::class)]
@@ -175,6 +176,69 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
         self::assertCount(2, $result->getResults());
         self::assertSame(2, $result->getStatistic()->getCount());
         self::assertSame(7200, $result->getStatistic()->getDuration());
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: array<string>}>
+     */
+    public static function getLikeWildcardSearches(): iterable
+    {
+        yield 'percent' => ['0%d', ['100%done']];
+        yield 'percent only' => ['%', ['100%done', 'e!%f']];
+        yield 'underscore' => ['a_b', ['a_b']];
+        yield 'escape character' => ['c!d', ['c!d']];
+        yield 'escape character and percent' => ['e!%', ['e!%f']];
+        yield 'backslash' => ['c\d', ['c\d']];
+        yield 'excluded percent' => ['!%', ['1000done', 'a_b', 'axb', 'c!d', 'c\d']];
+        yield 'meta-field percent' => ['foo:0%d', ['100%done']];
+        yield 'meta-field underscore' => ['foo:a_b', ['a_b']];
+        yield 'meta-field excluded underscore' => ['foo:!_', ['100%done', '1000done', 'axb', 'c!d', 'c\d', 'e!%f']];
+    }
+
+    /**
+     * @param array<string> $expected
+     */
+    #[DataProvider('getLikeWildcardSearches')]
+    public function testSearchTermMatchesLikeWildcardsLiterally(string $search, array $expected): void
+    {
+        $em = $this->getEntityManager();
+        /** @var ActivityRepository $activityRepository */
+        $activityRepository = $em->getRepository(Activity::class);
+        $activity = $activityRepository->find(1);
+        /** @var ProjectRepository $projectRepository */
+        $projectRepository = $em->getRepository(Project::class);
+        $project = $projectRepository->find(1);
+        $user = $this->getUserByRole(User::ROLE_USER);
+
+        foreach (['100%done', '1000done', 'a_b', 'axb', 'c!d', 'c\d', 'e!%f'] as $description) {
+            $timesheet = new Timesheet();
+            $timesheet
+                ->setBegin(new \DateTime('2015-07-16 10:00:00'))
+                ->setEnd(new \DateTime('2015-07-16 11:00:00'))
+                ->setDescription($description)
+                ->setUser($user)
+                ->setActivity($activity)
+                ->setProject($project);
+            $meta = new TimesheetMeta();
+            $meta->setName('foo');
+            $meta->setValue($description);
+            $timesheet->setMetaField($meta);
+            $em->persist($timesheet);
+        }
+        $em->flush();
+        $em->clear();
+
+        $query = new TimesheetQuery();
+        $query->setBegin(new \DateTime('2015-07-16 00:00:00'));
+        $query->setEnd(new \DateTime('2015-07-16 23:59:59'));
+        $query->setSearchTerm(new SearchTerm($search));
+
+        /** @var TimesheetRepository $repository */
+        $repository = $em->getRepository(Timesheet::class);
+        $descriptions = array_map(fn (Timesheet $timesheet) => $timesheet->getDescription(), $repository->getTimesheetResult($query)->getResults());
+        sort($descriptions);
+
+        self::assertSame($expected, $descriptions);
     }
 
     public function testSave(): void
@@ -527,6 +591,102 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
 
         self::assertContains($visibleId, $ids);
         self::assertNotContains($restrictedId, $ids);
+    }
+
+    /**
+     * A teamlead viewing the calendar of a member they share a team with must not see recent activities of that member
+     * on projects restricted to another team (one the teamlead is not part of).
+     * The permissions of the requesting user apply, not the ones of the member.
+     */
+    public function testGetRecentActivitiesAppliesPermissionsOfCurrentUser(): void
+    {
+        $em = $this->getEntityManager();
+
+        $teamlead = $this->getUserByRole(User::ROLE_TEAMLEAD);
+        $member = $this->getUserByRole(User::ROLE_USER);
+
+        $sharedTeam = new Team('recent-activities shared team');
+        $sharedTeam->addTeamlead($teamlead);
+        $sharedTeam->addUser($member);
+        $em->persist($sharedTeam);
+
+        // the teamlead is not part of this team
+        $foreignTeam = new Team('recent-activities member-only team');
+        $foreignTeam->addTeamlead($member);
+        $em->persist($foreignTeam);
+
+        $customer = new Customer('recent-activities shared customer');
+        $customer->setCountry('DE');
+        $customer->setTimezone('Europe/Berlin');
+        $em->persist($customer);
+
+        $visibleProject = new Project();
+        $visibleProject->setName('recent-activities shared visible project');
+        $visibleProject->setCustomer($customer);
+        $em->persist($visibleProject);
+
+        $restrictedProject = new Project();
+        $restrictedProject->setName('recent-activities member-only project');
+        $restrictedProject->setCustomer($customer);
+        $foreignTeam->addProject($restrictedProject);
+        $em->persist($restrictedProject);
+
+        $activity = new Activity();
+        $activity->setName('recent-activities shared activity');
+        $em->persist($activity);
+
+        $em->flush();
+
+        $visible = new Timesheet();
+        $visible->setBegin(new \DateTime('2020-03-01 10:00:00'))
+            ->setEnd(new \DateTime('2020-03-01 11:00:00'))
+            ->setUser($member)
+            ->setProject($visibleProject)
+            ->setActivity($activity);
+        $em->persist($visible);
+
+        $restricted = new Timesheet();
+        $restricted->setBegin(new \DateTime('2020-03-01 12:00:00'))
+            ->setEnd(new \DateTime('2020-03-01 13:00:00'))
+            ->setUser($member)
+            ->setProject($restrictedProject)
+            ->setActivity($activity);
+        $em->persist($restricted);
+
+        $em->flush();
+        $visibleId = $visible->getId();
+        $restrictedId = $restricted->getId();
+        self::assertIsInt($visibleId);
+        self::assertIsInt($restrictedId);
+        $em->clear();
+
+        $teamlead = $this->getUserByRole(User::ROLE_TEAMLEAD);
+        $member = $this->getUserByRole(User::ROLE_USER);
+
+        /** @var TimesheetRepository $repository */
+        $repository = $em->getRepository(Timesheet::class);
+
+        // the member sees both records
+        $ids = $repository->getRecentActivityIds($member, null, 50);
+        self::assertContains($visibleId, $ids);
+        self::assertContains($restrictedId, $ids);
+
+        $ids = array_map(fn (Timesheet $t) => $t->getId(), $repository->getRecentActivities($member, null, 50));
+        self::assertContains($visibleId, $ids);
+        self::assertContains($restrictedId, $ids);
+
+        // the teamlead only sees the record on the project accessible to them
+        $ids = $repository->getRecentActivityIds($member, null, 50, $teamlead);
+        self::assertContains($visibleId, $ids);
+        self::assertNotContains($restrictedId, $ids);
+
+        $ids = array_map(fn (Timesheet $t) => $t->getId(), $repository->getRecentActivities($member, null, 50, $teamlead));
+        self::assertContains($visibleId, $ids);
+        self::assertNotContains($restrictedId, $ids);
+
+        // the restricted combination must not consume one of the limited slots
+        $ids = $repository->getRecentActivityIds($member, null, 1, $teamlead);
+        self::assertSame([$visibleId], array_map('intval', $ids));
     }
 
     /**

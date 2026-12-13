@@ -117,6 +117,9 @@ final class UserYearController extends AbstractUserReportController
         ];
     }
 
+    /**
+     * @return array<int|string, array<int, array{project: decimal-int-string, activities: array<int, array{activity: decimal-int-string, data: MonthlyStatistic}>}>>
+     */
     protected function getStatisticDataRaw(DateTimeInterface $begin, DateTimeInterface $end, User $user): array
     {
         return $this->statisticService->getMonthlyStatisticsGrouped(new TimesheetStatisticQuery($begin, $end, [$user]));

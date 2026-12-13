@@ -25,6 +25,9 @@ use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
 #[CoversClass(DurationValidator::class)]
 class DurationValidatorTest extends ConstraintValidatorTestCase
 {
+    private const PATTERN = '/^[0-9]{1,}$|^[0-9]{1,}[,.]{1}[0-9]{1,}$|^[0-9]{1,}:[0-9]{1,}:[0-9]{1,}$|^[0-9]{1,}:[0-9]{1,}$|^[0-9]{1,}[hHmMsS]{1}$|^[0-9]{1,}[hH]{1}[0-9]{1,}[mM]{1}$|^[0-9]{1,}[hHmM]{1}[0-9]{1,}[sS]{1}$|^[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}$|^[0-9]{1,}[hH]{1}[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}$/';
+    private const PATTERN_NEGATIVE = '/^-?[0-9]{1,}$|^-?[0-9]{1,}[,.]{1}[0-9]{1,}$|^-?[0-9]{1,}:[0-9]{1,}:[0-9]{1,}$|^-?[0-9]{1,}:[0-9]{1,}$|^[0-9]{1,}[hHmMsS]{1}$|^[0-9]{1,}[hH]{1}[0-9]{1,}[mM]{1}$|^[0-9]{1,}[hHmM]{1}[0-9]{1,}[sS]{1}$|^[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}$|^[0-9]{1,}[hH]{1}[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}$/';
+
     protected function createValidator(): DurationValidator
     {
         return new DurationValidator();
@@ -110,7 +113,7 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
 
         $this->buildViolation('myMessage')
             ->setParameter('{{ value }}', '"' . $input . '"')
-            ->setParameter('{{ pattern }}', '/^-?[0-9]{1,}$|^-?[0-9]{1,}[,.]{1}[0-9]{1,}$|^-?[0-9]{1,}:[0-9]{1,}:[0-9]{1,}$|^-?[0-9]{1,}:[0-9]{1,}$|^[0-9]{1,}[hHmMsS]{1}$|^[0-9]{1,}[hH]{1}[0-9]{1,}[mM]{1}$|^[0-9]{1,}[hHmM]{1}[0-9]{1,}[sS]{1}$|^[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}$|^[0-9]{1,}[hH]{1}[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}$/')
+            ->setParameter('{{ pattern }}', self::PATTERN)
             ->setCode(Regex::REGEX_FAILED_ERROR)
             ->assertRaised();
     }
@@ -127,7 +130,105 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
 
         $this->buildViolation('myMessage')
             ->setParameter('{{ value }}', '"' . $input . '"')
-            ->setParameter('{{ pattern }}', '/^-?[0-9]{1,}$|^-?[0-9]{1,}[,.]{1}[0-9]{1,}$|^-?[0-9]{1,}:[0-9]{1,}:[0-9]{1,}$|^-?[0-9]{1,}:[0-9]{1,}$|^[0-9]{1,}[hHmMsS]{1}$|^[0-9]{1,}[hH]{1}[0-9]{1,}[mM]{1}$|^[0-9]{1,}[hHmM]{1}[0-9]{1,}[sS]{1}$|^[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}$|^[0-9]{1,}[hH]{1}[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}$/')
+            ->setParameter('{{ pattern }}', self::PATTERN)
+            ->setCode(Regex::REGEX_FAILED_ERROR)
+            ->assertRaised();
+    }
+
+    public function testNegativeValuesAreNotAllowedByDefault(): void
+    {
+        $constraint = new Duration();
+
+        self::assertFalse($constraint->allowNegative);
+        self::assertEquals(self::PATTERN, $constraint->pattern);
+    }
+
+    public function testAllowNegativeOption(): void
+    {
+        $constraint = new Duration(['allowNegative' => true]);
+
+        self::assertTrue($constraint->allowNegative);
+        self::assertEquals(self::PATTERN_NEGATIVE, $constraint->pattern);
+    }
+
+    /**
+     * @return array<array<string|int>>
+     */
+    public static function getNegativeData(): array
+    {
+        return [
+            ['-1'],
+            ['-1.5'],
+            ['-1,5'],
+            ['-13:27'],
+            ['-13:27:54'],
+            [-1],
+            [-1800],
+        ];
+    }
+
+    #[DataProvider('getNegativeData')]
+    public function testNegativeValuesRaiseViolationByDefault(string|int $input): void
+    {
+        $constraint = new Duration([
+            'message' => 'myMessage',
+        ]);
+
+        $this->validator->validate($input, $constraint);
+
+        $this->buildViolation('myMessage')
+            ->setParameter('{{ value }}', '"' . $input . '"')
+            ->setParameter('{{ pattern }}', self::PATTERN)
+            ->setCode(Regex::REGEX_FAILED_ERROR)
+            ->assertRaised();
+    }
+
+    #[DataProvider('getNegativeData')]
+    public function testNegativeValuesWithAllowNegative(string|int $input): void
+    {
+        $constraint = new Duration(['allowNegative' => true]);
+
+        $this->validator->validate($input, $constraint);
+
+        $this->assertNoViolation();
+    }
+
+    #[DataProvider('getValidData')]
+    public function testValidDataWithAllowNegative(string|int|null $input): void
+    {
+        $constraint = new Duration(['allowNegative' => true]);
+
+        $this->validator->validate($input, $constraint);
+
+        $this->assertNoViolation();
+    }
+
+    /**
+     * @return array<array<string>>
+     */
+    public static function getInvalidNegativeData(): array
+    {
+        return [
+            ['-2h'],
+            ['-2h38m'],
+            ['--1'],
+            ['1-'],
+        ];
+    }
+
+    #[DataProvider('getInvalidNegativeData')]
+    public function testInvalidNegativeValuesWithAllowNegative(string $input): void
+    {
+        $constraint = new Duration([
+            'message' => 'myMessage',
+            'allowNegative' => true,
+        ]);
+
+        $this->validator->validate($input, $constraint);
+
+        $this->buildViolation('myMessage')
+            ->setParameter('{{ value }}', '"' . $input . '"')
+            ->setParameter('{{ pattern }}', self::PATTERN_NEGATIVE)
             ->setCode(Regex::REGEX_FAILED_ERROR)
             ->assertRaised();
     }

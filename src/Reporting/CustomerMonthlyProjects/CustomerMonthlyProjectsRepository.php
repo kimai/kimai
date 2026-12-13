@@ -18,6 +18,14 @@ use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 
+/**
+ * @phpstan-type UserStat array{id: int|string, name: string|null, duration: int, rate: float, internalRate: float}
+ * @phpstan-type ActivityStat array{id: int|string, name: string|null, users: array<int|string, UserStat>, duration: int, rate: float, internalRate: float}
+ * @phpstan-type ProjectStat array{id: int|string, customer: string|null, customer_id: int|string|null, name: string|null, activities: array<int|string, ActivityStat>, duration: int, rate: float, internalRate: float, max_users: int}
+ * @phpstan-type ProjectInfo array{id: int, name: string, customer_id: int|null, customer: string|null, currency: string|null}
+ * @phpstan-type ActivityInfo array{id: int, name: string}
+ * @phpstan-type ReportStats array{stats: array<int|string, ProjectStat>, projects: array<int|string, ProjectInfo>, activities: array<int|string, ActivityInfo>, users: array<int|string, User>}
+ */
 final class CustomerMonthlyProjectsRepository
 {
     public function __construct(
@@ -29,7 +37,7 @@ final class CustomerMonthlyProjectsRepository
 
     /**
      * @param User[] $users
-     * @return array
+     * @return ReportStats
      * @internal
      */
     public function getGroupedByCustomerProjectActivityUser(DateTime $begin, DateTime $end, array $users, ?Customer $customer): array
@@ -94,15 +102,15 @@ final class CustomerMonthlyProjectsRepository
                     'name' => null,
                     'activities' => [],
                     'duration' => 0,
-                    'rate' => 0,
-                    'internalRate' => 0,
+                    'rate' => 0.0,
+                    'internalRate' => 0.0,
                     'max_users' => 0,
                 ];
             }
 
             $stats[$projectId]['duration'] += (int) $row['duration'];
-            $stats[$projectId]['rate'] += (int) $row['rate'];
-            $stats[$projectId]['internalRate'] += (int) $row['internalRate'];
+            $stats[$projectId]['rate'] += (float) $row['rate'];
+            $stats[$projectId]['internalRate'] += (float) $row['internalRate'];
 
             if (!isset($stats[$projectId]['activities'][$activityId])) {
                 $stats[$projectId]['activities'][$activityId] = [
@@ -110,28 +118,28 @@ final class CustomerMonthlyProjectsRepository
                     'name' => null,
                     'users' => [],
                     'duration' => 0,
-                    'rate' => 0,
-                    'internalRate' => 0,
+                    'rate' => 0.0,
+                    'internalRate' => 0.0,
                 ];
             }
 
             $stats[$projectId]['activities'][$activityId]['duration'] += (int) $row['duration'];
-            $stats[$projectId]['activities'][$activityId]['rate'] += (int) $row['rate'];
-            $stats[$projectId]['activities'][$activityId]['internalRate'] += (int) $row['internalRate'];
+            $stats[$projectId]['activities'][$activityId]['rate'] += (float) $row['rate'];
+            $stats[$projectId]['activities'][$activityId]['internalRate'] += (float) $row['internalRate'];
 
             if (!isset($stats[$projectId]['activities'][$activityId]['users'][$userId])) {
                 $stats[$projectId]['activities'][$activityId]['users'][$userId] = [
                     'id' => $userId,
                     'name' => null,
                     'duration' => 0,
-                    'rate' => 0,
-                    'internalRate' => 0,
+                    'rate' => 0.0,
+                    'internalRate' => 0.0,
                 ];
             }
 
             $stats[$projectId]['activities'][$activityId]['users'][$userId]['duration'] += (int) $row['duration'];
-            $stats[$projectId]['activities'][$activityId]['users'][$userId]['rate'] += (int) $row['rate'];
-            $stats[$projectId]['activities'][$activityId]['users'][$userId]['internalRate'] += (int) $row['internalRate'];
+            $stats[$projectId]['activities'][$activityId]['users'][$userId]['rate'] += (float) $row['rate'];
+            $stats[$projectId]['activities'][$activityId]['users'][$userId]['internalRate'] += (float) $row['internalRate'];
         }
 
         $qb = $this->entityManager->createQueryBuilder();

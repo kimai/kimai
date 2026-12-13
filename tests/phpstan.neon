@@ -1130,11 +1130,6 @@ parameters:
             path: Event/AbstractTimesheetMultipleEventTestCase.php
 
         -
-            message: "#^Parameter \\#1 \\$array of function array_values expects array, array\\|null given\\.$#"
-            count: 5
-            path: Event/PermissionsEventTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Event\\\\TimesheetDeleteMultiplePreEventTest\\:\\:createTimesheetMultipleEvent\\(\\) has parameter \\$timesheets with no value type specified in iterable type array\\.$#"
             count: 1
             path: Event/TimesheetDeleteMultiplePreEventTest.php
@@ -1578,16 +1573,6 @@ parameters:
             message: "#^Cannot access offset 'name' on mixed\\.$#"
             count: 1
             path: Model/ActivityStatisticTest.php
-
-        -
-            message: "#^Argument of an invalid type array\\|null supplied for foreach, only iterables are supported\\.$#"
-            count: 1
-            path: Model/MonthlyStatisticTest.php
-
-        -
-            message: "#^Parameter \\#2 \\$haystack of static method PHPUnit\\\\Framework\\\\Assert\\:\\:assertCount\\(\\) expects Countable\\|iterable, array\\|null given\\.$#"
-            count: 1
-            path: Model/MonthlyStatisticTest.php
 
         -
             message: "#^Cannot call method format\\(\\) on DateTime\\|null\\.$#"

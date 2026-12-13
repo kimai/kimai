@@ -50,17 +50,17 @@ final class FileHelper
         return $directory;
     }
 
-    public function makeDir(string $directory)
+    public function makeDir(string $directory): void
     {
         $this->filesystem->mkdir($directory);
     }
 
-    public function saveFile(string $filename, $data)
+    public function saveFile(string $filename, $data): void
     {
         $this->filesystem->dumpFile($filename, $data);
     }
 
-    public function removeFile(string $filename)
+    public function removeFile(string $filename): void
     {
         $this->filesystem->remove($filename);
     }
