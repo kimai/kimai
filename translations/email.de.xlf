@@ -90,6 +90,62 @@ Bitte überprüfen Sie ihre Anfragen unter: %url%</target>
 
 Sie finden alle Ihre Anfragen unter: %url%</target>
       </trans-unit>
+      <trans-unit id="8RFVOLC" resname="email_changed.subject">
+        <source>email_changed.subject</source>
+        <target>E-Mail-Adresse geändert</target>
+      </trans-unit>
+      <trans-unit id="8AMIVCc" resname="email_changed.title">
+        <source>email_changed.title</source>
+        <target>E-Mail-Adresse geändert</target>
+      </trans-unit>
+      <trans-unit id="FHBZ4g4" resname="email_changed.message">
+        <source>email_changed.message</source>
+        <target>Die E-Mail-Adresse des Kimai-Kontos "%username%" wurde von "%previous_email%" auf "%new_email%" geändert.</target>
+      </trans-unit>
+      <trans-unit id="18miQpC" resname="email_changed.button">
+        <source>email_changed.button</source>
+        <target>Profil bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="krbDJl0" resname="access_token_created.subject">
+        <source>access_token_created.subject</source>
+        <target>Ein neuer API-Token wurde erstellt</target>
+      </trans-unit>
+      <trans-unit id="DWVhstU" resname="access_token_created.title">
+        <source>access_token_created.title</source>
+        <target>Ein neuer API-Token wurde erstellt</target>
+      </trans-unit>
+      <trans-unit id="aIUHkik" resname="access_token_created.message">
+        <source>access_token_created.message</source>
+        <target>Für Ihr Kimai-Konto "%username%" wurde der API-Token "%name%" erstellt.</target>
+      </trans-unit>
+      <trans-unit id="PSZtobc" resname="access_token_created.button">
+        <source>access_token_created.button</source>
+        <target>API-Tokens verwalten</target>
+      </trans-unit>
+      <trans-unit id="gAoy7HM" resname="access_token_deleted.subject">
+        <source>access_token_deleted.subject</source>
+        <target>Ein API-Token wurde gelöscht</target>
+      </trans-unit>
+      <trans-unit id="Mld0MF7" resname="access_token_deleted.title">
+        <source>access_token_deleted.title</source>
+        <target>Ein API-Token wurde gelöscht</target>
+      </trans-unit>
+      <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
+        <source>access_token_deleted.message</source>
+        <target>Der API-Token "%name%" Ihres Kimai-Kontos "%username%" wurde gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="1dzKITv" resname="access_token_deleted.button">
+        <source>access_token_deleted.button</source>
+        <target>API-Tokens verwalten</target>
+      </trans-unit>
+      <trans-unit id="7aL_uQj" resname="security_change.not_you">
+        <source>security_change.not_you</source>
+        <target>Falls Sie diese Änderung nicht vorgenommen haben, wenden Sie sich bitte umgehend an Ihren Administrator.</target>
+      </trans-unit>
+      <trans-unit id="7vdQcYz" resname="footer.registered_user">
+        <source>footer.registered_user</source>
+        <target>Sie erhalten diese E-Mail, weil Sie ein registrierter Benutzer der Kimai Zeiterfassung sind.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
