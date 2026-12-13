@@ -30,6 +30,7 @@ use App\Utils\Pagination;
 use App\Utils\SearchTerm;
 use Doctrine\ORM\PersistentCollection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 #[CoversClass(TimesheetRepository::class)]
@@ -175,6 +176,69 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
         self::assertCount(2, $result->getResults());
         self::assertSame(2, $result->getStatistic()->getCount());
         self::assertSame(7200, $result->getStatistic()->getDuration());
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: array<string>}>
+     */
+    public static function getLikeWildcardSearches(): iterable
+    {
+        yield 'percent' => ['0%d', ['100%done']];
+        yield 'percent only' => ['%', ['100%done', 'e!%f']];
+        yield 'underscore' => ['a_b', ['a_b']];
+        yield 'escape character' => ['c!d', ['c!d']];
+        yield 'escape character and percent' => ['e!%', ['e!%f']];
+        yield 'backslash' => ['c\d', ['c\d']];
+        yield 'excluded percent' => ['!%', ['1000done', 'a_b', 'axb', 'c!d', 'c\d']];
+        yield 'meta-field percent' => ['foo:0%d', ['100%done']];
+        yield 'meta-field underscore' => ['foo:a_b', ['a_b']];
+        yield 'meta-field excluded underscore' => ['foo:!_', ['100%done', '1000done', 'axb', 'c!d', 'c\d', 'e!%f']];
+    }
+
+    /**
+     * @param array<string> $expected
+     */
+    #[DataProvider('getLikeWildcardSearches')]
+    public function testSearchTermMatchesLikeWildcardsLiterally(string $search, array $expected): void
+    {
+        $em = $this->getEntityManager();
+        /** @var ActivityRepository $activityRepository */
+        $activityRepository = $em->getRepository(Activity::class);
+        $activity = $activityRepository->find(1);
+        /** @var ProjectRepository $projectRepository */
+        $projectRepository = $em->getRepository(Project::class);
+        $project = $projectRepository->find(1);
+        $user = $this->getUserByRole(User::ROLE_USER);
+
+        foreach (['100%done', '1000done', 'a_b', 'axb', 'c!d', 'c\d', 'e!%f'] as $description) {
+            $timesheet = new Timesheet();
+            $timesheet
+                ->setBegin(new \DateTime('2015-07-16 10:00:00'))
+                ->setEnd(new \DateTime('2015-07-16 11:00:00'))
+                ->setDescription($description)
+                ->setUser($user)
+                ->setActivity($activity)
+                ->setProject($project);
+            $meta = new TimesheetMeta();
+            $meta->setName('foo');
+            $meta->setValue($description);
+            $timesheet->setMetaField($meta);
+            $em->persist($timesheet);
+        }
+        $em->flush();
+        $em->clear();
+
+        $query = new TimesheetQuery();
+        $query->setBegin(new \DateTime('2015-07-16 00:00:00'));
+        $query->setEnd(new \DateTime('2015-07-16 23:59:59'));
+        $query->setSearchTerm(new SearchTerm($search));
+
+        /** @var TimesheetRepository $repository */
+        $repository = $em->getRepository(Timesheet::class);
+        $descriptions = array_map(fn (Timesheet $timesheet) => $timesheet->getDescription(), $repository->getTimesheetResult($query)->getResults());
+        sort($descriptions);
+
+        self::assertSame($expected, $descriptions);
     }
 
     public function testSave(): void
