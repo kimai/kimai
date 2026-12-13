@@ -12,7 +12,7 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">開始処理</target>
+        <target state="needs-translation">開始処理</target>
       </trans-unit>
     </body>
   </file>

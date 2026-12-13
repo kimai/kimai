@@ -2218,6 +2218,22 @@
         <source>export.too_many_entries</source>
         <target state="translated">De aangevraagde zoekopdracht geeft %count% resultaten. Aangezien maximaal %limit% items tegelijkertijd geëxporteerd kunnen worden moet de zoekopdracht verder verfijnd worden.</target>
       </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target state="translated">Jaaroverzicht</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target state="translated">Gebruik</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target state="translated">Opgenomen</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target state="translated">Overgebleven vakantiedagen</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

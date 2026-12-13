@@ -12,7 +12,7 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">Alusta töötlust</target>
+        <target state="needs-translation">Alusta töötlust</target>
       </trans-unit>
     </body>
   </file>

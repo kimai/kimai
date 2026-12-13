@@ -2218,6 +2218,22 @@
         <source>absence_type.overbooking.help.time_off</source>
         <target state="translated">0 = overbooking não é permitido. Número de horas a conta de tempo de trabalho pode entrar no negativo.</target>
       </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target state="translated">Visão geral anual</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target state="translated">Utilização</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target state="translated">Levado</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target state="translated">Feriados restantes</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

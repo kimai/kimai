@@ -10,13 +10,13 @@
         <source>report_tasks_teams</source>
         <target state="translated">Team-Aufgaben</target>
       </trans-unit>
-      <trans-unit id="XjAwhoV" resname="task.start">
+      <trans-unit id="XjAwhoV" resname="task.start" approved="no">
         <source>task.start</source>
-        <target>Bearbeitung beginnen</target>
+        <target state="needs-translation">Bearbeitung beginnen</target>
       </trans-unit>
-      <trans-unit id="XD7TZh7" resname="task.stop">
+      <trans-unit id="XD7TZh7" resname="task.stop" approved="no">
         <source>task.stop</source>
-        <target>Bearbeitung pausieren</target>
+        <target state="needs-translation">Bearbeitung pausieren</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign">
         <source>task.assign</source>
