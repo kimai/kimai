@@ -11,24 +11,17 @@ namespace App\Controller\Security;
 
 use App\Configuration\SystemConfiguration;
 use App\Controller\AbstractController;
-use App\Entity\User;
-use App\Event\EmailPasswordResetEvent;
-use App\Event\UserEmailEvent;
+use App\Mail\SecurityNotificationMailer;
 use App\User\UserService;
-use Psr\EventDispatcher\EventDispatcherInterface;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
-use Symfony\Component\Mime\Address;
-use Symfony\Component\Mime\Email;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * This is the anonymous "password forgotten" flow.
@@ -45,7 +38,7 @@ final class PasswordResetController extends AbstractController
     public const CSRF_TOKEN = 'password_reset';
 
     public function __construct(
-        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly SecurityNotificationMailer $mailer,
         private readonly UserService $userService,
         private readonly SystemConfiguration $configuration,
         /** @var array<string> */
@@ -92,7 +85,6 @@ final class PasswordResetController extends AbstractController
     #[Route(path: '/send-email', name: 'resetting_send_email', methods: ['POST'])]
     public function sendEmailAction(
         Request $request,
-        TranslatorInterface $translator,
         CsrfTokenManagerInterface $csrfTokenManager,
         LoginLinkHandlerInterface $loginLinkHandler,
         RateLimiterFactory $resetPasswordLimiter
@@ -136,12 +128,7 @@ final class PasswordResetController extends AbstractController
                 // only this link requires a password change when used, see LoginLinkSuccessHandler
                 $user->markPasswordResetLink($loginLink);
 
-                $mail = $this->generateResettingEmailMessage($user, $translator, $loginLink);
-                $event = new EmailPasswordResetEvent($user, $mail);
-                $this->eventDispatcher->dispatch($event);
-
-                // this will send the email
-                $this->eventDispatcher->dispatch(new UserEmailEvent($user, $event->getEmail()));
+                $this->mailer->sendPasswordReset($user, $loginLink);
 
                 // only after the email was sent, otherwise the user could not request a new one
                 $user->markPasswordRequested();
@@ -165,25 +152,5 @@ final class PasswordResetController extends AbstractController
         return $this->render('security/password-reset/check_email.html.twig', [
             'tokenLifetime' => $this->configuration->getPasswordResetRetryLifetime(),
         ]);
-    }
-
-    private function generateResettingEmailMessage(User $user, TranslatorInterface $translator, string $url): Email
-    {
-        $username = $user->getDisplayName();
-        $language = $user->getLanguage();
-
-        return (new TemplatedEmail())
-            ->locale($language)
-            ->to(new Address($user->getEmail()))
-            ->subject(
-                $translator->trans('reset.subject', ['%username%' => $username], 'email', $language)
-            )
-            ->htmlTemplate('emails/password-reset.html.twig')
-            ->context([
-                'user' => $user,
-                'username' => $username,
-                'confirmationUrl' => $url,
-            ])
-        ;
     }
 }

@@ -1,0 +1,87 @@
+/*
+ * Kimai email layout, extends the Foundation for Emails styles in emails.css.
+ * Rules are inlined after emails.css, so they win over Foundation rules with the same specificity.
+ *
+ * The Foundation container has a fixed width of 580px, which relies on media queries for small screens.
+ * Media queries are not inlined, so the container is fluid instead: full width, limited to 580px.
+ */
+
+table.wrapper.kimai-body {
+    background: #f4f5f7;
+}
+
+table.kimai-body td.wrapper-inner {
+    padding: 0 16px 0 16px;
+}
+
+table.container.kimai-container,
+table.container.kimai-footer {
+    width: 100%;
+    max-width: 580px;
+}
+
+table.container.kimai-container {
+    background: #ffffff;
+    border: 1px solid #e3e5e8;
+    border-radius: 6px;
+    /* rounded borders are not rendered for collapsed tables */
+    border-collapse: separate;
+}
+
+table.container.kimai-footer {
+    background: transparent;
+}
+
+table.container th.columns.large-12 {
+    width: auto;
+    padding: 16px 32px 16px 32px;
+}
+
+table.kimai-container p {
+    color: #1f2933;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0 0 16px 0;
+    Margin: 0 0 16px 0;
+}
+
+img.kimai-logo {
+    width: 40px;
+    height: 40px;
+}
+
+h5.kimai-title {
+    color: #1f2933;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.3;
+    margin: 0 0 24px 0;
+    Margin: 0 0 24px 0;
+}
+
+table.kimai-footer p {
+    color: #8a929b;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+    margin: 0 0 8px 0;
+    Margin: 0 0 8px 0;
+}
+
+/* buttons: same radius as the content box, darker blue for better contrast, regular font weight */
+table.button.radius table td,
+table.button.radius table a {
+    border-radius: 6px;
+}
+
+table.button.radius table td {
+    background: #206bc4;
+    border: none;
+}
+
+table.button.radius table td a {
+    font-weight: normal;
+    color: #ffffff;
+    padding: 10px 20px 10px 20px;
+    border: 0 solid #206bc4;
+}
