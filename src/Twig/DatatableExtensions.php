@@ -54,8 +54,9 @@ final class DatatableExtensions extends AbstractExtension
     {
         if ($this->prefix === null) {
             $this->prefix = $this->profileManager->getProfileFromSession($session);
-            $dataTable = $this->getDatatableName($dataTable);
         }
+
+        $dataTable = $this->getDatatableName($dataTable);
 
         if (!\array_key_exists($dataTable, $this->dataTables)) {
             $columns = [];
