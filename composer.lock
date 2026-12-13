@@ -2725,16 +2725,16 @@
         },
         {
             "name": "kevinpapst/tabler-bundle",
-            "version": "2.5.0",
+            "version": "2.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kevinpapst/TablerBundle.git",
-                "reference": "4874c66918725fb5aa40d07848eb66eb8c55b514"
+                "reference": "70bdff0ecab06580b382d714e1ac422373f73908"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kevinpapst/TablerBundle/zipball/4874c66918725fb5aa40d07848eb66eb8c55b514",
-                "reference": "4874c66918725fb5aa40d07848eb66eb8c55b514",
+                "url": "https://api.github.com/repos/kevinpapst/TablerBundle/zipball/70bdff0ecab06580b382d714e1ac422373f73908",
+                "reference": "70bdff0ecab06580b382d714e1ac422373f73908",
                 "shasum": ""
             },
             "require": {
@@ -2784,7 +2784,7 @@
             "description": "Admin/Backend theme bundle for Symfony based on Tabler.io",
             "support": {
                 "issues": "https://github.com/kevinpapst/TablerBundle/issues",
-                "source": "https://github.com/kevinpapst/TablerBundle/tree/2.5.0"
+                "source": "https://github.com/kevinpapst/TablerBundle/tree/2.5.1"
             },
             "funding": [
                 {
@@ -2796,8 +2796,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-27T14:33:16+00:00",
-            "published-time": "2026-11-27T14:35:13+00:00"
+            "time": "2026-12-13T18:00:56+00:00",
+            "published-time": "2026-12-13T18:02:09+00:00"
         },
         {
             "name": "league/csv",
