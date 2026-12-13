@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Pdf\PdfContext;
 use App\Twig\SecurityPolicy\StrictPolicy;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -123,6 +124,27 @@ class StrictPolicyTest extends TestCase
         self::assertEquals($expected, $result);
     }
 
+    public function testRenderReflectionChainOfEntityGetters(): void
+    {
+        $teams = new class() {
+            /**
+             * @return ClassMetadata<User>
+             */
+            public function getTypeClass(): ClassMetadata
+            {
+                return new ClassMetadata(User::class);
+            }
+        };
+
+        $twig = new Environment(new ArrayLoader(['test' => '{{ teams.getTypeClass().getReflectionClass().getName() }}']));
+        $twig->addExtension(new SandboxExtension($this->createPolicy(), true));
+
+        $this->expectException(SecurityNotAllowedMethodError::class);
+        $this->expectExceptionMessage('Tried to access runtime internals');
+
+        $twig->render('test', ['teams' => $teams]);
+    }
+
     public static function getRenderTemplateData(): array
     {
         return [
@@ -169,6 +191,9 @@ class StrictPolicyTest extends TestCase
 
     public static function getCheckMethodAllowedData(): array
     {
+        $values = [1];
+        $reference = &$values[0];
+
         return [
             [new ServerBag(), 'get', 'Tried to access server environment'],
             [self::createStub(SessionInterface::class), 'getId', 'Tried to access session'],
@@ -178,6 +203,9 @@ class StrictPolicyTest extends TestCase
             [new \stdClass(), 'hasFoo'],
             [new \stdClass(), 'isFoo'],
             [new UnicodeString(), '__toString'],
+            [new UnicodeString(), 'snake'],
+            [new UnicodeString(), 'replaceMatches', 'Tried to access non-read method'],
+            [new UnicodeString(), 'ascii', 'Tried to access non-read method'],
             // request data
             [new HeaderBag(), 'get', 'Tried to access request data'],
             [new HeaderBag(), 'all', 'Tried to access request data'],
@@ -214,6 +242,17 @@ class StrictPolicyTest extends TestCase
             [new User(), 'getTotpAuthenticationConfiguration', 'Tried to access user secrets'],
             [new User(), 'getPlainApiToken', 'Tried to access user secrets'],
             [new User(), 'getApiToken', 'Tried to access user secrets'],
+            [new ArrayCollection([1]), 'getValues'],
+            [new ClassMetadata(User::class), 'getReflectionClass', 'Tried to access runtime internals'],
+            [new ClassMetadata(User::class), 'getFieldValue', 'Tried to access runtime internals'],
+            [new \ReflectionClass(User::class), 'getInterfaces', 'Tried to access runtime internals'],
+            [new \ReflectionFunction('strlen'), 'getClosure', 'Tried to access runtime internals'],
+            [new \ReflectionProperty(User::class, 'password'), 'getValue', 'Tried to access runtime internals'],
+            [new \ReflectionExtension('Core'), 'getFunctions', 'Tried to access runtime internals'],
+            [(new \ReflectionFunction('strlen'))->getReturnType(), 'getName', 'Tried to access runtime internals'],
+            [new \ReflectionGenerator((static function () { yield 1; })()), 'getThis', 'Tried to access runtime internals'],
+            [new \ReflectionFiber(new \Fiber(static fn () => null)), 'getCallable', 'Tried to access runtime internals'],
+            [\ReflectionReference::fromArrayElement($values, 0), 'getId', 'Tried to access runtime internals'],
         ];
     }
 }

@@ -12,6 +12,7 @@ namespace App\Twig\SecurityPolicy;
 use App\Entity\MetaTableTypeInterface;
 use App\Entity\User;
 use App\Pdf\PdfContext;
+use Doctrine\Persistence\Mapping\ClassMetadata;
 use Symfony\Bridge\Twig\AppVariable;
 use Symfony\Component\HttpFoundation\HeaderBag;
 use Symfony\Component\HttpFoundation\ParameterBag;
@@ -116,7 +117,19 @@ final class StrictPolicy implements SecurityPolicyInterface
 
     public function checkMethodAllowed($obj, $method): void
     {
-        if ($obj instanceof UnicodeString) {
+        if (
+            $obj instanceof \Reflector
+            || $obj instanceof \ReflectionType
+            || $obj instanceof \ReflectionGenerator
+            || $obj instanceof \ReflectionFiber
+            || $obj instanceof \ReflectionReference
+            || $obj instanceof ClassMetadata
+        ) {
+            throw new SecurityNotAllowedMethodError('Tried to access runtime internals', $obj::class, $method);
+        }
+
+        // methods that accept callables are excluded
+        if ($obj instanceof UnicodeString && !\in_array(strtolower($method), ['replacematches', 'ascii'], true)) {
             return;
         }
 
