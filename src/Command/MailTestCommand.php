@@ -31,6 +31,7 @@ final class MailTestCommand extends Command
     /**
      * Templates which can be sent with the "--template" option.
      * When adding a new one, it also has to be added in sendTemplate().
+     * @internal
      */
     public const TEMPLATES = [
         'email_changed',
