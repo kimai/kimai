@@ -12,7 +12,7 @@
       </trans-unit>
       <trans-unit id="6u6oCwB" resname="The email is already used." xml:space="preserve">
         <source>This e-mail address is already in use.</source>
-        <target state="translated">Ова е-маил адреса се већ користи.</target>
+        <target state="translated">Ова адреса е-поште се већ користи.</target>
       </trans-unit>
       <trans-unit id="S14XECA" resname="The username is already used." xml:space="preserve">
         <source>The username is already used.</source>
@@ -24,7 +24,7 @@
       </trans-unit>
       <trans-unit id="INlaCgW" resname="An equal email is already used." xml:space="preserve">
         <source>An equal e-mail address is already in use.</source>
-        <target state="translated">Иста е-маил адреса се већ користи.</target>
+        <target state="translated">Иста адреса е-поште се већ користи.</target>
       </trans-unit>
       <trans-unit id="IkNxbBI" resname="This value is not a valid role." xml:space="preserve">
         <source>This value is not a valid role.</source>
@@ -132,7 +132,7 @@
       </trans-unit>
       <trans-unit id="ByeEMxW" resname="You do not have enough overtime, remaining are {{ value }}." xml:space="preserve">
         <source>You do not have enough overtime, remaining are {{ value }}.</source>
-        <target state="translated">Немате довољно прековремених сати, преостало је {{ валуе }}.</target>
+        <target state="translated">Немате довољно прековремених сати, преостало је {{ value }}.</target>
       </trans-unit>
       <trans-unit id="DiaaRa1" resname="You cannot have two absences of this type at one day." xml:space="preserve">
         <source>You cannot have two absences of this type at one day.</source>
@@ -144,7 +144,7 @@
       </trans-unit>
       <trans-unit id="c2B6.lW" resname="You can book a maximum of {{ value }} days at once." xml:space="preserve">
         <source>You can book a maximum of {{ value }} days at once.</source>
-        <target state="translated">Можете ођедном забележити највише {{ валуе }} дана, тренутно сте изабрали {{ селецтед }}.</target>
+        <target state="translated">Можете одједном забележити највише {{ value }} дана, тренутно сте изабрали {{ selected }}.</target>
       </trans-unit>
       <trans-unit id="BztgSSP" resname="The period of absence must not extend beyond the turn of the year." xml:space="preserve">
         <source>The period of absence must not extend beyond the turn of the year.</source>
@@ -168,15 +168,15 @@
       </trans-unit>
       <trans-unit id="EDEDQtZ" resname="These characters are not allowed: {{ chars }}" xml:space="preserve">
         <source>These characters are not allowed: {{ chars }}</source>
-        <target state="translated">Следећи знакови нису дозвољени: {{ цхарс }}</target>
+        <target state="translated">Следећи знакови нису дозвољени: {{ chars }}</target>
       </trans-unit>
       <trans-unit id="Dp2KT8W" resname="The field {{ field }} is required, please select a value" xml:space="preserve">
         <source>Please select a value for {{ field }}</source>
-        <target state="translated">Изаберите вредност за поље {{ фиелд }}</target>
+        <target state="translated">Изаберите вредност за поље {{ field }}</target>
       </trans-unit>
       <trans-unit id="7hNS8l3" resname="A maximum duration of {{ value }} is allowed." xml:space="preserve">
         <source>A maximum duration of {{ value }} is allowed.</source>
-        <target state="translated">Дозвољено је највише трајање од {{ валуе }}.</target>
+        <target state="translated">Дозвољено је највише трајање од {{ value }}.</target>
       </trans-unit>
       <trans-unit id="5vkuQs2" resname="The project is locked until %date%, please choose a later date." xml:space="preserve">
         <source>The project is locked until %date%, please choose a later date.</source>

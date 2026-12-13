@@ -190,6 +190,10 @@
         <source>The new password must be different from the current password.</source>
         <target state="translated">A nova senha deve ser diferente da senha atual.</target>
       </trans-unit>
+      <trans-unit id="Y38WSIo" resname="Half days cannot be combined with filling up to the expected working time.">
+        <source>Half days cannot be combined with filling up to the expected working time.</source>
+        <target state="translated">Meios-períodos não podem ser combinados com a complementação da jornada de trabalho prevista.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

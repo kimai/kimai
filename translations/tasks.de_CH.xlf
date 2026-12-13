@@ -12,7 +12,7 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">Bearbeitung beginnen</target>
+        <target state="needs-translation">Bearbeitung beginnen</target>
       </trans-unit>
       <trans-unit id="1ltxm9V" resname="task_todo" xml:space="preserve" approved="no">
         <source>task_todo</source>
@@ -84,7 +84,7 @@
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="translated">Bearbeitung pausieren</target>
+        <target state="needs-translation">Bearbeitung pausieren</target>
       </trans-unit>
       <trans-unit id="qLewfPg" resname="task.unassign" xml:space="preserve" approved="no">
         <source>task.unassign</source>
@@ -92,7 +92,7 @@
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="translated">Aufgabe erledigen</target>
+        <target state="needs-translation">Aufgabe erledigen</target>
       </trans-unit>
       <trans-unit id="ZCSPtzc" resname="task.help.estimation" xml:space="preserve" approved="no">
         <source>task.help.estimation</source>
@@ -104,7 +104,7 @@
       </trans-unit>
       <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="translated">Aufgabe erneut öffnen</target>
+        <target state="needs-translation">Aufgabe erneut öffnen</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create" xml:space="preserve" approved="no">
         <source>task.create</source>
