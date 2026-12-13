@@ -12,6 +12,7 @@ namespace App\Tests\Doctrine;
 use App\Doctrine\SecurityNotificationSubscriber;
 use App\Entity\AccessToken;
 use App\Entity\User;
+use App\Event\EmailEvent;
 use App\Mail\SecurityNotificationMailer;
 use App\Tests\KernelTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
@@ -207,5 +208,47 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         );
         $sut->onFlush(new OnFlushEventArgs($em));
         $sut->postFlush(new PostFlushEventArgs($em));
+    }
+
+    public function testRejectedPreviousAddressDoesNotPreventNotifyingNewAddress(): void
+    {
+        $user = new User();
+        $user->setUserIdentifier('foo');
+        $user->setEmail('new@example.com');
+        $user->setEnabled(true);
+
+        $uow = $this->createMock(UnitOfWork::class);
+        $uow->method('getScheduledEntityUpdates')->willReturn([$user]);
+        $uow->method('getEntityChangeSet')->willReturn(['email' => ['old@example.com', 'new@example.com']]);
+        $uow->method('getScheduledEntityInsertions')->willReturn([]);
+        $uow->method('getScheduledEntityDeletions')->willReturn([]);
+
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->method('getUnitOfWork')->willReturn($uow);
+
+        $recipients = [];
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function (object $event) use (&$recipients) {
+            self::assertInstanceOf(EmailEvent::class, $event);
+            $recipient = $event->getEmail()->getTo()[0]->getAddress();
+            $recipients[] = $recipient;
+            if ($recipient === 'old@example.com') {
+                throw new \RuntimeException('Recipient address rejected');
+            }
+
+            return $event;
+        });
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('error')->with('Failed sending security notification: Recipient address rejected');
+
+        $sut = new SecurityNotificationSubscriber(
+            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
+            $logger
+        );
+        $sut->onFlush(new OnFlushEventArgs($em));
+        $sut->postFlush(new PostFlushEventArgs($em));
+
+        self::assertEquals(['old@example.com', 'new@example.com'], $recipients);
     }
 }

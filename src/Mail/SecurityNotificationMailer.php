@@ -42,12 +42,20 @@ final class SecurityNotificationMailer
     }
 
     /**
-     * The email is sent to the previous and the new address:
+     * Sends the "email changed" notification to one recipient, which must be the previous or the new address.
+     *
+     * Both addresses should be informed:
      * - the previous address, so the real owner gets informed if the account was taken over
      * - the new address, so its owner knows that this account is now linked to their address
      *   (e.g. before an SSO login is matched to the existing account via the email address)
+     *
+     * Call it once per recipient and handle failures separately: one email per recipient keeps the addresses
+     * out of the email headers and a rejected address (e.g. the previous mailbox does not exist anymore)
+     * does not prevent notifying the other one.
+     *
+     * @throws \InvalidArgumentException if the recipient is neither the previous nor the new address
      */
-    public function sendEmailChanged(User $user, string $previousEmail): void
+    public function sendEmailChanged(User $user, string $previousEmail, string $recipient): void
     {
         $newEmail = $user->getEmail();
 
@@ -55,17 +63,18 @@ final class SecurityNotificationMailer
             return;
         }
 
-        foreach ([$previousEmail, $newEmail] as $recipient) {
-            // one email per recipient, so the addresses are not shared via the email headers
-            $email = $this->createEmail($user, 'email_changed', 'emails/email-changed.html.twig', [
-                'previous_email' => $previousEmail,
-                'new_email' => $newEmail,
-                'button_url' => $this->generateUserUrl('user_profile_edit', $user),
-            ]);
-            $email->to(new Address($recipient));
-
-            $this->dispatch(new EmailEvent($email));
+        if ($recipient !== $previousEmail && $recipient !== $newEmail) {
+            throw new \InvalidArgumentException('The recipient must be the previous or the new email address');
         }
+
+        $email = $this->createEmail($user, 'email_changed', 'emails/email-changed.html.twig', [
+            'previous_email' => $previousEmail,
+            'new_email' => $newEmail,
+            'button_url' => $this->generateUserUrl('user_profile_edit', $user),
+        ]);
+        $email->to(new Address($recipient));
+
+        $this->dispatch(new EmailEvent($email));
     }
 
     /**

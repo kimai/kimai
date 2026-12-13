@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
 final class SecurityNotificationSubscriber implements EventSubscriber
 {
     /**
-     * @var array<int, array{0: User, 1: string}>
+     * @var array<int, array{0: User, 1: string, 2: string}>
      */
     private array $emailChanges = [];
     /**
@@ -84,7 +84,7 @@ final class SecurityNotificationSubscriber implements EventSubscriber
                 continue;
             }
 
-            $this->emailChanges[spl_object_id($entity)] = [$entity, $previous];
+            $this->emailChanges[spl_object_id($entity)] = [$entity, $previous, $new];
         }
 
         foreach ($uow->getScheduledEntityInsertions() as $entity) {
@@ -111,8 +111,11 @@ final class SecurityNotificationSubscriber implements EventSubscriber
         // reset before sending, in case anything triggers another flush
         $this->reset();
 
-        foreach ($emailChanges as [$user, $previousEmail]) {
-            $this->send(fn () => $this->mailer->sendEmailChanged($user, $previousEmail));
+        foreach ($emailChanges as [$user, $previousEmail, $newEmail]) {
+            // one call per recipient: a rejected previous address must not prevent notifying the new one
+            foreach ([$previousEmail, $newEmail] as $recipient) {
+                $this->send(fn () => $this->mailer->sendEmailChanged($user, $previousEmail, $recipient));
+            }
         }
 
         foreach ($createdTokens as $accessToken) {

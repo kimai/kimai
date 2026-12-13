@@ -132,8 +132,8 @@ final class MailTestCommand extends Command
         $user = $this->createTestUser($to, $language);
 
         match ($template) {
-            // both emails (to the previous and new address) are sent to the given address
-            'email_changed' => $this->securityMailer->sendEmailChanged($user, $to),
+            // the given address is the new one, the previous address is fake and does not receive an email
+            'email_changed' => $this->securityMailer->sendEmailChanged($user, 'previous@example.com', $to),
             'access_token_created' => $this->securityMailer->sendAccessTokenCreated($this->createTestAccessToken($user)),
             'access_token_deleted' => $this->securityMailer->sendAccessTokenDeleted($this->createTestAccessToken($user)),
             'password_forgotten' => $this->securityMailer->sendPasswordReset($user, 'https://www.example.com/auth/link/check?user=test_user&expires=0&hash=test'),

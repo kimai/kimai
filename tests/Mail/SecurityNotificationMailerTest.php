@@ -16,6 +16,7 @@ use App\Event\EmailPasswordResetEvent;
 use App\Event\UserEmailEvent;
 use App\Mail\SecurityNotificationMailer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -107,43 +108,61 @@ class SecurityNotificationMailerTest extends TestCase
         return $user;
     }
 
-    public function testSendEmailChanged(): void
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public static function getEmailChangedRecipients(): iterable
+    {
+        yield 'previous address' => ['old@example.com'];
+        yield 'new address' => ['new@example.com'];
+    }
+
+    #[DataProvider('getEmailChangedRecipients')]
+    public function testSendEmailChanged(string $recipient): void
     {
         $user = $this->createUser();
 
-        $this->getSut()->sendEmailChanged($user, 'old@example.com');
+        $this->getSut()->sendEmailChanged($user, 'old@example.com', $recipient);
 
-        // one email to the previous and one to the new address
-        self::assertCount(2, $this->events);
-        $recipients = [];
-        foreach ($this->events as $event) {
-            self::assertInstanceOf(EmailEvent::class, $event);
-            $email = $event->getEmail();
-            self::assertInstanceOf(TemplatedEmail::class, $email);
-            self::assertCount(1, $email->getTo());
-            self::assertCount(0, $email->getCc());
-            self::assertCount(0, $email->getBcc());
-            $recipients[] = $email->getTo()[0]->getAddress();
-            self::assertEquals('email:email_changed.subject:de', $email->getSubject());
-            self::assertEquals('de', $email->getLocale());
-            self::assertEquals('emails/email-changed.html.twig', $email->getHtmlTemplate());
-            self::assertSame($user, $email->getContext()['user']);
-            self::assertEquals('old@example.com', $email->getContext()['previous_email']);
-            self::assertEquals('new@example.com', $email->getContext()['new_email']);
+        // exactly one email per call, only to the given recipient
+        self::assertCount(1, $this->events);
+        $event = $this->events[0];
+        self::assertInstanceOf(EmailEvent::class, $event);
+        $email = $event->getEmail();
+        self::assertInstanceOf(TemplatedEmail::class, $email);
+        self::assertEquals([new Address($recipient)], $email->getTo());
+        self::assertCount(0, $email->getCc());
+        self::assertCount(0, $email->getBcc());
+        self::assertEquals('email:email_changed.subject:de', $email->getSubject());
+        self::assertEquals('de', $email->getLocale());
+        self::assertEquals('emails/email-changed.html.twig', $email->getHtmlTemplate());
+        self::assertSame($user, $email->getContext()['user']);
+        self::assertEquals('old@example.com', $email->getContext()['previous_email']);
+        self::assertEquals('new@example.com', $email->getContext()['new_email']);
+    }
+
+    public function testSendEmailChangedRejectsOtherRecipients(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The recipient must be the previous or the new email address');
+
+        try {
+            $this->getSut()->sendEmailChanged($this->createUser(), 'old@example.com', 'attacker@example.com');
+        } finally {
+            self::assertCount(0, $this->events);
         }
-        self::assertEquals(['old@example.com', 'new@example.com'], $recipients);
     }
 
     public function testSendEmailChangedSkipsDisabledUser(): void
     {
-        $this->getSut()->sendEmailChanged($this->createUser(false), 'old@example.com');
+        $this->getSut()->sendEmailChanged($this->createUser(false), 'old@example.com', 'old@example.com');
 
         self::assertCount(0, $this->events);
     }
 
     public function testSendEmailChangedSkipsEmptyPreviousEmail(): void
     {
-        $this->getSut()->sendEmailChanged($this->createUser(), '');
+        $this->getSut()->sendEmailChanged($this->createUser(), '', 'new@example.com');
 
         self::assertCount(0, $this->events);
     }
@@ -153,7 +172,7 @@ class SecurityNotificationMailerTest extends TestCase
         $user = $this->createUser();
         $user->setEmail(null);
 
-        $this->getSut()->sendEmailChanged($user, 'old@example.com');
+        $this->getSut()->sendEmailChanged($user, 'old@example.com', 'old@example.com');
 
         self::assertCount(0, $this->events);
     }
@@ -248,14 +267,14 @@ class SecurityNotificationMailerTest extends TestCase
 
     public function testButtonUrlOnConsoleWithDefaultUri(): void
     {
-        $this->getSut(null, $this->createUrlGenerator('kimai.example.com'))->sendEmailChanged($this->createUser(), 'old@example.com');
+        $this->getSut(null, $this->createUrlGenerator('kimai.example.com'))->sendEmailChanged($this->createUser(), 'old@example.com', 'new@example.com');
 
         self::assertEquals('https://kimai.example.com/de/user_profile_edit/foo', $this->getButtonUrl());
     }
 
     public function testNoButtonUrlOnConsoleWithoutDefaultUri(): void
     {
-        $this->getSut()->sendEmailChanged($this->createUser(), 'old@example.com');
+        $this->getSut()->sendEmailChanged($this->createUser(), 'old@example.com', 'new@example.com');
 
         self::assertNull($this->getButtonUrl());
     }

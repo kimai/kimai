@@ -105,7 +105,7 @@ class MailTestCommandTest extends KernelTestCase
      */
     public static function getTemplates(): iterable
     {
-        yield 'email_changed' => ['email_changed', 2, 'E-mail address changed', 'The e-mail address of the Kimai account'];
+        yield 'email_changed' => ['email_changed', 1, 'E-mail address changed', 'from "previous@example.com" to'];
         yield 'access_token_created' => ['access_token_created', 1, 'A new API token was created', 'Test API token'];
         yield 'access_token_deleted' => ['access_token_deleted', 1, 'An API token was deleted', 'Test API token'];
         yield 'password_forgotten' => ['password_forgotten', 1, 'Sign in to Kimai', 'https://www.example.com/auth/link/check'];
