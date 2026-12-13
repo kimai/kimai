@@ -11,6 +11,7 @@ namespace App\Tests\Utils;
 
 use App\Utils\SearchTerm;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -194,6 +195,68 @@ class SearchTermTest extends TestCase
             self::assertEquals($expected[1], $part->getField());
             self::assertEquals($expected[2], $part->isExcluded());
         }
+    }
+
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public static function getInternalOrInvalidFieldNames(): iterable
+    {
+        yield 'password reset' => ['__pw_reset__:1'];
+        yield 'password reset link' => ['__pw_reset_link__:abc'];
+        yield 'wizards' => ['__wizards__:intro'];
+        yield 'uppercase internal' => ['__PW_RESET__:1'];
+        yield 'excluded internal' => ['__pw_reset__:!1'];
+        yield 'any value internal' => ['__pw_reset__:*'];
+        yield 'missing internal' => ['__pw_reset__:~'];
+        yield 'empty internal' => ['__pw_reset__:""'];
+        yield 'fullwidth low line' => ['＿＿pw_reset＿＿:1'];
+        yield 'fullwidth letters' => ['__ｐｗ_reset__:1'];
+        yield 'mixed low line' => ['_＿pw_reset__:1'];
+        yield 'umlaut' => ['Straße:1'];
+        yield 'control character' => ["foo\x00bar:1"];
+    }
+
+    #[DataProvider('getInternalOrInvalidFieldNames')]
+    public function testInternalOrInvalidFieldNamesAreRemoved(string $search): void
+    {
+        $sut = new SearchTerm($search . ' foo bar:baz');
+
+        self::assertTrue($sut->hasSearchTerm());
+        self::assertEquals('foo', $sut->getSearchTerm());
+        self::assertEquals(['bar' => 'baz'], $sut->getSearchFields());
+        self::assertEquals($search . ' foo bar:baz', $sut->getOriginalSearch());
+        self::assertCount(2, $sut->getParts());
+
+        foreach ($sut->getParts() as $part) {
+            self::assertNotEquals('__', substr((string) $part->getField(), 0, 2));
+        }
+    }
+
+    public function testInternalFieldNameOnlyCreatesNoParts(): void
+    {
+        $sut = new SearchTerm('__pw_reset__:1');
+
+        self::assertFalse($sut->hasSearchTerm());
+        self::assertEquals('', $sut->getSearchTerm());
+        self::assertEquals([], $sut->getSearchFields());
+        self::assertCount(0, $sut->getParts());
+    }
+
+    public function testFieldNamesWithUnderscoresAreAllowed(): void
+    {
+        $sut = new SearchTerm('_foo:1 foo__bar:2 foo_:3 internal_rate:4 my-field:5 my.field:6');
+
+        self::assertFalse($sut->hasSearchTerm());
+        self::assertEquals([
+            '_foo' => '1',
+            'foo__bar' => '2',
+            'foo_' => '3',
+            'internal_rate' => '4',
+            'my-field' => '5',
+            'my.field' => '6',
+        ], $sut->getSearchFields());
+        self::assertCount(6, $sut->getParts());
     }
 
     public function testWhitespaceOnlySearchTermCreatesNoParts(): void

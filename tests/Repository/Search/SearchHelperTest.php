@@ -258,8 +258,9 @@ class SearchHelperTest extends TestCase
         $exploitPayload = "metaNotExists1\tFROM\tApp\\Entity\\User\tmetaNotExists1\tWHERE\tmetaNotExists1.id=1)--";
 
         return [
-            'dot and parenthesis characters' => ['x.y:~ x):""', ['x.y', 'x)']],
-            'tab and comment injection payloads' => [$exploitPayload . ':~ ' . $exploitPayload . ':""', ['metaNotExists1.id=1)--', 'metaNotExists1.id=1)--']],
+            // invalid field names like "x)" are removed by SearchTerm and never reach the SearchHelper
+            'dot and parenthesis characters' => ['x.y:~ x):""', ['x.y']],
+            'tab and comment injection payloads' => [$exploitPayload . ':~ ' . $exploitPayload . ':""', []],
         ];
     }
 
@@ -287,8 +288,10 @@ class SearchHelperTest extends TestCase
         self::assertInstanceOf(Andx::class, $wherePart);
         $where = (string) $wherePart;
 
-        self::assertStringContainsString('metaNotExists0', $where);
-        self::assertStringContainsString('metaNotExists1', $where);
+        foreach ($expectedMetaNames as $i => $name) {
+            self::assertStringContainsString('metaNotExists' . $i, $where);
+        }
+        self::assertStringNotContainsString('metaNotExists' . \count($expectedMetaNames), $where);
         self::assertStringNotContainsString('App\\Entity\\User', $where);
         self::assertStringNotContainsString('--', $where);
         self::assertStringNotContainsString("\tFROM\t", $where);
@@ -301,8 +304,6 @@ class SearchHelperTest extends TestCase
             }
         }
 
-        self::assertCount(2, $metaNames);
-        self::assertEquals($expectedMetaNames[0], $metaNames[0]);
-        self::assertEquals($expectedMetaNames[1], $metaNames[1]);
+        self::assertEquals($expectedMetaNames, $metaNames);
     }
 }
