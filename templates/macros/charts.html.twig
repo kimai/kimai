@@ -194,7 +194,7 @@
     datasets    = [[{'value': 1234, 'tooltip': '1234€', 'color': ''}]]
     options     = {'height: '100px', 'renderEvent': 'kimai.initialized'}
 #}
-{% macro bar_chart(id, labels, datasets, options) %}
+{% macro bar_chart(id, labels, datasets, options = {}) %}
     {% set height = options.height|default(config('theme.chart.height') ~ 'px') %}
     {% set bgColor = config('theme.chart.background_color') %}
     <div class="{{ config('chart-class') }}" style="position: relative;">
