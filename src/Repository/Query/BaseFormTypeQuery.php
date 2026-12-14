@@ -9,6 +9,7 @@
 
 namespace App\Repository\Query;
 
+use App\Doctrine\Identifier;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Project;
@@ -37,7 +38,7 @@ abstract class BaseFormTypeQuery
 
     public function addActivity(Activity|int $activity): void
     {
-        $this->activities[] = $activity;
+        $this->activities[] = \is_int($activity) ? self::queryableId($activity) : $activity;
     }
 
     /**
@@ -45,7 +46,10 @@ abstract class BaseFormTypeQuery
      */
     public function setActivities(array $activities): void
     {
-        $this->activities = $activities;
+        $this->activities = [];
+        foreach ($activities as $activity) {
+            $this->addActivity($activity);
+        }
     }
 
     /**
@@ -63,7 +67,7 @@ abstract class BaseFormTypeQuery
 
     public function addProject(Project|int $project): void
     {
-        $this->projects[] = $project;
+        $this->projects[] = \is_int($project) ? self::queryableId($project) : $project;
     }
 
     /**
@@ -71,7 +75,10 @@ abstract class BaseFormTypeQuery
      */
     public function setProjects(array $projects): void
     {
-        $this->projects = $projects;
+        $this->projects = [];
+        foreach ($projects as $project) {
+            $this->addProject($project);
+        }
     }
 
     /**
@@ -92,12 +99,15 @@ abstract class BaseFormTypeQuery
      */
     public function setCustomers(array $customers): void
     {
-        $this->customers = $customers;
+        $this->customers = [];
+        foreach ($customers as $customer) {
+            $this->addCustomer($customer);
+        }
     }
 
     public function addCustomer(Customer|int $customer): void
     {
-        $this->customers[] = $customer;
+        $this->customers[] = \is_int($customer) ? self::queryableId($customer) : $customer;
     }
 
     /**
@@ -146,5 +156,14 @@ abstract class BaseFormTypeQuery
     public function getTeams(): array
     {
         return array_values($this->teams);
+    }
+
+    /**
+     * IDs outside the range of the ID column are replaced by 0, an ID that no entity has.
+     * The filter still matches nothing, as before, and PostgreSQL can run the query.
+     */
+    private static function queryableId(int $id): int
+    {
+        return $id < 0 || $id > Identifier::MAX ? 0 : $id;
     }
 }

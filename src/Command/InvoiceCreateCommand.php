@@ -9,6 +9,7 @@
 
 namespace App\Command;
 
+use App\Doctrine\Identifier;
 use App\Entity\Customer;
 use App\Entity\Invoice;
 use App\Entity\InvoiceTemplate;
@@ -209,9 +210,9 @@ final class InvoiceCreateCommand extends Command
             /** @var Customer[] $customers */
             $customers = [];
 
-            $customersIDs = explode(',', $customersIDs);
+            $customersIDs = array_map('trim', explode(',', $customersIDs));
             foreach ($customersIDs as $id) {
-                $tmp = $this->customerRepository->find($id);
+                $tmp = Identifier::isValid($id) ? $this->customerRepository->find($id) : null;
                 if (null === $tmp) {
                     $io->error('Unknown customer ID: ' . $id);
 
@@ -224,9 +225,9 @@ final class InvoiceCreateCommand extends Command
             /** @var Project[] $projects */
             $projects = [];
 
-            $projectIDs = explode(',', $projectIDs);
+            $projectIDs = array_map('trim', explode(',', $projectIDs));
             foreach ($projectIDs as $id) {
-                $tmp = $this->projectRepository->find($id);
+                $tmp = Identifier::isValid($id) ? $this->projectRepository->find($id) : null;
                 if (null === $tmp) {
                     $io->error('Unknown project ID: ' . $id);
 
@@ -439,7 +440,7 @@ final class InvoiceCreateCommand extends Command
             return $customer->getInvoiceTemplate();
         }
 
-        $tpl = $this->invoiceTemplateRepository->find($template);
+        $tpl = Identifier::isValid($template) ? $this->invoiceTemplateRepository->find($template) : null;
 
         if (null !== $tpl) {
             return $tpl;
