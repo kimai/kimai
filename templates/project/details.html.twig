@@ -138,7 +138,7 @@
                 {% for metaField in project.visibleMetaFields|filter(field => field.defined)|sort((a, b) => a.order <=> b.order) %}
                     <tr>
                         <th>{{ metaField.label|trans }}</th>
-                        <td colspan="3">{{ widgets.form_type_value(metaField.type, metaField.value, project) }}</td>
+                        <td colspan="3">{{ widgets.meta_field_value(project, metaField, 'details') }}</td>
                     </tr>
                 {% endfor %}
             </table>
