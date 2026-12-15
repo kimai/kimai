@@ -386,4 +386,192 @@ class UserVoterTest extends AbstractVoterTestCase
 
         self::assertEquals(VoterInterface::ACCESS_DENIED, $voter->vote($token, $member, ['view']));
     }
+
+    /**
+     * The "delete_user" permission is mandatory: neither the role, nor "see all data",
+     * nor being teamlead of the subject is sufficient to delete a user.
+     */
+    #[DataProvider('getOwnProfileRoleTestData')]
+    public function testDeleteDeniedWithoutRolePermission(string $role): void
+    {
+        $actor = self::getUser(100, $role);
+        $actor->initCanSeeAllData(true);
+        $subject = self::getUser(101, User::ROLE_USER);
+
+        $team = new Team('shared team');
+        $team->addUser($subject);
+        $team->addTeamlead($actor);
+
+        $permissions = [$role => ['view_user', 'create_user', 'view_other_profile', 'edit_other_profile']];
+
+        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($actor, $subject, $permissions));
+    }
+
+    /**
+     * Nobody can delete the own account, not even with the "delete_user" permission.
+     */
+    #[DataProvider('getOwnProfileRoleTestData')]
+    public function testDeleteDeniedForOwnAccount(string $role): void
+    {
+        $user = self::getUser(110, $role);
+        $user->initCanSeeAllData(true);
+
+        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($user, $user, [$role => ['delete_user']]));
+    }
+
+    /**
+     * Having the "delete_user" permission is not enough, the user must also have access to the subject.
+     * Otherwise, a teamlead with that permission could delete any account, including super admins.
+     *
+     * @param string $actorRole the role of the acting user, which always owns the "delete_user" permission
+     * @param string $subjectRole the role held by the user to delete
+     * @param string|null $relation null = subject has no team, "foreign" = subject is in a team without the actor, "member" = both are simple members of the same team, "teamlead" = actor is teamlead of the subject
+     */
+    #[DataProvider('getDeleteTestData')]
+    public function testDeleteWithRolePermissionRequiresUserAccess(string $actorRole, string $subjectRole, ?string $relation, int $result): void
+    {
+        $actor = self::getUser(120, $actorRole);
+        $subject = self::getUser(121, $subjectRole);
+
+        if ($relation !== null) {
+            $team = new Team('subject team');
+            $team->addUser($subject);
+            if ($relation === 'member') {
+                $team->addUser($actor);
+            } elseif ($relation === 'teamlead') {
+                $team->addTeamlead($actor);
+            }
+        }
+
+        self::assertEquals($result, $this->voteOnDelete($actor, $subject, [$actorRole => ['delete_user']]));
+    }
+
+    public static function getDeleteTestData(): \Generator
+    {
+        $granted = VoterInterface::ACCESS_GRANTED;
+        $denied = VoterInterface::ACCESS_DENIED;
+
+        // a super admin can delete everyone, no matter which team the subject belongs to
+        foreach ([User::ROLE_USER, User::ROLE_TEAMLEAD, User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN] as $subjectRole) {
+            yield 'super admin deletes teamless ' . $subjectRole => [User::ROLE_SUPER_ADMIN, $subjectRole, null, $granted];
+            yield 'super admin deletes foreign ' . $subjectRole => [User::ROLE_SUPER_ADMIN, $subjectRole, 'foreign', $granted];
+        }
+
+        foreach ([User::ROLE_TEAMLEAD, User::ROLE_ADMIN] as $actorRole) {
+            // regular users are accessible if they have no team or if the actor is their teamlead
+            yield $actorRole . ' deletes teamless user' => [$actorRole, User::ROLE_USER, null, $granted];
+            yield $actorRole . ' deletes user of own team' => [$actorRole, User::ROLE_USER, 'teamlead', $granted];
+            yield $actorRole . ' deletes foreign user' => [$actorRole, User::ROLE_USER, 'foreign', $denied];
+            yield $actorRole . ' deletes team colleague' => [$actorRole, User::ROLE_USER, 'member', $denied];
+
+            // the special rule for users without team does not apply to privileged accounts
+            foreach ([User::ROLE_TEAMLEAD, User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN] as $subjectRole) {
+                yield $actorRole . ' deletes teamless ' . $subjectRole => [$actorRole, $subjectRole, null, $denied];
+                yield $actorRole . ' deletes foreign ' . $subjectRole => [$actorRole, $subjectRole, 'foreign', $denied];
+                yield $actorRole . ' deletes team colleague ' . $subjectRole => [$actorRole, $subjectRole, 'member', $denied];
+            }
+        }
+
+        // giving the permission to regular users is pointless, but it must not be harmful
+        foreach ([User::ROLE_USER, User::ROLE_TEAMLEAD, User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN] as $subjectRole) {
+            yield 'user deletes teamless ' . $subjectRole => [User::ROLE_USER, $subjectRole, null, $denied];
+            yield 'user deletes foreign ' . $subjectRole => [User::ROLE_USER, $subjectRole, 'foreign', $denied];
+            yield 'user deletes team colleague ' . $subjectRole => [User::ROLE_USER, $subjectRole, 'member', $denied];
+        }
+    }
+
+    /**
+     * Even with the "delete_user" permission and access to the subject, nobody can delete a user
+     * who holds a role that the actor cannot assign.
+     */
+    #[DataProvider('getProfileManagementTestData')]
+    public function testDeleteRespectsRoleHierarchy(string $actorRole, string $subjectRole, int $result): void
+    {
+        $permissions = [$actorRole => ['delete_user']];
+
+        // access is given, because the actor is teamlead of the subject
+        $actor = self::getUser(160, $actorRole);
+        $subject = self::getUser(161, $subjectRole);
+        $team = new Team('shared team');
+        $team->addUser($subject);
+        $team->addTeamlead($actor);
+        self::assertEquals($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor is teamlead of subject');
+
+        // access is given, because the actor can see all data
+        $actor = self::getUser(162, $actorRole);
+        $actor->initCanSeeAllData(true);
+        $subject = self::getUser(163, $subjectRole);
+        self::assertEquals($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor can see all data');
+    }
+
+    /**
+     * A subject holding multiple roles is protected by its highest role.
+     */
+    public function testDeleteDeniedForSubjectWithAdditionalSuperAdminRole(): void
+    {
+        $actor = self::getUser(170, User::ROLE_ADMIN);
+        $actor->initCanSeeAllData(true);
+        $subject = self::getUser(171, User::ROLE_ADMIN);
+        $subject->addRole(User::ROLE_SUPER_ADMIN);
+
+        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($actor, $subject, [User::ROLE_ADMIN => ['delete_user']]));
+    }
+
+    /**
+     * Admins usually own the "view_all_data" permission, which gives access to users of every team.
+     */
+    public function testDeleteGrantedForForeignUserWhenActorCanSeeAllData(): void
+    {
+        $actor = self::getUser(130, User::ROLE_ADMIN);
+        $actor->initCanSeeAllData(true);
+        $subject = self::getUser(131, User::ROLE_USER);
+
+        $team = new Team('foreign team');
+        $team->addUser($subject);
+
+        self::assertEquals(VoterInterface::ACCESS_GRANTED, $this->voteOnDelete($actor, $subject, [User::ROLE_ADMIN => ['delete_user']]));
+    }
+
+    /**
+     * Deactivated accounts can be deleted as well.
+     */
+    public function testDeleteGrantedForDisabledSubject(): void
+    {
+        $actor = self::getUser(140, User::ROLE_TEAMLEAD);
+        $subject = self::getUser(141, User::ROLE_USER);
+        $subject->setEnabled(false);
+
+        $team = new Team('shared team');
+        $team->addUser($subject);
+        $team->addTeamlead($actor);
+
+        self::assertEquals(VoterInterface::ACCESS_GRANTED, $this->voteOnDelete($actor, $subject, [User::ROLE_TEAMLEAD => ['delete_user']]));
+    }
+
+    /**
+     * System accounts are protected, even if the actor is teamlead of the account.
+     */
+    public function testDeleteDeniedForSystemAccount(): void
+    {
+        $actor = self::getUser(150, User::ROLE_TEAMLEAD);
+        $subject = self::getUser(151, User::ROLE_USER);
+        $subject->setSystemAccount(true);
+
+        $team = new Team('shared team');
+        $team->addUser($subject);
+        $team->addTeamlead($actor);
+
+        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($actor, $subject, [User::ROLE_TEAMLEAD => ['delete_user']]));
+    }
+
+    /**
+     * @param array<string, array<string>> $permissions
+     */
+    private function voteOnDelete(User $actor, User $subject, array $permissions): int
+    {
+        $voter = new UserVoter($this->getRolePermissionManager($permissions, true));
+        $token = new UsernamePasswordToken($actor, 'bar', $actor->getRoles());
+
+        return $voter->vote($token, $subject, ['delete']);
+    }
 }

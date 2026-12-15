@@ -87,7 +87,17 @@ final class UserVoter extends Voter
                 return false;
             }
 
-            return $this->permissionManager->hasRolePermission($user, 'delete_user');
+            if (!$this->permissionManager->hasRolePermission($user, 'delete_user')) {
+                return false;
+            }
+
+            // a user must not delete a higher privileged user: checkUserAccess() only verifies the visibility,
+            // which is also given for teamleads of the subject and for everyone with "view_all_data"
+            if (!$this->canManageAllRolesOf($subject, $user)) {
+                return false;
+            }
+
+            return $this->permissionManager->checkUserAccess($subject, $user, false);
         }
 
         if ($attribute === 'password') {
