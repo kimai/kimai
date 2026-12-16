@@ -15,6 +15,7 @@ use App\Export\ColumnConverter;
 use App\Export\Template;
 use App\Pdf\HtmlToPdfConverter;
 use App\Project\ProjectStatisticService;
+use App\Twig\TemplateSandbox;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Twig\Environment;
 
@@ -25,14 +26,15 @@ final class PdfRendererFactory
         private readonly HtmlToPdfConverter $converter,
         private readonly ProjectStatisticService $projectStatisticService,
         private readonly LocaleSwitcher $localeSwitcher,
-        private readonly ColumnConverter $columnConverter
+        private readonly ColumnConverter $columnConverter,
+        private readonly TemplateSandbox $sandbox,
     ) {
     }
 
     public function create(string $id, string $template, ?string $title = null): PDFRenderer
     {
         return new PDFRenderer(
-            $this->twig,
+            $this->sandbox,
             $this->converter,
             $this->projectStatisticService,
             $id,

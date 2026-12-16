@@ -13,6 +13,7 @@ use App\DependencyInjection\AppExtension;
 use App\DependencyInjection\Compiler\ExportServiceCompilerPass;
 use App\DependencyInjection\Compiler\InvoiceServiceCompilerPass;
 use App\DependencyInjection\Compiler\TwigContextCompilerPass;
+use App\DependencyInjection\Compiler\TwigSandboxCompilerPass;
 use App\DependencyInjection\Compiler\WidgetCompilerPass;
 use App\Ldap\FormLoginLdapFactory;
 use App\Plugin\PluginInterface;
@@ -171,6 +172,8 @@ class Kernel extends BaseKernel
         $container->addCompilerPass(new InvoiceServiceCompilerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
         $container->addCompilerPass(new ExportServiceCompilerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
         $container->addCompilerPass(new WidgetCompilerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
+        // must run after all passes that configure the application Twig environment
+        $container->addCompilerPass(new TwigSandboxCompilerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -2000);
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void
