@@ -242,6 +242,53 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
         self::assertCount(2, $this->findTimesheets($victim));
     }
 
+    public function testCommentsAreRenderedAndSaved(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $user = $this->getUserByRole(User::ROLE_USER);
+
+        $timesheets = new TimesheetFixtures();
+        $timesheets->setUser($user);
+        $timesheets->setAmount(1);
+        $timesheets->setCallback(function (Timesheet $timesheet): void {
+            // tuesday of the week starting 2020-05-11 = cell index 1
+            $timesheet->setBegin(new \DateTime('2020-05-12 10:00:00'));
+            $timesheet->setEnd(new \DateTime('2020-05-12 11:00:00'));
+            $timesheet->setDuration(3600);
+            $timesheet->setDescription('Existing comment');
+        });
+        $this->importFixture($timesheets);
+
+        $url = '/quick_entry/?date=2020-05-13';
+        $this->request($client, $url);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $crawler = $client->getCrawler();
+        $existing = $crawler->filter('textarea[name="quick_entry_form[rows][0][timesheets][1][description]"]');
+        self::assertCount(1, $existing);
+        self::assertEquals('Existing comment', $existing->text());
+        self::assertCount(1, $crawler->filter('#qe-view-dropdown .qe-view-option[value=compact]'));
+        self::assertCount(1, $crawler->filter('#qe-comment-modal'));
+
+        $form = $crawler->filter('form[name=quick_entry_form]')->form();
+        $values = $form->getPhpValues();
+        $values['quick_entry_form']['rows'][0]['timesheets'][1]['description'] = 'Updated comment';
+        $values['quick_entry_form']['rows'][0]['timesheets'][3]['duration'] = '1:30';
+        $values['quick_entry_form']['rows'][0]['timesheets'][3]['description'] = 'New comment';
+        // a comment without hours does not create a record
+        $values['quick_entry_form']['rows'][0]['timesheets'][4]['description'] = 'Comment without hours';
+
+        $client->request('POST', $this->createUrl($url), $values);
+
+        $descriptions = [];
+        foreach ($this->findTimesheets($user) as $timesheet) {
+            $descriptions[$timesheet->getBegin()?->format('Y-m-d')] = $timesheet->getDescription();
+        }
+        ksort($descriptions);
+
+        self::assertEquals(['2020-05-12' => 'Updated comment', '2020-05-14' => 'New comment'], $descriptions);
+    }
+
     /**
      * @return array<Timesheet>
      */

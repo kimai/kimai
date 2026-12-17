@@ -738,6 +738,26 @@
         <source>daily_stats</source>
         <target>Tägliche Statistiken im Timesheet anzeigen</target>
       </trans-unit>
+      <trans-unit id="qeView01" resname="quick_entry.view" xml:space="preserve" approved="yes">
+        <source>quick_entry.view</source>
+        <target state="final">Ansicht</target>
+      </trans-unit>
+      <trans-unit id="qeViewDf" resname="quick_entry.view_default" xml:space="preserve" approved="yes">
+        <source>quick_entry.view_default</source>
+        <target state="final">Standardansicht</target>
+      </trans-unit>
+      <trans-unit id="qeViewCp" resname="quick_entry.view_compact" xml:space="preserve" approved="yes">
+        <source>quick_entry.view_compact</source>
+        <target state="final">Kommentare kompakt</target>
+      </trans-unit>
+      <trans-unit id="qeViewCm" resname="quick_entry.view_comments" xml:space="preserve" approved="yes">
+        <source>quick_entry.view_comments</source>
+        <target state="final">Alle Kommentare</target>
+      </trans-unit>
+      <trans-unit id="qeApplCm" resname="quick_entry.apply_comment" xml:space="preserve" approved="yes">
+        <source>quick_entry.apply_comment</source>
+        <target state="final">Übernehmen</target>
+      </trans-unit>
       <trans-unit id="dherSTU" resname="export_decimal" xml:space="preserve" approved="yes">
         <source>export_decimal</source>
         <target state="final">Dezimalformat für Export nutzen</target>
