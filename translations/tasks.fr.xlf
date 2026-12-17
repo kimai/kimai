@@ -178,6 +178,14 @@
         <source>board.remove_task_confirm</source>
         <target state="translated">Souhaitez-vous supprimer cette tâche du tableau ?</target>
       </trans-unit>
+      <trans-unit id="bhxY_gb" resname="board.my_boards" approved="no">
+        <source>board.my_boards</source>
+        <target state="translated">Mes tableaux</target>
+      </trans-unit>
+      <trans-unit id="CDvqk17" resname="board.reopen_task" approved="no">
+        <source>board.reopen_task</source>
+        <target state="translated">Rouvrir cette tâche ?</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
