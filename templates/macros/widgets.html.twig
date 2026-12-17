@@ -323,11 +323,15 @@
     </div>
 {% endmacro %}
 
-{% macro meta_field_value(entity, field) %}
+{% macro meta_field_value(entity, field, location = null) %}
     {% set metaField = entity.metaField(field.name) %}
     {% if not metaField is null %}
         {% set metaField = metaField.merge(field) %}
-        {{ _self.form_type_value(metaField.type, metaField.value, entity) }}
+        {% if metaField.viewTheme is defined and metaField.viewTheme is not null %}
+            {% include metaField.viewTheme with {entity: entity, field: metaField, location: location} only %}
+        {% else %}
+            {{ _self.form_type_value(metaField.type, metaField.value, entity) }}
+        {% endif %}
     {% endif %}
 {% endmacro %}
 

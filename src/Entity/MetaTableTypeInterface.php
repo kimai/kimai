@@ -15,6 +15,7 @@ use Symfony\Component\Validator\Constraint;
  * @method null|string getSection()
  * @method void setSection(?string $name)
  * @method string|null getFormTheme()
+ * @method string|null getViewTheme()
  */
 interface MetaTableTypeInterface
 {
@@ -153,6 +154,11 @@ interface MetaTableTypeInterface
      * FIXME activate with 3.0
      */
     // public function getFormTheme(): ?string;
+
+    /**
+     * FIXME activate with 3.0
+     */
+    // public function getViewTheme(): ?string;
 
     /**
      * Whether true if this field is defined by a plugin, or false if it is a value stored in the database.

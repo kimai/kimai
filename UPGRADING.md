@@ -8,6 +8,17 @@ you can upgrade your Kimai installation to the latest stable release.
 Check below if there are more version specific steps required, which need to be executed after the normal update process.
 Perform EACH version specific task between your version and the new one, otherwise you risk data inconsistency or a broken installation.
 
+## [2.76.0](https://github.com/kimai/kimai/releases/tag/2.76.0)
+
+For plugin developers who use `meta fields` or `user preferences`:
+
+Names starting with a single underscore `_` are now treated as internal.
+Previously, only the prefix `__` (two underscores) was treated as internal, and meta fields could still be updated via API.
+
+Internal fields cannot be updated via API and cannot be used in the search, [see docs](https://www.kimai.org/documentation/meta-fields.html#security).
+
+If your plugin uses field names with a leading underscore, which need to be searchable or writable via API, you have to rename them.
+
 ## [2.70.0](https://github.com/kimai/kimai/releases/tag/2.70.0)
 
 Kimai showed invalid examples in the `.env.dist` and on the documentation website.
