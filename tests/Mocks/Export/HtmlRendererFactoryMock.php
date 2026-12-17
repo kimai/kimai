@@ -13,15 +13,17 @@ use App\Activity\ActivityStatisticService;
 use App\Export\Renderer\HtmlRendererFactory;
 use App\Project\ProjectStatisticService;
 use App\Tests\Mocks\AbstractMockFactory;
+use App\Twig\TemplateSandbox;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 class HtmlRendererFactoryMock extends AbstractMockFactory
 {
-    public function create(?Environment $environment = null): HtmlRendererFactory
+    public function create(?TemplateSandbox $sandbox = null): HtmlRendererFactory
     {
         return new HtmlRendererFactory(
-            $environment ?? $this->createMock(Environment::class),
+            $sandbox ?? new TemplateSandbox(new Environment(new ArrayLoader())),
             $this->createMock(EventDispatcherInterface::class),
             $this->createMock(ProjectStatisticService::class),
             $this->createMock(ActivityStatisticService::class)

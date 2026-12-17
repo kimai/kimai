@@ -24,12 +24,10 @@ use App\Repository\Query\ActivityQuery;
 use App\Repository\Query\CustomerQuery;
 use App\Repository\Query\ProjectQuery;
 use App\Repository\Query\TimesheetQuery;
-use App\Twig\SecurityPolicy\StrictPolicy;
+use App\Twig\TemplateSandbox;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\DependencyInjection\Attribute\Exclude;
 use Symfony\Component\HttpFoundation\Response;
-use Twig\Environment;
-use Twig\Extension\SandboxExtension;
 
 /**
  * TODO 3.0 remove default values from constructor parameters and make class final
@@ -41,7 +39,7 @@ class HtmlRenderer implements ExportRendererInterface
     use RendererTrait;
 
     public function __construct(
-        protected readonly Environment $twig,
+        protected readonly TemplateSandbox $sandbox,
         protected readonly EventDispatcherInterface $dispatcher,
         private readonly ProjectStatisticService $projectStatisticService,
         private readonly ActivityStatisticService $activityStatisticService,
@@ -102,15 +100,7 @@ class HtmlRenderer implements ExportRendererInterface
 
         $summary = $this->calculateSummary($exportItems);
 
-        // enable basic security measures
-        if (!$this->twig->hasExtension(SandboxExtension::class)) {
-            $this->twig->addExtension(new SandboxExtension(new StrictPolicy()));
-        }
-
-        $sandbox = $this->twig->getExtension(SandboxExtension::class);
-        $sandbox->enableSandbox();
-
-        $content = $this->twig->render($this->getTemplate(), array_merge([
+        $content = $this->sandbox->render($this->getTemplate(), array_merge([
             'entries' => $exportItems,
             'query' => $query,
             'summaries' => $summary,
@@ -122,9 +112,6 @@ class HtmlRenderer implements ExportRendererInterface
             'activityMetaFields' => $activityMetaFields,
             'userPreferences' => $userPreferences,
         ], $this->getOptions($query)));
-
-        // allows to run in development mode, otherwise toolbar would be blocked
-        $sandbox->disableSandbox();
 
         $response = new Response();
         $response->headers->set('Content-Type', 'text/html');

@@ -15,10 +15,11 @@ use App\Pdf\HtmlToPdfConverter;
 use App\Pdf\PdfRendererTrait;
 use App\Project\ProjectStatisticService;
 use App\Tests\Export\Renderer\AbstractRendererTestCase;
+use App\Tests\TemplateSandboxTrait;
+use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Response;
-use Twig\Environment;
 
 #[CoversClass(RendererTrait::class)]
 #[CoversClass(PdfRendererTrait::class)]
@@ -26,13 +27,15 @@ use Twig\Environment;
 #[Group('integration')]
 class PdfRendererTest extends AbstractRendererTestCase
 {
-    protected function getAbstractRenderer(?Environment $environment = null): PDFRenderer
+    use TemplateSandboxTrait;
+
+    protected function getAbstractRenderer(?TemplateSandbox $sandbox = null): PDFRenderer
     {
         $converter = $this->createMock(HtmlToPdfConverter::class);
         $projectStatisticService = $this->createMock(ProjectStatisticService::class);
 
         return new PDFRenderer(
-            $environment ?? $this->createMock(Environment::class),
+            $sandbox ?? $this->createEmptyTemplateSandbox(),
             $converter,
             $projectStatisticService,
             'foo',
@@ -69,10 +72,7 @@ class PdfRendererTest extends AbstractRendererTestCase
 
     public function testRender(): void
     {
-        /** @var Environment $twig */
-        $twig = $this->getContainer()->get(Environment::class);
-
-        $sut = $this->getAbstractRenderer($twig);
+        $sut = $this->getAbstractRenderer($this->getTemplateSandbox());
 
         $response = $this->render($sut);
         self::assertInstanceOf(Response::class, $response);

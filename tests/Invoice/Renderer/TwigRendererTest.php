@@ -12,6 +12,7 @@ namespace App\Tests\Invoice\Renderer;
 use App\Invoice\Renderer\AbstractTwigRenderer;
 use App\Invoice\Renderer\TwigRenderer;
 use App\Model\InvoiceDocument;
+use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -25,14 +26,13 @@ use Twig\Loader\FilesystemLoader;
 #[Group('integration')]
 class TwigRendererTest extends KernelTestCase
 {
+    use TemplateSandboxTrait;
     use RendererTestTrait;
     use TwigAppVariableTrait;
 
     public function testSupports(): void
     {
-        $loader = new FilesystemLoader();
-        $env = new Environment($loader);
-        $sut = new TwigRenderer($env);
+        $sut = new TwigRenderer($this->createEmptyTemplateSandbox());
 
         self::assertTrue($sut->supports($this->getInvoiceDocument('invoice.html.twig')));
         self::assertTrue($sut->supports($this->getInvoiceDocument('timesheet.html.twig')));
@@ -54,7 +54,7 @@ class TwigRendererTest extends KernelTestCase
         $loader = $twig->getLoader();
         $loader->addPath($this->getInvoiceTemplatePath(), 'invoice');
 
-        $sut = new TwigRenderer($twig);
+        $sut = new TwigRenderer($this->getTemplateSandbox());
 
         $model = $this->getInvoiceModel();
         $model->getTemplate()->setLanguage('de');
@@ -163,7 +163,7 @@ class TwigRendererTest extends KernelTestCase
 
         self::assertGreaterThanOrEqual(2, \count($allFiles));
 
-        $sut = new TwigRenderer($twig);
+        $sut = new TwigRenderer($this->getTemplateSandbox());
         $model = $this->getInvoiceModel();
 
         foreach ($allFiles as $filename) {
