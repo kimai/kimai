@@ -93,6 +93,19 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     /**
      * @param array<string, int> $parameters
      */
+    /**
+     * Names starting with an underscore are reserved for internal usage and cannot be written via API.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function getInternalMetaFieldNames(): array
+    {
+        return [
+            'single underscore' => ['_internal'],
+            'double underscore' => ['__internal__'],
+        ];
+    }
+
     protected function assertPaginationFallback(HttpKernelBrowser $client, string $url, array $parameters, int $page, int $pageSize): void
     {
         $this->assertAccessIsGranted($client, $url, 'GET', $parameters);

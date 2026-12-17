@@ -631,6 +631,38 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         ]);
     }
 
+    #[DataProvider('getInternalMetaFieldNames')]
+    public function testMetaActionCannotChangeInternalField(string $name): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $em = $this->getEntityManager();
+        $activity = $em->getRepository(Activity::class)->find(1);
+        self::assertInstanceOf(Activity::class, $activity);
+        $activity->setMetaField((new ActivityMeta())->setName($name)->setValue('original'));
+        $em->persist($activity);
+        $em->flush();
+        $em->clear();
+
+        $this->assertExceptionForPatchAction($client, '/api/activities/1/meta', ['name' => $name, 'value' => 'changed'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+
+        $em->clear();
+        $activity = $em->getRepository(Activity::class)->find(1);
+        self::assertInstanceOf(Activity::class, $activity);
+        self::assertSame('original', $activity->getMetaField($name)?->getValue());
+    }
+
+    public function testMetaActionThrowsAccessDeniedOnUnknownInternalField(): void
+    {
+        $this->assertExceptionForPatchAction(User::ROLE_ADMIN, '/api/activities/1/meta', ['name' => '_unknown', 'value' => 'Y'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+    }
+
     public function testMetaAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);

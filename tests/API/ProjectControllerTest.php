@@ -771,6 +771,38 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         ]);
     }
 
+    #[DataProvider('getInternalMetaFieldNames')]
+    public function testMetaActionCannotChangeInternalField(string $name): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $em = $this->getEntityManager();
+        $project = $em->getRepository(Project::class)->find(1);
+        self::assertInstanceOf(Project::class, $project);
+        $project->setMetaField((new ProjectMeta())->setName($name)->setValue('original'));
+        $em->persist($project);
+        $em->flush();
+        $em->clear();
+
+        $this->assertExceptionForPatchAction($client, '/api/projects/1/meta', ['name' => $name, 'value' => 'changed'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+
+        $em->clear();
+        $project = $em->getRepository(Project::class)->find(1);
+        self::assertInstanceOf(Project::class, $project);
+        self::assertSame('original', $project->getMetaField($name)?->getValue());
+    }
+
+    public function testMetaActionThrowsAccessDeniedOnUnknownInternalField(): void
+    {
+        $this->assertExceptionForPatchAction(User::ROLE_ADMIN, '/api/projects/1/meta', ['name' => '_unknown', 'value' => 'Y'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+    }
+
     public function testMetaAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);

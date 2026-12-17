@@ -312,7 +312,7 @@ final class UserController extends BaseApiController
             // the name is normalized and dots (.) are replaced with underscores (_)
             // a string like ..pw_reset.. is normalized to __pw_reset__
 
-            if (str_starts_with($meta->getName(), '__')) {
+            if (str_starts_with($meta->getName(), '_')) {
                 throw $this->createAccessDeniedException('Cannot modify internal preference: ' . $name);
             }
 

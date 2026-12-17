@@ -951,7 +951,7 @@ class UserControllerTest extends APIControllerBaseTestCase
     }
 
     /**
-     * Regression test: internal preferences (prefixed with "__") must never be writable through the API,
+     * Regression test: internal preferences (prefixed with "_") must never be writable through the API,
      * otherwise a user could clear the password reset flag that was set by an administrator.
      */
     public function testUpdateUserPreferenceCannotChangeInternalPreference(): void
@@ -1007,6 +1007,48 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         $em->clear();
         self::assertTrue($this->loadUserFromDatabase(UserFixtures::USERNAME_USER)->requiresPasswordReset());
+    }
+
+    /**
+     * Names are normalized: dots and dashes are replaced by underscores.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function getSingleUnderscorePreferenceNames(): array
+    {
+        return [
+            'underscore' => ['_internal'],
+            'dot' => ['.internal'],
+            'dash' => ['-internal'],
+        ];
+    }
+
+    #[DataProvider('getSingleUnderscorePreferenceNames')]
+    public function testUpdateUserPreferenceCannotChangePreferenceWithSingleUnderscore(string $name): void
+    {
+        $role = User::ROLE_USER;
+        $id = $this->getAuthenticatedUserId($role);
+        $client = $this->getClientForAuthenticatedUser($role);
+
+        $em = $this->getEntityManager();
+        $user = $this->loadUserFromDatabase(UserFixtures::USERNAME_USER);
+        self::assertSame($id, $user->getId());
+        $user->setPreferenceValue('_internal', 'original');
+        $em->persist($user);
+        $em->flush();
+        $em->clear();
+
+        $data = [
+            [
+                'name' => $name,
+                'value' => 'changed'
+            ]
+        ];
+        $this->request($client, '/api/users/' . $id . '/preferences', 'PATCH', [], (string) json_encode($data));
+        self::assertApiResponseAccessDenied($client->getResponse());
+
+        $em->clear();
+        self::assertSame('original', $this->loadUserFromDatabase(UserFixtures::USERNAME_USER)->getPreferenceValue('_internal'));
     }
 
     public function testDeleteRoleIsSecure(): void

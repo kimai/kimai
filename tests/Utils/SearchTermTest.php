@@ -202,6 +202,13 @@ class SearchTermTest extends TestCase
      */
     public static function getInternalOrInvalidFieldNames(): iterable
     {
+        yield 'single underscore' => ['_foo:1'];
+        yield 'single underscore uppercase' => ['_FOO:1'];
+        yield 'single underscore excluded' => ['_foo:!1'];
+        yield 'single underscore any value' => ['_foo:*'];
+        yield 'single underscore missing' => ['_foo:~'];
+        yield 'single underscore empty' => ['_foo:""'];
+        yield 'only underscore' => ['_:1'];
         yield 'password reset' => ['__pw_reset__:1'];
         yield 'password reset link' => ['__pw_reset_link__:abc'];
         yield 'wizards' => ['__wizards__:intro'];
@@ -229,13 +236,14 @@ class SearchTermTest extends TestCase
         self::assertCount(2, $sut->getParts());
 
         foreach ($sut->getParts() as $part) {
-            self::assertNotEquals('__', substr((string) $part->getField(), 0, 2));
+            self::assertStringStartsNotWith('_', (string) $part->getField());
         }
     }
 
-    public function testInternalFieldNameOnlyCreatesNoParts(): void
+    #[DataProvider('getInternalOrInvalidFieldNames')]
+    public function testInternalFieldNameOnlyCreatesNoParts(string $search): void
     {
-        $sut = new SearchTerm('__pw_reset__:1');
+        $sut = new SearchTerm($search);
 
         self::assertFalse($sut->hasSearchTerm());
         self::assertEquals('', $sut->getSearchTerm());
@@ -243,13 +251,24 @@ class SearchTermTest extends TestCase
         self::assertCount(0, $sut->getParts());
     }
 
-    public function testFieldNamesWithUnderscoresAreAllowed(): void
+    public function testTermsStartingWithUnderscoreAreNotRemoved(): void
     {
-        $sut = new SearchTerm('_foo:1 foo__bar:2 foo_:3 internal_rate:4 my-field:5 my.field:6');
+        // only field names are restricted, not the search terms or values
+        $sut = new SearchTerm('_foo _bar: foo:_bar');
+
+        self::assertTrue($sut->hasSearchTerm());
+        self::assertEquals('_foo _bar:', $sut->getSearchTerm());
+        self::assertEquals(['foo' => '_bar'], $sut->getSearchFields());
+        self::assertCount(3, $sut->getParts());
+    }
+
+    public function testFieldNamesWithNonLeadingUnderscoresAreAllowed(): void
+    {
+        $sut = new SearchTerm('foo_bar:1 foo__bar:2 foo_:3 internal_rate:4 my-field:5 my.field:6');
 
         self::assertFalse($sut->hasSearchTerm());
         self::assertEquals([
-            '_foo' => '1',
+            'foo_bar' => '1',
             'foo__bar' => '2',
             'foo_' => '3',
             'internal_rate' => '4',
