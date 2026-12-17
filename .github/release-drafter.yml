@@ -4,7 +4,7 @@ exclude-contributors:
     - 'dependabot'
     - 'weblate'
     - 'renovate-bot'
-change-template: '- $TITLE (#$NUMBER)'
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE)'
 change-title-escapes: '\<*_&`#@'
 categories:
     - type: "pre-exclude"
