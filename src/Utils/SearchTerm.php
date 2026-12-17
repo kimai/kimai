@@ -42,14 +42,14 @@ final class SearchTerm
     }
 
     /**
-     * Internal fields (like User::PREFERENCE_PASSWORD_RESET) start with "__" and may never be searched.
+     * Internal fields (like User::PREFERENCE_PASSWORD_RESET) start with "_" and may never be searched.
      *
      * Field names are restricted to ASCII, because the database collation treats some
      * Unicode characters as equal to their ASCII counterpart: "＿＿name" would match "__name".
      */
     private function isAllowedFieldName(string $field): bool
     {
-        if (str_starts_with($field, '__')) {
+        if (str_starts_with($field, '_')) {
             return false;
         }
 

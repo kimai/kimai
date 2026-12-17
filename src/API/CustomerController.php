@@ -222,6 +222,10 @@ final class CustomerController extends BaseApiController
         $name = $paramFetcher->get('name');
         $value = $paramFetcher->get('value');
 
+        if (\is_string($name) && str_starts_with($name, '_')) {
+            throw $this->createAccessDeniedException('Cannot modify internal field: ' . $name);
+        }
+
         if (null === ($meta = $customer->getMetaField($name))) {
             throw $this->createNotFoundException('Unknown meta-field requested');
         }
