@@ -7,6 +7,21 @@
 
 /* This file contains rules for the "weekly-hours" AKA "quick-entries" form */
 
+/* opening the comment modal hides the scrollbar, which made the page jump sideways:
+   always reserve the scrollbar space and skip bootstrap's padding compensation instead */
+html:has(.quick-entry-page) {
+    scrollbar-gutter: stable;
+
+    body.modal-open {
+        padding-right: 0 !important;
+    }
+
+    /* the view dropdown lives in the page toolbar (outside .quick-entry-page) and must open above the sticky table header */
+    #qe-view-dropdown .dropdown-menu {
+        z-index: 1056;
+    }
+}
+
 .quick-entry-page {
 
     .form-dataTable {
@@ -38,6 +53,14 @@
         padding: 3px;
     }
 
+    /* keep project/activity (and every other cell) anchored to the top of the row, so they don't
+       shift when a comment textarea makes the row taller - needs to beat tables.scss' more specific
+       "table.dataTable.table > tbody > tr > td { vertical-align: middle }" (xl breakpoint) */
+    #quick_entry_box table.dataTable > tbody > tr > td,
+    #quick_entry_box table.dataTable > tfoot > tr > td {
+        vertical-align: top !important;
+    }
+
     .duration-widget input.duration-input {
         min-width: 40px;
     }
@@ -65,6 +88,127 @@
     /* make sure dropdown never hides behind table responsive */
     .dropdown-menu {
         z-index: 1056;
+    }
+
+    .qe-entry-cell {
+        /* the cell width decides whether the duration preset dropdown still fits next to the comment icon */
+        container: qe-cell / inline-size;
+        min-width: 70px;
+
+        /* exactly 1px between the duration and the comment field, no form-row margins */
+        .mb-3,
+        .form-group {
+            margin-bottom: 0 !important;
+        }
+
+        /* duration widget and comment icon share one line */
+        .qe-duration-line {
+            display: flex;
+            gap: 1px;
+
+            > :first-child {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+        }
+
+        .qe-comment-btn {
+            position: relative;
+            flex: 0 0 28px;
+            width: 28px;
+            min-width: 28px;
+            min-height: 0;
+            height: auto;
+            align-self: stretch;
+            padding: 0;
+            line-height: 1;
+            font-size: 0.8rem;
+            color: var(--tblr-secondary);
+
+            &:hover,
+            &:focus-visible {
+                color: var(--tblr-body-color);
+            }
+        }
+
+        /* small "has comment" dot in the top right corner of the comment icon */
+        .qe-comment-badge {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 0.5rem;
+            height: 0.5rem;
+            min-width: 0;
+            padding: 0;
+            border-radius: 50%;
+
+            &:not(.d-none) {
+                display: block;
+            }
+        }
+
+        /* the duration widget must always be exactly as wide as the comment textarea below it,
+           the input shrinks so the preset dropdown button stays on the same line */
+        .duration-widget,
+        .duration-widget .input-group {
+            max-width: 100% !important;
+            min-width: 100% !important;
+            width: 100%;
+            flex-wrap: nowrap;
+        }
+
+        .duration-widget input.duration-input {
+            max-width: none !important;
+            min-width: 0 !important;
+            flex: 1 1 auto;
+        }
+
+        .qe-comment-wrapper {
+            display: none !important;
+            margin-top: 1px;
+
+            textarea {
+                min-width: 100%;
+                max-width: 100%;
+                font-size: 0.75rem;
+                text-align: left;
+                resize: vertical;
+            }
+        }
+
+        /* hours > 0 logged, but no comment yet */
+        &.qe-comment-warn .qe-comment-wrapper textarea {
+            border-color: var(--tblr-danger);
+            background-color: rgba(var(--tblr-danger-rgb), 0.12);
+        }
+
+        /* comment written, but no hours logged in this cell */
+        &.qe-comment-orphan .qe-comment-wrapper textarea {
+            border-color: var(--tblr-primary);
+            background-color: rgba(var(--tblr-primary-rgb), 0.12);
+        }
+    }
+
+    #quick_entry_box.qe-comments-visible .qe-entry-cell .qe-comment-wrapper {
+        display: block !important;
+    }
+
+    /* the comment icon only exists in the "small comments" view */
+    #quick_entry_box:not(.qe-view-compact) .qe-entry-cell .qe-comment-btn {
+        display: none;
+    }
+
+    /* not enough room for time, preset dropdown and comment icon: keep the time readable */
+    @container qe-cell (max-width: 119px) {
+        #quick_entry_box.qe-view-compact .duration-widget {
+            .btn-duration-preset {
+                display: none !important;
+            }
+            input.duration-input {
+                border-bottom-right-radius: var(--tblr-border-radius) !important;
+                border-top-right-radius: var(--tblr-border-radius) !important;
+            }
+        }
     }
 }
 
@@ -166,6 +310,10 @@
     .quick-entry-page {
         .ts-wrapper {
             max-width: 450px;
+        }
+        /* enough room for time, preset dropdown and comment icon */
+        .qe-entry-cell {
+            min-width: 125px;
         }
         #quick_entry_box {
             .duration-widget {
