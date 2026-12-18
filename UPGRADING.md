@@ -8,6 +8,16 @@ you can upgrade your Kimai installation to the latest stable release.
 Check below if there are more version specific steps required, which need to be executed after the normal update process.
 Perform EACH version specific task between your version and the new one, otherwise you risk data inconsistency or a broken installation.
 
+## [2.77.0](https://github.com/kimai/kimai/releases/tag/2.77.0)
+
+State-changing API requests (`POST`, `PATCH`, `PUT`, `DELETE`) that are authenticated by the
+browser session instead of an API token are now protected against CSRF. They are rejected with
+`403`, unless the browser reports a same-origin request via the `Sec-Fetch-Site` header. If that
+header is missing (plain HTTP installations or older browsers), the request must send a non-empty
+`X-Requested-With: Kimai` header instead. API clients using an API token are not affected.
+The Kimai frontend already sends these headers. Plugins that call the API from their own JavaScript
+should use `kimai.getPlugin('api')` or `kimai.getPlugin('fetch')`, or set `X-Requested-With: Kimai` themselves.
+
 ## [2.76.0](https://github.com/kimai/kimai/releases/tag/2.76.0)
 
 For plugin developers who use `meta fields` or `user preferences`:

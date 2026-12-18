@@ -765,7 +765,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(1, $links->count(), 'Could not find the delete link');
         self::assertEquals('DELETE', $links->attr('data-method'));
 
-        $client->request('DELETE', $url);
+        $client->request('DELETE', $url, [], [], ['HTTP_X_REQUESTED_WITH' => 'Kimai']);
         self::assertEquals(204, $client->getResponse()->getStatusCode());
 
         $this->getEntityManager()->clear();
