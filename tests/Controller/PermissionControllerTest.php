@@ -136,7 +136,7 @@ class PermissionControllerTest extends AbstractControllerBaseTestCase
 
         $deleteUrl = $node->attr('data-href');
         self::assertIsString($deleteUrl);
-        $client->request('DELETE', $deleteUrl);
+        $client->request('DELETE', $deleteUrl, [], [], ['HTTP_X_REQUESTED_WITH' => 'Kimai']);
         self::assertEquals(Response::HTTP_NO_CONTENT, $client->getResponse()->getStatusCode());
 
         $this->request($client, '/admin/permissions');

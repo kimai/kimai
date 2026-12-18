@@ -430,7 +430,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $em->flush();
 
         // duplicating is an API call, the views reload themselves through "kimai.projectDuplicate"
-        $this->requestPure($client, '/api/projects/1/duplicate', 'POST');
+        $client->request('POST', '/api/projects/1/duplicate', [], [], ['HTTP_X_REQUESTED_WITH' => 'Kimai']);
         self::assertEquals(Response::HTTP_CREATED, $client->getResponse()->getStatusCode());
 
         $content = $client->getResponse()->getContent();
