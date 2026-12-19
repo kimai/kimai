@@ -1036,4 +1036,24 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(25140, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
         self::assertEquals(60, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
     }
+
+    /**
+     * Changing the team memberships of a user requires a full login.
+     */
+    public function testTeamsActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_USER);
+
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(1);
+        $fixture->setAddUser(false);
+        $fixture->addUserToIgnore($user);
+        $teams = $this->importFixture($fixture);
+
+        $this->assertPageRequiresFullAuthentication($client, '/profile/' . UserFixtures::USERNAME_USER . '/teams', ['user_teams' => ['teams' => [$teams[0]->getId()]]]);
+
+        $this->getEntityManager()->clear();
+        self::assertEquals([], $this->getUserByRole(User::ROLE_USER)->getTeams());
+    }
 }

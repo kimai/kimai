@@ -259,6 +259,7 @@ final class ProjectController extends BaseApiController
      * [DANGER] This will also delete ALL linked activities and timesheets.
      * Do you want to use `PATCH` instead and mark it as inactive with `{visible: false}`?
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'project')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one project')])]
     #[OA\Parameter(name: 'id', description: 'Project ID to delete', in: 'path', required: true)]
@@ -324,6 +325,7 @@ final class ProjectController extends BaseApiController
     /**
      * Delete rate for project
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'project')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Returns no content: 204 on successful delete')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The project whose rate will be removed', required: true)]

@@ -26,6 +26,7 @@ final class ExportController extends BaseApiController
     /**
      * Delete export template
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_export_template')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete export template')], x: ['internal' => true])]
     #[OA\Parameter(name: 'id', description: 'Export template ID to delete', in: 'path', required: true)]

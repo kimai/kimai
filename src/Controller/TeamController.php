@@ -76,6 +76,7 @@ final class TeamController extends AbstractController
     }
 
     #[Route(path: '/create', name: 'admin_team_create', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     public function createTeam(Request $request): Response
     {
@@ -85,6 +86,7 @@ final class TeamController extends AbstractController
     }
 
     #[Route(path: '/{id}/duplicate', name: 'team_duplicate', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     #[IsGranted('edit', 'team')]
     public function duplicateTeam(Team $team, Request $request): Response
@@ -105,6 +107,7 @@ final class TeamController extends AbstractController
     }
 
     #[Route(path: '/{id}/edit', name: 'admin_team_edit', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     public function editAction(Team $team, Request $request): Response
     {
@@ -112,6 +115,7 @@ final class TeamController extends AbstractController
     }
 
     #[Route(path: '/{id}/edit_member', name: 'admin_team_member', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     public function editMemberAction(Team $team, Request $request): Response
     {
