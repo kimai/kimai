@@ -63,6 +63,20 @@ class TwoFactorConditionTest extends TestCase
         self::assertFalse($sut->shouldPerformTwoFactorAuthentication($context));
     }
 
+    /**
+     * The 2FA exception is deliberately not decoded: an encoded API URL must fail closed and require the TOTP code.
+     * The API firewall is stateless and has no 2FA, so the condition is only consulted for logins in "secured_area".
+     */
+    public function testEncodedApiRequestsRequireTwoFactor(): void
+    {
+        $sut = $this->createSut(null);
+
+        foreach (['/%61pi/timesheets', '/%61%70%69/timesheets', '/api%2Ftimesheets'] as $uri) {
+            $context = $this->createContext($this->createUser('victim'), $uri);
+            self::assertTrue($sut->shouldPerformTwoFactorAuthentication($context), $uri);
+        }
+    }
+
     public function testFreshLoginRequiresTwoFactor(): void
     {
         $sut = $this->createSut(null);

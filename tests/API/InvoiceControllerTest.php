@@ -847,7 +847,7 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
         $id = $invoices[0]->getId();
         self::assertIsInt($id);
 
-        $this->request($client, '/api/invoices/' . $id, 'DELETE');
+        $this->requestFromFrontend($client, '/api/invoices/' . $id, 'DELETE');
         self::assertEquals(Response::HTTP_NO_CONTENT, $client->getResponse()->getStatusCode());
 
         $em = $this->getEntityManager();

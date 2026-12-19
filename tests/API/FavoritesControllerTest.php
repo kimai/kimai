@@ -319,7 +319,7 @@ class FavoritesControllerTest extends APIControllerBaseTestCase
         $favoriteRecordService->addFavorite($timesheet);
         self::assertContains($id, $this->getFavorites());
 
-        $this->request($client, '/api/favorites/timesheets/' . $id, 'DELETE');
+        $this->requestFromFrontend($client, '/api/favorites/timesheets/' . $id, 'DELETE');
 
         self::assertEquals(Response::HTTP_NO_CONTENT, $client->getResponse()->getStatusCode());
         self::assertNotContains($id, $this->getFavorites());

@@ -1718,13 +1718,13 @@ class TeamControllerTest extends APIControllerBaseTestCase
         $client = $this->getClientWithFullSession(UserFixtures::USERNAME_ADMIN);
         $data = ['name' => 'full-session', 'members' => [['user' => 2, 'teamlead' => 1]]];
 
-        $this->request($client, '/api/teams', 'POST', [], (string) json_encode($data));
+        $this->requestFromFrontend($client, '/api/teams', 'POST', [], (string) json_encode($data));
         self::assertTrue($client->getResponse()->isSuccessful());
         $result = json_decode((string) $client->getResponse()->getContent(), true);
         self::assertIsArray($result);
         self::assertIsNumeric($result['id']);
 
-        $this->request($client, '/api/teams/' . $result['id'], 'DELETE');
+        $this->requestFromFrontend($client, '/api/teams/' . $result['id'], 'DELETE');
         self::assertEquals(Response::HTTP_NO_CONTENT, $client->getResponse()->getStatusCode());
     }
 

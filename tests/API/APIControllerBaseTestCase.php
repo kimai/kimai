@@ -74,8 +74,9 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
         self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode(), \sprintf('%s %s is accessible with a remembered session', $method, $url));
         self::assertTrue($response->headers->has('Login-Required'), 'Missing "Login-Required" header');
 
-        // all other clients are redirected to the login (unlock) page
-        $client->request($method, $this->createUrl($url), [], [], $server, $content);
+        // all other clients are redirected to the login (unlock) page, e.g. a regular browser request from Kimai itself
+        // which passes the CSRF protection of session-authenticated API requests
+        $client->request($method, $this->createUrl($url), [], [], $server + ['HTTP_SEC_FETCH_SITE' => 'same-origin'], $content);
         $this->assertIsRedirect($client, '/login');
     }
 
@@ -198,6 +199,17 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     public function request(HttpKernelBrowser $client, string $url, string $method = 'GET', array $parameters = [], ?string $content = null): Crawler
     {
         $server = ['HTTP_CONTENT_TYPE' => 'application/json', 'CONTENT_TYPE' => 'application/json'];
+
+        return $client->request($method, $this->createUrl($url), $parameters, [], $server, $content);
+    }
+
+    /**
+     * Sends the request like the Kimai frontend does: state-changing API requests authenticated
+     * by the browser session require the header, see SessionCsrfProtectionSubscriber.
+     */
+    protected function requestFromFrontend(HttpKernelBrowser $client, string $url, string $method = 'GET', array $parameters = [], ?string $content = null): Crawler
+    {
+        $server = ['HTTP_CONTENT_TYPE' => 'application/json', 'CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'Kimai'];
 
         return $client->request($method, $this->createUrl($url), $parameters, [], $server, $content);
     }

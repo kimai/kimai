@@ -16,13 +16,15 @@ final class ApiRequestMatcher implements RequestMatcherInterface
 {
     public function matches(Request $request): bool
     {
+        $url = rawurldecode($request->getRequestUri());
+
         // we do not want to handle URLs that are not in the API scope
-        if (!str_starts_with($request->getRequestUri(), '/api/')) {
+        if (!str_starts_with($url, '/api/')) {
             return false;
         }
 
         // API documentation is only available to registered and logged-in users
-        if (str_starts_with($request->getRequestUri(), '/api/doc')) {
+        if (str_starts_with($url, '/api/doc')) {
             return false;
         }
 
