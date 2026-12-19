@@ -12,6 +12,7 @@ namespace App\Voter;
 use App\Entity\User;
 use App\Security\RolePermissionManager;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
+use Scheb\TwoFactorBundle\Security\Authorization\Voter\TwoFactorInProgressVoter;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -53,17 +54,20 @@ final class ApiVoter extends Voter
             return false;
         }
 
-        // this check does not work, because remember_me sessions would not pass this check
-        // as the frontend uses the API, the user need to be able to use the API via session, even if not "fully authenticated"
+        // It is not possible to add a global check like this here :
         // !$this->authorizationChecker->isGranted('IS_AUTHENTICATED_FULLY', $user)
+        // The UI must be able to call certain API endpoints for "remembered" users.
 
-        // the instanceof check is not mentioned in the official docs https://symfony.com/bundles/SchebTwoFactorBundle/8.x/index.html
-        // but it should be a tiny bit faster than asking the TwoFactorInProgressVoter, which does the same ...
-        // as we rely on internal bundle knowledge, we keep the defense-in-depth branch here as well
+        // Sensitive endpoints (whose UI counterpart require a full login) must therefore add
+        // #[IsGranted('IS_AUTHENTICATED_FULLY')] themselves
+        // API token clients are always fully authenticated
+
+        // The instanceof check is not mentioned in the official docs https://symfony.com/bundles/SchebTwoFactorBundle/8.x/index.html,
+        // but it should be a tiny bit faster than asking the TwoFactorInProgressVoter, which does the same.
 
         if (
             $token instanceof TwoFactorTokenInterface ||
-            $this->authorizationChecker->isGranted('IS_AUTHENTICATED_2FA_IN_PROGRESS', $user)
+            $this->authorizationChecker->isGranted(TwoFactorInProgressVoter::IS_AUTHENTICATED_2FA_IN_PROGRESS, $user)
         ) {
             return false;
         }
