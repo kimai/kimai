@@ -1208,7 +1208,7 @@ class UserControllerTest extends APIControllerBaseTestCase
         $client = $this->getClientWithFullSession(UserFixtures::USERNAME_SUPER_ADMIN);
         $id = $this->createAccessToken(UserFixtures::USERNAME_SUPER_ADMIN);
 
-        $this->request($client, '/api/users/api-token/' . $id, 'DELETE');
+        $this->requestFromFrontend($client, '/api/users/api-token/' . $id, 'DELETE');
         self::assertEquals(Response::HTTP_OK, $client->getResponse()->getStatusCode());
 
         $this->getEntityManager()->clear();
@@ -1226,7 +1226,7 @@ class UserControllerTest extends APIControllerBaseTestCase
             'language' => 'en',
             'timezone' => 'Europe/Berlin',
         ];
-        $this->request($client, '/api/users', 'POST', [], (string) json_encode($data));
+        $this->requestFromFrontend($client, '/api/users', 'POST', [], (string) json_encode($data));
         self::assertEquals(Response::HTTP_OK, $client->getResponse()->getStatusCode());
 
         $this->getEntityManager()->clear();

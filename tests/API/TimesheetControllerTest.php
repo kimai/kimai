@@ -3035,7 +3035,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         self::assertNotNull($id);
 
         // other write actions are still allowed, the frontend uses them with remembered sessions
-        $this->request($client, '/api/timesheets/' . $id, 'PATCH', [], (string) json_encode(['description' => 'remembered']));
+        $this->requestFromFrontend($client, '/api/timesheets/' . $id, 'PATCH', [], (string) json_encode(['description' => 'remembered']));
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $this->assertRequiresFullAuthentication($client, '/api/timesheets/' . $id, 'DELETE');

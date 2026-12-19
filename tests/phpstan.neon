@@ -47,7 +47,7 @@ parameters:
 
         -
             identifier: method.deprecatedClass
-            count: 8
+            count: 9
             path: API/Authentication/TokenAuthenticatorTest.php
 
         -
