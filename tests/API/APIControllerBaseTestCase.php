@@ -62,6 +62,24 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     }
 
     /**
+     * Asserts that a session which is not fully authenticated (remember-me) is rejected.
+     */
+    protected function assertRequiresFullAuthentication(HttpKernelBrowser $client, string $url, string $method = 'GET', ?string $content = null): void
+    {
+        $server = ['HTTP_CONTENT_TYPE' => 'application/json', 'CONTENT_TYPE' => 'application/json'];
+
+        // the Kimai frontend shows a re-login dialog for this response
+        $client->request($method, $this->createUrl($url), [], [], $server + ['HTTP_X_REQUESTED_WITH' => 'Kimai'], $content);
+        $response = $client->getResponse();
+        self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode(), \sprintf('%s %s is accessible with a remembered session', $method, $url));
+        self::assertTrue($response->headers->has('Login-Required'), 'Missing "Login-Required" header');
+
+        // all other clients are redirected to the login (unlock) page
+        $client->request($method, $this->createUrl($url), [], [], $server, $content);
+        $this->assertIsRedirect($client, '/login');
+    }
+
+    /**
      * Pagination parameters which must be rejected by every paginated collection endpoint.
      *
      * @return array<string, array{0: array<string, int|string>}>

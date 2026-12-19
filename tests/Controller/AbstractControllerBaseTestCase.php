@@ -176,6 +176,79 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
         return $client;
     }
 
+    /**
+     * Creates a client with a browser session after a real form login, like the Kimai frontend uses it.
+     * Requests with a session skip the stateless API firewall and are authenticated via the session.
+     */
+    protected function getClientWithFullSession(string $username): HttpKernelBrowser
+    {
+        $client = self::createClient();
+
+        $client->request('GET', '/en/login');
+        self::assertTrue($client->getResponse()->isSuccessful());
+        $client->submit($client->getCrawler()->filter('body form')->form(), [
+            '_username' => $username,
+            '_password' => UserFixtures::DEFAULT_PASSWORD,
+        ]);
+        self::assertResponseRedirects();
+        self::assertTrue($this->hasSessionCookie($client), 'Missing session cookie');
+
+        return $client;
+    }
+
+    /**
+     * Simulates a closed browser: only the remember-me cookie survives the full login.
+     * The next request rehydrates a session which only holds a "remembered" (not fully authenticated) token.
+     */
+    protected function getClientWithRememberedSession(string $username): HttpKernelBrowser
+    {
+        $client = $this->getClientWithFullSession($username);
+
+        self::assertNotNull($client->getCookieJar()->get('KIMAI_REMEMBER'), 'Missing remember-me cookie');
+        foreach ($client->getCookieJar()->all() as $cookie) {
+            if ($cookie->getName() !== 'KIMAI_REMEMBER') {
+                $client->getCookieJar()->expire($cookie->getName(), $cookie->getPath(), $cookie->getDomain());
+            }
+        }
+        self::assertFalse($this->hasSessionCookie($client));
+
+        // the unlock page asks for the password of the remembered user
+        $client->request('GET', '/en/login');
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertCount(1, $client->getCrawler()->filter('input[name="_username"][value="' . $username . '"]'), 'Missing unlock page');
+        self::assertTrue($this->hasSessionCookie($client), 'Missing rehydrated session cookie');
+
+        return $client;
+    }
+
+    /**
+     * Asserts that a page (GET) and its form submission (POST) send a remembered session to the login (unlock) page.
+     *
+     * @param array<string, mixed> $formData
+     */
+    protected function assertPageRequiresFullAuthentication(HttpKernelBrowser $client, string $url, array $formData = []): void
+    {
+        $this->request($client, $url);
+        $this->assertIsRedirect($client, '/login');
+
+        $this->request($client, $url, 'POST', $formData);
+        $this->assertIsRedirect($client, '/login');
+    }
+
+    /**
+     * The session cookie name differs in the test environment (mock storage).
+     */
+    private function hasSessionCookie(HttpKernelBrowser $client): bool
+    {
+        foreach ($client->getCookieJar()->all() as $cookie) {
+            if ($cookie->getName() !== 'KIMAI_REMEMBER') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected function loginUser(User $user): HttpKernelBrowser
     {
         $client = static::createClient();

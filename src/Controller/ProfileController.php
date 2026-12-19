@@ -329,6 +329,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route(path: '/{username}/teams', name: 'user_profile_teams', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('teams', 'profile')]
     public function teamsAction(
         #[MapEntity(mapping: ['username' => 'username'])]

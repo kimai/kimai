@@ -269,6 +269,7 @@ final class ActivityController extends AbstractController
     }
 
     #[Route(path: '/{id}/permissions', name: 'admin_activity_permissions', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('permissions', 'activity')]
     public function teamPermissionsAction(Activity $activity, Request $request, ActivityService $activityService): Response
     {
@@ -302,6 +303,7 @@ final class ActivityController extends AbstractController
     }
 
     #[Route(path: '/{id}/team-create', name: 'activity_team_create', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     #[IsGranted('permissions', 'activity')]
     public function createTeam(Activity $activity, Request $request, TeamService $teamService): Response
