@@ -139,6 +139,7 @@ final class CustomerController extends AbstractController
     }
 
     #[Route(path: '/{id}/permissions', name: 'admin_customer_permissions', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('permissions', 'customer')]
     public function teamPermissionsAction(Customer $customer, Request $request): Response
     {
@@ -172,6 +173,7 @@ final class CustomerController extends AbstractController
     }
 
     #[Route(path: '/{id}/team-create', name: 'customer_team_create', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     #[IsGranted('permissions', 'customer')]
     public function createTeam(Customer $customer, Request $request, TeamService $teamService): Response
