@@ -387,6 +387,7 @@ final class TimesheetController extends BaseApiController
     /**
      * Delete timesheet
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'timesheet')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one timesheet')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Timesheet ID to delete', required: true)]
@@ -580,6 +581,10 @@ final class TimesheetController extends BaseApiController
 
         $name = $paramFetcher->get('name');
         $value = $paramFetcher->get('value');
+
+        if (\is_string($name) && str_starts_with($name, '_')) {
+            throw $this->createAccessDeniedException('Cannot modify internal field: ' . $name);
+        }
 
         if (!\is_string($name) || null === ($meta = $timesheet->getMetaField($name))) {
             throw $this->createNotFoundException('Unknown meta-field requested');

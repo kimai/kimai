@@ -90,6 +90,62 @@ Veuillez les consulter à : %url%</target>
         <source>approval_approved_subject</source>
         <target state="translated">Votre demande a été approuvée</target>
       </trans-unit>
+      <trans-unit id="8RFVOLC" resname="email_changed.subject">
+        <source>email_changed.subject</source>
+        <target state="translated">Adresse e-mail modifiée</target>
+      </trans-unit>
+      <trans-unit id="8AMIVCc" resname="email_changed.title">
+        <source>email_changed.title</source>
+        <target state="translated">Adresse e-mail modifiée</target>
+      </trans-unit>
+      <trans-unit id="FHBZ4g4" resname="email_changed.message">
+        <source>email_changed.message</source>
+        <target state="translated">L'adresse e-mail du compte Kimai « %username% » a été modifiée de « %previous_email% » en « %new_email% ».</target>
+      </trans-unit>
+      <trans-unit id="18miQpC" resname="email_changed.button">
+        <source>email_changed.button</source>
+        <target state="translated">Modifier le profil</target>
+      </trans-unit>
+      <trans-unit id="krbDJl0" resname="access_token_created.subject">
+        <source>access_token_created.subject</source>
+        <target state="translated">Un nouveau jeton API a été créé</target>
+      </trans-unit>
+      <trans-unit id="DWVhstU" resname="access_token_created.title">
+        <source>access_token_created.title</source>
+        <target state="translated">Un nouveau jeton API a été créé</target>
+      </trans-unit>
+      <trans-unit id="aIUHkik" resname="access_token_created.message">
+        <source>access_token_created.message</source>
+        <target state="translated">Le jeton API « %name% » a été créé pour votre compte Kimai « %username% ».</target>
+      </trans-unit>
+      <trans-unit id="PSZtobc" resname="access_token_created.button">
+        <source>access_token_created.button</source>
+        <target state="translated">Gérer les jetons API</target>
+      </trans-unit>
+      <trans-unit id="gAoy7HM" resname="access_token_deleted.subject">
+        <source>access_token_deleted.subject</source>
+        <target state="translated">Un jeton API a été supprimé</target>
+      </trans-unit>
+      <trans-unit id="Mld0MF7" resname="access_token_deleted.title">
+        <source>access_token_deleted.title</source>
+        <target state="translated">Un jeton API a été supprimé</target>
+      </trans-unit>
+      <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
+        <source>access_token_deleted.message</source>
+        <target state="translated">Le jeton API « %name% » de votre compte Kimai « %username% » a été supprimé.</target>
+      </trans-unit>
+      <trans-unit id="1dzKITv" resname="access_token_deleted.button">
+        <source>access_token_deleted.button</source>
+        <target state="translated">Gérer les jetons API</target>
+      </trans-unit>
+      <trans-unit id="7aL_uQj" resname="security_change.not_you">
+        <source>security_change.not_you</source>
+        <target state="translated">Si vous n'êtes pas à l'origine de cette modification, veuillez contacter immédiatement votre administrateur.</target>
+      </trans-unit>
+      <trans-unit id="7vdQcYz" resname="footer.registered_user">
+        <source>footer.registered_user</source>
+        <target state="translated">Vous recevez cet e-mail car vous êtes un utilisateur enregistré du suivi du temps Kimai.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

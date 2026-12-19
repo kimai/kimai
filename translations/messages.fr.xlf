@@ -2214,6 +2214,26 @@
         <source>absence_type.overbooking.help.time_off</source>
         <target state="translated">0 = la surréservation n'est pas autorisée. Nombre d'heures pendant lesquelles le compte de temps de travail peut être négatif.</target>
       </trans-unit>
+      <trans-unit id="8MwThZv" resname="export.too_many_entries">
+        <source>export.too_many_entries</source>
+        <target state="translated">La recherche demandée renvoie %count% résultats. Comme %limit% entrées au maximum peuvent être exportées à la fois, la recherche doit être affinée.</target>
+      </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target state="translated">Vue d'ensemble annuelle</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target state="translated">Utilisation</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target state="translated">Pris</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target state="translated">Congés restants</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

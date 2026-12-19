@@ -631,6 +631,38 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         ]);
     }
 
+    #[DataProvider('getInternalMetaFieldNames')]
+    public function testMetaActionCannotChangeInternalField(string $name): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $em = $this->getEntityManager();
+        $activity = $em->getRepository(Activity::class)->find(1);
+        self::assertInstanceOf(Activity::class, $activity);
+        $activity->setMetaField((new ActivityMeta())->setName($name)->setValue('original'));
+        $em->persist($activity);
+        $em->flush();
+        $em->clear();
+
+        $this->assertExceptionForPatchAction($client, '/api/activities/1/meta', ['name' => $name, 'value' => 'changed'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+
+        $em->clear();
+        $activity = $em->getRepository(Activity::class)->find(1);
+        self::assertInstanceOf(Activity::class, $activity);
+        self::assertSame('original', $activity->getMetaField($name)?->getValue());
+    }
+
+    public function testMetaActionThrowsAccessDeniedOnUnknownInternalField(): void
+    {
+        $this->assertExceptionForPatchAction(User::ROLE_ADMIN, '/api/activities/1/meta', ['name' => '_unknown', 'value' => 'Y'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+    }
+
     public function testMetaAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
@@ -827,5 +859,19 @@ class ActivityControllerTest extends APIControllerBaseTestCase
             'code' => Response::HTTP_GONE,
             'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
         ]);
+    }
+
+    public function testDeleteActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $imports = $this->loadActivityTestData();
+        $id = $imports[2]->getId();
+        self::assertNotNull($id);
+
+        $this->assertRequiresFullAuthentication($client, '/api/activities/' . $id, Request::METHOD_DELETE);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertNotNull($em->getRepository(Activity::class)->find($id), 'the activity must not be deleted');
     }
 }

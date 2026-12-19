@@ -80,6 +80,7 @@ final class UserController extends BaseApiController
     /**
      * Fetch users
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('view_user')]
     #[OA\Response(response: 200, description: 'Returns a collection of users. Required permission: view_user', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/UserCollection')))]
     #[Route(methods: ['GET'], path: '', name: 'get_users')]
@@ -157,6 +158,7 @@ final class UserController extends BaseApiController
     /**
      * Create user
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_user')]
     #[OA\Post(description: 'Creates a new user and returns it afterwards', responses: [new OA\Response(response: 200, description: 'Returns the new created user', content: new OA\JsonContent(ref: '#/components/schemas/UserEntity'))])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/UserCreateForm'))]
@@ -190,6 +192,7 @@ final class UserController extends BaseApiController
     /**
      * Update an existing user
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'profile')]
     #[OA\Patch(description: 'Update an existing user, you can pass all or just a subset of all attributes (passing roles will replace all existing ones)', responses: [new OA\Response(response: 200, description: 'Returns the updated user', content: new OA\JsonContent(ref: '#/components/schemas/UserEntity'))])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/UserEditForm'))]
@@ -225,6 +228,7 @@ final class UserController extends BaseApiController
     /**
      * Delete a user role
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('role_permissions')]
     #[OA\Delete(description: 'Deletes the role and removes it from every user owning it.', responses: [new OA\Response(response: 204, description: 'Empty')], x: ['internal' => true])]
     #[OA\Parameter(name: 'id', description: 'The role ID to delete', in: 'path', required: true)]
@@ -252,6 +256,7 @@ final class UserController extends BaseApiController
      *
      * This ONLY works if the given API token exists and belongs to the current user
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[OA\Delete(responses: [new OA\Response(response: 200, description: 'Success if the token could be deleted.')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The API token ID to remove', required: true)]
     #[Route(methods: ['DELETE'], path: '/api-token/{id}', name: 'delete_api_token', requirements: ['id' => '\d+'])]
@@ -312,7 +317,7 @@ final class UserController extends BaseApiController
             // the name is normalized and dots (.) are replaced with underscores (_)
             // a string like ..pw_reset.. is normalized to __pw_reset__
 
-            if (str_starts_with($meta->getName(), '__')) {
+            if (str_starts_with($meta->getName(), '_')) {
                 throw $this->createAccessDeniedException('Cannot modify internal preference: ' . $name);
             }
 

@@ -70,6 +70,7 @@ trait MetaTableTypeTrait
     private bool $updated = false;
     private ?string $section = null;
     private ?string $formTheme = null;
+    private ?string $viewTheme = null;
 
     public function getName(): ?string
     {
@@ -202,6 +203,14 @@ trait MetaTableTypeTrait
         $this->setOptions($meta->getOptions());
         $this->setOrder($meta->getOrder());
 
+        if ($meta->getViewTheme() !== null) {
+            $this->setViewTheme($meta->getViewTheme());
+        }
+
+        if ($meta->getFormTheme() !== null) {
+            $this->setFormTheme($meta->getFormTheme());
+        }
+
         if ($meta->getLabel() !== null) {
             $this->setLabel($meta->getLabel());
         }
@@ -297,5 +306,15 @@ trait MetaTableTypeTrait
     public function setFormTheme(string $formTheme): void
     {
         $this->formTheme = $formTheme;
+    }
+
+    public function getViewTheme(): ?string
+    {
+        return $this->viewTheme;
+    }
+
+    public function setViewTheme(string $viewTheme): void
+    {
+        $this->viewTheme = $viewTheme;
     }
 }

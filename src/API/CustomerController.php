@@ -193,6 +193,7 @@ final class CustomerController extends BaseApiController
      * [DANGER] This will also delete ALL linked projects, project activities and timesheets.
      * Do you want to use `PATCH` instead and mark it as inactive with `{visible: false}`?
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'customer')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one customer')])]
     #[OA\Parameter(name: 'id', description: 'Customer ID to delete', in: 'path', required: true)]
@@ -221,6 +222,10 @@ final class CustomerController extends BaseApiController
 
         $name = $paramFetcher->get('name');
         $value = $paramFetcher->get('value');
+
+        if (\is_string($name) && str_starts_with($name, '_')) {
+            throw $this->createAccessDeniedException('Cannot modify internal field: ' . $name);
+        }
 
         if (null === ($meta = $customer->getMetaField($name))) {
             throw $this->createNotFoundException('Unknown meta-field requested');
@@ -254,6 +259,7 @@ final class CustomerController extends BaseApiController
     /**
      * Delete rate for customer
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'customer')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Returns no content: 204 on successful delete')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The customer whose rate will be removed', required: true)]

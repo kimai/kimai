@@ -125,6 +125,7 @@ final class ProjectController extends AbstractController
     }
 
     #[Route(path: '/{id}/permissions', name: 'admin_project_permissions', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('permissions', 'project')]
     public function teamPermissions(Project $project, Request $request, ProjectService $projectService): Response
     {
@@ -158,6 +159,7 @@ final class ProjectController extends AbstractController
     }
 
     #[Route(path: '/{id}/team-create', name: 'project_team_create', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     #[IsGranted('permissions', 'project')]
     public function createTeam(Project $project, Request $request, TeamService $teamService): Response
