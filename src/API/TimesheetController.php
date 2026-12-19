@@ -387,6 +387,7 @@ final class TimesheetController extends BaseApiController
     /**
      * Delete timesheet
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'timesheet')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one timesheet')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Timesheet ID to delete', required: true)]

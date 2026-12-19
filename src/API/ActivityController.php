@@ -208,6 +208,7 @@ final class ActivityController extends BaseApiController
      * [DANGER] This will also delete ALL linked timesheets.
      * Do you want to use `PATCH` instead and mark it as inactive with `{visible: false}`?
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'activity')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one activity')])]
     #[OA\Parameter(name: 'id', description: 'Activity ID to delete', in: 'path', required: true)]
@@ -273,6 +274,7 @@ final class ActivityController extends BaseApiController
     /**
      * Delete rate for activity
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'activity')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Returns no content: 204 on successful delete')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The activity whose rate will be removed', required: true)]

@@ -1172,4 +1172,22 @@ class CustomerControllerTest extends APIControllerBaseTestCase
             'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
         ]);
     }
+
+    public function testDeleteActionsRequireFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $imports = $this->loadCustomerData();
+        $id = $imports[0]->getId();
+        self::assertNotNull($id);
+        $commentId = $this->createComment('Do not delete me')->getId();
+        self::assertNotNull($commentId);
+
+        $this->assertRequiresFullAuthentication($client, '/api/customers/' . $id, Request::METHOD_DELETE);
+        $this->assertRequiresFullAuthentication($client, '/api/customers/1/comments/' . $commentId, Request::METHOD_DELETE);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertNotNull($em->getRepository(Customer::class)->find($id), 'the customer must not be deleted');
+        self::assertNotNull($em->getRepository(CustomerComment::class)->find($commentId), 'the comment must not be deleted');
+    }
 }
