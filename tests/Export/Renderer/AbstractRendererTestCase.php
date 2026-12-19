@@ -22,7 +22,10 @@ use App\Entity\User;
 use App\Export\ExportRendererInterface;
 use App\Repository\Query\TimesheetQuery;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\Response;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 abstract class AbstractRendererTestCase extends KernelTestCase
 {
@@ -141,5 +144,99 @@ abstract class AbstractRendererTestCase extends KernelTestCase
         $query->setCurrentUser($currentUser);
 
         return $renderer->render($entries, $query);
+    }
+
+    /**
+     * Finds all export templates matching the given filename pattern and registers their directories in the "@export" namespace.
+     *
+     * @return array<string, string> the Twig template names as key, the absolute filename as value
+     */
+    protected function findExportTemplates(string $pattern): array
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $loader = $twig->getLoader();
+        self::assertInstanceOf(FilesystemLoader::class, $loader);
+
+        $files = [];
+
+        $dirs = [
+            realpath(__DIR__ . '/../../../templates/export/renderer/'),
+            realpath(__DIR__ . '/../../../var/export/'),
+        ];
+
+        foreach ($dirs as $dir) {
+            if ($dir === false || !is_dir($dir)) {
+                continue;
+            }
+
+            $finder = new Finder();
+            $finder
+                ->in($dir)
+                ->name($pattern)
+                ->sortByName()
+                ->files();
+
+            foreach ($finder->getIterator() as $splFile) {
+                $filename = $splFile->getRealPath();
+                if ($filename === false) {
+                    continue;
+                }
+                $dir = \dirname($filename) . '/';
+                if (!\array_key_exists($dir, $files)) {
+                    $loader->addPath($dir, 'export');
+                }
+                $files[$dir][] = $filename;
+            }
+        }
+
+        // search for custom templates, that shall not be shipped
+        $dirs = [
+            realpath(__DIR__ . '/../../../var/templates/'),
+        ];
+
+        foreach ($dirs as $dir) {
+            if ($dir === false || !is_dir($dir)) {
+                continue;
+            }
+
+            $finder = new Finder();
+            $finder
+                ->in($dir)
+                ->name($pattern)
+                ->path('export-tpl/')
+                ->sortByName()
+                ->files();
+
+            foreach ($finder->getIterator() as $splFile) {
+                $filename = $splFile->getRealPath();
+                if ($filename === false) {
+                    continue;
+                }
+                $dir = \dirname($filename) . '/';
+                if (!\array_key_exists($dir, $files)) {
+                    $loader->addPath($dir, 'export');
+                }
+                $files[$dir][] = $filename;
+            }
+        }
+
+        $templates = [];
+
+        foreach ($files as $filenames) {
+            foreach ($filenames as $filename) {
+                $templates['@export/' . basename($filename)] = $filename;
+            }
+        }
+
+        return $templates;
+    }
+
+    /**
+     * Templates in a "SECURITY" directory are attacks against the sandbox, which must either be harmless or be rejected.
+     */
+    protected function isSecurityTemplate(string $filename): bool
+    {
+        return str_contains($filename, 'SECURITY');
     }
 }
