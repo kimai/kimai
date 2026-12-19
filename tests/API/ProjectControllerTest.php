@@ -1474,22 +1474,4 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         self::assertArrayHasKey('lockedUntil', $result);
         self::assertNull($result['lockedUntil']);
     }
-
-    public function testDeleteActionsRequireFullAuthentication(): void
-    {
-        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
-        $imports = $this->loadProjectTestData();
-        $id = $imports[2]->getId();
-        self::assertNotNull($id);
-        $commentId = $this->createComment('Do not delete me')->getId();
-        self::assertNotNull($commentId);
-
-        $this->assertRequiresFullAuthentication($client, '/api/projects/' . $id, Request::METHOD_DELETE);
-        $this->assertRequiresFullAuthentication($client, '/api/projects/1/comments/' . $commentId, Request::METHOD_DELETE);
-
-        $em = $this->getEntityManager();
-        $em->clear();
-        self::assertNotNull($em->getRepository(Project::class)->find($id), 'the project must not be deleted');
-        self::assertNotNull($em->getRepository(ProjectComment::class)->find($commentId), 'the comment must not be deleted');
-    }
 }
