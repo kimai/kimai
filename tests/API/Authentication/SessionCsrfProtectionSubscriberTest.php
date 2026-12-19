@@ -103,6 +103,11 @@ class SessionCsrfProtectionSubscriberTest extends TestCase
         // the custom header must not override the browser-provided information
         yield 'same-site with header' => ['POST', '/api/users', ['Sec-Fetch-Site' => 'same-site', 'X-Requested-With' => 'Kimai']];
         yield 'cross-site with header' => ['POST', '/api/teams/1/members/2', ['Sec-Fetch-Site' => 'cross-site', 'X-Requested-With' => 'Kimai']];
+        // the router decodes the path, so encoded variants reach the API controllers as well
+        yield 'encoded first character' => ['POST', '/%61pi/users', []];
+        yield 'encoded prefix' => ['POST', '/%61%70%69/users', []];
+        yield 'encoded slash' => ['POST', '/api%2Fusers', []];
+        yield 'encoded cross-site' => ['POST', '/%61pi/users', ['Sec-Fetch-Site' => 'same-site']];
     }
 
     /**

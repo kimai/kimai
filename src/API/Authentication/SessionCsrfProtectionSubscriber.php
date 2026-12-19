@@ -54,7 +54,8 @@ final class SessionCsrfProtectionSubscriber implements EventSubscriberInterface
             return;
         }
 
-        if (!str_starts_with($request->getPathInfo(), '/api/')) {
+        // the router decodes the path before matching, e.g. "/%61pi/users" is dispatched to "/api/users"
+        if (!str_starts_with(rawurldecode($request->getPathInfo()), '/api/')) {
             return;
         }
 

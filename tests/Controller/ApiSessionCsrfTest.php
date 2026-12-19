@@ -93,6 +93,29 @@ class ApiSessionCsrfTest extends AbstractControllerBaseTestCase
         $this->assertForgedUserExists(true);
     }
 
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public static function getEncodedApiUrls(): iterable
+    {
+        yield 'encoded first character' => ['/%61pi/users'];
+        yield 'encoded prefix' => ['/%61%70%69/users'];
+        yield 'encoded slash' => ['/api%2Fusers'];
+    }
+
+    /**
+     * The router decodes the path before matching, so the check must not be bypassed with percent-encoding.
+     */
+    #[DataProvider('getEncodedApiUrls')]
+    public function testForgedFormPostWithEncodedUrlIsRejected(string $url): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $client->request('POST', $url, $this->getForgedUser());
+
+        self::assertEquals(Response::HTTP_FORBIDDEN, $client->getResponse()->getStatusCode());
+        $this->assertForgedUserExists(false);
+    }
+
     public function testTeamMemberCannotBeAddedByForgedRequest(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
