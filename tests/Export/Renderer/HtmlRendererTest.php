@@ -13,23 +13,26 @@ use App\Activity\ActivityStatisticService;
 use App\Export\Base\HtmlRenderer;
 use App\Export\Base\RendererTrait;
 use App\Project\ProjectStatisticService;
+use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Twig\Environment;
+use Twig\Sandbox\SecurityError;
 
 #[CoversClass(RendererTrait::class)]
 #[CoversClass(HtmlRenderer::class)]
 #[Group('integration')]
 class HtmlRendererTest extends AbstractRendererTestCase
 {
+    use TemplateSandboxTrait;
     use TwigAppVariableTrait;
 
     public function testConfiguration(): void
     {
         $sut = new HtmlRenderer(
-            $this->createMock(Environment::class),
+            $this->createEmptyTemplateSandbox(),
             new EventDispatcher(),
             $this->createMock(ProjectStatisticService::class),
             $this->createMock(ActivityStatisticService::class)
@@ -47,7 +50,7 @@ class HtmlRendererTest extends AbstractRendererTestCase
         $this->prepareTwigAppVariable();
 
         $sut = new HtmlRenderer(
-            $twig,
+            $this->getTemplateSandbox(),
             new EventDispatcher(),
             $this->createMock(ProjectStatisticService::class),
             $this->createMock(ActivityStatisticService::class)
@@ -73,5 +76,37 @@ class HtmlRendererTest extends AbstractRendererTestCase
         // 5 times in the "full list" and once in the "summary with activities"
         self::assertEquals(7, substr_count($content, 'activity description'));
         self::assertEquals(1, substr_count($content, '<td>activity description</td>'));
+    }
+
+    public function testRenderAll(): void
+    {
+        $this->prepareTwigAppVariable();
+
+        // the default templates are not part of the "@export" namespace
+        $templates = array_merge(['export/print.html.twig' => '', 'timesheet/export.html.twig' => ''], $this->findExportTemplates('*.html.twig'));
+
+        self::assertGreaterThanOrEqual(2, \count($templates));
+
+        foreach ($templates as $template => $filename) {
+            $sut = new HtmlRenderer(
+                $this->getTemplateSandbox(),
+                new EventDispatcher(),
+                $this->createMock(ProjectStatisticService::class),
+                $this->createMock(ActivityStatisticService::class),
+                'html',
+                'print',
+                $template
+            );
+
+            try {
+                $response = $this->render($sut);
+            } catch (SecurityError $ex) {
+                self::assertTrue($this->isSecurityTemplate($filename), $template . ': ' . $ex->getMessage());
+                continue;
+            }
+
+            self::assertEquals('text/html', $response->headers->get('Content-Type'), $template);
+            self::assertNotEmpty($response->getContent(), $template);
+        }
     }
 }
