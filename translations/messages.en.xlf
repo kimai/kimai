@@ -262,6 +262,10 @@
         <source>export.too_many_entries</source>
         <target>The requested search returns %count% results. Since a maximum of %limit% entries can be exported at a time, the search must be further narrowed down.</target>
       </trans-unit>
+      <trans-unit id="5olf1Sl" resname="too_many_users_filter">
+        <source>too_many_users_filter</source>
+        <target>The filter returns %count% users. Since a maximum of %limit% users can be displayed at a time, please select a team or narrow down the search.</target>
+      </trans-unit>
       <trans-unit id="GzWKgBk" resname="error.directory_missing">
         <source>The directory “%dir%” does not exist and could not be created.</source>
         <target>The directory “%dir%” does not exist and could not be created.</target>

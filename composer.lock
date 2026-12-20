@@ -5252,7 +5252,7 @@
         },
         {
             "name": "scheb/2fa-backup-code",
-            "version": "v7.17.0",
+            "version": "v7.18.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/scheb/2fa-backup-code.git",
@@ -5295,7 +5295,7 @@
                 "two-step"
             ],
             "support": {
-                "source": "https://github.com/scheb/2fa-backup-code/tree/v7.17.0"
+                "source": "https://github.com/scheb/2fa-backup-code/tree/v7.18.0"
             },
             "funding": [
                 {
@@ -5304,20 +5304,20 @@
                 }
             ],
             "time": "2026-12-15T20:07:23+00:00",
-            "published-time": "2026-12-16T20:50:15+00:00"
+            "published-time": "2026-12-20T16:09:54+00:00"
         },
         {
             "name": "scheb/2fa-bundle",
-            "version": "v7.17.0",
+            "version": "v7.18.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/scheb/2fa-bundle.git",
-                "reference": "5340a0d4ecb15144d2d0711ec27d15b1e15b7203"
+                "reference": "ef293983f546f14b80587ffa2ea2de108313124d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/scheb/2fa-bundle/zipball/5340a0d4ecb15144d2d0711ec27d15b1e15b7203",
-                "reference": "5340a0d4ecb15144d2d0711ec27d15b1e15b7203",
+                "url": "https://api.github.com/repos/scheb/2fa-bundle/zipball/ef293983f546f14b80587ffa2ea2de108313124d",
+                "reference": "ef293983f546f14b80587ffa2ea2de108313124d",
                 "shasum": ""
             },
             "require": {
@@ -5370,7 +5370,7 @@
                 "two-step"
             ],
             "support": {
-                "source": "https://github.com/scheb/2fa-bundle/tree/v7.17.0"
+                "source": "https://github.com/scheb/2fa-bundle/tree/v7.18.0"
             },
             "funding": [
                 {
@@ -5378,12 +5378,12 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T20:07:26+00:00",
-            "published-time": "2026-12-16T20:50:15+00:00"
+            "time": "2026-12-20T15:57:03+00:00",
+            "published-time": "2026-12-20T16:09:54+00:00"
         },
         {
             "name": "scheb/2fa-totp",
-            "version": "v7.17.0",
+            "version": "v7.18.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/scheb/2fa-totp.git",
@@ -5430,7 +5430,7 @@
                 "two-step"
             ],
             "support": {
-                "source": "https://github.com/scheb/2fa-totp/tree/v7.17.0"
+                "source": "https://github.com/scheb/2fa-totp/tree/v7.18.0"
             },
             "funding": [
                 {
@@ -5439,7 +5439,7 @@
                 }
             ],
             "time": "2026-12-15T20:07:23+00:00",
-            "published-time": "2026-12-16T20:50:15+00:00"
+            "published-time": "2026-12-20T16:09:55+00:00"
         },
         {
             "name": "setasign/fpdf",
