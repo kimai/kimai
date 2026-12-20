@@ -15,3 +15,8 @@ framework:
 
             doctrine.system_cache_pool:
                 adapter: cache.system
+
+            # stores the IDs of processed SAML responses to prevent replay attacks.
+            # if you run multiple servers, configure a shared adapter (e.g. redis)
+            cache.saml:
+                adapter: cache.app

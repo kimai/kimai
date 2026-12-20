@@ -21,10 +21,12 @@ use App\Saml\Security\SamlAuthenticationSuccessHandler;
 use App\User\ExternalUserSanitizer;
 use App\User\UserService;
 use OneLogin\Saml2\Auth;
+use OneLogin\Saml2\Constants;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
@@ -38,6 +40,8 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Symfony\Component\Security\Http\HttpUtils;
 use Symfony\Component\Validator\Validation;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
 final class TestSamlConfiguration implements SamlConfigurationInterface
 {
@@ -132,6 +136,7 @@ class SamlAuthenticatorTest extends TestCase
         $auth->expects($this->once())->method('getAttributes')->willReturn([
             'mail' => ['foo@example.com'],
         ]);
+        $this->stubResponseIds($auth);
         $auth->expects($this->once())->method('getSessionIndex')->willReturn('session-123');
         $auth->expects($this->once())->method('getNameId')->willReturn('name-id@example.com');
         $auth->expects($this->never())->method('getAttributesWithFriendlyName');
@@ -177,6 +182,7 @@ class SamlAuthenticatorTest extends TestCase
             'uid' => ['friendly-user'],
             'mail' => ['friendly@example.com'],
         ]);
+        $this->stubResponseIds($auth);
         $auth->expects($this->once())->method('getSessionIndex')->willReturn('friendly-session');
         $auth->expects($this->never())->method('getNameId');
 
@@ -218,6 +224,140 @@ class SamlAuthenticatorTest extends TestCase
         $sut->authenticate(Request::create('/saml_acs', 'POST'));
     }
 
+    public function testAuthenticateRejectsReplayedResponse(): void
+    {
+        $cache = new ArrayAdapter();
+        $configuration = $this->createConfiguration();
+
+        $user = new User();
+        $user->setUserIdentifier('name-id@example.com');
+
+        $sut = $this->createSut(
+            $configuration,
+            $this->createProviderForExistingUser($configuration, $user),
+            authFactory: $this->createAuthFactory($this->createValidAuth('response-1', 'assertion-1')),
+            cache: $cache
+        );
+        $sut->authenticate(Request::create('/saml_acs', 'POST'))->getUser();
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger
+            ->expects($this->once())
+            ->method('critical')
+            ->with('SAML login failed: response was already used');
+
+        $sut = $this->createSut(
+            $configuration,
+            authFactory: $this->createAuthFactory($this->createValidAuth('response-1', 'assertion-1', false)),
+            logger: $logger,
+            cache: $cache
+        );
+
+        $this->expectException(AuthenticationException::class);
+        $this->expectExceptionMessage('SAML response was already used');
+
+        $sut->authenticate(Request::create('/saml_acs', 'POST'));
+    }
+
+    public function testAuthenticateRejectsReusedAssertionInNewResponse(): void
+    {
+        $cache = new ArrayAdapter();
+        $configuration = $this->createConfiguration();
+
+        $user = new User();
+        $user->setUserIdentifier('name-id@example.com');
+
+        $sut = $this->createSut(
+            $configuration,
+            $this->createProviderForExistingUser($configuration, $user),
+            authFactory: $this->createAuthFactory($this->createValidAuth('response-1', 'assertion-1')),
+            cache: $cache
+        );
+        $sut->authenticate(Request::create('/saml_acs', 'POST'))->getUser();
+
+        $sut = $this->createSut(
+            $configuration,
+            authFactory: $this->createAuthFactory($this->createValidAuth('response-2', 'assertion-1', false)),
+            cache: $cache
+        );
+
+        $this->expectException(AuthenticationException::class);
+        $this->expectExceptionMessage('SAML response was already used');
+
+        $sut->authenticate(Request::create('/saml_acs', 'POST'));
+    }
+
+    public function testAuthenticateAcceptsDifferentResponses(): void
+    {
+        $cache = new ArrayAdapter();
+        $configuration = $this->createConfiguration();
+
+        foreach (['1', '2'] as $id) {
+            $user = new User();
+            $user->setUserIdentifier('name-id@example.com');
+
+            $sut = $this->createSut(
+                $configuration,
+                $this->createProviderForExistingUser($configuration, $user),
+                authFactory: $this->createAuthFactory($this->createValidAuth('response-' . $id, 'assertion-' . $id)),
+                cache: $cache
+            );
+
+            self::assertSame($user, $sut->authenticate(Request::create('/saml_acs', 'POST'))->getUser());
+        }
+    }
+
+    public function testAuthenticateRejectsResponseWithoutIds(): void
+    {
+        $auth = $this->createMock(Auth::class);
+        $auth->expects($this->once())->method('processResponse');
+        $auth->expects($this->once())->method('getErrors')->willReturn([]);
+        $auth->expects($this->once())->method('getLastMessageId')->willReturn(null);
+        $auth->expects($this->once())->method('getLastAssertionId')->willReturn('');
+        $auth->expects($this->never())->method('getNameId');
+
+        $sut = $this->createSut(
+            $this->createConfiguration(),
+            authFactory: $this->createAuthFactory($auth),
+        );
+
+        $this->expectException(AuthenticationException::class);
+        $this->expectExceptionMessage('SAML response was already used');
+
+        $sut->authenticate(Request::create('/saml_acs', 'POST'));
+    }
+
+    public function testReplayCacheExpiresAfterNotOnOrAfterAndClockDrift(): void
+    {
+        $notOnOrAfter = time() + 300;
+        $expected = $notOnOrAfter + Constants::ALLOWED_CLOCK_DRIFT;
+
+        self::assertSame([$expected, $expected], $this->collectReplayCacheExpiries($notOnOrAfter));
+    }
+
+    public function testReplayCacheUsesFallbackLifetimeWithoutNotOnOrAfter(): void
+    {
+        $before = time();
+        $expiries = $this->collectReplayCacheExpiries(null);
+
+        self::assertCount(2, $expiries);
+        foreach ($expiries as $expiry) {
+            self::assertGreaterThanOrEqual($before + 86400, $expiry);
+            self::assertLessThanOrEqual(time() + 86400, $expiry);
+        }
+    }
+
+    public function testReplayCacheStoresExpiredAssertionsForAtLeastOneMinute(): void
+    {
+        $before = time();
+        $expiries = $this->collectReplayCacheExpiries($before - 3600);
+
+        self::assertCount(2, $expiries);
+        foreach ($expiries as $expiry) {
+            self::assertGreaterThanOrEqual($before + 60, $expiry);
+        }
+    }
+
     public function testAuthenticateThrowsIfConfiguredUsernameAttributeIsMissing(): void
     {
         $auth = $this->createMock(Auth::class);
@@ -226,6 +366,7 @@ class SamlAuthenticatorTest extends TestCase
         $auth->expects($this->once())->method('getAttributes')->willReturn([
             'mail' => ['foo@example.com'],
         ]);
+        $this->stubResponseIds($auth);
         $auth->expects($this->once())->method('getSessionIndex')->willReturn('missing-session');
         $auth->expects($this->never())->method('getNameId');
 
@@ -314,7 +455,8 @@ class SamlAuthenticatorTest extends TestCase
         ?SamlAuthenticationSuccessHandler $successHandler = null,
         ?SamlAuthenticationFailureHandler $failureHandler = null,
         ?SamlAuthFactory $authFactory = null,
-        ?LoggerInterface $logger = null
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
     ): SamlAuthenticator {
         return new SamlAuthenticator(
             new HttpUtils($this->createUrlGenerator(), $this->createUrlMatcher()),
@@ -323,8 +465,72 @@ class SamlAuthenticatorTest extends TestCase
             $authFactory ?? $this->createMock(SamlAuthFactory::class),
             $provider ?? $this->createUnusedProvider($configuration),
             $configuration,
-            $logger ?? $this->createMock(LoggerInterface::class)
+            $logger ?? $this->createMock(LoggerInterface::class),
+            $cache ?? new ArrayAdapter()
         );
+    }
+
+    private function stubResponseIds(Auth&MockObject $auth, string $messageId = 'response-id', string $assertionId = 'assertion-id', ?int $notOnOrAfter = null): void
+    {
+        $auth->expects($this->once())->method('getLastMessageId')->willReturn($messageId);
+        $auth->expects($this->once())->method('getLastAssertionId')->willReturn($assertionId);
+        $auth->expects($this->once())->method('getLastAssertionNotOnOrAfter')->willReturn($notOnOrAfter ?? time() + 300);
+    }
+
+    private function createValidAuth(string $messageId, string $assertionId, bool $accepted = true): Auth
+    {
+        $auth = $this->createMock(Auth::class);
+        $auth->expects($this->once())->method('processResponse');
+        $auth->expects($this->once())->method('getErrors')->willReturn([]);
+        $this->stubResponseIds($auth, $messageId, $assertionId);
+        $auth->expects($accepted ? $this->once() : $this->never())->method('getAttributes')->willReturn([]);
+        $auth->expects($accepted ? $this->once() : $this->never())->method('getNameId')->willReturn('name-id@example.com');
+
+        return $auth;
+    }
+
+    /**
+     * @return array<int>
+     */
+    private function collectReplayCacheExpiries(?int $notOnOrAfter): array
+    {
+        $auth = $this->createMock(Auth::class);
+        $auth->expects($this->once())->method('processResponse');
+        $auth->expects($this->once())->method('getErrors')->willReturn([]);
+        $auth->expects($this->once())->method('getLastMessageId')->willReturn('response-id');
+        $auth->expects($this->once())->method('getLastAssertionId')->willReturn('assertion-id');
+        $auth->expects($this->once())->method('getLastAssertionNotOnOrAfter')->willReturn($notOnOrAfter);
+        $auth->expects($this->once())->method('getAttributes')->willReturn([]);
+        $auth->expects($this->once())->method('getNameId')->willReturn('name-id@example.com');
+
+        $expiries = [];
+        $keys = [];
+        $cache = $this->createMock(CacheInterface::class);
+        $cache
+            ->expects($this->exactly(2))
+            ->method('get')
+            ->willReturnCallback(function (string $key, callable $callback) use (&$expiries, &$keys): mixed {
+                $keys[] = $key;
+                $item = $this->createMock(ItemInterface::class);
+                $item
+                    ->expects($this->once())
+                    ->method('expiresAt')
+                    ->willReturnCallback(function (?\DateTimeInterface $expiration) use (&$expiries, $item): ItemInterface {
+                        self::assertNotNull($expiration);
+                        $expiries[] = $expiration->getTimestamp();
+
+                        return $item;
+                    });
+
+                return $callback($item);
+            });
+
+        $sut = $this->createSut($this->createConfiguration(), authFactory: $this->createAuthFactory($auth), cache: $cache);
+        $sut->authenticate(Request::create('/saml_acs', 'POST'));
+
+        self::assertSame(['saml_' . hash('sha256', 'response-id'), 'saml_' . hash('sha256', 'assertion-id')], $keys);
+
+        return $expiries;
     }
 
     private function createConfiguration(bool $activated = true, ?string $usernameAttribute = null): TestSamlConfiguration
