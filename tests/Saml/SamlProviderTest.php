@@ -18,9 +18,11 @@ use App\Tests\Mocks\SystemConfigurationFactory;
 use App\User\ExternalUserSanitizer;
 use App\User\UserService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
 use Symfony\Component\Validator\Validation;
 
@@ -59,10 +61,11 @@ class SamlProviderTest extends TestCase
         $userProvider->onlyMethods(['refreshUser', 'supportsClass', 'loadUserByIdentifier']);
         $userProvider = $userProvider->getMock();
         $userService = $this->getMockBuilder(UserService::class)->disableOriginalConstructor()->getMock();
+        $userService->method('createNewUser')->willReturnCallback(fn () => new User());
         if ($user !== null) {
             $userProvider->method('loadUserByIdentifier')->willReturn($user);
         } else {
-            $userProvider->method('loadUserByIdentifier')->willReturn(new User());
+            $userProvider->method('loadUserByIdentifier')->willThrowException(new UserNotFoundException());
         }
 
         $provider = new SamlProvider($userService, $userProvider, $samlConfig, $this->createUserSanitizer(), $this->createMock(LoggerInterface::class));
@@ -324,5 +327,86 @@ class SamlProviderTest extends TestCase
         self::assertTrue($tokenUser->isSamlUser());
         self::assertEquals('foo@example.com', $tokenUser->getAlias());
         self::assertEquals('I will not be overwritten', $tokenUser->getTitle());
+    }
+
+    /**
+     * @return iterable<string, array{string, string|null, string}>
+     */
+    public static function getForeignIdentities(): iterable
+    {
+        // the database collation utf8mb4_unicode_ci treats all of these as equal to the existing user
+        yield 'accent in username' => ['admin', null, 'admín'];
+        yield 'accent in email' => ['admin', 'admin@example.com', 'admín@example.com'];
+        yield 'combining mark' => ['admin@example.com', null, "admi\u{0301}n@example.com"];
+        yield 'fullwidth character' => ['admin@example.com', null, "\u{FF41}dmin@example.com"];
+        yield 'kelvin sign' => ['kevin@example.com', null, "\u{212A}evin@example.com"];
+        yield 'non-ascii case' => ['müller@example.com', null, 'MÜLLER@example.com'];
+    }
+
+    #[DataProvider('getForeignIdentities')]
+    public function testFindUserRejectsCollationMatch(string $username, ?string $email, string $samlIdentifier): void
+    {
+        $user = new User();
+        (new \ReflectionProperty(User::class, 'id'))->setValue($user, 1);
+        $user->setUserIdentifier($username);
+        $user->setEmail($email);
+        $user->setAuth(User::AUTH_SAML);
+
+        $token = new SamlLoginAttributes();
+        $token->setUserIdentifier($samlIdentifier);
+        $token->setAttributes([
+            'Email' => [$samlIdentifier],
+            'title' => ['Tralalala'],
+        ]);
+
+        $sut = $this->getSamlProvider(null, $user);
+
+        try {
+            $sut->findUser($token);
+            self::fail('Expected AuthenticationException');
+        } catch (AuthenticationException $ex) {
+            self::assertStringContainsString('does not exactly match an existing user', $ex->getMessage());
+        }
+
+        // the existing user was not modified
+        self::assertSame($username, $user->getUserIdentifier());
+        self::assertSame($email, $user->getEmail());
+        self::assertNull($user->getTitle());
+    }
+
+    /**
+     * @return iterable<string, array{string, string|null, string}>
+     */
+    public static function getMatchingIdentities(): iterable
+    {
+        yield 'same username' => ['foo@example.com', null, 'foo@example.com'];
+        yield 'ascii case of username' => ['Foo@Example.com', null, 'foo@example.com'];
+        yield 'same email' => ['foo', 'foo@example.com', 'foo@example.com'];
+        yield 'ascii case of email' => ['foo', 'FOO@example.com', 'foo@example.com'];
+        yield 'same non-ascii username' => ['müller@example.com', null, 'müller@example.com'];
+    }
+
+    #[DataProvider('getMatchingIdentities')]
+    public function testFindUserAcceptsExactMatch(string $username, ?string $email, string $samlIdentifier): void
+    {
+        $user = new User();
+        (new \ReflectionProperty(User::class, 'id'))->setValue($user, 1);
+        $user->setUserIdentifier($username);
+        $user->setEmail($email);
+        $user->setAuth(User::AUTH_SAML);
+
+        $token = new SamlLoginAttributes();
+        $token->setUserIdentifier($samlIdentifier);
+        $token->setAttributes([
+            'Email' => ['foo@example.com'],
+            'title' => ['Tralalala'],
+        ]);
+
+        $sut = $this->getSamlProvider(null, $user);
+        $tokenUser = $sut->findUser($token);
+
+        self::assertSame($user, $tokenUser);
+        self::assertSame($samlIdentifier, $tokenUser->getUserIdentifier());
+        self::assertSame('Tralalala', $tokenUser->getTitle());
     }
 }

@@ -47,6 +47,17 @@ final class SamlProvider
             $this->logger->debug('User is not existing: ' . $token->getUserIdentifier());
         }
 
+        if (null !== $user && !$this->isSameIdentity($user, (string) $token->getUserIdentifier())) {
+            // the database collation (e.g. utf8mb4_unicode_ci) treats different strings as equal,
+            // e.g. "admín@example.com" and "admin@example.com": such an account must not be taken over
+            $this->logger->warning(
+                \sprintf('Rejected SAML login "%s", it does not exactly match the existing user "%s"', $token->getUserIdentifier(), $user->getUserIdentifier())
+            );
+            throw new AuthenticationException(
+                \sprintf('SAML identifier "%s" does not exactly match an existing user', $token->getUserIdentifier())
+            );
+        }
+
         try {
             if (null === $user) {
                 $user = $this->userService->createNewUser();
@@ -65,6 +76,22 @@ final class SamlProvider
         }
 
         return $user;
+    }
+
+    /**
+     * The user was found by username or email. The database comparison depends on the collation,
+     * which ignores accents and handles compatibility forms. Only differences in ASCII case are accepted
+     * (strcasecmp() is locale-independent since PHP 8.2), any other difference is a different identity.
+     */
+    private function isSameIdentity(User $user, string $identifier): bool
+    {
+        foreach ([$user->getUserIdentifier(), $user->getEmail()] as $value) {
+            if ($value !== null && $value !== '' && strcasecmp($value, $identifier) === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function hydrateUser(User $user, SamlLoginAttributes $token): void
