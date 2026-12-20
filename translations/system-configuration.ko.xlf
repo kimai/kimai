@@ -72,19 +72,19 @@
       </trans-unit>
       <trans-unit id="IbERy.5" resname="Default" xml:space="preserve">
         <source>Default</source>
-        <target state="needs-translation">표준: 시작, 종료 및 지속시간이 올림</target>
+        <target state="translated">시작 시간은 버림, 종료 및 지속시간은 올림</target>
       </trans-unit>
       <trans-unit id="Y_qmsDz" resname="Closest" xml:space="preserve">
         <source>Closest</source>
-        <target state="needs-translation">근접값: 가장 가까운 값으로 수학적 반올림</target>
+        <target state="translated">최근접 값으로 수학적 반올림</target>
       </trans-unit>
       <trans-unit id="0mjJxEk" resname="Floor" xml:space="preserve">
         <source>Floor</source>
-        <target state="needs-translation">바닥 함수: 시작, 종료 및 지속시간은 내림</target>
+        <target state="translated">시작, 종료, 지속시간을 버림</target>
       </trans-unit>
       <trans-unit id="jmsE4EY" resname="Ceil" xml:space="preserve">
         <source>Ceil</source>
-        <target state="needs-translation">천장 함수: 시작, 종료 및 지속시간이 반올림됩니다</target>
+        <target state="translated">시작, 종료, 지속 시간을 올림</target>
       </trans-unit>
       <trans-unit id="hz.vdg5" resname="Sunday">
         <source>Sunday</source>
@@ -220,7 +220,7 @@
       </trans-unit>
       <trans-unit id="udkGKEU" resname="authentication">
         <source>authentication</source>
-        <target>인증</target>
+        <target state="translated">인증</target>
       </trans-unit>
       <trans-unit id="BGHQ8YO" resname="user_auth_login">
         <source>user_auth_login</source>
@@ -277,6 +277,78 @@
       <trans-unit id="pBxkAF_" resname="copy_teams_on_create" approved="no">
         <source>copy_teams_on_create</source>
         <target state="translated">신규가입을 할 때 로그인 된 사용자로부터 팀을 인계받으십시오</target>
+      </trans-unit>
+      <trans-unit id="uf2_qIW" resname="user_auth_wizard">
+        <source>user_auth_wizard</source>
+        <target state="translated">신규 사용자를 위해 설정 마법사 표시</target>
+      </trans-unit>
+      <trans-unit id="LmOfuE5" resname="customer.number_format">
+        <source>customer.number_format</source>
+        <target state="translated">고객 번호 형식</target>
+      </trans-unit>
+      <trans-unit id="1cAQPNS" resname="customer.allow_duplicate_number">
+        <source>customer.allow_duplicate_number</source>
+        <target state="translated">계정 번호 중복 허용</target>
+      </trans-unit>
+      <trans-unit id="3xUU9V." resname="project.number_format">
+        <source>project.number_format</source>
+        <target state="translated">프로젝트 번호 형식</target>
+      </trans-unit>
+      <trans-unit id="ifgrIHh" resname="activity.number_format">
+        <source>activity.number_format</source>
+        <target state="translated">활동 번호 형식</target>
+      </trans-unit>
+      <trans-unit id="jj1NmKW" resname="allow_duplicate_number">
+        <source>allow_duplicate_number</source>
+        <target state="translated">같은 번호를 여러 번 쓰도록 허용</target>
+      </trans-unit>
+      <trans-unit id="6pqJCWV" resname="user_auth_password_strength">
+        <source>user_auth_password_strength</source>
+        <target state="translated">비밀번호 강도</target>
+      </trans-unit>
+      <trans-unit id="0hLoKXm" resname="user_auth_password_strength.help">
+        <source>user_auth_password_strength.help</source>
+        <target state="translated">비밀번호를 설정할 때마다 적용됩니다. 강도는 길이와 사용한 문자 유형으로 추정됩니다.</target>
+      </trans-unit>
+      <trans-unit id="svXdXTq" resname="password_strength.none">
+        <source>password_strength.none</source>
+        <target state="translated">요구 없음 (최소 길이만)</target>
+      </trans-unit>
+      <trans-unit id="3jD52PB" resname="password_strength.normal">
+        <source>password_strength.normal</source>
+        <target state="translated">기본</target>
+      </trans-unit>
+      <trans-unit id="0e4HBxu" resname="password_strength.medium">
+        <source>password_strength.medium</source>
+        <target state="translated">보통</target>
+      </trans-unit>
+      <trans-unit id="VlOVWX7" resname="password_strength.strong">
+        <source>password_strength.strong</source>
+        <target state="translated">강함</target>
+      </trans-unit>
+      <trans-unit id="R5QYeOG" resname="password_strength.very_strong">
+        <source>password_strength.very_strong</source>
+        <target state="translated">매우 강함</target>
+      </trans-unit>
+      <trans-unit id="iobaZJS" resname="user_auth_change">
+        <source>user_auth_change</source>
+        <target state="translated">외부 로그인 사용자의 인증 방식 변경</target>
+      </trans-unit>
+      <trans-unit id="6AaVxB2" resname="invoice.rounding_mode" approved="no">
+        <source>invoice.rounding_mode</source>
+        <target state="translated">반올림 모드</target>
+      </trans-unit>
+      <trans-unit id="IZY5kqL" resname="allowed_replacer">
+        <source>allowed_replacer</source>
+        <target state="translated">허용된 대체자: %replacer%</target>
+      </trans-unit>
+      <trans-unit id="iMmgno5" resname="user_auth_change.help">
+        <source>user_auth_change.help</source>
+        <target state="translated">최고 관리자가 외부 로그인 사용자를 사용자 프로필에서 내부 로그인으로 전환할 수 있도록 합니다.</target>
+      </trans-unit>
+      <trans-unit id="12sQGSo" resname="activity.allow_inline_create">
+        <source>activity.allow_inline_create</source>
+        <target state="translated">시간 추적 양식에서 활동 생성 허용</target>
       </trans-unit>
     </body>
   </file>
