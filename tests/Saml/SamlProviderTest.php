@@ -24,6 +24,9 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
+use Symfony\Component\Validator\Constraints\Email;
+use Symfony\Component\Validator\Constraints\EmailValidator;
+use Symfony\Component\Validator\ConstraintValidatorFactory;
 use Symfony\Component\Validator\Validation;
 
 #[CoversClass(SamlProvider::class)]
@@ -31,7 +34,11 @@ class SamlProviderTest extends TestCase
 {
     private function createUserSanitizer(): ExternalUserSanitizer
     {
-        $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
+        $validator = Validation::createValidatorBuilder()
+            ->enableAttributeMapping()
+            // the application uses framework.validation.email_validation_mode: html5
+            ->setConstraintValidatorFactory(new ConstraintValidatorFactory([EmailValidator::class => new EmailValidator(Email::VALIDATION_MODE_HTML5)]))
+            ->getValidator();
 
         return new ExternalUserSanitizer($validator, $this->createMock(LoggerInterface::class));
     }
@@ -408,5 +415,49 @@ class SamlProviderTest extends TestCase
         self::assertSame($user, $tokenUser);
         self::assertSame($samlIdentifier, $tokenUser->getUserIdentifier());
         self::assertSame('Tralalala', $tokenUser->getTitle());
+    }
+
+    public function testFindUserIgnoresInvalidEmailOfExistingUser(): void
+    {
+        $user = new User();
+        (new \ReflectionProperty(User::class, 'id'))->setValue($user, 1);
+        $user->setUserIdentifier('foo@example.com');
+        $user->setEmail('foo@example.com');
+        $user->setAuth(User::AUTH_SAML);
+
+        $token = new SamlLoginAttributes();
+        $token->setUserIdentifier('foo@example.com');
+        $token->setAttributes([
+            'Email' => ['foó@example.com'],
+            'title' => ['Tralalala'],
+        ]);
+
+        $sut = $this->getSamlProvider(null, $user);
+        $tokenUser = $sut->findUser($token);
+
+        self::assertSame($user, $tokenUser);
+        self::assertSame('foo@example.com', $tokenUser->getEmail());
+        self::assertSame('Tralalala', $tokenUser->getTitle());
+    }
+
+    public function testFindUserUpdatesValidEmailOfExistingUser(): void
+    {
+        $user = new User();
+        (new \ReflectionProperty(User::class, 'id'))->setValue($user, 1);
+        $user->setUserIdentifier('foo@example.com');
+        $user->setEmail('foo@example.com');
+        $user->setAuth(User::AUTH_SAML);
+
+        $token = new SamlLoginAttributes();
+        $token->setUserIdentifier('foo@example.com');
+        $token->setAttributes([
+            'Email' => ['bar@example.com'],
+            'title' => ['Tralalala'],
+        ]);
+
+        $sut = $this->getSamlProvider(null, $user);
+        $tokenUser = $sut->findUser($token);
+
+        self::assertSame('bar@example.com', $tokenUser->getEmail());
     }
 }

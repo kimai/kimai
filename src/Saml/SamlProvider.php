@@ -96,6 +96,8 @@ final class SamlProvider
 
     private function hydrateUser(User $user, SamlLoginAttributes $token): void
     {
+        $previousEmail = $user->getId() !== null ? $user->getEmail() : null;
+
         $groupAttribute = $this->configuration->getRolesAttribute();
         $groupMapping = $this->configuration->getRolesMapping();
 
@@ -156,6 +158,9 @@ final class SamlProvider
 
         // a broken attribute mapping must not prevent the login
         $this->userSanitizer->sanitize($user);
+        if ($previousEmail !== null) {
+            $this->userSanitizer->sanitizeEmail($user, $previousEmail);
+        }
     }
 
     private function getPropertyValue(SamlLoginAttributes $token, $attribute): ?string
