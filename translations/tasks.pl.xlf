@@ -20,11 +20,11 @@
       </trans-unit>
       <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="translated">Otwórz ponownie zadania</target>
+        <target state="needs-translation">Otwórz ponownie zadania</target>
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="translated">Zakończ zadanie</target>
+        <target state="needs-translation">Zakończ zadanie</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create" xml:space="preserve" approved="no">
         <source>task.create</source>
@@ -48,11 +48,11 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="translated">Rozpocznij przetwarzanie</target>
+        <target state="needs-translation">Rozpocznij przetwarzanie</target>
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="translated">Zatrzymaj przetwarzanie</target>
+        <target state="needs-translation">Zatrzymaj przetwarzanie</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign" xml:space="preserve" approved="no">
         <source>task.assign</source>

@@ -954,22 +954,6 @@
         <source>invoice.payment_date</source>
         <target>Дата платежа</target>
       </trans-unit>
-      <trans-unit id="_Pym9RO" resname="stats.activeUsersFinancialYear">
-        <source>stats.activeUsersFinancialYear</source>
-        <target>Активных пользователей в этом финансовом году</target>
-      </trans-unit>
-      <trans-unit id="wuUWovn" resname="stats.amountFinancialYear">
-        <source>stats.amountFinancialYear</source>
-        <target>Выручка в этом финансовом году</target>
-      </trans-unit>
-      <trans-unit id="xkugSAA" resname="stats.durationFinancialYear" xml:space="preserve">
-        <source>stats.durationFinancialYear</source>
-        <target state="translated">Финансовый год</target>
-      </trans-unit>
-      <trans-unit id="HWB4OGJ" resname="stats.workingTimeFinancialYear">
-        <source>stats.workingTimeFinancialYear</source>
-        <target>Финансовый год</target>
-      </trans-unit>
       <trans-unit id=".ndupSK" resname="registration.check_email" xml:space="preserve">
         <source>An e-mail has been sent to %email%. It contains a link you must click to activate your account.</source>
         <target state="translated">Письмо было отправлено на %email%. Чтобы активировать аккаунт, нажмите на ссылку в тексте письма.</target>
@@ -2160,7 +2144,7 @@
       </trans-unit>
       <trans-unit id="NvQBTxG" resname="authentication.internal">
         <source>authentication.internal</source>
-        <target state="translated">Internal</target>
+        <target state="translated">Внутренний</target>
       </trans-unit>
       <trans-unit id="DI8vH1J" resname="copy_to_clipboard">
         <source>copy_to_clipboard</source>
@@ -2233,6 +2217,22 @@
       <trans-unit id="c1z3ItA" resname="absence_type.overbooking.help.time_off">
         <source>absence_type.overbooking.help.time_off</source>
         <target state="translated">0 = перебронирование не разрешено. Число часов, на которое счёт рабочего времени может уйти в минус.</target>
+      </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target state="translated">Обзор за год</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target state="translated">Использование</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target state="translated">Взятый</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target state="translated">Оставшиеся праздники</target>
       </trans-unit>
     </body>
   </file>

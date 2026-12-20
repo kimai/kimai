@@ -85,6 +85,8 @@ final class ActivityController extends BaseApiController
     #[Rest\QueryParam(name: 'orderBy', requirements: 'id|name|project', strict: true, nullable: true, description: 'The field by which results will be ordered. Allowed values: id, name, project (default: name)')]
     #[Rest\QueryParam(name: 'order', requirements: 'ASC|DESC', strict: true, nullable: true, description: 'The result order. Allowed values: ASC, DESC (default: ASC)')]
     #[Rest\QueryParam(name: 'term', description: 'Free search term', nullable: true)]
+    #[Rest\QueryParam(name: 'page', requirements: '\d+', strict: true, nullable: true, description: 'The page to display (default: 1). Renders a 404 if not found. Without "page" or "size", all items are returned.')]
+    #[Rest\QueryParam(name: 'size', requirements: '\d+', strict: true, nullable: true, description: 'The amount of items for each page (default: 50, max: 500). Without "page" or "size", all items are returned.')]
     public function cgetAction(ParamFetcherInterface $paramFetcher, ProjectRepository $projectRepository): Response
     {
         $query = new ActivityQuery();
@@ -120,7 +122,11 @@ final class ActivityController extends BaseApiController
             $query->setSearchTerm(new SearchTerm($term));
         }
 
-        $data = $this->repository->getActivitiesForQuery($query);
+        if ($this->isPaginatedRequest($paramFetcher)) {
+            $data = $this->repository->getPagerfantaForQuery($query);
+        } else {
+            $data = $this->repository->getActivitiesForQuery($query);
+        }
 
         return $this->renderBudgetAwareView(new View($data, Response::HTTP_OK), self::GROUPS_COLLECTION);
     }
@@ -202,6 +208,7 @@ final class ActivityController extends BaseApiController
      * [DANGER] This will also delete ALL linked timesheets.
      * Do you want to use `PATCH` instead and mark it as inactive with `{visible: false}`?
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'activity')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one activity')])]
     #[OA\Parameter(name: 'id', description: 'Activity ID to delete', in: 'path', required: true)]
@@ -230,6 +237,10 @@ final class ActivityController extends BaseApiController
 
         $name = $paramFetcher->get('name');
         $value = $paramFetcher->get('value');
+
+        if (\is_string($name) && str_starts_with($name, '_')) {
+            throw $this->createAccessDeniedException('Cannot modify internal field: ' . $name);
+        }
 
         if (null === ($meta = $activity->getMetaField($name))) {
             throw $this->createNotFoundException('Unknown meta-field requested');
@@ -263,6 +274,7 @@ final class ActivityController extends BaseApiController
     /**
      * Delete rate for activity
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'activity')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Returns no content: 204 on successful delete')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The activity whose rate will be removed', required: true)]

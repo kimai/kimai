@@ -344,6 +344,21 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(1, $node->count());
     }
 
+    public function testAddRateWithEmptyRateHasValidationError(): void
+    {
+        $this->assertFormHasValidationError(
+            User::ROLE_ADMIN,
+            '/admin/project/1/rate',
+            'form[name=project_rate_form]',
+            [
+                'project_rate_form' => [
+                    'rate' => '',
+                ]
+            ],
+            ['#project_rate_form_rate']
+        );
+    }
+
     public function testAddRateAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
@@ -415,7 +430,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $em->flush();
 
         // duplicating is an API call, the views reload themselves through "kimai.projectDuplicate"
-        $this->requestPure($client, '/api/projects/1/duplicate', 'POST');
+        $client->request('POST', '/api/projects/1/duplicate', [], [], ['HTTP_X_REQUESTED_WITH' => 'Kimai']);
         self::assertEquals(Response::HTTP_CREATED, $client->getResponse()->getStatusCode());
 
         $content = $client->getResponse()->getContent();
@@ -1019,5 +1034,29 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $content = $client->getResponse()->getContent();
         self::assertIsString($content);
         self::assertStringContainsString('Times locked until', $content);
+    }
+
+    /**
+     * Creating teams and changing team permissions requires a full login.
+     */
+    public function testTeamActionsRequireFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $em = $this->getEntityManager();
+
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(1);
+        $fixture->setAddCustomer(false);
+        $teams = $this->importFixture($fixture);
+        $teamCount = $em->getRepository(Team::class)->count([]);
+
+        $this->assertPageRequiresFullAuthentication($client, '/admin/project/1/team-create', ['team_edit_form' => ['name' => 'remembered']]);
+        $this->assertPageRequiresFullAuthentication($client, '/admin/project/1/permissions', ['project_team_permission_form' => ['teams' => [$teams[0]->getId()]]]);
+
+        $em->clear();
+        self::assertSame($teamCount, $em->getRepository(Team::class)->count([]));
+        /** @var Project $project */
+        $project = $em->getRepository(Project::class)->find(1);
+        self::assertEquals(0, $project->getTeams()->count());
     }
 }

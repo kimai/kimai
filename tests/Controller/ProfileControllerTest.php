@@ -18,7 +18,9 @@ use App\Repository\AccessTokenRepository;
 use App\Tests\DataFixtures\TeamFixtures;
 use App\Tests\DataFixtures\TimesheetFixtures;
 use App\User\PermissionService;
+use App\User\UserService;
 use App\WorkingTime\Mode\WorkingTimeModeDay;
+use Laminas\Ldap\Ldap;
 use OTPHP\TOTP;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -248,9 +250,10 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $user = $this->loadUserFromDatabase($username);
         $user->setAuth(User::AUTH_LDAP);
         $user->setPreferenceValue('ldap_dn', 'uid=' . $username . ',ou=users,dc=kimai,dc=org');
-        $em = $this->getEntityManager();
-        $em->persist($user);
-        $em->flush();
+        // like the LDAP login: the UserService hashes the random password, which was set by setAuth()
+        /** @var UserService $userService */
+        $userService = self::getContainer()->get(UserService::class);
+        $userService->updateUser($user);
     }
 
     public function testEditActionHidesAuthWithoutSystemConfiguration(): void
@@ -271,6 +274,10 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
     public function testEditActionHidesAuthForAdmin(): void
     {
+        if (!class_exists(Ldap::class)) {
+            $this->markTestSkipped('LDAP is not installed');
+        }
+
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
         $this->grantPermissionToAdmin('edit_other_profile');
         $this->prepareLdapUser(UserFixtures::USERNAME_USER);
@@ -295,6 +302,10 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
     public function testEditActionSwitchesLdapUserToInternal(): void
     {
+        if (!class_exists(Ldap::class)) {
+            $this->markTestSkipped('LDAP is not installed');
+        }
+
         $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
         $this->prepareLdapUser(UserFixtures::USERNAME_USER);
         $this->setSystemConfiguration('ldap.activate', true);
@@ -324,6 +335,10 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
     public function testEditActionCannotSwitchToOtherAuth(): void
     {
+        if (!class_exists(Ldap::class)) {
+            $this->markTestSkipped('LDAP is not installed');
+        }
+
         $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
         $this->prepareLdapUser(UserFixtures::USERNAME_USER);
         $this->setSystemConfiguration('ldap.activate', true);
@@ -1020,5 +1035,25 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(18720, $calculator->getWorkHoursForDay(new \DateTime('friday this week')));
         self::assertEquals(25140, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
         self::assertEquals(60, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
+    }
+
+    /**
+     * Changing the team memberships of a user requires a full login.
+     */
+    public function testTeamsActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_USER);
+
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(1);
+        $fixture->setAddUser(false);
+        $fixture->addUserToIgnore($user);
+        $teams = $this->importFixture($fixture);
+
+        $this->assertPageRequiresFullAuthentication($client, '/profile/' . UserFixtures::USERNAME_USER . '/teams', ['user_teams' => ['teams' => [$teams[0]->getId()]]]);
+
+        $this->getEntityManager()->clear();
+        self::assertEquals([], $this->getUserByRole(User::ROLE_USER)->getTeams());
     }
 }

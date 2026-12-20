@@ -22,6 +22,8 @@ use App\Repository\ProjectRepository;
 use App\Repository\Query\TeamQuery;
 use App\Repository\TeamRepository;
 use App\User\TeamService;
+use FOS\RestBundle\Controller\Annotations as Rest;
+use FOS\RestBundle\Request\ParamFetcherInterface;
 use FOS\RestBundle\View\View;
 use FOS\RestBundle\View\ViewHandlerInterface;
 use OpenApi\Attributes as OA;
@@ -62,12 +64,17 @@ final class TeamController extends BaseApiController
     #[IsGranted('view_team')]
     #[OA\Response(response: 200, description: 'Returns a collection of teams', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/TeamCollection')))]
     #[Route(methods: ['GET'], path: '', name: 'get_teams')]
-    public function cgetAction(): Response
+    #[Rest\QueryParam(name: 'page', requirements: '\d+', strict: true, nullable: true, description: 'The page to display (default: 1). Renders a 404 if not found. Without "page" or "size", all items are returned.')]
+    #[Rest\QueryParam(name: 'size', requirements: '\d+', strict: true, nullable: true, description: 'The amount of items for each page (default: 50, max: 500). Without "page" or "size", all items are returned.')]
+    public function cgetAction(ParamFetcherInterface $paramFetcher): Response
     {
-        $query = new TeamQuery();
-        $query->setCurrentUser($this->getUser());
+        $query = $this->prepareQuery(new TeamQuery(), $paramFetcher);
 
-        $data = $this->repository->getTeamsForQuery($query);
+        if ($this->isPaginatedRequest($paramFetcher)) {
+            $data = $this->repository->getPagerfantaForQuery($query);
+        } else {
+            $data = $this->repository->getTeamsForQuery($query);
+        }
 
         $view = new View($data, 200);
         $view->getContext()->setGroups(self::GROUPS_COLLECTION);
@@ -94,6 +101,7 @@ final class TeamController extends BaseApiController
     /**
      * Delete team
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'team')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Empty')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Team ID to delete', required: true)]
@@ -110,6 +118,7 @@ final class TeamController extends BaseApiController
     /**
      * Create team
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     #[OA\Post(description: 'Creates a new team and returns it afterwards', responses: [new OA\Response(response: 200, description: 'Returns the new created team', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/TeamEditForm'))]
@@ -140,6 +149,7 @@ final class TeamController extends BaseApiController
     /**
      * Update team
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     #[OA\Patch(description: 'Update an existing team, you can pass all or just a subset of all attributes (passing members will replace all existing ones)', responses: [new OA\Response(response: 200, description: 'Returns the updated team', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/TeamEditForm'))]
@@ -321,6 +331,7 @@ final class TeamController extends BaseApiController
     /**
      * Add team member
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     #[IsGranted('access_user', 'member')]
     #[OA\Post(responses: [new OA\Response(response: 200, description: 'Adds a new user to a team.', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]
@@ -347,6 +358,7 @@ final class TeamController extends BaseApiController
     /**
      * Remove team member
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     #[OA\Delete(responses: [new OA\Response(response: 200, description: 'Removes a user from the team. The teamlead cannot be removed.', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The team from which the member will be removed', required: true)]
@@ -391,6 +403,7 @@ final class TeamController extends BaseApiController
      *
      * The team is granted access to the customer.
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     #[IsGranted('permissions', 'customer')]
     #[OA\Post(responses: [new OA\Response(response: 200, description: 'Returns the team including the customer', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]
@@ -418,6 +431,7 @@ final class TeamController extends BaseApiController
      *
      * This removes access to the customer from the team.
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     #[IsGranted('permissions', 'customer')]
     #[OA\Delete(responses: [new OA\Response(response: 200, description: 'Returns the team without the customer', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]
@@ -445,6 +459,7 @@ final class TeamController extends BaseApiController
      *
      * The team is granted access to the project.
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     #[IsGranted('permissions', 'project')]
     #[OA\Post(responses: [new OA\Response(response: 200, description: 'Returns the team including the project', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]
@@ -472,6 +487,7 @@ final class TeamController extends BaseApiController
      *
      * This removes access to the project from the team.
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     #[IsGranted('permissions', 'project')]
     #[OA\Delete(responses: [new OA\Response(response: 200, description: 'Returns the team without the project', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]
@@ -499,6 +515,7 @@ final class TeamController extends BaseApiController
      *
      * The team is granted access to the activity.
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     #[IsGranted('permissions', 'activity')]
     #[OA\Post(responses: [new OA\Response(response: 200, description: 'Returns the team including the activity', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]
@@ -526,6 +543,7 @@ final class TeamController extends BaseApiController
      *
      * This removes access to the activity from the team.
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     #[IsGranted('permissions', 'activity')]
     #[OA\Delete(responses: [new OA\Response(response: 200, description: 'Returns the team without the activity', content: new OA\JsonContent(ref: '#/components/schemas/Team'))])]

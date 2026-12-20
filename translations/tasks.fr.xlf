@@ -10,13 +10,13 @@
         <source>report_tasks_teams</source>
         <target>Tâches de l'équipe</target>
       </trans-unit>
-      <trans-unit id="XjAwhoV" resname="task.start">
+      <trans-unit id="XjAwhoV" resname="task.start" approved="no">
         <source>task.start</source>
-        <target>Commencer le travail</target>
+        <target state="needs-translation">Commencer le travail</target>
       </trans-unit>
-      <trans-unit id="XD7TZh7" resname="task.stop">
+      <trans-unit id="XD7TZh7" resname="task.stop" approved="no">
         <source>task.stop</source>
-        <target>Mettre le travail en pause</target>
+        <target state="needs-translation">Mettre le travail en pause</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign">
         <source>task.assign</source>
@@ -26,13 +26,13 @@
         <source>task.unassign</source>
         <target>Libérer la tâche</target>
       </trans-unit>
-      <trans-unit id="F1_rg1R" resname="task.reopen">
+      <trans-unit id="F1_rg1R" resname="task.reopen" approved="no">
         <source>task.reopen</source>
-        <target>Réouvrir la tâche</target>
+        <target state="needs-translation">Réouvrir la tâche</target>
       </trans-unit>
-      <trans-unit id="duBK63z" resname="task.close">
+      <trans-unit id="duBK63z" resname="task.close" approved="no">
         <source>task.close</source>
-        <target>Clore la tâche</target>
+        <target state="needs-translation">Clore la tâche</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create">
         <source>task.create</source>
@@ -177,6 +177,14 @@
       <trans-unit id="e3APxiK" resname="board.remove_task_confirm" approved="no">
         <source>board.remove_task_confirm</source>
         <target state="translated">Souhaitez-vous supprimer cette tâche du tableau ?</target>
+      </trans-unit>
+      <trans-unit id="bhxY_gb" resname="board.my_boards" approved="no">
+        <source>board.my_boards</source>
+        <target state="translated">Mes tableaux</target>
+      </trans-unit>
+      <trans-unit id="CDvqk17" resname="board.reopen_task" approved="no">
+        <source>board.reopen_task</source>
+        <target state="translated">Rouvrir cette tâche ?</target>
       </trans-unit>
     </body>
   </file>

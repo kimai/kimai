@@ -9,6 +9,7 @@
 
 namespace App\Tests\API;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\Customer;
 use App\Entity\Invoice;
 use App\Entity\InvoiceTemplate;
@@ -112,6 +113,26 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
         $this->assertPagination($client->getResponse(), 2, 4, 5, 20);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('InvoiceCollection', $result[0]);
+    }
+
+    /**
+     * @param array<string, int|string> $parameters
+     */
+    #[DataProvider('getInvalidPaginationParameters')]
+    public function testGetCollectionWithInvalidPagination(array $parameters): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        $this->assertInvalidPaginationIsRejected($client, '/api/invoices', $parameters);
+    }
+
+    /**
+     * @param array<string, int> $parameters
+     */
+    #[DataProvider('getFallbackPaginationParameters')]
+    public function testGetCollectionWithFallbackPagination(array $parameters, int $page, int $pageSize): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        $this->assertPaginationFallback($client, '/api/invoices', $parameters, $page, $pageSize);
     }
 
     public function testGetEntityIsSecure(): void
@@ -781,6 +802,57 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
         $permissionService->saveRolePermission(
             (new RolePermission())->setRole($role)->setPermission('delete_invoice')->setAllowed(true)
         );
+    }
+
+    /**
+     * The invoice UI requires a full login, a remembered session must not bypass that via the API.
+     */
+    public function testRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_SUPER_ADMIN);
+        $this->grantDeleteInvoicePermission();
+        $invoices = $this->importInvoiceFixtures(1);
+        $id = $invoices[0]->getId();
+        self::assertIsInt($id);
+
+        $this->assertRequiresFullAuthentication($client, '/api/invoices');
+        $this->assertRequiresFullAuthentication($client, '/api/invoices/' . $id);
+        $this->assertRequiresFullAuthentication($client, '/api/invoices/' . $id . '/download');
+        $this->assertRequiresFullAuthentication($client, '/api/invoices/' . $id, 'PATCH', (string) json_encode(['comment' => 'foo']));
+        $this->assertRequiresFullAuthentication($client, '/api/invoices/' . $id, 'DELETE');
+        $this->assertRequiresFullAuthentication($client, '/api/invoices/' . $id . '/custom-fields', 'PATCH', (string) json_encode([['name' => 'foobar', 'value' => 'foo']]));
+
+        $templates = $this->importFixture(new InvoiceTemplateFixtures());
+        $templateId = $templates[0]->getId();
+        self::assertNotNull($templateId);
+        $this->assertRequiresFullAuthentication($client, '/api/invoices/templates/' . $templateId, 'DELETE');
+
+        // the uploaded document is not deleted: the built-in document would be rejected anyway, but only after the authentication check
+        $this->assertRequiresFullAuthentication($client, '/api/invoices/documents/invoice', 'DELETE');
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $invoice = $em->getRepository(Invoice::class)->find($id);
+        self::assertInstanceOf(Invoice::class, $invoice, 'the invoice must not be deleted');
+        self::assertNotEquals('foo', $invoice->getComment());
+        self::assertNull($invoice->getMetaField('foobar'));
+        self::assertNotNull($em->getRepository(InvoiceTemplate::class)->find($templateId), 'the template must not be deleted');
+    }
+
+    public function testDeleteWithFullSession(): void
+    {
+        $client = $this->getClientWithFullSession(UserFixtures::USERNAME_SUPER_ADMIN);
+        $this->grantDeleteInvoicePermission();
+        $invoices = $this->importInvoiceFixtures(1);
+        $id = $invoices[0]->getId();
+        self::assertIsInt($id);
+
+        $this->requestFromFrontend($client, '/api/invoices/' . $id, 'DELETE');
+        self::assertEquals(Response::HTTP_NO_CONTENT, $client->getResponse()->getStatusCode());
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertNull($em->getRepository(Invoice::class)->find($id));
     }
 
     public function testDeleteTemplateIsSecure(): void

@@ -934,10 +934,6 @@
         <source>stats.workingTimeYear</source>
         <target>Full year %year%</target>
       </trans-unit>
-      <trans-unit id="HWB4OGJ" resname="stats.workingTimeFinancialYear">
-        <source>stats.workingTimeFinancialYear</source>
-        <target>Financial year</target>
-      </trans-unit>
       <trans-unit id="BXBFJP8" resname="stats.workingTime" xml:space="preserve" approved="yes">
         <source>Working hours</source>
         <target state="final">Working hours</target>
@@ -961,10 +957,6 @@
       <trans-unit id="WqF84KR" resname="stats.durationYear">
         <source>stats.durationYear</source>
         <target>This year</target>
-      </trans-unit>
-      <trans-unit id="xkugSAA" resname="stats.durationFinancialYear">
-        <source>stats.durationFinancialYear</source>
-        <target>Financial year</target>
       </trans-unit>
       <trans-unit id="YtvPnl1" resname="stats.durationTotal">
         <source>stats.durationTotal</source>
@@ -1010,10 +1002,6 @@
         <source>stats.amountYear</source>
         <target>Revenue this year</target>
       </trans-unit>
-      <trans-unit id="wuUWovn" resname="stats.amountFinancialYear">
-        <source>stats.amountFinancialYear</source>
-        <target>Revenue this financial year</target>
-      </trans-unit>
       <trans-unit id="Z0fz23v" resname="stats.amountTotal">
         <source>stats.amountTotal</source>
         <target>Total revenue</target>
@@ -1053,10 +1041,6 @@
       <trans-unit id="lGuZo7g" resname="stats.activeUsersYear">
         <source>stats.activeUsersYear</source>
         <target>Active users this year</target>
-      </trans-unit>
-      <trans-unit id="_Pym9RO" resname="stats.activeUsersFinancialYear">
-        <source>stats.activeUsersFinancialYear</source>
-        <target>Active users this financial year</target>
       </trans-unit>
       <trans-unit id="8FFVmiv" resname="stats.activeUsersTotal">
         <source>stats.activeUsersTotal</source>
@@ -2233,6 +2217,22 @@
       <trans-unit id="c1z3ItA" resname="absence_type.overbooking.help.time_off">
         <source>absence_type.overbooking.help.time_off</source>
         <target>0 = overbooking is not allowed. Number of hours the working time account may go into the negative.</target>
+      </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target>Annual overview</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target>Utilization</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target>Taken</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target>Remaining holidays</target>
       </trans-unit>
     </body>
   </file>

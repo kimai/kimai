@@ -90,6 +90,62 @@ Bekijk uw verzoeken op: %url%</target>
 
 U kunt al uw aanvragen vinden op: %url%</target>
       </trans-unit>
+      <trans-unit id="8RFVOLC" resname="email_changed.subject">
+        <source>email_changed.subject</source>
+        <target state="translated">E-mailadres gewijzigd</target>
+      </trans-unit>
+      <trans-unit id="8AMIVCc" resname="email_changed.title">
+        <source>email_changed.title</source>
+        <target state="translated">E-mailadres gewijzigd</target>
+      </trans-unit>
+      <trans-unit id="FHBZ4g4" resname="email_changed.message">
+        <source>email_changed.message</source>
+        <target state="translated">Het e-mailadres van de Kimai-account "%username%" is gewijzigd van "%previous_email%" naar "%new_email%".</target>
+      </trans-unit>
+      <trans-unit id="18miQpC" resname="email_changed.button">
+        <source>email_changed.button</source>
+        <target state="translated">Profiel bewerken</target>
+      </trans-unit>
+      <trans-unit id="krbDJl0" resname="access_token_created.subject">
+        <source>access_token_created.subject</source>
+        <target state="translated">Er is een nieuwe API-token aangemaakt</target>
+      </trans-unit>
+      <trans-unit id="DWVhstU" resname="access_token_created.title">
+        <source>access_token_created.title</source>
+        <target state="translated">Er is een nieuwe API-token aangemaakt</target>
+      </trans-unit>
+      <trans-unit id="aIUHkik" resname="access_token_created.message">
+        <source>access_token_created.message</source>
+        <target state="translated">De API-token "%name%" is aangemaakt voor uw Kimai-account "%username%".</target>
+      </trans-unit>
+      <trans-unit id="PSZtobc" resname="access_token_created.button">
+        <source>access_token_created.button</source>
+        <target state="translated">Beheer API-tokens</target>
+      </trans-unit>
+      <trans-unit id="gAoy7HM" resname="access_token_deleted.subject">
+        <source>access_token_deleted.subject</source>
+        <target state="translated">Er is een API-token verwijderd</target>
+      </trans-unit>
+      <trans-unit id="Mld0MF7" resname="access_token_deleted.title">
+        <source>access_token_deleted.title</source>
+        <target state="translated">Er is een API-token verwijderd</target>
+      </trans-unit>
+      <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
+        <source>access_token_deleted.message</source>
+        <target state="translated">De API-token "%name%" van uw Kimai-account "%username%" is verwijderd.</target>
+      </trans-unit>
+      <trans-unit id="1dzKITv" resname="access_token_deleted.button">
+        <source>access_token_deleted.button</source>
+        <target state="translated">Beheer API-tokens</target>
+      </trans-unit>
+      <trans-unit id="7aL_uQj" resname="security_change.not_you">
+        <source>security_change.not_you</source>
+        <target state="translated">Neem onmiddelijk contact op met uw beheerder als u deze wijziging niet heeft uitgevoerd.</target>
+      </trans-unit>
+      <trans-unit id="7vdQcYz" resname="footer.registered_user">
+        <source>footer.registered_user</source>
+        <target state="translated">U ontvangt deze e-mail omdat u een geregistreerd gebruiker bent van de Kimai tijdbeheerder.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

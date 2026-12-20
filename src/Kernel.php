@@ -13,6 +13,7 @@ use App\DependencyInjection\AppExtension;
 use App\DependencyInjection\Compiler\ExportServiceCompilerPass;
 use App\DependencyInjection\Compiler\InvoiceServiceCompilerPass;
 use App\DependencyInjection\Compiler\TwigContextCompilerPass;
+use App\DependencyInjection\Compiler\TwigSandboxCompilerPass;
 use App\DependencyInjection\Compiler\WidgetCompilerPass;
 use App\Ldap\FormLoginLdapFactory;
 use App\Plugin\PluginInterface;
@@ -24,6 +25,7 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
+use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -80,6 +82,9 @@ class Kernel extends BaseKernel
         }
     }
 
+    /**
+     * @return list<BundleInterface&PluginInterface>
+     */
     private function getBundleClasses(): array
     {
         $pluginsDir = $this->getProjectDir() . self::PLUGIN_DIRECTORY;
@@ -115,6 +120,10 @@ class Kernel extends BaseKernel
             $plugin = new $pluginClass();
             if (!$plugin instanceof PluginInterface) {
                 throw new \Exception(\sprintf('Bundle "%s" does not implement %s, which is not supported since 2.0.', $bundleName, PluginInterface::class));
+            }
+
+            if (!$plugin instanceof BundleInterface) {
+                throw new \Exception(\sprintf('Bundle "%s" does not implement %s, which is not supported.', $bundleName, BundleInterface::class));
             }
 
             $meta = PluginMetadata::createFromPath($fullPath);
@@ -163,6 +172,8 @@ class Kernel extends BaseKernel
         $container->addCompilerPass(new InvoiceServiceCompilerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
         $container->addCompilerPass(new ExportServiceCompilerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
         $container->addCompilerPass(new WidgetCompilerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
+        // must run after all passes that configure the application Twig environment
+        $container->addCompilerPass(new TwigSandboxCompilerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -2000);
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void

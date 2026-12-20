@@ -36,7 +36,9 @@ final class TokenAuthenticator extends AbstractAuthenticator
 
     public function supports(Request $request): bool
     {
-        if (str_contains($request->getRequestUri(), '/api/')) {
+        $url = rawurldecode($request->getRequestUri());
+
+        if (str_contains($url, '/api/')) {
             if ($request->headers->has(self::HEADER_USERNAME) && $request->headers->has(self::HEADER_TOKEN)) {
                 $limiter = $this->oldApiTokensLimiter->create($request->getClientIp());
                 $limit = $limiter->consume();

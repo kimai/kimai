@@ -9,8 +9,10 @@
 
 namespace App\Tests\API;
 
+use App\API\BaseApiController;
 use App\DataFixtures\UserFixtures;
 use App\Entity\User;
+use App\Repository\Query\BaseQuery;
 use App\Tests\Controller\AbstractControllerBaseTestCase;
 use PHPUnit\Framework\Constraint\IsType;
 use Symfony\Component\DomCrawler\Crawler;
@@ -57,6 +59,89 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     protected function createUrl(string $url): string
     {
         return '/' . ltrim($url, '/');
+    }
+
+    /**
+     * Asserts that a session which is not fully authenticated (remember-me) is rejected.
+     */
+    protected function assertRequiresFullAuthentication(HttpKernelBrowser $client, string $url, string $method = 'GET', ?string $content = null): void
+    {
+        $server = ['HTTP_CONTENT_TYPE' => 'application/json', 'CONTENT_TYPE' => 'application/json'];
+
+        // the Kimai frontend shows a re-login dialog for this response
+        $client->request($method, $this->createUrl($url), [], [], $server + ['HTTP_X_REQUESTED_WITH' => 'Kimai'], $content);
+        $response = $client->getResponse();
+        self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode(), \sprintf('%s %s is accessible with a remembered session', $method, $url));
+        self::assertTrue($response->headers->has('Login-Required'), 'Missing "Login-Required" header');
+
+        // all other clients are redirected to the login (unlock) page, e.g. a regular browser request from Kimai itself
+        // which passes the CSRF protection of session-authenticated API requests
+        $client->request($method, $this->createUrl($url), [], [], $server + ['HTTP_SEC_FETCH_SITE' => 'same-origin'], $content);
+        $this->assertIsRedirect($client, '/login');
+    }
+
+    /**
+     * Pagination parameters which must be rejected by every paginated collection endpoint.
+     *
+     * @return array<string, array{0: array<string, int|string>}>
+     */
+    public static function getInvalidPaginationParameters(): array
+    {
+        return [
+            'negative page' => [['page' => -1]],
+            'non-numeric page' => [['page' => 'abc']],
+            'negative size' => [['size' => -1]],
+            'non-numeric size' => [['size' => 'abc']],
+        ];
+    }
+
+    /**
+     * Pagination parameters which are accepted for backward compatibility, but replaced by a fallback value.
+     *
+     * @return array<string, array{0: array<string, int>, 1: int, 2: int}>
+     */
+    public static function getFallbackPaginationParameters(): array
+    {
+        return [
+            'page zero uses first page' => [['page' => 0], 1, BaseQuery::DEFAULT_PAGESIZE],
+            'size zero uses default size' => [['size' => 0], 1, BaseQuery::DEFAULT_PAGESIZE],
+            'size above maximum uses maximum' => [['size' => BaseApiController::MAX_PAGE_SIZE + 1], 1, BaseApiController::MAX_PAGE_SIZE],
+        ];
+    }
+
+    /**
+     * @param array<string, int> $parameters
+     */
+    /**
+     * Names starting with an underscore are reserved for internal usage and cannot be written via API.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function getInternalMetaFieldNames(): array
+    {
+        return [
+            'single underscore' => ['_internal'],
+            'double underscore' => ['__internal__'],
+        ];
+    }
+
+    protected function assertPaginationFallback(HttpKernelBrowser $client, string $url, array $parameters, int $page, int $pageSize): void
+    {
+        $this->assertAccessIsGranted($client, $url, 'GET', $parameters);
+        $response = $client->getResponse();
+        self::assertEquals((string) $page, $response->headers->get('X-Page'));
+        self::assertEquals((string) $pageSize, $response->headers->get('X-Per-Page'));
+    }
+
+    /**
+     * @param array<string, int|string> $parameters
+     */
+    protected function assertInvalidPaginationIsRejected(HttpKernelBrowser $client, string $url, array $parameters): void
+    {
+        $this->request($client, $url, 'GET', $parameters);
+        $response = $client->getResponse();
+        self::assertEquals(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+        self::assertFalse($response->headers->has('X-Page'));
     }
 
     protected function assertPagination(Response $response, int $page, int $pageSize, int $totalPages, int $totalResults): void
@@ -114,6 +199,17 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     public function request(HttpKernelBrowser $client, string $url, string $method = 'GET', array $parameters = [], ?string $content = null): Crawler
     {
         $server = ['HTTP_CONTENT_TYPE' => 'application/json', 'CONTENT_TYPE' => 'application/json'];
+
+        return $client->request($method, $this->createUrl($url), $parameters, [], $server, $content);
+    }
+
+    /**
+     * Sends the request like the Kimai frontend does: state-changing API requests authenticated
+     * by the browser session require the header, see SessionCsrfProtectionSubscriber.
+     */
+    protected function requestFromFrontend(HttpKernelBrowser $client, string $url, string $method = 'GET', array $parameters = [], ?string $content = null): Crawler
+    {
+        $server = ['HTTP_CONTENT_TYPE' => 'application/json', 'CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'Kimai'];
 
         return $client->request($method, $this->createUrl($url), $parameters, [], $server, $content);
     }
@@ -414,7 +510,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
                     'locale' => 'string',
                     'timezone' => 'string',
                     // TODO more info in entity than in collection
-                    'supervisor' => ['result' => 'object', 'type' => '@UserEntity'],
+                    'supervisor' => ['result' => 'object', 'type' => '@User'],
                     'teams' => ['result' => 'array', 'type' => 'Team'],
                     'roles' => ['result' => 'array', 'type' => 'string'],
                     'memberships' => ['result' => 'array', 'type' => 'TeamMembership'],

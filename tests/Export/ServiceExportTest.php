@@ -32,6 +32,7 @@ use App\Tests\Mocks\Export\CsvRendererFactoryMock;
 use App\Tests\Mocks\Export\HtmlRendererFactoryMock;
 use App\Tests\Mocks\Export\PdfRendererFactoryMock;
 use App\Tests\Mocks\Export\XlsxRendererFactoryMock;
+use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 #[CoversClass(ServiceExport::class)]
 class ServiceExportTest extends TestCase
@@ -104,7 +106,7 @@ class ServiceExportTest extends TestCase
         $sut = $this->createSut();
 
         $renderer = new HtmlRenderer(
-            $this->createMock(Environment::class),
+            new TemplateSandbox(new Environment(new ArrayLoader())),
             new EventDispatcher(),
             $this->createMock(ProjectStatisticService::class),
             $this->createMock(ActivityStatisticService::class)
@@ -122,7 +124,7 @@ class ServiceExportTest extends TestCase
         self::assertEquals(4, \count($sut->getTimesheetExporter()));
 
         $exporter = new HtmlRenderer(
-            $this->createMock(Environment::class),
+            new TemplateSandbox(new Environment(new ArrayLoader())),
             new EventDispatcher(),
             $this->createMock(ProjectStatisticService::class),
             $this->createMock(ActivityStatisticService::class),

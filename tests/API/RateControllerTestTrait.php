@@ -9,11 +9,13 @@
 
 namespace App\Tests\API;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\ActivityRate;
 use App\Entity\CustomerRate;
 use App\Entity\ProjectRate;
 use App\Entity\RateInterface;
 use App\Entity\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 trait RateControllerTestTrait
 {
@@ -52,6 +54,33 @@ trait RateControllerTestTrait
         $response = $client->getResponse();
         self::assertEquals(400, $response->getStatusCode());
         $this->assertApiCallValidationError($response, ['user']);
+    }
+
+    public static function getMissingRateData(): iterable
+    {
+        yield 'only internal rate' => [['internalRate' => 7.5, 'isFixed' => false]];
+        yield 'empty body' => [[]];
+        yield 'rate is null' => [['rate' => null, 'internalRate' => 7.5]];
+        yield 'rate is empty string' => [['rate' => '', 'internalRate' => 7.5]];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    #[DataProvider('getMissingRateData')]
+    public function testAddRateWithoutRateFails(array $data): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $this->request($client, $this->getRateUrl(), 'POST', [], json_encode($data, JSON_THROW_ON_ERROR));
+
+        $response = $client->getResponse();
+        self::assertEquals(400, $response->getStatusCode());
+        $this->assertApiCallValidationError($response, ['rate']);
+
+        $this->request($client, $this->getRateUrl());
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertEquals([], json_decode($content, true));
     }
 
     public function testAddRateActionWithInvalidUser(): void
@@ -239,5 +268,20 @@ trait RateControllerTestTrait
         } else {
             self::assertNull($result['user']);
         }
+    }
+
+    public function testDeleteRateRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $expectedRates = $this->importTestRates(1);
+
+        $this->assertRequiresFullAuthentication($client, $this->getRateUrlByRate($expectedRates[0], false), 'DELETE');
+
+        // reading is still allowed and proves that no rate was removed
+        $this->request($client, $this->getRateUrlByRate($expectedRates[0], true));
+        self::assertTrue($client->getResponse()->isSuccessful());
+        $result = json_decode((string) $client->getResponse()->getContent(), true);
+        self::assertIsArray($result);
+        self::assertCount(\count($expectedRates), $result);
     }
 }

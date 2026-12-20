@@ -9,6 +9,7 @@
 
 namespace App\Tests\Controller;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\Team;
 use App\Entity\User;
 use App\Tests\DataFixtures\TeamFixtures;
@@ -153,5 +154,29 @@ class TeamControllerTest extends AbstractControllerBaseTestCase
 
         $editForm = $client->getCrawler()->filter('form[name=team_edit_form]')->form();
         self::assertEquals('Test team (1)', $editForm->get('team_edit_form[name]')->getValue());
+    }
+
+    /**
+     * Creating and editing teams requires a full login, a remembered session is sent to the login (unlock) page.
+     */
+    public function testWriteActionsRequireFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(1);
+        $teams = $this->importFixture($fixture);
+        $id = $teams[0]->getId();
+        self::assertNotNull($id);
+
+        // the team list is still accessible
+        $this->assertAccessIsGranted($client, '/admin/teams/');
+
+        foreach (['/admin/teams/create', '/admin/teams/' . $id . '/edit', '/admin/teams/' . $id . '/edit_member', '/admin/teams/' . $id . '/duplicate'] as $url) {
+            $this->assertPageRequiresFullAuthentication($client, $url, ['team_edit_form' => ['name' => 'remembered']]);
+        }
+
+        $this->getEntityManager()->clear();
+        self::assertSame(0, $this->getEntityManager()->getRepository(Team::class)->count(['name' => 'remembered']));
     }
 }

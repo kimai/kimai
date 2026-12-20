@@ -1,0 +1,15 @@
+{% extends 'emails/layout.html.twig' %}
+
+{% block title %}
+    {{ 'access_token_deleted.title'|trans({}, 'email') }}
+{% endblock %}
+
+{% block body %}
+    <p>{{ 'access_token_deleted.message'|trans({'%username%': user.displayName, '%name%': token_name}, 'email') }}</p>
+
+    {% if button_url is defined and button_url is not empty %}
+        <button class="radius" href="{{ button_url }}">{{ 'access_token_deleted.button'|trans({}, 'email') }}</button>
+    {% endif %}
+
+    <p>{{ 'security_change.not_you'|trans({}, 'email') }}</p>
+{% endblock %}

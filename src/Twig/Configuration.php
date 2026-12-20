@@ -75,7 +75,7 @@ final class Configuration extends AbstractExtension
         return $this->configuration->find($name);
     }
 
-    public function __call($name, $arguments)
+    public function __call($name, $arguments): null
     {
         @trigger_error('Accessing "kimai_config" is deprecated and always return null, use config() instead', E_USER_DEPRECATED);
 

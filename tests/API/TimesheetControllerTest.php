@@ -10,6 +10,8 @@
 namespace App\Tests\API;
 
 use App\API\BaseApiController;
+use App\API\TimesheetController;
+use App\DataFixtures\UserFixtures;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Project;
@@ -813,8 +815,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => 1,
             'project' => 1,
-            'begin' => ($dateTime->createDateTime('-8 hours'))->format('Y-m-d H:m:0'),
-            'end' => ($dateTime->createDateTime())->format('Y-m-d H:m:0'),
+            'begin' => ($dateTime->createDateTime('-8 hours'))->format('Y-m-d H:i:00'),
+            'end' => ($dateTime->createDateTime())->format('Y-m-d H:i:00'),
             'description' => 'foo',
             'fixedRate' => 2016,
             'hourlyRate' => 127,
@@ -844,8 +846,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => 1,
             'project' => 1,
-            'begin' => ($dateTime->createDateTime('-8 hours'))->format('Y-m-d H:m:0'),
-            'end' => ($dateTime->createDateTime())->format('Y-m-d H:m:0'),
+            'begin' => ($dateTime->createDateTime('-8 hours'))->format('Y-m-d H:i:00'),
+            'end' => ($dateTime->createDateTime())->format('Y-m-d H:i:00'),
             'description' => 'foo',
             'fixedRate' => 2016,
             'hourlyRate' => 127,
@@ -881,8 +883,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
             'activity' => 1,
             'project' => 1,
             'user' => $user->getId(),
-            'begin' => ($dateTime->createDateTime('- 8 hours'))->format('Y-m-d H:m:0'),
-            'end' => ($dateTime->createDateTime())->format('Y-m-d H:m:0'),
+            'begin' => ($dateTime->createDateTime('- 8 hours'))->format('Y-m-d H:i:00'),
+            'end' => ($dateTime->createDateTime())->format('Y-m-d H:i:00'),
             'description' => 'foo',
         ];
         $json = json_encode($data);
@@ -928,8 +930,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => $activity->getId(),
             'project' => $project->getId(),
-            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:m:s'),
-            'end' => (new \DateTime())->format('Y-m-d H:m:s'),
+            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:i:s'),
+            'end' => (new \DateTime())->format('Y-m-d H:i:s'),
             'description' => 'foo',
         ];
         $json = json_encode($data);
@@ -955,8 +957,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $em->persist($project);
 
         $data = [
-            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:m:s'),
-            'end' => (new \DateTime())->format('Y-m-d H:m:s'),
+            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:i:s'),
+            'end' => (new \DateTime())->format('Y-m-d H:i:s'),
             'project' => $project->getId(),
             'activity' => 99,
         ];
@@ -978,8 +980,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $em->flush();
 
         $data = [
-            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:m:s'),
-            'end' => (new \DateTime())->format('Y-m-d H:m:s'),
+            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:i:s'),
+            'end' => (new \DateTime())->format('Y-m-d H:i:s'),
             'project' => 99,
             'activity' => $activity->getId(),
         ];
@@ -1048,8 +1050,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => $activity->getId(),
             'project' => $project->getId(),
-            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:m'),
-            'end' => (new \DateTime())->format('Y-m-d H:m'),
+            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:i'),
+            'end' => (new \DateTime())->format('Y-m-d H:i'),
             'description' => 'foo',
         ];
         $json = json_encode($data);
@@ -1080,8 +1082,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => $activity->getId(),
             'project' => $project->getId(),
-            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:m'),
-            'end' => (new \DateTime())->format('Y-m-d H:m'),
+            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:i'),
+            'end' => (new \DateTime())->format('Y-m-d H:i'),
             'description' => 'foo',
         ];
         $json = json_encode($data);
@@ -1120,8 +1122,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => $activity->getId(),
             'project' => $project->getId(),
-            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:m'),
-            'end' => (new \DateTime())->format('Y-m-d H:m'),
+            'begin' => (new \DateTime('- 8 hours'))->format('Y-m-d H:i'),
+            'end' => (new \DateTime())->format('Y-m-d H:i'),
             'description' => 'foo',
             'billable' => true,
         ];
@@ -1167,8 +1169,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => 1,
             'project' => 1,
-            'begin' => ($dateTime->createDateTime('-8 hours'))->format('Y-m-d H:m:0'),
-            'end' => ($dateTime->createDateTime())->format('Y-m-d H:m:0'),
+            'begin' => ($dateTime->createDateTime('-8 hours'))->format('Y-m-d H:i:00'),
+            'end' => ($dateTime->createDateTime())->format('Y-m-d H:i:00'),
             'description' => 'foo',
         ];
         $json = json_encode($data);
@@ -1206,8 +1208,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => 1,
             'project' => 1,
-            'begin' => ($dateTime->createDateTime('-8 hours'))->format('Y-m-d H:m:0'),
-            'end' => ($dateTime->createDateTime())->format('Y-m-d H:m:0'),
+            'begin' => ($dateTime->createDateTime('-8 hours'))->format('Y-m-d H:i:00'),
+            'end' => ($dateTime->createDateTime())->format('Y-m-d H:i:00'),
             'description' => 'foo',
         ];
         $json = json_encode($data);
@@ -1230,8 +1232,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => 1,
             'project' => 1,
-            'begin' => ($dateTime->createDateTime('- 7 hours'))->format('Y-m-d\TH:m:0'),
-            'end' => ($dateTime->createDateTime())->format('Y-m-d\TH:m:0'),
+            'begin' => ($dateTime->createDateTime('- 7 hours'))->format('Y-m-d\TH:i:00'),
+            'end' => ($dateTime->createDateTime())->format('Y-m-d\TH:i:00'),
             'description' => 'foo',
             'billable' => false,
         ];
@@ -1311,8 +1313,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => 1,
             'project' => 1,
-            'begin' => (new \DateTime('- 7 hours'))->format('Y-m-d\TH:m:s'),
-            'end' => (new \DateTime())->format('Y-m-d\TH:m:s'),
+            'begin' => (new \DateTime('- 7 hours'))->format('Y-m-d\TH:i:s'),
+            'end' => (new \DateTime())->format('Y-m-d\TH:i:s'),
             'description' => 'foo',
             'exported' => true,
         ];
@@ -1407,8 +1409,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => 10,
             'project' => 1,
-            'begin' => (new \DateTime())->format('Y-m-d H:m'),
-            'end' => (new \DateTime('-1 day'))->format('Y-m-d H:m'),
+            'begin' => (new \DateTime())->format('Y-m-d H:i'),
+            'end' => (new \DateTime('-1 day'))->format('Y-m-d H:i'),
             'description' => 'foo',
         ];
         $json = json_encode($data);
@@ -1507,6 +1509,54 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         $this->request($client, '/api/timesheets/' . $id, 'DELETE');
         self::assertTrue($client->getResponse()->isSuccessful());
+    }
+
+    /**
+     * @param array<string, int|string> $parameters
+     */
+    #[DataProvider('getInvalidPaginationParameters')]
+    public function testGetCollectionWithInvalidPagination(array $parameters): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->assertInvalidPaginationIsRejected($client, '/api/timesheets', $parameters);
+    }
+
+    /**
+     * @param array<string, int> $parameters
+     */
+    #[DataProvider('getFallbackPaginationParameters')]
+    public function testGetCollectionWithFallbackPagination(array $parameters, int $page, int $pageSize): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->assertPaginationFallback($client, '/api/timesheets', $parameters, $page, $pageSize);
+    }
+
+    /**
+     * @return array<string, array{0: int|string}>
+     */
+    public static function getInvalidRecentSizes(): array
+    {
+        return [
+            'negative' => [-1],
+            'non-numeric' => ['abc'],
+        ];
+    }
+
+    #[DataProvider('getInvalidRecentSizes')]
+    public function testGetRecentActionWithInvalidSize(int|string $size): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->request($client, '/api/timesheets/recent', 'GET', ['size' => $size]);
+        self::assertEquals(Response::HTTP_BAD_REQUEST, $client->getResponse()->getStatusCode());
+    }
+
+    /**
+     * Sizes above the maximum are accepted for backward compatibility and reduced to the maximum.
+     */
+    public function testGetRecentActionWithSizeAboveMaximum(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->assertAccessIsGranted($client, '/api/timesheets/recent', 'GET', ['size' => TimesheetController::RECENT_ACTIVITIES_MAX_SIZE + 1]);
     }
 
     public function testGetRecentAction(): void
@@ -1910,8 +1960,8 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $data = [
             'activity' => 1,
             'project' => 1,
-            'begin' => ($dateTime->createDateTime('- 8 hours'))->format('Y-m-d H:m:0'),
-            'end' => ($dateTime->createDateTime())->format('Y-m-d H:m:0'),
+            'begin' => ($dateTime->createDateTime('- 8 hours'))->format('Y-m-d H:i:00'),
+            'end' => ($dateTime->createDateTime())->format('Y-m-d H:i:00'),
             'description' => 'foo',
             'fixedRate' => 2016,
             'hourlyRate' => 127
@@ -2116,6 +2166,44 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $this->assertExceptionForMethod($client, '/api/timesheets/' . $id . '/meta', 'PATCH', ['name' => 'X', 'value' => 'Y'], [
             'code' => Response::HTTP_NOT_FOUND,
             'message' => 'Not Found'
+        ]);
+    }
+
+    #[DataProvider('getInternalMetaFieldNames')]
+    public function testMetaActionCannotChangeInternalField(string $name): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $timesheets = $this->importFixtureForUser(User::ROLE_USER);
+        $id = $timesheets[0]->getId();
+
+        $em = $this->getEntityManager();
+        $timesheet = $em->getRepository(Timesheet::class)->find($id);
+        self::assertInstanceOf(Timesheet::class, $timesheet);
+        $timesheet->setMetaField((new TimesheetMeta())->setName($name)->setValue('original'));
+        $em->persist($timesheet);
+        $em->flush();
+        $em->clear();
+
+        $this->assertExceptionForMethod($client, '/api/timesheets/' . $id . '/meta', 'PATCH', ['name' => $name, 'value' => 'changed'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+
+        $em->clear();
+        $timesheet = $em->getRepository(Timesheet::class)->find($id);
+        self::assertInstanceOf(Timesheet::class, $timesheet);
+        self::assertSame('original', $timesheet->getMetaField($name)?->getValue());
+    }
+
+    public function testMetaActionThrowsAccessDeniedOnUnknownInternalField(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $timesheets = $this->importFixtureForUser(User::ROLE_USER);
+        $id = $timesheets[0]->getId();
+
+        $this->assertExceptionForMethod($client, '/api/timesheets/' . $id . '/meta', 'PATCH', ['name' => '_unknown', 'value' => 'Y'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
         ]);
     }
 
@@ -2937,5 +3025,23 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         self::assertIsString($json);
         $this->request($client, '/api/timesheets/' . $timesheet->getId(), 'PATCH', [], $json);
         self::assertTrue($client->getResponse()->isSuccessful(), (string) $client->getResponse()->getContent());
+    }
+
+    public function testDeleteActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_USER);
+        $timesheets = $this->importFixtureForUser(User::ROLE_USER, 1);
+        $id = $timesheets[0]->getId();
+        self::assertNotNull($id);
+
+        // other write actions are still allowed, the frontend uses them with remembered sessions
+        $this->requestFromFrontend($client, '/api/timesheets/' . $id, 'PATCH', [], (string) json_encode(['description' => 'remembered']));
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $this->assertRequiresFullAuthentication($client, '/api/timesheets/' . $id, 'DELETE');
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertNotNull($em->getRepository(Timesheet::class)->find($id), 'the timesheet must not be deleted');
     }
 }

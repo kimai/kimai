@@ -110,18 +110,20 @@ final class PdfTemplateRenderer implements DispositionInlineInterface, ExportRen
             $this->localeSwitcher->setLocale($locale);
         }
 
-        $content = $this->twig->render('export/renderer.pdf.twig', array_merge([
-            'template' => $this->template,
-            'title' => $options['name'] ?? null,
-            'locale' => $locale,
-            'entries' => $exportItems,
-            'query' => $query,
-            'font' => $font,
-            'columns' => $this->columnConverter->getColumns($this->template, $query),
-        ], $options));
-
-        if ($oldLocale !== null) {
-            $this->localeSwitcher->setLocale($locale);
+        try {
+            $content = $this->twig->render('export/renderer.pdf.twig', array_merge([
+                'template' => $this->template,
+                'title' => $options['name'] ?? null,
+                'locale' => $locale,
+                'entries' => $exportItems,
+                'query' => $query,
+                'font' => $font,
+                'columns' => $this->columnConverter->getColumns($this->template, $query),
+            ], $options));
+        } finally {
+            if ($oldLocale !== null) {
+                $this->localeSwitcher->setLocale($oldLocale);
+            }
         }
 
         $pdfOptions = array_merge($context->getOptions(), $options);

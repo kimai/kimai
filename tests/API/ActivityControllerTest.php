@@ -20,6 +20,7 @@ use App\Entity\User;
 use App\Repository\ActivityRateRepository;
 use App\Repository\ActivityRepository;
 use App\Repository\Query\VisibilityInterface;
+use App\Tests\DataFixtures\ActivityFixtures;
 use App\Tests\Mocks\ActivityTestMetaFieldSubscriberMock;
 use App\Tests\Mocks\ActivityTestUrlMetaFieldSubscriberMock;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -282,6 +283,100 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         self::assertEquals($imports[0]->getId(), $result[4]['project']);
     }
 
+    public function testGetCollectionWithoutPaginationReturnsAll(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $fixture = new ActivityFixtures(59);
+        $fixture->setIsGlobal(true);
+        $fixture->setIsVisible(true);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/activities', 'GET', ['globals' => '1']);
+        $response = $client->getResponse();
+        self::assertFalse($response->headers->has('X-Page'));
+
+        $content = $response->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertCount(60, $result);
+    }
+
+    public function testGetCollectionWithPagination(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $fixture = new ActivityFixtures(11);
+        $fixture->setIsGlobal(true);
+        $fixture->setIsVisible(true);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/activities', 'GET', ['globals' => '1', 'orderBy' => 'id']);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $all = json_decode($content, true);
+        self::assertIsArray($all);
+        self::assertCount(12, $all);
+
+        $this->assertAccessIsGranted($client, '/api/activities', 'GET', ['globals' => '1', 'orderBy' => 'id', 'page' => 2, 'size' => 5]);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        $this->assertPagination($client->getResponse(), 2, 5, 3, 12);
+        self::assertEquals(array_column(\array_slice($all, 5, 5), 'id'), array_column($result, 'id'));
+        self::assertIsArray($result[0]);
+        self::assertApiResponseTypeStructure('ActivityCollection', $result[0], self::BUDGET_FIELDS);
+    }
+
+    public function testGetCollectionWithSizeOnly(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $fixture = new ActivityFixtures(11);
+        $fixture->setIsGlobal(true);
+        $fixture->setIsVisible(true);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/activities', 'GET', ['globals' => '1', 'size' => 5]);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertCount(5, $result);
+        $this->assertPagination($client->getResponse(), 1, 5, 3, 12);
+    }
+
+    public function testGetCollectionFailsWith404OnOutOfRangePage(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        // the last page exists, the one after it does not
+        $this->assertAccessIsGranted($client, '/api/activities', 'GET', ['size' => 2]);
+        $lastPage = (int) $client->getResponse()->headers->get('X-Total-Pages');
+        self::assertGreaterThan(0, $lastPage);
+        $this->assertAccessIsGranted($client, '/api/activities', 'GET', ['page' => $lastPage, 'size' => 2]);
+        $this->request($client, '/api/activities', 'GET', ['page' => $lastPage + 1, 'size' => 2]);
+        $this->assertApiException($client->getResponse(), ['code' => Response::HTTP_NOT_FOUND, 'message' => 'Not Found']);
+    }
+
+    /**
+     * @param array<string, int|string> $parameters
+     */
+    #[DataProvider('getInvalidPaginationParameters')]
+    public function testGetCollectionWithInvalidPagination(array $parameters): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->assertInvalidPaginationIsRejected($client, '/api/activities', $parameters);
+    }
+
+    /**
+     * @param array<string, int> $parameters
+     */
+    #[DataProvider('getFallbackPaginationParameters')]
+    public function testGetCollectionWithFallbackPagination(array $parameters, int $page, int $pageSize): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->assertPaginationFallback($client, '/api/activities', $parameters, $page, $pageSize);
+    }
+
     public function testGetEntityIsSecure(): void
     {
         $this->assertUrlIsSecuredForRole(User::ROLE_USER, '/api/activities/1');
@@ -536,6 +631,38 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         ]);
     }
 
+    #[DataProvider('getInternalMetaFieldNames')]
+    public function testMetaActionCannotChangeInternalField(string $name): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $em = $this->getEntityManager();
+        $activity = $em->getRepository(Activity::class)->find(1);
+        self::assertInstanceOf(Activity::class, $activity);
+        $activity->setMetaField((new ActivityMeta())->setName($name)->setValue('original'));
+        $em->persist($activity);
+        $em->flush();
+        $em->clear();
+
+        $this->assertExceptionForPatchAction($client, '/api/activities/1/meta', ['name' => $name, 'value' => 'changed'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+
+        $em->clear();
+        $activity = $em->getRepository(Activity::class)->find(1);
+        self::assertInstanceOf(Activity::class, $activity);
+        self::assertSame('original', $activity->getMetaField($name)?->getValue());
+    }
+
+    public function testMetaActionThrowsAccessDeniedOnUnknownInternalField(): void
+    {
+        $this->assertExceptionForPatchAction(User::ROLE_ADMIN, '/api/activities/1/meta', ['name' => '_unknown', 'value' => 'Y'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+    }
+
     public function testMetaAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
@@ -702,9 +829,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         ]);
     }
 
-    /**
-     * @group legacy
-     */
+    #[Group('legacy')]
     public function testPostDefaultTeamActionWasRemoved(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
@@ -719,9 +844,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         }
     }
 
-    /**
-     * @group legacy
-     */
+    #[Group('legacy')]
     public function testPostDefaultTeamActionWasRemovedForUserWithoutPermission(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
@@ -732,5 +855,19 @@ class ActivityControllerTest extends APIControllerBaseTestCase
             'code' => Response::HTTP_GONE,
             'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
         ]);
+    }
+
+    public function testDeleteActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $imports = $this->loadActivityTestData();
+        $id = $imports[2]->getId();
+        self::assertNotNull($id);
+
+        $this->assertRequiresFullAuthentication($client, '/api/activities/' . $id, Request::METHOD_DELETE);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertNotNull($em->getRepository(Activity::class)->find($id), 'the activity must not be deleted');
     }
 }

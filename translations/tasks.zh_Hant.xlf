@@ -10,9 +10,9 @@
         <source>estimation</source>
         <target state="final">工時估算</target>
       </trans-unit>
-      <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="yes">
+      <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="final">重啟任務</target>
+        <target state="needs-translation">重啟任務</target>
       </trans-unit>
       <trans-unit id="FhEb.Hn" resname="task.help.title" xml:space="preserve" approved="yes">
         <source>task.help.title</source>
@@ -58,17 +58,17 @@
         <source>Tasks</source>
         <target state="final">任務</target>
       </trans-unit>
-      <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="yes">
+      <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="final">完成任務</target>
+        <target state="needs-translation">完成任務</target>
       </trans-unit>
       <trans-unit id="QF_bQPv" resname="task.help.team" xml:space="preserve" approved="yes">
         <source>task.help.team</source>
         <target state="final">將此任務分派給一組團隊</target>
       </trans-unit>
-      <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="yes">
+      <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="final">暫停處理</target>
+        <target state="needs-translation">暫停處理</target>
       </trans-unit>
       <trans-unit id="qLewfPg" resname="task.unassign" xml:space="preserve" approved="yes">
         <source>task.unassign</source>
@@ -106,9 +106,9 @@
         <source>task_not_started</source>
         <target state="final">未開始</target>
       </trans-unit>
-      <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="yes">
+      <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="final">開始處理</target>
+        <target state="needs-translation">開始處理</target>
       </trans-unit>
     </body>
   </file>

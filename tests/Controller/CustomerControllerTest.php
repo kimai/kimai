@@ -9,6 +9,7 @@
 
 namespace App\Tests\Controller;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\Customer;
 use App\Entity\CustomerMeta;
 use App\Entity\CustomerRate;
@@ -248,6 +249,21 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(2, $node->count());
         $node = $client->getCrawler()->filter('div.card#customer_rates_box');
         self::assertEquals(1, $node->count());
+    }
+
+    public function testAddRateWithEmptyRateHasValidationError(): void
+    {
+        $this->assertFormHasValidationError(
+            User::ROLE_ADMIN,
+            '/admin/customer/1/rate',
+            'form[name=customer_rate_form]',
+            [
+                'customer_rate_form' => [
+                    'rate' => '',
+                ]
+            ],
+            ['#customer_rate_form_rate']
+        );
     }
 
     public function testAddRateAction(): void
@@ -674,5 +690,29 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
                 ]
             ],
         ];
+    }
+
+    /**
+     * Creating teams and changing team permissions requires a full login.
+     */
+    public function testTeamActionsRequireFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $em = $this->getEntityManager();
+
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(1);
+        $fixture->setAddCustomer(false);
+        $teams = $this->importFixture($fixture);
+        $teamCount = $em->getRepository(Team::class)->count([]);
+
+        $this->assertPageRequiresFullAuthentication($client, '/admin/customer/1/team-create', ['team_edit_form' => ['name' => 'remembered']]);
+        $this->assertPageRequiresFullAuthentication($client, '/admin/customer/1/permissions', ['customer_team_permission_form' => ['teams' => [$teams[0]->getId()]]]);
+
+        $em->clear();
+        self::assertSame($teamCount, $em->getRepository(Team::class)->count([]));
+        /** @var Customer $customer */
+        $customer = $em->getRepository(Customer::class)->find(1);
+        self::assertEquals(0, $customer->getTeams()->count());
     }
 }

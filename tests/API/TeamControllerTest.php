@@ -74,6 +74,133 @@ class TeamControllerTest extends APIControllerBaseTestCase
         self::assertApiResponseTypeStructure('TeamCollection', $result[0]);
     }
 
+    public function testGetCollectionWithoutPaginationReturnsAll(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(59);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/teams');
+        $response = $client->getResponse();
+        self::assertFalse($response->headers->has('X-Page'));
+
+        $content = $response->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertCount(60, $result);
+    }
+
+    public function testGetCollectionWithPagination(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(11);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/teams');
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $all = json_decode($content, true);
+        self::assertIsArray($all);
+        self::assertCount(12, $all);
+
+        $this->assertAccessIsGranted($client, '/api/teams', 'GET', ['page' => 2, 'size' => 5]);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        $this->assertPagination($client->getResponse(), 2, 5, 3, 12);
+        self::assertEquals(array_column(\array_slice($all, 5, 5), 'id'), array_column($result, 'id'));
+        self::assertIsArray($result[0]);
+        self::assertApiResponseTypeStructure('TeamCollection', $result[0]);
+    }
+
+    public function testGetCollectionWithSizeOnly(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(11);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/teams', 'GET', ['size' => 5]);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertCount(5, $result);
+        $this->assertPagination($client->getResponse(), 1, 5, 3, 12);
+    }
+
+    public function testGetCollectionFailsWith404OnOutOfRangePage(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(4);
+        $this->importFixture($fixture);
+
+        // the last page exists, the one after it does not
+        $this->assertAccessIsGranted($client, '/api/teams', 'GET', ['size' => 2]);
+        $lastPage = (int) $client->getResponse()->headers->get('X-Total-Pages');
+        self::assertGreaterThan(0, $lastPage);
+        $this->assertAccessIsGranted($client, '/api/teams', 'GET', ['page' => $lastPage, 'size' => 2]);
+        $this->request($client, '/api/teams', 'GET', ['page' => $lastPage + 1, 'size' => 2]);
+        $this->assertApiException($client->getResponse(), ['code' => Response::HTTP_NOT_FOUND, 'message' => 'Not Found']);
+    }
+
+    /**
+     * @param array<string, int|string> $parameters
+     */
+    #[DataProvider('getInvalidPaginationParameters')]
+    public function testGetCollectionWithInvalidPagination(array $parameters): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $this->assertInvalidPaginationIsRejected($client, '/api/teams', $parameters);
+    }
+
+    /**
+     * @param array<string, int> $parameters
+     */
+    #[DataProvider('getFallbackPaginationParameters')]
+    public function testGetCollectionWithFallbackPagination(array $parameters, int $page, int $pageSize): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $this->assertPaginationFallback($client, '/api/teams', $parameters, $page, $pageSize);
+    }
+
+    /**
+     * The paginated collection must apply the same permission filter as the unpaginated one.
+     */
+    public function testGetCollectionWithPaginationIsLimitedToLeadTeams(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        $em = $this->getEntityManager();
+
+        $ownTeam = $this->prepareAttackerTeamleadWithEditTeam('PAGINATION', 'view_team');
+        $teamlead = $this->getUserByName(UserFixtures::USERNAME_TEAMLEAD);
+        $superAdmin = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
+
+        $memberTeam = new Team('member team');
+        $memberTeam->addUser($teamlead);
+        $memberTeam->addTeamlead($superAdmin);
+        $em->persist($memberTeam);
+        $em->flush();
+
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(5);
+        $fixture->addUserToIgnore($teamlead);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/teams', 'GET', ['page' => 1, 'size' => 2]);
+        $this->assertPagination($client->getResponse(), 1, 2, 1, 1);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertEquals([$ownTeam->getId()], array_column($result, 'id'));
+    }
+
     public function testGetEntity(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
@@ -1558,5 +1685,93 @@ class TeamControllerTest extends APIControllerBaseTestCase
                 'POST /api/teams must not silently accept an out-of-scope user in the members array.'
             );
         }
+    }
+
+    public function testWriteActionsRequireFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $teams = $this->importTeamFixtures();
+        $id = $teams[0]->getId();
+        self::assertNotNull($id);
+        $members = \count($teams[0]->getMembers());
+
+        // reading is still allowed, the frontend uses it with remembered sessions
+        $this->assertAccessIsGranted($client, '/api/teams/' . $id);
+
+        $data = ['name' => 'remembered', 'members' => [['user' => 2, 'teamlead' => 1]]];
+        $this->assertRequiresFullAuthentication($client, '/api/teams', 'POST', (string) json_encode($data));
+        $this->assertRequiresFullAuthentication($client, '/api/teams/' . $id, 'PATCH', (string) json_encode(['name' => 'remembered']));
+        $this->assertRequiresFullAuthentication($client, '/api/teams/' . $id . '/members/1', 'POST');
+        $this->assertRequiresFullAuthentication($client, '/api/teams/' . $id . '/members/1', 'DELETE');
+        $this->assertRequiresFullAuthentication($client, '/api/teams/' . $id, 'DELETE');
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertSame(0, $em->getRepository(Team::class)->count(['name' => 'remembered']));
+        $team = $em->getRepository(Team::class)->find($id);
+        self::assertInstanceOf(Team::class, $team, 'the team must not be deleted');
+        self::assertCount($members, $team->getMembers());
+    }
+
+    public function testWriteActionsWithFullSession(): void
+    {
+        $client = $this->getClientWithFullSession(UserFixtures::USERNAME_ADMIN);
+        $data = ['name' => 'full-session', 'members' => [['user' => 2, 'teamlead' => 1]]];
+
+        $this->requestFromFrontend($client, '/api/teams', 'POST', [], (string) json_encode($data));
+        self::assertTrue($client->getResponse()->isSuccessful());
+        $result = json_decode((string) $client->getResponse()->getContent(), true);
+        self::assertIsArray($result);
+        self::assertIsNumeric($result['id']);
+
+        $this->requestFromFrontend($client, '/api/teams/' . $result['id'], 'DELETE');
+        self::assertEquals(Response::HTTP_NO_CONTENT, $client->getResponse()->getStatusCode());
+    }
+
+    public function testAssignmentActionsRequireFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(2);
+        $fixture->setAddCustomer(false);
+        /** @var array<Team> $teams */
+        $teams = $this->importFixture($fixture);
+        $em = $this->getEntityManager();
+
+        $customer = $em->getRepository(Customer::class)->find(1);
+        $project = $em->getRepository(Project::class)->find(1);
+        $activity = $em->getRepository(Activity::class)->find(1);
+        self::assertInstanceOf(Customer::class, $customer);
+        self::assertInstanceOf(Project::class, $project);
+        self::assertInstanceOf(Activity::class, $activity);
+
+        // the first team has no assignments (to add), the second has all of them (to remove)
+        $teams[1]->addCustomer($customer);
+        $teams[1]->addProject($project);
+        $teams[1]->addActivity($activity);
+        $em->persist($teams[1]);
+        $em->flush();
+
+        $empty = $teams[0]->getId();
+        $assigned = $teams[1]->getId();
+
+        foreach (['customers', 'projects', 'activities'] as $type) {
+            $this->assertRequiresFullAuthentication($client, '/api/teams/' . $empty . '/' . $type . '/1', 'POST');
+            $this->assertRequiresFullAuthentication($client, '/api/teams/' . $assigned . '/' . $type . '/1', 'DELETE');
+        }
+
+        $em->clear();
+        $team = $em->getRepository(Team::class)->find($empty);
+        self::assertInstanceOf(Team::class, $team);
+        self::assertCount(0, iterator_to_array($team->getCustomers()));
+        self::assertCount(0, iterator_to_array($team->getProjects()));
+        self::assertCount(0, iterator_to_array($team->getActivities()));
+
+        $team = $em->getRepository(Team::class)->find($assigned);
+        self::assertInstanceOf(Team::class, $team);
+        self::assertCount(1, iterator_to_array($team->getCustomers()));
+        self::assertCount(1, iterator_to_array($team->getProjects()));
+        self::assertCount(1, iterator_to_array($team->getActivities()));
     }
 }

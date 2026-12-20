@@ -12,13 +12,13 @@ namespace App\Export\Renderer;
 use App\Activity\ActivityStatisticService;
 use App\Export\Base\HtmlRenderer;
 use App\Project\ProjectStatisticService;
+use App\Twig\TemplateSandbox;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Twig\Environment;
 
 final class HtmlRendererFactory
 {
     public function __construct(
-        private readonly Environment $twig,
+        private readonly TemplateSandbox $sandbox,
         private readonly EventDispatcherInterface $dispatcher,
         private readonly ProjectStatisticService $projectStatisticService,
         private readonly ActivityStatisticService $activityStatisticService
@@ -28,7 +28,7 @@ final class HtmlRendererFactory
     public function create(string $id, string $template, string $title = 'print'): HtmlRenderer
     {
         return new HtmlRenderer(
-            $this->twig,
+            $this->sandbox,
             $this->dispatcher,
             $this->projectStatisticService,
             $this->activityStatisticService,

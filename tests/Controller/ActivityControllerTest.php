@@ -9,6 +9,7 @@
 
 namespace App\Tests\Controller;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\Activity;
 use App\Entity\ActivityMeta;
 use App\Entity\ActivityRate;
@@ -269,6 +270,21 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#activity_rates_box');
         self::assertEquals(1, $node->count());
+    }
+
+    public function testAddRateWithEmptyRateHasValidationError(): void
+    {
+        $this->assertFormHasValidationError(
+            User::ROLE_ADMIN,
+            '/admin/activity/1/rate',
+            'form[name=activity_rate_form]',
+            [
+                'activity_rate_form' => [
+                    'rate' => '',
+                ]
+            ],
+            ['#activity_rate_form_rate']
+        );
     }
 
     public function testAddRateAction(): void
@@ -691,5 +707,34 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
                 ]
             ],
         ];
+    }
+
+    /**
+     * Creating teams and changing team permissions requires a full login.
+     */
+    public function testTeamActionsRequireFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $em = $this->getEntityManager();
+
+        /** @var Activity $activity */
+        $activity = $em->getRepository(Activity::class)->findAll()[0];
+        $id = $activity->getId();
+        self::assertNotNull($id);
+
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(1);
+        $fixture->setAddCustomer(false);
+        $teams = $this->importFixture($fixture);
+        $teamCount = $em->getRepository(Team::class)->count([]);
+
+        $this->assertPageRequiresFullAuthentication($client, '/admin/activity/' . $id . '/team-create', ['team_edit_form' => ['name' => 'remembered']]);
+        $this->assertPageRequiresFullAuthentication($client, '/admin/activity/' . $id . '/permissions', ['activity_team_permission_form' => ['teams' => [$teams[0]->getId()]]]);
+
+        $em->clear();
+        self::assertSame($teamCount, $em->getRepository(Team::class)->count([]));
+        /** @var Activity $activity */
+        $activity = $em->getRepository(Activity::class)->find($id);
+        self::assertEquals(0, $activity->getTeams()->count());
     }
 }

@@ -132,7 +132,7 @@
     <span class="avatar {{ class }}"
         {%- if tooltip is not same as (false) %} data-toggle="tooltip" data-placement="top" title="{{ tooltip|default(user.displayName) }}"{% endif -%}
         {% if avatar is not null %}
-            style="background-image: url({{ avatar }})">&nbsp;
+            style="background-image: url('{{ avatar|e('css') }}')">&nbsp;
         {% else %}
             style="background-color: {{ color }}; color: {{ color|font_contrast }}">{{ user.initials }}
         {% endif %}
@@ -247,16 +247,16 @@
     <span {% if tooltip is not null %}data-toggle="tooltip" data-placement="top" title="{{ tooltip }}" {% endif %}class="badge bg-{{ type|default('success') }} text-{{ type|default('success') }}-fg">{{ title }}</span>
 {% endmacro %}
 
-{% macro label_color(title, color) %}
+{% macro label_color(title, color = null) %}
     <span class="badge" style="background-color: {{ color|default_color }};color: {{ color|default_color|font_contrast }}">{{ title }}</span>
 {% endmacro %}
 
-{% macro badge(title, color) %}
+{% macro badge(title, color = null) %}
     <span class="badge"{% if color is not null %} style="background-color:{{ color }}; color:{{ color|font_contrast }}"{% endif %}>{{ title }}</span>
 {% endmacro %}
 
-{% macro badge_type(title, type = null) %}
-    {% set class = (type is not empty ? 'bg-' ~ type ~ ' text-' ~ type ~ '-fg' : '') %}
+{% macro badge_type(title, type = null, text = null) %}
+    {% set class = (type is not empty ? 'bg-' ~ type ~ ' text-' ~ (text ?? (type ~ '-fg')) : '') %}
     <span class="badge {{ class }}">{{ title }}</span>
 {% endmacro %}
 
@@ -323,11 +323,15 @@
     </div>
 {% endmacro %}
 
-{% macro meta_field_value(entity, field) %}
+{% macro meta_field_value(entity, field, location = null) %}
     {% set metaField = entity.metaField(field.name) %}
     {% if not metaField is null %}
         {% set metaField = metaField.merge(field) %}
-        {{ _self.form_type_value(metaField.type, metaField.value, entity) }}
+        {% if metaField.viewTheme is defined and metaField.viewTheme is not null %}
+            {% include metaField.viewTheme with {entity: entity, field: metaField, location: location} only %}
+        {% else %}
+            {{ _self.form_type_value(metaField.type, metaField.value, entity) }}
+        {% endif %}
     {% endif %}
 {% endmacro %}
 
@@ -439,7 +443,7 @@
     To be used like this:
     <tr class="{{ class_customer_row(customer, now) }}">
 #}
-{% macro class_customer_row(customer, now) %}
+{% macro class_customer_row(customer, now = null) %}
     {%- if not customer.visible %}bg-orange-lt{% endif -%}
 {% endmacro %}
 
@@ -455,7 +459,7 @@
     To be used like this:
     <tr {{ customer_row_attr(customer, now) }}>
 #}
-{% macro customer_row_attr(customer, now) %}
+{% macro customer_row_attr(customer, now = null) %}
     {%- set class = _self.class_customer_row(customer, now) %}
     {% set dataHref = '' %}
     {% if is_granted('view', customer) %}
@@ -469,15 +473,15 @@
     To be used like this:
     <tr class="{{ class_project_row(project, now) }}">
 #}
-{% macro class_project_row(project, now) %}
-    {%- if not project.visible or (project.end is not null and project.end < now) %}bg-orange-lt{% endif -%}
+{% macro class_project_row(project, now = null) %}
+    {%- if not project.visible or (now is not null and project.end is not null and project.end < now) %}bg-orange-lt{% endif -%}
 {% endmacro %}
 
 {#
     To be used like this:
     <tr {{ project_row_attr(project, now) }}>
 #}
-{% macro project_row_attr(project, now) %}
+{% macro project_row_attr(project, now = null) %}
     {%- set class = _self.class_project_row(project, now) %}
     {% set dataHref = '' %}
     {% if is_granted('view', project) %}
@@ -491,7 +495,7 @@
     To be used like this:
     <tr {{ class_activity_row(activity, now) }}>
 #}
-{% macro class_activity_row(activity, now) %}
+{% macro class_activity_row(activity, now = null) %}
     {%- if not activity.visible %}bg-orange-lt{% endif -%}
 {% endmacro %}
 
@@ -499,7 +503,7 @@
     To be used like this:
     <tr {{ activity_row_attr(activity, now) }}>
 #}
-{% macro activity_row_attr(activity, now) %}
+{% macro activity_row_attr(activity, now = null) %}
     {%- set class = _self.class_activity_row(activity, now) %}
     {% set dataHref = '' %}
     {% if is_granted('view', activity) %}
@@ -531,7 +535,7 @@
     class="{{ class }}" data-href="{{ dataHref }}"
 {% endmacro %}
 
-{# To be used mainly in <tr class="{{ class_user_row(user, now) }}"> #}
+{# To be used mainly in <tr class="{{ short_stats_row(stats) }}"> #}
 {% macro short_stats_row(stats) %}
     <div class="row">
         {% set colLength = 12 / stats|length %}
