@@ -829,9 +829,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         ]);
     }
 
-    /**
-     * @group legacy
-     */
+    #[Group('legacy')]
     public function testPostDefaultTeamActionWasRemoved(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
@@ -846,9 +844,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         }
     }
 
-    /**
-     * @group legacy
-     */
+    #[Group('legacy')]
     public function testPostDefaultTeamActionWasRemovedForUserWithoutPermission(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);

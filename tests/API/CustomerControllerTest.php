@@ -1141,9 +1141,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
         self::assertNull($this->getEntityManager()->getRepository(CustomerComment::class)->find($commentId));
     }
 
-    /**
-     * @group legacy
-     */
+    #[Group('legacy')]
     public function testPostDefaultTeamActionWasRemoved(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
@@ -1158,9 +1156,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
         }
     }
 
-    /**
-     * @group legacy
-     */
+    #[Group('legacy')]
     public function testPostDefaultTeamActionWasRemovedForUserWithoutPermission(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);

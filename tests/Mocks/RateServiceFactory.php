@@ -20,7 +20,7 @@ class RateServiceFactory extends AbstractMockFactory
     {
         $mock = $this->createMock(TimesheetRepository::class);
         if (!empty($rates)) {
-            $mock->expects($this->getTestCase()->any())->method('findMatchingRates')->willReturn($rates);
+            $mock->method('findMatchingRates')->willReturn($rates);
         }
 
         return new RateService($rules, $mock, $rateCalculatorMode ?? new ClassicRateCalculator());

@@ -15,12 +15,11 @@ use App\Entity\User;
 use App\Repository\BookmarkRepository;
 use App\Tests\DataFixtures\TimesheetFixtures;
 use App\Timesheet\FavoriteRecordService;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernelBrowser;
 
-/**
- * @group integration
- */
+#[Group('integration')]
 class FavoritesControllerTest extends APIControllerBaseTestCase
 {
     /**
