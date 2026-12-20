@@ -62,6 +62,25 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     }
 
     /**
+     * Asserts that a session which is not fully authenticated (remember-me) is rejected.
+     */
+    protected function assertRequiresFullAuthentication(HttpKernelBrowser $client, string $url, string $method = 'GET', ?string $content = null): void
+    {
+        $server = ['HTTP_CONTENT_TYPE' => 'application/json', 'CONTENT_TYPE' => 'application/json'];
+
+        // the Kimai frontend shows a re-login dialog for this response
+        $client->request($method, $this->createUrl($url), [], [], $server + ['HTTP_X_REQUESTED_WITH' => 'Kimai'], $content);
+        $response = $client->getResponse();
+        self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode(), \sprintf('%s %s is accessible with a remembered session', $method, $url));
+        self::assertTrue($response->headers->has('Login-Required'), 'Missing "Login-Required" header');
+
+        // all other clients are redirected to the login (unlock) page, e.g. a regular browser request from Kimai itself
+        // which passes the CSRF protection of session-authenticated API requests
+        $client->request($method, $this->createUrl($url), [], [], $server + ['HTTP_SEC_FETCH_SITE' => 'same-origin'], $content);
+        $this->assertIsRedirect($client, '/login');
+    }
+
+    /**
      * Pagination parameters which must be rejected by every paginated collection endpoint.
      *
      * @return array<string, array{0: array<string, int|string>}>
@@ -180,6 +199,17 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     public function request(HttpKernelBrowser $client, string $url, string $method = 'GET', array $parameters = [], ?string $content = null): Crawler
     {
         $server = ['HTTP_CONTENT_TYPE' => 'application/json', 'CONTENT_TYPE' => 'application/json'];
+
+        return $client->request($method, $this->createUrl($url), $parameters, [], $server, $content);
+    }
+
+    /**
+     * Sends the request like the Kimai frontend does: state-changing API requests authenticated
+     * by the browser session require the header, see SessionCsrfProtectionSubscriber.
+     */
+    protected function requestFromFrontend(HttpKernelBrowser $client, string $url, string $method = 'GET', array $parameters = [], ?string $content = null): Crawler
+    {
+        $server = ['HTTP_CONTENT_TYPE' => 'application/json', 'CONTENT_TYPE' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'Kimai'];
 
         return $client->request($method, $this->createUrl($url), $parameters, [], $server, $content);
     }

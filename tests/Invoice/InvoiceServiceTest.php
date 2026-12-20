@@ -30,12 +30,14 @@ use App\Repository\InvoiceDocumentRepository;
 use App\Repository\InvoiceRepository;
 use App\Repository\Query\InvoiceQuery;
 use App\Tests\Mocks\InvoiceModelFactoryFactory;
+use App\Twig\TemplateSandbox;
 use App\Utils\FileHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 #[CoversClass(InvoiceService::class)]
 #[CoversClass(ServiceInvoice::class)] // @phpstan-ignore-line
@@ -246,8 +248,7 @@ class InvoiceServiceTest extends TestCase
 
         $sut->addCalculator(new DefaultCalculator());
         $sut->addNumberGenerator($this->getNumberGeneratorSut());
-        $twig = $this->getMockBuilder(Environment::class)->disableOriginalConstructor()->getMock();
-        $sut->addRenderer(new TwigRenderer($twig));
+        $sut->addRenderer(new TwigRenderer(new TemplateSandbox(new Environment(new ArrayLoader()))));
 
         self::assertEquals(1, \count($sut->getCalculator()));
         self::assertInstanceOf(DefaultCalculator::class, $sut->getCalculatorByName('default'));

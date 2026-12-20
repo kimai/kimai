@@ -11,6 +11,7 @@ namespace App\Tests\API\Authentication;
 
 use App\API\Authentication\TokenAuthenticator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,6 +48,41 @@ class TokenAuthenticatorTest extends TestCase
         for ($i = 0; $i < 15; $i++) {
             self::assertFalse($sut->supports($request));
         }
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: bool}>
+     */
+    public static function getDeprecationUrls(): iterable
+    {
+        yield 'plain' => ['/api/fooo', true];
+        // the router decodes the path, so these reach the API controllers as well
+        yield 'encoded first character' => ['/%61pi/fooo', true];
+        yield 'encoded prefix' => ['/%61%70%69/fooo', true];
+        yield 'encoded slash' => ['/api%2Ffooo', true];
+        yield 'frontend' => ['/en/timesheet/', false];
+    }
+
+    #[DataProvider('getDeprecationUrls')]
+    public function testSupportsLogsDeprecatedApiPassword(string $uri, bool $expected): void
+    {
+        $sut = $this->getSut();
+
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $request = new Request([], [], [], [], [], ['REQUEST_URI' => $uri, 'HTTP_X-AUTH-USER' => 'foo', 'HTTP_X-AUTH-TOKEN' => 'bar']);
+            self::assertFalse($sut->supports($request));
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame($expected ? ['Rejected deprecated API password. Upgrade your APP to use API tokens instead.'] : [], $deprecations);
     }
 
     public function testAuthenticateIsRejected(): void

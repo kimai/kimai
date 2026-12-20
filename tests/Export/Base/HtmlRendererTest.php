@@ -14,21 +14,24 @@ use App\Export\Base\HtmlRenderer;
 use App\Export\Base\RendererTrait;
 use App\Project\ProjectStatisticService;
 use App\Tests\Export\Renderer\AbstractRendererTestCase;
+use App\Tests\TemplateSandboxTrait;
+use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Twig\Environment;
 
 #[CoversClass(RendererTrait::class)]
 #[CoversClass(HtmlRenderer::class)]
 #[Group('integration')]
 class HtmlRendererTest extends AbstractRendererTestCase
 {
-    protected function getAbstractRenderer(?Environment $environment = null): HtmlRenderer
+    use TemplateSandboxTrait;
+
+    protected function getAbstractRenderer(?TemplateSandbox $sandbox = null): HtmlRenderer
     {
         return new HtmlRenderer(
-            $environment ?? $this->createMock(Environment::class),
+            $sandbox ?? $this->createEmptyTemplateSandbox(),
             $this->createMock(EventDispatcherInterface::class),
             $this->createMock(ProjectStatisticService::class),
             $this->createMock(ActivityStatisticService::class),
@@ -60,10 +63,7 @@ class HtmlRendererTest extends AbstractRendererTestCase
 
     public function testRender(): void
     {
-        /** @var Environment $twig */
-        $twig = $this->getContainer()->get(Environment::class);
-
-        $sut = $this->getAbstractRenderer($twig);
+        $sut = $this->getAbstractRenderer($this->getTemplateSandbox());
 
         $response = $this->render($sut);
         self::assertInstanceOf(Response::class, $response);

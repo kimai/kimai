@@ -12,7 +12,10 @@ namespace App\Saml;
 use App\Configuration\SamlConfigurationInterface;
 use App\Saml\Security\SamlAuthenticationFailureHandler;
 use App\Saml\Security\SamlAuthenticationSuccessHandler;
+use OneLogin\Saml2\Auth;
+use OneLogin\Saml2\Constants;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -23,12 +26,19 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Symfony\Component\Security\Http\HttpUtils;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
 /**
  * @final
  */
 class SamlAuthenticator extends AbstractAuthenticator
 {
+    /**
+     * Fallback lifetime (in seconds) for replay protection, if the assertion has no NotOnOrAfter value.
+     */
+    private const REPLAY_FALLBACK_LIFETIME = 86400;
+
     private array $options = [
         'check_path' => 'saml_acs',
         'login_path' => 'saml_login',
@@ -42,7 +52,9 @@ class SamlAuthenticator extends AbstractAuthenticator
         private readonly SamlAuthFactory $samlAuthFactory,
         private readonly SamlProvider $samlProvider,
         private readonly SamlConfigurationInterface $configuration,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        #[Autowire(service: 'cache.saml')]
+        private readonly CacheInterface $cache,
     ) {
     }
 
@@ -92,6 +104,11 @@ class SamlAuthenticator extends AbstractAuthenticator
             throw new AuthenticationException($oneLoginAuth->getLastErrorReason());
         }
 
+        if ($this->isReplayedResponse($oneLoginAuth)) {
+            $this->logger->critical('SAML login failed: response was already used');
+            throw new AuthenticationException('SAML response was already used');
+        }
+
         if (isset($this->options['use_attribute_friendly_name']) && $this->options['use_attribute_friendly_name']) {
             $attributes = $oneLoginAuth->getAttributesWithFriendlyName();
         } else {
@@ -123,6 +140,52 @@ class SamlAuthenticator extends AbstractAuthenticator
             }),
             [new RememberMeBadge(), new SamlBadge($loginAttributes)]
         );
+    }
+
+    /**
+     * Remembers the IDs of the processed response and assertion until they expire, so they can be used only once.
+     *
+     * @see https://github.com/SAML-Toolkits/php-saml#avoiding-replay-attacks
+     */
+    private function isReplayedResponse(Auth $oneLoginAuth): bool
+    {
+        $ids = array_filter(
+            [$oneLoginAuth->getLastMessageId(), $oneLoginAuth->getLastAssertionId()],
+            static fn (mixed $id): bool => \is_string($id) && $id !== ''
+        );
+
+        if (\count($ids) === 0) {
+            $this->logger->critical('SAML login failed: response has neither a message nor an assertion ID');
+
+            return true;
+        }
+
+        $notOnOrAfter = $oneLoginAuth->getLastAssertionNotOnOrAfter();
+        if (\is_int($notOnOrAfter)) {
+            $expiresAt = $notOnOrAfter + Constants::ALLOWED_CLOCK_DRIFT;
+        } else {
+            $expiresAt = time() + self::REPLAY_FALLBACK_LIFETIME;
+        }
+        // never store for less than a minute, to be safe against clock issues
+        $expiresAt = max($expiresAt, time() + 60);
+
+        $replayed = false;
+        foreach ($ids as $id) {
+            $isNew = false;
+            // get() is locked, so concurrent requests with the same ID cannot both be accepted
+            $this->cache->get('saml_' . hash('sha256', $id), static function (ItemInterface $item) use (&$isNew, $expiresAt): bool {
+                $isNew = true;
+                $item->expiresAt(new \DateTimeImmutable('@' . $expiresAt));
+
+                return true;
+            }, 0);
+
+            if (!$isNew) {
+                $replayed = true;
+            }
+        }
+
+        return $replayed;
     }
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response

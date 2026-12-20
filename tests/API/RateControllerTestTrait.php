@@ -9,6 +9,7 @@
 
 namespace App\Tests\API;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\ActivityRate;
 use App\Entity\CustomerRate;
 use App\Entity\ProjectRate;
@@ -267,5 +268,20 @@ trait RateControllerTestTrait
         } else {
             self::assertNull($result['user']);
         }
+    }
+
+    public function testDeleteRateRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $expectedRates = $this->importTestRates(1);
+
+        $this->assertRequiresFullAuthentication($client, $this->getRateUrlByRate($expectedRates[0], false), 'DELETE');
+
+        // reading is still allowed and proves that no rate was removed
+        $this->request($client, $this->getRateUrlByRate($expectedRates[0], true));
+        self::assertTrue($client->getResponse()->isSuccessful());
+        $result = json_decode((string) $client->getResponse()->getContent(), true);
+        self::assertIsArray($result);
+        self::assertCount(\count($expectedRates), $result);
     }
 }

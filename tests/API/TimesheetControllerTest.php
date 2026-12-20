@@ -11,6 +11,7 @@ namespace App\Tests\API;
 
 use App\API\BaseApiController;
 use App\API\TimesheetController;
+use App\DataFixtures\UserFixtures;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Project;
@@ -3024,5 +3025,23 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         self::assertIsString($json);
         $this->request($client, '/api/timesheets/' . $timesheet->getId(), 'PATCH', [], $json);
         self::assertTrue($client->getResponse()->isSuccessful(), (string) $client->getResponse()->getContent());
+    }
+
+    public function testDeleteActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_USER);
+        $timesheets = $this->importFixtureForUser(User::ROLE_USER, 1);
+        $id = $timesheets[0]->getId();
+        self::assertNotNull($id);
+
+        // other write actions are still allowed, the frontend uses them with remembered sessions
+        $this->requestFromFrontend($client, '/api/timesheets/' . $id, 'PATCH', [], (string) json_encode(['description' => 'remembered']));
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $this->assertRequiresFullAuthentication($client, '/api/timesheets/' . $id, 'DELETE');
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertNotNull($em->getRepository(Timesheet::class)->find($id), 'the timesheet must not be deleted');
     }
 }

@@ -10,6 +10,7 @@
 namespace App\Tests\API;
 
 use App\DataFixtures\UserFixtures;
+use App\Entity\AccessToken;
 use App\Entity\Role;
 use App\Entity\Timesheet;
 use App\Entity\User;
@@ -1129,5 +1130,133 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         $this->getEntityManager()->clear();
         self::assertNotNull($this->getEntityManager()->getRepository(Role::class)->find($id));
+    }
+
+    /**
+     * A stolen remember-me cookie must not be usable to create a backdoor admin account via the API,
+     * the user administration in the UI requires a full login as well.
+     */
+    public function testPostActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_SUPER_ADMIN);
+        $data = [
+            'username' => 'probe_admin',
+            'email' => 'probe_admin@example.com',
+            'plainPassword' => 'ProbePassw0rd!234',
+            'enabled' => true,
+            'language' => 'en',
+            'timezone' => 'Europe/Berlin',
+            'roles' => [User::ROLE_SUPER_ADMIN],
+        ];
+
+        $this->assertRequiresFullAuthentication($client, '/api/users', 'POST', (string) json_encode($data));
+
+        $this->getEntityManager()->clear();
+        self::assertSame(0, $this->getEntityManager()->getRepository(User::class)->count(['username' => 'probe_admin']), 'the user must not be created');
+    }
+
+    public function testPatchActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_SUPER_ADMIN);
+        $data = ['roles' => [User::ROLE_SUPER_ADMIN]];
+
+        $this->assertRequiresFullAuthentication($client, '/api/users/' . $this->getAuthenticatedUserId(), 'PATCH', (string) json_encode($data));
+
+        $this->getEntityManager()->clear();
+        self::assertNotContains(User::ROLE_SUPER_ADMIN, $this->getUserByRole(User::ROLE_USER)->getRoles());
+    }
+
+    public function testGetCollectionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_SUPER_ADMIN);
+
+        $this->assertRequiresFullAuthentication($client, '/api/users');
+    }
+
+    public function testDeleteRoleRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_SUPER_ADMIN);
+
+        $role = new Role();
+        $role->setName('TEST_ROLE');
+        $em = $this->getEntityManager();
+        $em->persist($role);
+        $em->flush();
+
+        $id = $role->getId();
+        self::assertNotNull($id);
+
+        $this->assertRequiresFullAuthentication($client, '/api/users/roles/' . $id, 'DELETE');
+
+        $this->getEntityManager()->clear();
+        self::assertNotNull($this->getEntityManager()->getRepository(Role::class)->find($id), 'the role must not be deleted');
+    }
+
+    public function testDeleteApiTokenRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_SUPER_ADMIN);
+        $id = $this->createAccessToken(UserFixtures::USERNAME_SUPER_ADMIN);
+
+        $this->assertRequiresFullAuthentication($client, '/api/users/api-token/' . $id, 'DELETE');
+
+        $this->getEntityManager()->clear();
+        self::assertNotNull($this->getEntityManager()->getRepository(AccessToken::class)->find($id), 'the token must not be deleted');
+    }
+
+    public function testDeleteApiTokenWithFullSession(): void
+    {
+        $client = $this->getClientWithFullSession(UserFixtures::USERNAME_SUPER_ADMIN);
+        $id = $this->createAccessToken(UserFixtures::USERNAME_SUPER_ADMIN);
+
+        $this->requestFromFrontend($client, '/api/users/api-token/' . $id, 'DELETE');
+        self::assertEquals(Response::HTTP_OK, $client->getResponse()->getStatusCode());
+
+        $this->getEntityManager()->clear();
+        self::assertNull($this->getEntityManager()->getRepository(AccessToken::class)->find($id));
+    }
+
+    public function testPostActionWithFullSession(): void
+    {
+        $client = $this->getClientWithFullSession(UserFixtures::USERNAME_SUPER_ADMIN);
+        $data = [
+            'username' => 'foo',
+            'email' => 'foo@example.com',
+            'plainPassword' => 'foo@example.com',
+            'enabled' => true,
+            'language' => 'en',
+            'timezone' => 'Europe/Berlin',
+        ];
+        $this->requestFromFrontend($client, '/api/users', 'POST', [], (string) json_encode($data));
+        self::assertEquals(Response::HTTP_OK, $client->getResponse()->getStatusCode());
+
+        $this->getEntityManager()->clear();
+        self::assertSame(1, $this->getEntityManager()->getRepository(User::class)->count(['username' => 'foo']));
+    }
+
+    /**
+     * The frontend uses the API with remembered sessions: only sensitive endpoints require a full login.
+     */
+    public function testGetMyProfileWithRememberedSession(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_SUPER_ADMIN);
+
+        $this->assertAccessIsGranted($client, '/api/users/me');
+        $result = json_decode((string) $client->getResponse()->getContent(), true);
+        self::assertIsArray($result);
+        self::assertEquals(UserFixtures::USERNAME_SUPER_ADMIN, $result['username']);
+    }
+
+    private function createAccessToken(string $username): int
+    {
+        $token = new AccessToken($this->loadUserFromDatabase($username), 'remember_me_test_token');
+        $token->setName('Remember-me test');
+        $em = $this->getEntityManager();
+        $em->persist($token);
+        $em->flush();
+
+        $id = $token->getId();
+        self::assertNotNull($id);
+
+        return $id;
     }
 }

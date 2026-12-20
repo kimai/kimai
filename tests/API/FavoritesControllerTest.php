@@ -9,17 +9,17 @@
 
 namespace App\Tests\API;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\Timesheet;
 use App\Entity\User;
 use App\Repository\BookmarkRepository;
 use App\Tests\DataFixtures\TimesheetFixtures;
 use App\Timesheet\FavoriteRecordService;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernelBrowser;
 
-/**
- * @group integration
- */
+#[Group('integration')]
 class FavoritesControllerTest extends APIControllerBaseTestCase
 {
     /**
@@ -301,5 +301,26 @@ class FavoritesControllerTest extends APIControllerBaseTestCase
         foreach (['rate', 'internalRate', 'fixedRate', 'hourlyRate'] as $field) {
             self::assertArrayNotHasKey($field, $row, 'the rate field "' . $field . '" must not be exposed');
         }
+    }
+
+    /**
+     * Favorites are managed from the frontend, which also works with remembered sessions.
+     */
+    public function testRemoveFavoriteWithRememberedSession(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_USER);
+        $id = $this->createTimesheet(User::ROLE_USER);
+
+        /** @var FavoriteRecordService $favoriteRecordService */
+        $favoriteRecordService = $this->getPrivateService(FavoriteRecordService::class);
+        $timesheet = $this->getEntityManager()->getRepository(Timesheet::class)->find($id);
+        self::assertInstanceOf(Timesheet::class, $timesheet);
+        $favoriteRecordService->addFavorite($timesheet);
+        self::assertContains($id, $this->getFavorites());
+
+        $this->requestFromFrontend($client, '/api/favorites/timesheets/' . $id, 'DELETE');
+
+        self::assertEquals(Response::HTTP_NO_CONTENT, $client->getResponse()->getStatusCode());
+        self::assertNotContains($id, $this->getFavorites());
     }
 }

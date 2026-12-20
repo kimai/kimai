@@ -35,6 +35,7 @@ use App\Repository\InvoiceTemplateRepository;
 use App\Repository\Query\BaseQuery;
 use App\Repository\Query\InvoiceArchiveQuery;
 use App\Repository\Query\InvoiceQuery;
+use App\Twig\TemplateSandbox;
 use App\Utils\DataTable;
 use App\Utils\PageSetup;
 use Exception;
@@ -48,7 +49,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Twig\Environment;
 
 /**
  * Controller used to create invoices and manage invoice templates.
@@ -446,7 +446,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/document_upload', name: 'admin_invoice_document_upload', methods: ['GET', 'POST'])]
     #[IsGranted('upload_invoice_template')]
-    public function uploadDocumentAction(Request $request, string $projectDirectory, InvoiceDocumentRepository $documentRepository, Environment $twig, SystemConfiguration $systemConfiguration, InvoiceService $invoiceService, InvoiceTemplateRepository $templateRepository): Response
+    public function uploadDocumentAction(Request $request, string $projectDirectory, InvoiceDocumentRepository $documentRepository, TemplateSandbox $sandbox, SystemConfiguration $systemConfiguration, InvoiceService $invoiceService, InvoiceTemplateRepository $templateRepository): Response
     {
         $dir = $documentRepository->getUploadDirectory();
         $invoiceDir = $dir;
@@ -543,9 +543,7 @@ final class InvoiceController extends AbstractController
                         // if this is a twig file, we directly try to compile the template
                         if (stripos($newFilename, '.twig') !== false) {
                             try {
-                                $twig->enableAutoReload();
-                                $twig->load('@invoice/' . $newFilename);
-                                $twig->disableAutoReload();
+                                $sandbox->compile('@invoice/' . $newFilename);
                             } catch (Exception $ex) {
                                 unlink($invoiceDir . $newFilename);
                                 $success = false;

@@ -12,11 +12,10 @@ namespace App\Tests\API;
 use App\Entity\User;
 use App\Repository\BookmarkRepository;
 use App\Widget\DashboardService;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * @group integration
- */
+#[Group('integration')]
 class DashboardControllerTest extends APIControllerBaseTestCase
 {
     /**

@@ -829,9 +829,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         ]);
     }
 
-    /**
-     * @group legacy
-     */
+    #[Group('legacy')]
     public function testPostDefaultTeamActionWasRemoved(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
@@ -846,9 +844,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         }
     }
 
-    /**
-     * @group legacy
-     */
+    #[Group('legacy')]
     public function testPostDefaultTeamActionWasRemovedForUserWithoutPermission(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
@@ -859,5 +855,19 @@ class ActivityControllerTest extends APIControllerBaseTestCase
             'code' => Response::HTTP_GONE,
             'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
         ]);
+    }
+
+    public function testDeleteActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $imports = $this->loadActivityTestData();
+        $id = $imports[2]->getId();
+        self::assertNotNull($id);
+
+        $this->assertRequiresFullAuthentication($client, '/api/activities/' . $id, Request::METHOD_DELETE);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertNotNull($em->getRepository(Activity::class)->find($id), 'the activity must not be deleted');
     }
 }
