@@ -202,9 +202,10 @@ class TimesheetRepository extends EntityRepository
     }
 
     /**
+     * @param User|null $currentUser if given, only records visible to this user are included
      * @return array<Revenue>
      */
-    public function getRevenue(?\DateTimeInterface $begin, ?\DateTimeInterface $end, ?User $user): array
+    public function getRevenue(?\DateTimeInterface $begin, ?\DateTimeInterface $end, ?User $user, ?User $currentUser = null): array
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
 
@@ -229,6 +230,10 @@ class TimesheetRepository extends EntityRepository
                 ->setParameter('user', $user);
         }
 
+        if ($currentUser !== null) {
+            $this->addPermissionCriteriaForUser($qb, $currentUser);
+        }
+
         $all = [];
         foreach ($qb->getQuery()->getArrayResult() as $item) {
             $all[] = new Revenue($item['currency'], $item['revenue']);
@@ -241,7 +246,7 @@ class TimesheetRepository extends EntityRepository
      * @param string|string[] $select
      * @return int|mixed
      */
-    private function queryTimeRange(string|array $select, ?\DateTimeInterface $begin, ?\DateTimeInterface $end, ?User $user, ?bool $billable = null): mixed
+    private function queryTimeRange(string|array $select, ?\DateTimeInterface $begin, ?\DateTimeInterface $end, ?User $user, ?bool $billable = null, ?User $currentUser = null): mixed
     {
         $selects = $select;
         if (!\is_array($select)) {
@@ -277,6 +282,10 @@ class TimesheetRepository extends EntityRepository
                 ->setParameter('billable', $billable);
         }
 
+        if (null !== $currentUser) {
+            $this->addPermissionCriteriaForUser($qb, $currentUser);
+        }
+
         if (\is_array($select)) {
             /* @phpstan-ignore-next-line */
             return $qb->getQuery()->getOneOrNullResult();
@@ -288,7 +297,10 @@ class TimesheetRepository extends EntityRepository
         return empty($result) ? 0 : $result;
     }
 
-    public function getUserStatistics(User $user): TimesheetStatistic
+    /**
+     * @param User|null $currentUser if given, only records visible to this user are included
+     */
+    public function getUserStatistics(User $user, ?User $currentUser = null): TimesheetStatistic
     {
         $stats = new TimesheetStatistic();
 
@@ -296,13 +308,13 @@ class TimesheetRepository extends EntityRepository
             'COALESCE(SUM(t.duration), 0) as duration',
             'COALESCE(SUM(t.rate), 0) as rate',
             'COUNT(t.id) as amount'
-        ], null, null, $user);
+        ], null, null, $user, null, $currentUser);
 
         $stats->setAmountTotal($allTimeData['rate']);
         $stats->setDurationTotal($allTimeData['duration']);
         $stats->setRecordsTotal($allTimeData['amount']);
 
-        $data = $this->getRevenue(null, null, $user);
+        $data = $this->getRevenue(null, null, $user, $currentUser);
         foreach ($data as $row) {
             $stats->setRateTotalBillable($stats->getRateTotalBillable() + $row->getAmount());
         }
@@ -318,13 +330,15 @@ class TimesheetRepository extends EntityRepository
             ],
             $begin,
             $end,
-            $user
+            $user,
+            null,
+            $currentUser
         );
 
         $stats->setAmountThisMonth($monthData['rate']);
         $stats->setDurationThisMonth($monthData['duration']);
 
-        $data = $this->getRevenue($begin, $end, $user);
+        $data = $this->getRevenue($begin, $end, $user, $currentUser);
         foreach ($data as $row) {
             $stats->setRateThisMonthBillable($stats->getRateThisMonthBillable() + $row->getAmount());
         }
@@ -558,15 +572,18 @@ class TimesheetRepository extends EntityRepository
             $qb->setParameter($parameter->getName(), $parameter->getValue());
         }
 
-        if (\in_array('p', $aliases, true) || \in_array('c', $aliases, true)) {
+        // some callers already join the project, customer and activity with these aliases
+        $existing = $qb->getAllAliases();
+
+        if ((\in_array('p', $aliases, true) || \in_array('c', $aliases, true)) && !\in_array('p', $existing, true)) {
             $qb->leftJoin('t.project', 'p');
         }
 
-        if (\in_array('c', $aliases, true)) {
+        if (\in_array('c', $aliases, true) && !\in_array('c', $existing, true)) {
             $qb->leftJoin('p.customer', 'c');
         }
 
-        if (\in_array('a', $aliases, true)) {
+        if (\in_array('a', $aliases, true) && !\in_array('a', $existing, true)) {
             $qb->leftJoin('t.activity', 'a');
         }
     }

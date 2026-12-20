@@ -387,6 +387,10 @@ class ProjectStatisticService
             ->addGroupBy('billable')
         ;
 
+        // the breakdowns by activity and user must not include records, which the
+        // current user cannot see, e.g. for activities limited to a foreign team
+        $this->timesheetRepository->addPermissionCriteriaForUser($qb, $query->getUser());
+
         // fetch stats grouped by ACTIVITY for all time
         $qb1 = clone $qb;
         $qb1

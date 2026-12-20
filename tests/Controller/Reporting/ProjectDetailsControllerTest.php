@@ -9,20 +9,25 @@
 
 namespace App\Tests\Controller\Reporting;
 
+use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Project;
 use App\Entity\Team;
+use App\Entity\Timesheet;
 use App\Entity\User;
 use App\Tests\Controller\AbstractControllerBaseTestCase;
 use App\Tests\DataFixtures\ActivityFixtures;
 use App\Tests\DataFixtures\CustomerFixtures;
 use App\Tests\DataFixtures\ProjectFixtures;
 use App\Tests\DataFixtures\TimesheetFixtures;
+use App\Tests\TeamRestrictedTimesheetTrait;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('integration')]
 class ProjectDetailsControllerTest extends AbstractControllerBaseTestCase
 {
+    use TeamRestrictedTimesheetTrait;
+
     public function testReportIsSecure(): void
     {
         $this->assertUrlIsSecured('/reporting/project_details');
@@ -101,5 +106,69 @@ class ProjectDetailsControllerTest extends AbstractControllerBaseTestCase
 
         self::assertStringNotContainsString('GHSA details secret customer', $content, 'Name of a foreign team customer was disclosed');
         self::assertStringNotContainsString('GHSA details secret project', $content, 'Name of a foreign team project was disclosed');
+    }
+
+    /**
+     * The project belongs to the own team, but one of its activities is limited to a foreign team:
+     * the teamlead must not see the records of his team members for that activity.
+     */
+    public function testReportHidesRecordsOfForeignTeamActivity(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        $projectId = $this->createProjectWithForeignTeamActivity();
+
+        $this->assertAccessIsGranted($client, '/reporting/project_details?project=' . $projectId);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertStringContainsString('Visible activity', $content);
+        self::assertStringNotContainsString('Restricted activity', $content);
+    }
+
+    /**
+     * Control for testReportHidesRecordsOfForeignTeamActivity(): users with the
+     * permission to see all data are not limited.
+     */
+    public function testReportShowsRecordsOfForeignTeamActivityToAdmin(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $projectId = $this->createProjectWithForeignTeamActivity();
+
+        $this->assertAccessIsGranted($client, '/reporting/project_details?project=' . $projectId);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertStringContainsString('Visible activity', $content);
+        self::assertStringContainsString('Restricted activity', $content);
+    }
+
+    private function createProjectWithForeignTeamActivity(): int
+    {
+        [$ownTeam, $foreignTeam] = $this->createOwnAndForeignTeam();
+        $member = $this->getUserByRole(User::ROLE_USER);
+        $timesheet = $this->createTeamTimesheet($member, 'Shared project', 'Visible activity', [$ownTeam]);
+        $project = $timesheet->getProject();
+        self::assertNotNull($project);
+
+        $em = $this->getEntityManager();
+
+        $activity = new Activity();
+        $activity->setName('Restricted activity');
+        $activity->setProject($project);
+        $foreignTeam->addActivity($activity);
+        $em->persist($activity);
+
+        $restricted = new Timesheet();
+        $restricted->setUser($member);
+        $restricted->setProject($project);
+        $restricted->setActivity($activity);
+        $restricted->setBegin(new \DateTime('2020-05-13 12:00:00'));
+        $restricted->setEnd(new \DateTime('2020-05-13 14:00:00'));
+        $restricted->setDuration(7200);
+        $em->persist($restricted);
+        $em->flush();
+
+        $id = $project->getId();
+        self::assertIsInt($id);
+
+        return $id;
     }
 }
