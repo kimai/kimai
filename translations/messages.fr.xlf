@@ -624,7 +624,7 @@
       </trans-unit>
       <trans-unit id="vjmoQGo" resname="export.period">
         <source>export.period</source>
-        <target>Periode</target>
+        <target state="translated">Période</target>
       </trans-unit>
       <trans-unit id="3CQ7A2m" resname="export.document_title">
         <source>export.document_title</source>
@@ -1492,7 +1492,7 @@
       </trans-unit>
       <trans-unit id="mz4ieCN" resname="donate">
         <source>donate</source>
-        <target>Faites un don</target>
+        <target state="translated">Faire un don</target>
       </trans-unit>
       <trans-unit id="cR5DD88" resname="invoice_number_generator.date">
         <source>invoice_number_generator.date</source>
