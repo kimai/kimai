@@ -178,7 +178,7 @@ class SamlAuthenticator extends AbstractAuthenticator
                 $item->expiresAt(new \DateTimeImmutable('@' . $expiresAt));
 
                 return true;
-            });
+            }, 0);
 
             if (!$isNew) {
                 $replayed = true;
