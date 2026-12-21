@@ -111,6 +111,32 @@ final class SecurityNotificationMailer
         $this->dispatch(new UserEmailEvent($user, $event->getEmail()));
     }
 
+    /**
+     * Sends the "username changed" notification, which contains the previous and the new username.
+     */
+    public function sendUsernameChanged(User $user, string $previousUsername): void
+    {
+        $this->sendUserEmail($user, 'username_changed', 'emails/username-changed.html.twig', 'user_profile_edit', [
+            'previous_username' => $previousUsername,
+            'new_username' => $user->getUserIdentifier(),
+        ]);
+    }
+
+    public function sendPasswordChanged(User $user): void
+    {
+        $this->sendUserEmail($user, 'password_changed', 'emails/password-changed.html.twig', 'user_profile_password');
+    }
+
+    public function sendTotpEnabled(User $user): void
+    {
+        $this->sendUserEmail($user, 'totp_enabled', 'emails/totp-enabled.html.twig', 'user_profile_2fa');
+    }
+
+    public function sendTotpDisabled(User $user): void
+    {
+        $this->sendUserEmail($user, 'totp_disabled', 'emails/totp-disabled.html.twig', 'user_profile_2fa');
+    }
+
     public function sendAccessTokenCreated(AccessToken $accessToken): void
     {
         $this->sendAccessTokenEmail($accessToken, 'access_token_created', 'emails/access-token-created.html.twig');
@@ -123,12 +149,22 @@ final class SecurityNotificationMailer
 
     private function sendAccessTokenEmail(AccessToken $accessToken, string $translationPrefix, string $template): void
     {
-        $user = $accessToken->getUser();
-
-        $email = $this->createEmail($user, $translationPrefix, $template, [
+        $this->sendUserEmail($accessToken->getUser(), $translationPrefix, $template, 'user_profile_api_token', [
             'token_name' => (string) $accessToken->getName(),
-            'button_url' => $this->generateUserUrl('user_profile_api_token', $user),
         ]);
+    }
+
+    /**
+     * Sends an email to the affected user, independent of the user who made the change (e.g. an administrator).
+     *
+     * @param string $buttonRoute route to a page of the users profile, used for the optional button
+     * @param array<string, mixed> $context
+     */
+    private function sendUserEmail(User $user, string $translationPrefix, string $template, string $buttonRoute, array $context = []): void
+    {
+        $email = $this->createEmail($user, $translationPrefix, $template, array_merge($context, [
+            'button_url' => $this->generateUserUrl($buttonRoute, $user),
+        ]));
 
         // the recipient is set by the mailer, which also skips disabled users or users without email
         $this->dispatch(new UserEmailEvent($user, $email));
