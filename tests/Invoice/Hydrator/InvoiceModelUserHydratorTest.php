@@ -25,6 +25,7 @@ class InvoiceModelUserHydratorTest extends TestCase
         $model = $this->getInvoiceModel();
 
         $user = $model->getUser();
+        self::assertNotNull($user);
         $user->addPreference(new UserPreference('foobar1', '123'));
         $user->addPreference(new UserPreference('_foobar2', '345'));
 
