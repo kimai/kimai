@@ -177,6 +177,68 @@ class SecurityNotificationMailerTest extends TestCase
         self::assertCount(0, $this->events);
     }
 
+    public function testSendUsernameChanged(): void
+    {
+        $user = $this->createUser();
+
+        $this->getSut(urlGenerator: $this->createUrlGenerator('kimai.example.com'))->sendUsernameChanged($user, 'bar');
+
+        $email = $this->assertUserEmail($user, 'username_changed', 'emails/username-changed.html.twig');
+        self::assertEquals('bar', $email->getContext()['previous_username']);
+        self::assertEquals('foo', $email->getContext()['new_username']);
+        self::assertEquals('https://kimai.example.com/de/user_profile_edit/foo', $this->getButtonUrl());
+    }
+
+    public function testSendPasswordChanged(): void
+    {
+        $user = $this->createUser();
+
+        $this->getSut(urlGenerator: $this->createUrlGenerator('kimai.example.com'))->sendPasswordChanged($user);
+
+        $this->assertUserEmail($user, 'password_changed', 'emails/password-changed.html.twig');
+        self::assertEquals('https://kimai.example.com/de/user_profile_password/foo', $this->getButtonUrl());
+    }
+
+    public function testSendTotpEnabled(): void
+    {
+        $user = $this->createUser();
+
+        $this->getSut(urlGenerator: $this->createUrlGenerator('kimai.example.com'))->sendTotpEnabled($user);
+
+        $this->assertUserEmail($user, 'totp_enabled', 'emails/totp-enabled.html.twig');
+        self::assertEquals('https://kimai.example.com/de/user_profile_2fa/foo', $this->getButtonUrl());
+    }
+
+    public function testSendTotpDisabled(): void
+    {
+        $user = $this->createUser();
+
+        $this->getSut(urlGenerator: $this->createUrlGenerator('kimai.example.com'))->sendTotpDisabled($user);
+
+        $this->assertUserEmail($user, 'totp_disabled', 'emails/totp-disabled.html.twig');
+        self::assertEquals('https://kimai.example.com/de/user_profile_2fa/foo', $this->getButtonUrl());
+    }
+
+    /**
+     * The recipient is not set here, it is always the affected user (see UserEmailEvent).
+     */
+    private function assertUserEmail(User $user, string $translationPrefix, string $template): TemplatedEmail
+    {
+        self::assertCount(1, $this->events);
+        $event = $this->events[0];
+        self::assertInstanceOf(UserEmailEvent::class, $event);
+        self::assertSame($user, $event->getUser());
+        $email = $event->getEmail();
+        self::assertInstanceOf(TemplatedEmail::class, $email);
+        self::assertCount(0, $email->getTo());
+        self::assertEquals('email:' . $translationPrefix . '.subject:de', $email->getSubject());
+        self::assertEquals('de', $email->getLocale());
+        self::assertEquals($template, $email->getHtmlTemplate());
+        self::assertSame($user, $email->getContext()['user']);
+
+        return $email;
+    }
+
     public function testSendAccessTokenCreated(): void
     {
         $user = $this->createUser();

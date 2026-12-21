@@ -35,6 +35,10 @@ final class MailTestCommand extends Command
      */
     public const TEMPLATES = [
         'email_changed',
+        'username_changed',
+        'password_changed',
+        'totp_enabled',
+        'totp_disabled',
         'access_token_created',
         'access_token_deleted',
         'password_forgotten',
@@ -134,6 +138,10 @@ final class MailTestCommand extends Command
         match ($template) {
             // the given address is the new one, the previous address is fake and does not receive an email
             'email_changed' => $this->securityMailer->sendEmailChanged($user, 'previous@example.com', $to),
+            'username_changed' => $this->securityMailer->sendUsernameChanged($user, 'previous_user'),
+            'password_changed' => $this->securityMailer->sendPasswordChanged($user),
+            'totp_enabled' => $this->securityMailer->sendTotpEnabled($user),
+            'totp_disabled' => $this->securityMailer->sendTotpDisabled($user),
             'access_token_created' => $this->securityMailer->sendAccessTokenCreated($this->createTestAccessToken($user)),
             'access_token_deleted' => $this->securityMailer->sendAccessTokenDeleted($this->createTestAccessToken($user)),
             'password_forgotten' => $this->securityMailer->sendPasswordReset($user, 'https://www.example.com/auth/link/check?user=test_user&expires=0&hash=test'),
