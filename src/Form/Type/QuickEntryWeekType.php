@@ -9,7 +9,9 @@
 
 namespace App\Form\Type;
 
+use App\Entity\User;
 use App\Model\QuickEntryModel;
+use App\Security\RolePermissionManager;
 use App\Validator\Constraints\QuickEntryTimesheet;
 use DateTime;
 use Symfony\Component\Form\AbstractType;
@@ -24,8 +26,36 @@ use Symfony\Component\Validator\Constraints\Valid;
 
 final class QuickEntryWeekType extends AbstractType
 {
+    public function __construct(private readonly RolePermissionManager $permissionManager)
+    {
+    }
+
+    /**
+     * Users can have own records for projects and activities, which they cannot access (any longer), e.g. after leaving a team.
+     *
+     * These are not available in the dropdowns, so the row would be shown without project and could not be saved.
+     * Such rows show the existing values, but they cannot be changed.
+     */
+    private function isLockedRow(?QuickEntryModel $data, ?User $user): bool
+    {
+        if ($data === null || $user === null || !$data->hasExistingTimesheet()) {
+            return false;
+        }
+
+        $project = $data->getProject();
+        $activity = $data->getActivity();
+
+        if ($project === null || $activity === null) {
+            return false;
+        }
+
+        return !$this->permissionManager->checkTeamAccessProject($project, $user) || !$this->permissionManager->checkTeamAccessActivity($activity, $user);
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $user = $options['user'] instanceof User ? $options['user'] : null;
+
         $projectOptions = [
             'label' => false,
             'required' => false,
@@ -38,10 +68,16 @@ final class QuickEntryWeekType extends AbstractType
 
         $builder->add('project', ProjectType::class, $projectOptions);
 
-        $projectFunction = function (FormEvent $event) use ($projectOptions): void {
+        $projectFunction = function (FormEvent $event) use ($projectOptions, $user): void {
             /** @var QuickEntryModel|null $data */
             $data = $event->getData();
             if ($data === null || $data->getProject() === null) {
+                return;
+            }
+
+            if ($this->isLockedRow($data, $user)) {
+                $event->getForm()->add('project', ProjectType::class, array_merge($projectOptions, ['choices' => [$data->getProject()], 'disabled' => true]));
+
                 return;
             }
 
@@ -60,10 +96,16 @@ final class QuickEntryWeekType extends AbstractType
 
         $builder->add('activity', ActivityType::class, $activityOptions);
 
-        $activityFunction = function (FormEvent $event) use ($activityOptions): void {
+        $activityFunction = function (FormEvent $event) use ($activityOptions, $user): void {
             /** @var QuickEntryModel|null $data */
             $data = $event->getData();
             if ($data === null || $data->getActivity() === null) {
+                return;
+            }
+
+            if ($this->isLockedRow($data, $user)) {
+                $event->getForm()->add('activity', ActivityType::class, array_merge($activityOptions, ['choices' => [$data->getActivity()], 'disabled' => true]));
+
                 return;
             }
 
@@ -75,7 +117,13 @@ final class QuickEntryWeekType extends AbstractType
         $builder->addEventListener(FormEvents::PRE_SET_DATA, $activityFunction);
 
         // make sure to pre-fill the form, so non-global activities can be loaded for the select project
-        $activityPreSubmitFunction = function (FormEvent $event) use ($activityOptions): void {
+        $activityPreSubmitFunction = function (FormEvent $event) use ($activityOptions, $user): void {
+            $model = $event->getForm()->getData();
+            if ($model instanceof QuickEntryModel && $this->isLockedRow($model, $user)) {
+                // the field is disabled and only knows the existing activity: submitted values are ignored
+                return;
+            }
+
             $data = $event->getData();
 
             if (\is_array($data)) {
