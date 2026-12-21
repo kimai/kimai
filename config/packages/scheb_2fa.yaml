@@ -8,7 +8,7 @@ scheb_two_factor:
     totp:
         enabled: true
         template: security/2fa.html.twig    # Overwritten template
-        leeway: 29                          # How many seconds the code is valid
+        leeway: 29                          # Allowed clock drift in seconds, accepts the previous and next code as well (must be lower than the period of 30 seconds)
         issuer: Kimai                       # Issuer name used in QR code
 
     two_factor_condition: App\Security\TwoFactorCondition
