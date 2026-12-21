@@ -66,7 +66,7 @@ class TimesheetStatisticServiceTest extends KernelTestCase
     }
 
     /**
-     * @param array<string, array<string, array{activities: array<string, mixed>}>> $stats
+     * @param array<int|string, array<int, array{project: string, activities: array<int, array{activity: string, data: DailyStatistic|MonthlyStatistic}>}>> $stats
      * @return array<int, int>
      */
     private function countActivitiesByUser(array $stats): array
