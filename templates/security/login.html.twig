@@ -47,7 +47,7 @@
 {% endblock %}
 
 {% block login_social_auth %}
-    {% if saml_config.isActivated() %}
+    {% if saml_config is defined and saml_config.isActivated() %}
         {% if config('loginFormActive') %}
             <div class="hr-text">{{ 'or'|trans({}, 'TablerBundle') }}</div>
         {% endif %}
