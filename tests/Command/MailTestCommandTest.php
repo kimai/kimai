@@ -106,6 +106,10 @@ class MailTestCommandTest extends KernelTestCase
     public static function getTemplates(): iterable
     {
         yield 'email_changed' => ['email_changed', 1, 'E-mail address changed', 'from "previous@example.com" to'];
+        yield 'username_changed' => ['username_changed', 1, 'Username changed', 'from "previous_user" to "test_user"'];
+        yield 'password_changed' => ['password_changed', 1, 'Password changed', 'The password of your Kimai account "Test User" was changed.'];
+        yield 'totp_enabled' => ['totp_enabled', 1, 'Two-factor authentication activated', 'Two-factor authentication (2FA) was activated'];
+        yield 'totp_disabled' => ['totp_disabled', 1, 'Two-factor authentication deactivated', 'Two-factor authentication (2FA) was deactivated'];
         yield 'access_token_created' => ['access_token_created', 1, 'A new API token was created', 'Test API token'];
         yield 'access_token_deleted' => ['access_token_deleted', 1, 'An API token was deleted', 'Test API token'];
         yield 'password_forgotten' => ['password_forgotten', 1, 'Sign in to Kimai', 'https://www.example.com/auth/link/check'];
@@ -131,6 +135,10 @@ class MailTestCommandTest extends KernelTestCase
     public static function getGermanTemplates(): iterable
     {
         yield 'email_changed' => ['email_changed', 'E-Mail-Adresse geändert', 'Die E-Mail-Adresse des Kimai-Kontos'];
+        yield 'username_changed' => ['username_changed', 'Benutzername geändert', 'Der Benutzername des Kimai-Kontos'];
+        yield 'password_changed' => ['password_changed', 'Passwort geändert', 'Das Passwort Ihres Kimai-Kontos'];
+        yield 'totp_enabled' => ['totp_enabled', 'Zwei-Faktor-Authentifizierung aktiviert', 'wurde die Zwei-Faktor-Authentifizierung (2FA) aktiviert'];
+        yield 'totp_disabled' => ['totp_disabled', 'Zwei-Faktor-Authentifizierung deaktiviert', 'wurde die Zwei-Faktor-Authentifizierung (2FA) deaktiviert'];
         yield 'access_token_created' => ['access_token_created', 'Ein neuer API-Token wurde erstellt', 'Test API token'];
         yield 'access_token_deleted' => ['access_token_deleted', 'Ein API-Token wurde gelöscht', 'Test API token'];
         yield 'password_forgotten' => ['password_forgotten', 'Anmelden bei Kimai', 'Dieser Link ist nur für die nächsten 15 Minuten gültig.'];
@@ -158,6 +166,10 @@ class MailTestCommandTest extends KernelTestCase
     public static function getButtonTemplates(): iterable
     {
         yield 'email_changed' => ['email_changed', 'Edit profile', 'https://kimai.example.com/en/profile/test_user/edit'];
+        yield 'username_changed' => ['username_changed', 'Edit profile', 'https://kimai.example.com/en/profile/test_user/edit'];
+        yield 'password_changed' => ['password_changed', 'Change password', 'https://kimai.example.com/en/profile/test_user/password'];
+        yield 'totp_enabled' => ['totp_enabled', 'Manage two-factor authentication', 'https://kimai.example.com/en/profile/test_user/2fa'];
+        yield 'totp_disabled' => ['totp_disabled', 'Manage two-factor authentication', 'https://kimai.example.com/en/profile/test_user/2fa'];
         yield 'access_token_created' => ['access_token_created', 'Manage API tokens', 'https://kimai.example.com/en/profile/test_user/api-token'];
         yield 'access_token_deleted' => ['access_token_deleted', 'Manage API tokens', 'https://kimai.example.com/en/profile/test_user/api-token'];
     }

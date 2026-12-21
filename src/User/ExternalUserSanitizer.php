@@ -40,9 +40,28 @@ final class ExternalUserSanitizer
         }
     }
 
-    private function isValidField(User $user, string $field, string $value): bool
+    /**
+     * Restores the previous email address, if the external system delivered one that would be
+     * rejected by Kimai (e.g. in the profile form). New users are validated while they are created.
+     */
+    public function sanitizeEmail(User $user, string $previousEmail): void
     {
-        $violations = $this->validator->validateProperty($user, $field);
+        $email = $user->getEmail();
+        if ($email === null || $email === $previousEmail) {
+            return;
+        }
+
+        if (!$this->isValidField($user, 'email', $email, ['Default', 'Profile'])) {
+            $user->setEmail($previousEmail);
+        }
+    }
+
+    /**
+     * @param string[]|null $groups
+     */
+    private function isValidField(User $user, string $field, string $value, ?array $groups = null): bool
+    {
+        $violations = $this->validator->validateProperty($user, $field, $groups);
 
         if ($violations->count() === 0) {
             return true;

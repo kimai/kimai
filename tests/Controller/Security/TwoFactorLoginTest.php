@@ -15,6 +15,7 @@ use App\Tests\Controller\AbstractControllerBaseTestCase;
 use OTPHP\TOTP;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DomCrawler\Field\FormField;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -30,16 +31,24 @@ use Symfony\Component\Security\Http\RememberMe\RememberMeDetails;
 #[Group('integration')]
 class TwoFactorLoginTest extends AbstractControllerBaseTestCase
 {
-    private const TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
     private const URL_2FA = '/auth/2fa';
     private const URL_ADMIN_ONLY = '/admin/user/';
     private const REMEMBER_ME_COOKIE = 'KIMAI_REMEMBER';
+
+    /**
+     * A new secret for every test: the used TOTP codes are remembered (replay protection),
+     * so tests must not share the same codes.
+     *
+     * @var non-empty-string|null
+     */
+    private ?string $totpSecret = null;
 
     private function activateTwoFactor(string $username): void
     {
         $em = $this->getEntityManager();
         $user = $this->getUserByName($username);
-        $user->setTotpSecret(self::TOTP_SECRET);
+        $this->totpSecret = TOTP::generate(new NativeClock())->getSecret();
+        $user->setTotpSecret($this->totpSecret);
         $user->enableTotpAuthentication();
         $em->persist($user);
         $em->flush();
@@ -76,14 +85,21 @@ class TwoFactorLoginTest extends AbstractControllerBaseTestCase
         ]);
     }
 
-    private function completeTwoFactorLogin(HttpKernelBrowser $client): void
+    private function createTotpCode(): string
+    {
+        self::assertNotNull($this->totpSecret, 'Two-factor authentication was not activated');
+
+        return TOTP::createFromSecret($this->totpSecret, new NativeClock())->now();
+    }
+
+    private function completeTwoFactorLogin(HttpKernelBrowser $client, ?string $code = null): void
     {
         $this->request($client, self::URL_2FA);
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $form = $client->getCrawler()->filter('body form')->form();
         $client->submit($form, [
-            '_auth_code' => TOTP::createFromSecret(self::TOTP_SECRET)->now(),
+            '_auth_code' => $code ?? $this->createTotpCode(),
         ]);
 
         $this->assertIsRedirect($client);
@@ -222,6 +238,33 @@ class TwoFactorLoginTest extends AbstractControllerBaseTestCase
 
         // no 2FA form, the user is logged in
         $this->assertIsFullyAuthenticated($client);
+    }
+
+    /**
+     * A TOTP code can be used only once (replay protection), even though it is valid for a longer time.
+     */
+    public function testTotpCodeCannotBeReused(): void
+    {
+        $client = self::createClient();
+        $this->activateTwoFactor(UserFixtures::USERNAME_USER);
+
+        $code = $this->createTotpCode();
+
+        $this->startTwoFactorLogin($client);
+        $this->completeTwoFactorLogin($client, $code);
+        $this->assertIsFullyAuthenticated($client);
+
+        // logout (and forget the remember-me cookie), so the 2FA is required again
+        $this->request($client, '/logout');
+        $client->getCookieJar()->clear();
+
+        // the attacker knows the password and saw the code
+        $this->startTwoFactorLogin($client);
+        $this->completeTwoFactorLogin($client, $code);
+        $this->assertIsRedirect($client, $this->createUrl(self::URL_2FA));
+
+        $this->request($client, '/homepage');
+        $this->assertIsRedirect($client, $this->createUrl(self::URL_2FA));
     }
 
     /**

@@ -23,9 +23,9 @@
     "defaults"
   ],
   "dependencies": {
-    "@babel/core": "^7.29.17",
+    "@babel/core": "^7.29.21",
     "@babel/plugin-syntax-dynamic-import": "^7.8.3",
-    "@babel/preset-env": "^7.29.17",
+    "@babel/preset-env": "^7.29.20",
     "@eslint/js": "^10.0.1",
     "@fortawesome/fontawesome-free": "^6.7.2",
     "@fullcalendar/bootstrap5": "^5.11.5",
@@ -40,18 +40,18 @@
     "@tabler/core": "1.4.0",
     "bootstrap": "^5.3.9",
     "chart.js": "^4.6.3",
-    "core-js": "^3.51.0",
-    "dompurify": "^3.5.1",
-    "eslint": "^10.16.0",
+    "core-js": "^3.52.0",
+    "dompurify": "^3.5.2",
+    "eslint": "^10.17.0",
     "globals": "^15.15.0",
     "gridstack": "^7.3.0",
-    "highlight.js": "^11.12.0",
+    "highlight.js": "^11.13.0",
     "litepicker": "^2.0.12",
     "luxon": "^3.7.2",
     "sass": "^1.109.0",
     "sass-loader": "^16.0.8",
     "tom-select": "2.5.2",
-    "webpack": "^5.113.0",
+    "webpack": "^5.114.1",
     "webpack-cli": "^6.0.1"
   }
 }

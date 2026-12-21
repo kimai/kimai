@@ -12,8 +12,12 @@ namespace App\Tests\User;
 use App\Entity\User;
 use App\User\ExternalUserSanitizer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Validator\Constraints\Email;
+use Symfony\Component\Validator\Constraints\EmailValidator;
+use Symfony\Component\Validator\ConstraintValidatorFactory;
 use Symfony\Component\Validator\Validation;
 
 #[CoversClass(ExternalUserSanitizer::class)]
@@ -21,7 +25,11 @@ class ExternalUserSanitizerTest extends TestCase
 {
     private function createSut(LoggerInterface $logger): ExternalUserSanitizer
     {
-        $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
+        $validator = Validation::createValidatorBuilder()
+            ->enableAttributeMapping()
+            // the application uses framework.validation.email_validation_mode: html5
+            ->setConstraintValidatorFactory(new ConstraintValidatorFactory([EmailValidator::class => new EmailValidator(Email::VALIDATION_MODE_HTML5)]))
+            ->getValidator();
 
         return new ExternalUserSanitizer($validator, $logger);
     }
@@ -91,5 +99,66 @@ class ExternalUserSanitizerTest extends TestCase
         self::assertNull($user->getAvatar());
         self::assertStringContainsString(substr($avatar, 0, 100) . '...', $message);
         self::assertStringNotContainsString($avatar, $message);
+    }
+
+    public function testValidEmailIsNotTouched(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->never())->method('warning');
+
+        $user = new User();
+        $user->setUserIdentifier('foobar');
+        $user->setEmail('new@example.com');
+
+        $this->createSut($logger)->sanitizeEmail($user, 'old@example.com');
+
+        self::assertEquals('new@example.com', $user->getEmail());
+    }
+
+    public function testUnchangedEmailIsNotValidated(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->never())->method('warning');
+
+        // e.g. an existing account with an email, which was stored before validation existed
+        $user = new User();
+        $user->setUserIdentifier('foobar');
+        $user->setEmail('foobar');
+
+        $this->createSut($logger)->sanitizeEmail($user, 'foobar');
+
+        self::assertEquals('foobar', $user->getEmail());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function getInvalidEmails(): iterable
+    {
+        yield 'accent' => ['admín@example.com'];
+        yield 'combining mark' => ["admi\u{0301}n@example.com"];
+        yield 'fullwidth character' => ["\u{FF41}dmin@example.com"];
+        yield 'no email' => ['foobar'];
+        yield 'empty' => [''];
+    }
+
+    #[DataProvider('getInvalidEmails')]
+    public function testInvalidEmailIsReplacedAndLogged(string $email): void
+    {
+        $message = '';
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')->willReturnCallback(function (string $logMessage) use (&$message) {
+            $message = $logMessage;
+        });
+
+        $user = new User();
+        $user->setUserIdentifier('foobar');
+        $user->setEmail($email);
+
+        $this->createSut($logger)->sanitizeEmail($user, 'old@example.com');
+
+        self::assertEquals('old@example.com', $user->getEmail());
+        self::assertStringContainsString('"email"', $message);
+        self::assertStringContainsString('"foobar"', $message);
     }
 }

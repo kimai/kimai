@@ -138,6 +138,70 @@ Sie finden alle Ihre Anfragen unter: %url%</target>
         <source>access_token_deleted.button</source>
         <target>API-Tokens verwalten</target>
       </trans-unit>
+      <trans-unit id="HE5U-jZ" resname="username_changed.subject">
+        <source>username_changed.subject</source>
+        <target>Benutzername geändert</target>
+      </trans-unit>
+      <trans-unit id="XcFbWkI" resname="username_changed.title">
+        <source>username_changed.title</source>
+        <target>Benutzername geändert</target>
+      </trans-unit>
+      <trans-unit id="zOq9rfD" resname="username_changed.message">
+        <source>username_changed.message</source>
+        <target>Der Benutzername des Kimai-Kontos "%username%" wurde von "%previous_username%" auf "%new_username%" geändert. Bitte verwenden Sie bei Ihrer nächsten Anmeldung den neuen Benutzernamen.</target>
+      </trans-unit>
+      <trans-unit id="JQiWI8Q" resname="username_changed.button">
+        <source>username_changed.button</source>
+        <target>Profil bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="cw0X-PX" resname="password_changed.subject">
+        <source>password_changed.subject</source>
+        <target>Passwort geändert</target>
+      </trans-unit>
+      <trans-unit id="iNsEo-q" resname="password_changed.title">
+        <source>password_changed.title</source>
+        <target>Passwort geändert</target>
+      </trans-unit>
+      <trans-unit id="KWdkzVW" resname="password_changed.message">
+        <source>password_changed.message</source>
+        <target>Das Passwort Ihres Kimai-Kontos "%username%" wurde geändert.</target>
+      </trans-unit>
+      <trans-unit id="x50kQHj" resname="password_changed.button">
+        <source>password_changed.button</source>
+        <target>Passwort ändern</target>
+      </trans-unit>
+      <trans-unit id="ZrSAdZT" resname="totp_enabled.subject">
+        <source>totp_enabled.subject</source>
+        <target>Zwei-Faktor-Authentifizierung aktiviert</target>
+      </trans-unit>
+      <trans-unit id="yvRMAvm" resname="totp_enabled.title">
+        <source>totp_enabled.title</source>
+        <target>Zwei-Faktor-Authentifizierung aktiviert</target>
+      </trans-unit>
+      <trans-unit id="_4Bq9zo" resname="totp_enabled.message">
+        <source>totp_enabled.message</source>
+        <target>Für Ihr Kimai-Konto "%username%" wurde die Zwei-Faktor-Authentifizierung (2FA) aktiviert. Ab sofort benötigen Sie bei jeder Anmeldung einen Code aus Ihrer Authenticator-App.</target>
+      </trans-unit>
+      <trans-unit id="FyJK-J2" resname="totp_enabled.button">
+        <source>totp_enabled.button</source>
+        <target>Zwei-Faktor-Authentifizierung verwalten</target>
+      </trans-unit>
+      <trans-unit id="LhJR8b8" resname="totp_disabled.subject">
+        <source>totp_disabled.subject</source>
+        <target>Zwei-Faktor-Authentifizierung deaktiviert</target>
+      </trans-unit>
+      <trans-unit id="PeMSxXA" resname="totp_disabled.title">
+        <source>totp_disabled.title</source>
+        <target>Zwei-Faktor-Authentifizierung deaktiviert</target>
+      </trans-unit>
+      <trans-unit id="_-SA1CQ" resname="totp_disabled.message">
+        <source>totp_disabled.message</source>
+        <target>Für Ihr Kimai-Konto "%username%" wurde die Zwei-Faktor-Authentifizierung (2FA) deaktiviert. Ihr Konto ist jetzt nur noch durch Ihr Passwort geschützt.</target>
+      </trans-unit>
+      <trans-unit id="itVVjbL" resname="totp_disabled.button">
+        <source>totp_disabled.button</source>
+        <target>Zwei-Faktor-Authentifizierung verwalten</target>
+      </trans-unit>
       <trans-unit id="7aL_uQj" resname="security_change.not_you">
         <source>security_change.not_you</source>
         <target>Falls Sie diese Änderung nicht vorgenommen haben, wenden Sie sich bitte umgehend an Ihren Administrator.</target>

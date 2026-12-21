@@ -10,6 +10,7 @@
 namespace App\Tests\Controller;
 
 use App\DataFixtures\UserFixtures;
+use App\Entity\AccessToken;
 use App\Entity\Role;
 use App\Entity\RolePermission;
 use App\Entity\User;
@@ -582,7 +583,12 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $tokens = $tokenRepository->findForUser($user);
         self::assertCount(2, $tokens);
         self::assertEquals('Demo', $tokens[1]->getName());
-        self::assertEquals($code->innerText(), $tokens[1]->getToken());
+        // only the hash is stored, the plain token is shown once and can be used for the lookup
+        $plainToken = $code->innerText();
+        self::assertStringStartsWith(AccessToken::TOKEN_PREFIX, $plainToken);
+        self::assertNotEquals($plainToken, $tokens[1]->getTokenHash());
+        self::assertEquals(AccessToken::hashToken($plainToken), $tokens[1]->getTokenHash());
+        self::assertEquals($tokens[1]->getId(), $tokenRepository->findByToken($plainToken)?->getId());
 
         // the base URL for manual configuration, the QR code contains it without the "/api" suffix
         self::assertStringContainsString('URL: http://localhost/api', $crawler->text());

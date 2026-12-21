@@ -17,6 +17,7 @@ use App\Event\UserCreatePostEvent;
 use App\Event\UserCreatePreEvent;
 use App\Event\UserDeletePostEvent;
 use App\Event\UserDeletePreEvent;
+use App\Event\UserPasswordChangedEvent;
 use App\Event\UserUpdatePostEvent;
 use App\Event\UserUpdatePreEvent;
 use App\Repository\UserRepository;
@@ -133,13 +134,18 @@ class UserService
     {
         $this->validateUser($user, $groups);
 
-        $this->hashPassword($user);
+        $passwordChanged = $this->hashPassword($user);
         $this->hashApiToken($user);
         $user->eraseCredentials();
 
         $this->dispatcher->dispatch(new UserUpdatePreEvent($user));
         $this->repository->saveUser($user);
         $this->dispatcher->dispatch(new UserUpdatePostEvent($user));
+
+        // switching to an external authentication sets a random password, which is not a password change
+        if ($passwordChanged && $user->isInternalUser()) {
+            $this->dispatcher->dispatch(new UserPasswordChangedEvent($user));
+        }
 
         return $user;
     }
@@ -185,16 +191,21 @@ class UserService
         return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
     }
 
-    private function hashPassword(User $user): void
+    /**
+     * @return bool whether a new password was set
+     */
+    private function hashPassword(User $user): bool
     {
         $plain = $user->getPlainPassword();
 
         if ($plain === null || 0 === \strlen($plain)) {
-            return;
+            return false;
         }
 
         $password = $this->passwordHasher->hashPassword($user, $plain);
         $user->setPassword($password);
+
+        return true;
     }
 
     private function hashApiToken(User $user): void

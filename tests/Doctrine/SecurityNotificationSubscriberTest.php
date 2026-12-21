@@ -13,8 +13,12 @@ use App\Doctrine\SecurityNotificationSubscriber;
 use App\Entity\AccessToken;
 use App\Entity\User;
 use App\Event\EmailEvent;
+use App\Event\UserEmailEvent;
+use App\Event\UserPasswordChangedEvent;
 use App\Mail\SecurityNotificationMailer;
+use App\Repository\UserRepository;
 use App\Tests\KernelTestTrait;
+use App\User\UserService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
@@ -120,6 +124,178 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $this->save($user);
 
         self::assertEmailCount(0);
+    }
+
+    public function testChangedUsername(): void
+    {
+        self::bootKernel();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $previous = $user->getUserIdentifier();
+
+        $user->setUserIdentifier('renamed_user');
+        $this->save($user);
+
+        $email = $this->getSentEmail();
+        self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
+        self::assertEquals('Username changed', $email->getSubject());
+        $html = (string) $email->getHtmlBody();
+        self::assertStringContainsString('from "' . $previous . '" to "renamed_user"', $html);
+        self::assertStringContainsString('If you did not make this change', $html);
+    }
+
+    public function testChangedUsernameCaseIsIgnored(): void
+    {
+        self::bootKernel();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $user->setUserIdentifier(strtoupper($user->getUserIdentifier()));
+        $this->save($user);
+
+        self::assertEmailCount(0);
+    }
+
+    public function testChangedUsernameAndEmailSendsBothNotifications(): void
+    {
+        self::bootKernel();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $user->setUserIdentifier('renamed_user');
+        $user->setEmail('changed@example.com');
+        $this->save($user);
+
+        self::assertEmailCount(3);
+        $subjects = array_map(fn ($email) => $email instanceof Email ? $email->getSubject() : null, self::getMailerMessages());
+        self::assertEquals(['E-mail address changed', 'E-mail address changed', 'Username changed'], $subjects);
+    }
+
+    public function testEnabledTotp(): void
+    {
+        self::bootKernel();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        self::assertFalse($user->isTotpAuthenticationEnabled());
+
+        $user->setTotpSecret('JBSWY3DPEHPK3PXP');
+        $user->enableTotpAuthentication();
+        $this->save($user);
+
+        $email = $this->getSentEmail();
+        self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
+        self::assertEquals('Two-factor authentication activated', $email->getSubject());
+        $html = (string) $email->getHtmlBody();
+        self::assertStringContainsString('Two-factor authentication (2FA) was activated', $html);
+        self::assertStringNotContainsString('JBSWY3DPEHPK3PXP', $html);
+    }
+
+    public function testDisabledTotp(): void
+    {
+        self::bootKernel();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $user->setTotpSecret('JBSWY3DPEHPK3PXP');
+        $user->enableTotpAuthentication();
+        $this->save($user);
+        self::assertEmailCount(1);
+
+        $user->disableTotpAuthentication();
+        $this->save($user);
+
+        self::assertEmailCount(2);
+        $email = self::getMailerMessage(1);
+        self::assertInstanceOf(Email::class, $email);
+        self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
+        self::assertEquals('Two-factor authentication deactivated', $email->getSubject());
+        self::assertStringContainsString('Two-factor authentication (2FA) was deactivated', (string) $email->getHtmlBody());
+    }
+
+    public function testChangedTotpSecretWithoutStatusChangeIsIgnored(): void
+    {
+        self::bootKernel();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $user->setTotpSecret('JBSWY3DPEHPK3PXP');
+        $this->save($user);
+
+        self::assertEmailCount(0);
+    }
+
+    public function testChangedPassword(): void
+    {
+        self::bootKernel();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $userService = self::getContainer()->get(UserService::class);
+        self::assertInstanceOf(UserService::class, $userService);
+
+        $user->setPlainPassword('a-new-secret-password-1234');
+        $userService->updateUser($user);
+
+        $email = $this->getSentEmail();
+        self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
+        self::assertEquals('Password changed', $email->getSubject());
+        $html = (string) $email->getHtmlBody();
+        self::assertStringContainsString('was changed', $html);
+        self::assertStringNotContainsString('a-new-secret-password-1234', $html);
+    }
+
+    public function testRehashedPasswordIsIgnored(): void
+    {
+        self::bootKernel();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $repository = self::getContainer()->get(UserRepository::class);
+        self::assertInstanceOf(UserRepository::class, $repository);
+
+        $repository->upgradePassword($user, '$2y$13$changedchangedchangedchangedchangedchangedchangedchangedchg');
+
+        self::assertEmailCount(0);
+    }
+
+    public function testPasswordOfExternalUserIsIgnored(): void
+    {
+        self::bootKernel();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $userService = self::getContainer()->get(UserService::class);
+        self::assertInstanceOf(UserService::class, $userService);
+
+        // switching to LDAP sets a random password
+        $user->setAuth(User::AUTH_LDAP);
+        $userService->updateUser($user);
+
+        self::assertEmailCount(0);
+    }
+
+    public function testPasswordChangedEventSendsEmailToAffectedUser(): void
+    {
+        $user = new User();
+        $user->setUserIdentifier('foo');
+        $user->setEmail('foo@example.com');
+        $user->setEnabled(true);
+
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher->expects($this->once())->method('dispatch')->willReturnCallback(function (object $event) use ($user) {
+            self::assertInstanceOf(UserEmailEvent::class, $event);
+            self::assertSame($user, $event->getUser());
+
+            return $event;
+        });
+
+        $sut = new SecurityNotificationSubscriber(
+            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
+            $this->createMock(LoggerInterface::class)
+        );
+        $sut->onPasswordChanged(new UserPasswordChangedEvent($user));
+    }
+
+    public function testFailingTransportForPasswordChangedIsLogged(): void
+    {
+        $user = new User();
+        $user->setUserIdentifier('foo');
+
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher->expects($this->once())->method('dispatch')->willThrowException(new \RuntimeException('Missing email "from" address'));
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('error')->with('Failed sending security notification: Missing email "from" address');
+
+        $sut = new SecurityNotificationSubscriber(
+            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
+            $logger
+        );
+        $sut->onPasswordChanged(new UserPasswordChangedEvent($user));
     }
 
     public function testCreatedAccessToken(): void
