@@ -9,6 +9,7 @@
 
 namespace App\Tests\Invoice\Hydrator;
 
+use App\Entity\UserPreference;
 use App\Invoice\Hydrator\InvoiceModelUserHydrator;
 use App\Tests\Invoice\Renderer\RendererTestTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -22,6 +23,10 @@ class InvoiceModelUserHydratorTest extends TestCase
     public function testHydrate(): void
     {
         $model = $this->getInvoiceModel();
+
+        $user = $model->getUser();
+        $user->addPreference(new UserPreference('foobar1', '123'));
+        $user->addPreference(new UserPreference('_foobar2', '345'));
 
         $sut = new InvoiceModelUserHydrator();
 
@@ -40,6 +45,7 @@ class InvoiceModelUserHydratorTest extends TestCase
             'user.account',
             'user.meta.hello',
             'user.meta.kitty',
+            'user.meta.foobar1',
         ];
 
         $givenKeys = array_keys($model);
