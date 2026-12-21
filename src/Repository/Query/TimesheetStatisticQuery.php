@@ -16,6 +16,8 @@ final class TimesheetStatisticQuery
 {
     private ?Project $project = null;
 
+    private ?User $currentUser = null;
+
     /**
      * @param array<User> $users
      */
@@ -53,5 +55,19 @@ final class TimesheetStatisticQuery
     public function setProject(?Project $project): void
     {
         $this->project = $project;
+    }
+
+    /**
+     * The user the statistics are calculated for. When set, records this user
+     * may not access (e.g. team restrictions) are excluded from aggregates.
+     */
+    public function getCurrentUser(): ?User
+    {
+        return $this->currentUser;
+    }
+
+    public function setCurrentUser(?User $currentUser): void
+    {
+        $this->currentUser = $currentUser;
     }
 }

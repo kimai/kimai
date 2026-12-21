@@ -102,6 +102,7 @@ final class ProfileController extends AbstractController
         $begin = $dateFactory->createStartOfYear($begin);
 
         $query = new TimesheetStatisticQuery($begin, $end, [$profile]);
+        $query->setCurrentUser($this->getUser());
 
         $viewVars = [
             'tab' => 'charts',

@@ -105,6 +105,7 @@ final class ReportUsersYearController extends AbstractController
 
         if (!empty($allUsers)) {
             $statsQuery = new TimesheetStatisticQuery($start, $end, $allUsers);
+            $statsQuery->setCurrentUser($currentUser);
             $statsQuery->setProject($values->getProject());
             $monthStats = $statisticService->getMonthlyStats($statsQuery);
         }

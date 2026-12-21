@@ -76,6 +76,8 @@ final class TimesheetStatisticService
             ;
         }
 
+        $this->repository->applyPermissionCriteria($qb, $query->getCurrentUser());
+
         $this->eventDispatcher->dispatch(new TimesheetStatisticsQueryEvent($qb));
 
         $results = $qb->getQuery()->getResult();
@@ -143,6 +145,8 @@ final class TimesheetStatisticService
             ->addGroupBy('user')
             ->addGroupBy('billable')
         ;
+
+        $this->repository->applyPermissionCriteria($qb, $query->getCurrentUser());
 
         $this->eventDispatcher->dispatch(new TimesheetStatisticsQueryEvent($qb));
 
@@ -225,6 +229,8 @@ final class TimesheetStatisticService
             ->addGroupBy('user')
             ->addGroupBy('billable')
         ;
+
+        $this->repository->applyPermissionCriteria($qb, $query->getCurrentUser());
 
         $this->eventDispatcher->dispatch(new TimesheetStatisticsQueryEvent($qb));
 
@@ -324,6 +330,8 @@ final class TimesheetStatisticService
                 ->setParameter('project', $project)
             ;
         }
+
+        $this->repository->applyPermissionCriteria($qb, $query->getCurrentUser());
 
         $this->eventDispatcher->dispatch(new TimesheetStatisticsQueryEvent($qb));
 

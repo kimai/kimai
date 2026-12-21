@@ -531,6 +531,35 @@ class TimesheetRepository extends EntityRepository
     }
 
     /**
+     * Restrict an aggregate query to the timesheet records the given user may access.
+     *
+     * Joins the aliases the permission criteria need, so callers can use it on
+     * their own aggregate queries (e.g. the reporting statistics) instead of
+     * aggregating records the user is not allowed to see.
+     *
+     * @param array<Team> $teams
+     * @return array<string>
+     */
+    public function applyPermissionCriteria(QueryBuilder $qb, ?User $user = null, array $teams = []): array
+    {
+        $aliases = $this->addPermissionCriteria($qb, $user, $teams);
+
+        if (\in_array('p', $aliases, true) || \in_array('c', $aliases, true)) {
+            $qb->leftJoin('t.project', 'p');
+        }
+
+        if (\in_array('c', $aliases, true)) {
+            $qb->leftJoin('p.customer', 'c');
+        }
+
+        if (\in_array('a', $aliases, true)) {
+            $qb->leftJoin('t.activity', 'a');
+        }
+
+        return $aliases;
+    }
+
+    /**
      * @return Pagination<Timesheet>
      */
     public function getPagerfantaForQuery(TimesheetQuery $query): Pagination
