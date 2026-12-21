@@ -187,7 +187,7 @@ final class ProfileController extends AbstractController
         AccessTokenRepository $accessTokenRepository
     ): Response
     {
-        $accessToken = new AccessToken($profile, substr(bin2hex(random_bytes(100)), 0, 25));
+        $accessToken = new AccessToken($profile, AccessToken::generateToken());
 
         $form = $this->createForm(AccessTokenForm::class, $accessToken, [
             'action' => $this->generateUrl('user_profile_access_token', ['username' => $profile->getUserIdentifier()]),
@@ -199,7 +199,8 @@ final class ProfileController extends AbstractController
             $accessTokenRepository->saveAccessToken($accessToken);
 
             $this->flashSuccess('action.update.success');
-            $request->getSession()->set('_show_access_token', $accessToken->getId());
+            // the plain token is not stored in the database, so it is kept in the session for the one-time display
+            $request->getSession()->set('_show_access_token', ['id' => $accessToken->getId(), 'token' => $accessToken->getPlainToken()]);
 
             return $this->redirectToRoute('user_profile_api_token', ['username' => $profile->getUserIdentifier(), 'hide-token' => '1']);
         }
@@ -225,14 +226,16 @@ final class ProfileController extends AbstractController
         $accessTokens = $accessTokenRepository->findForUser($profile);
 
         $createdToken = null;
+        $createdPlainToken = null;
 
         if (!$request->query->has('hide-token')) {
-            $createdId = $request->getSession()->get('_show_access_token');
+            $created = $request->getSession()->get('_show_access_token');
             $request->getSession()->remove('_show_access_token');
-            if ($createdId !== null) {
+            if (\is_array($created) && \is_string($created['token'] ?? null)) {
                 foreach ($accessTokens as $accessToken) {
-                    if ($accessToken->getId() === $createdId) {
+                    if ($accessToken->getId() === ($created['id'] ?? null)) {
                         $createdToken = $accessToken;
+                        $createdPlainToken = $created['token'];
                     }
                 }
             }
@@ -241,8 +244,8 @@ final class ProfileController extends AbstractController
         $baseUrl = rtrim($this->generateUrl('home', [], UrlGeneratorInterface::ABSOLUTE_URL), '/');
         $qrCodePayload = null;
 
-        if ($createdToken !== null) {
-            $qrCodePayload = (new AppConnectPayload($baseUrl, $createdToken->getToken()))->toJson();
+        if ($createdPlainToken !== null) {
+            $qrCodePayload = (new AppConnectPayload($baseUrl, $createdPlainToken))->toJson();
         }
 
         $pageSetup = $this->getPageSetup($profile, 'api-token');
@@ -251,6 +254,7 @@ final class ProfileController extends AbstractController
         return $this->render('user/api-token.html.twig', [
             'tab' => 'api-token',
             'created_token' => $createdToken,
+            'created_plain_token' => $createdPlainToken,
             'access_tokens' => $accessTokens,
             'page_setup' => $pageSetup,
             'user' => $profile,

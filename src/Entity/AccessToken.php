@@ -22,6 +22,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['token'])]
 class AccessToken
 {
+    public const TOKEN_PREFIX = 'kimai_';
+
     #[ORM\Column(name: 'id', type: Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
@@ -30,10 +32,17 @@ class AccessToken
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Assert\NotNull]
     private User $user;
+    /**
+     * SHA-256 hash of the token, the plain token is never persisted.
+     */
     #[ORM\Column(name: 'token', type: Types::STRING, length: 100, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(min: 2, max: 100)]
     private string $token;
+    /**
+     * Only available on the instance that created the token, it is not persisted.
+     */
+    private ?string $plainToken = null;
     #[ORM\Column(name: 'name', type: Types::STRING, length: 50, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(min: 2, max: 50)]
@@ -43,10 +52,28 @@ class AccessToken
     #[ORM\Column(name: 'expires_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $expiresAt = null;
 
+    /**
+     * @param string $token the plain token, only its hash will be stored
+     */
     public function __construct(User $user, string $token)
     {
         $this->user = $user;
-        $this->token = $token;
+        $this->plainToken = $token;
+        $this->token = self::hashToken($token);
+    }
+
+    public static function generateToken(): string
+    {
+        return self::TOKEN_PREFIX . substr(bin2hex(random_bytes(13)), 0, 25);
+    }
+
+    /**
+     * API tokens are random values with high entropy, a fast hash without salt is secure enough.
+     * The hash needs to be deterministic, because tokens are looked up by their hash.
+     */
+    public static function hashToken(string $token): string
+    {
+        return hash('sha256', $token);
     }
 
     public function getId(): ?int
@@ -79,9 +106,17 @@ class AccessToken
         return $this->lastUsage;
     }
 
-    public function getToken(): string
+    public function getTokenHash(): string
     {
         return $this->token;
+    }
+
+    /**
+     * The plain token is only available right after creation, it cannot be restored from the database.
+     */
+    public function getPlainToken(): ?string
+    {
+        return $this->plainToken;
     }
 
     public function getExpiresAt(): ?\DateTimeImmutable

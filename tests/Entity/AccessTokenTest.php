@@ -25,7 +25,8 @@ class AccessTokenTest extends AbstractEntityTestCase
         self::assertNull($sut->getName());
         self::assertNull($sut->getExpiresAt());
         self::assertNull($sut->getLastUsage());
-        self::assertSame('foo', $sut->getToken());
+        self::assertSame(hash('sha256', 'foo'), $sut->getTokenHash());
+        self::assertSame('foo', $sut->getPlainToken());
         self::assertSame($user, $sut->getUser());
         self::assertTrue($sut->isValid());
 
@@ -39,6 +40,22 @@ class AccessTokenTest extends AbstractEntityTestCase
         $dateTime = new \DateTimeImmutable('-1 month');
         $sut->setExpiresAt($dateTime);
         self::assertSame($dateTime, $sut->getExpiresAt());
+    }
+
+    public function testGenerateToken(): void
+    {
+        $token = AccessToken::generateToken();
+        self::assertStringStartsWith(AccessToken::TOKEN_PREFIX, $token);
+        self::assertSame(31, \strlen($token));
+        self::assertMatchesRegularExpression('/^kimai_[0-9a-f]{25}$/', $token);
+        self::assertNotSame($token, AccessToken::generateToken());
+    }
+
+    public function testHashToken(): void
+    {
+        self::assertSame(hash('sha256', 'kimai_foo'), AccessToken::hashToken('kimai_foo'));
+        self::assertSame(64, \strlen(AccessToken::hashToken('kimai_foo')));
+        self::assertNotSame(AccessToken::hashToken('kimai_foo'), AccessToken::hashToken('kimai_bar'));
     }
 
     public function testIsValid(): void
