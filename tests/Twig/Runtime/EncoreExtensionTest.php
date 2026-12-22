@@ -23,7 +23,7 @@ class EncoreExtensionTest extends TestCase
     protected function getSut(array $files = [], bool $expectsReset = true): EncoreExtension
     {
         $entryLookup = $this->createMock(EntrypointLookupInterface::class);
-        $entryLookup->expects($this->any())->method('getCssFiles')->willReturn($files);
+        $entryLookup->method('getCssFiles')->willReturn($files);
         $entryLookup->expects($expectsReset ? $this->once() : $this->never())->method('reset');
 
         $container = new Container(new ParameterBag([]));

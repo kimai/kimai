@@ -627,7 +627,6 @@ class SamlAuthenticatorTest extends TestCase
     {
         $urlGenerator = $this->getMockBuilder(UrlGeneratorInterface::class)->getMock();
         $urlGenerator
-            ->expects($this->any())
             ->method('generate')
             ->willReturnCallback(static function ($name) use ($rules): string {
                 if (\array_key_exists((string) $name, $rules)) {
@@ -648,7 +647,6 @@ class SamlAuthenticatorTest extends TestCase
     {
         $matcher = $this->getMockBuilder(UrlMatcherInterface::class)->getMock();
         $matcher
-            ->expects($this->any())
             ->method('match')
             ->willReturnCallback(static function (string $pathInfo): array {
                 return ['_route' => ltrim($pathInfo, '/')];

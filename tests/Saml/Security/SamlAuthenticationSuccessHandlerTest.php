@@ -79,7 +79,6 @@ class SamlAuthenticationSuccessHandlerTest extends TestCase
     {
         $urlGenerator = $this->getMockBuilder(UrlGeneratorInterface::class)->getMock();
         $urlGenerator
-            ->expects($this->any())
             ->method('generate')
             ->willReturnCallback(function ($name) use ($rules) {
                 if (\array_key_exists($name, $rules)) {

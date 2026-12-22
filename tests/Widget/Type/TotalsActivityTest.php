@@ -38,7 +38,7 @@ class TotalsActivityTest extends AbstractWidgetTestCase
     private function createWidget(int $results = 1): TotalsActivity
     {
         $repository = $this->createMock(ActivityRepository::class);
-        $repository->expects($this->any())->method('countActivitiesForQuery')->willReturn($results);
+        $repository->method('countActivitiesForQuery')->willReturn($results);
 
         $widget = new TotalsActivity($repository);
         $widget->setUser($this->user);

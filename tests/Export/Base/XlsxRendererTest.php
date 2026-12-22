@@ -33,8 +33,8 @@ class XlsxRendererTest extends AbstractRendererTestCase
     protected function getAbstractRenderer(): XlsxRenderer
     {
         $security = $this->createMock(Security::class);
-        $security->expects($this->any())->method('getUser')->willReturn(new User());
-        $security->expects($this->any())->method('isGranted')->willReturn(true);
+        $security->method('getUser')->willReturn(new User());
+        $security->method('isGranted')->willReturn(true);
 
         $translator = $this->createMock(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
