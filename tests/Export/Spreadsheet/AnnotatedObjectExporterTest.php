@@ -24,7 +24,7 @@ class AnnotatedObjectExporterTest extends TestCase
 {
     public function testExport(): void
     {
-        $spreadsheetExporter = new SpreadsheetExporter($this->createMock(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
+        $spreadsheetExporter = new SpreadsheetExporter($this->createStub(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
         $annotationExtractor = new AnnotationExtractor();
 
         $project = new Project();

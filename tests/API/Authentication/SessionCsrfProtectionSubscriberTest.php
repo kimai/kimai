@@ -44,7 +44,7 @@ class SessionCsrfProtectionSubscriberTest extends TestCase
 
         $request = Request::create($uri, $method, [], [], [], $server);
 
-        return new RequestEvent($this->createMock(HttpKernelInterface::class), $request, $requestType);
+        return new RequestEvent($this->createStub(HttpKernelInterface::class), $request, $requestType);
     }
 
     public function testGetSubscribedEvents(): void

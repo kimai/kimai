@@ -35,7 +35,7 @@ class SystemConfigurationTypeTest extends TypeTestCase
         return [
             new PreloadedExtension([
                 new SystemConfigurationType(),
-                new WebhookEndpointType($this->createMock(TranslatorInterface::class), $this->createConfiguration()),
+                new WebhookEndpointType($this->createStub(TranslatorInterface::class), $this->createConfiguration()),
                 new WebhookEndpointsType($this->createConfiguration()),
             ], []),
             new ValidatorExtension(Validation::createValidator()),

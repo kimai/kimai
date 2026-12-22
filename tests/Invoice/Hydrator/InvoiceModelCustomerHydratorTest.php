@@ -24,7 +24,7 @@ class InvoiceModelCustomerHydratorTest extends TestCase
     {
         $model = $this->getInvoiceModel();
 
-        $sut = new InvoiceModelCustomerHydrator($this->createMock(CustomerStatisticService::class));
+        $sut = new InvoiceModelCustomerHydrator($this->createStub(CustomerStatisticService::class));
 
         $result = $sut->hydrate($model);
         $this->assertModelStructure($result);

@@ -69,7 +69,7 @@ class BaseQueryTest extends TestCase
 
     private function getFormBuilder(string $name): FormBuilder
     {
-        return new FormBuilder($name, null, new EventDispatcher(), $this->createMock(FormFactoryInterface::class), []);
+        return new FormBuilder($name, null, new EventDispatcher(), $this->createStub(FormFactoryInterface::class), []);
     }
 
     protected function resetByFormError(BaseQuery $sut, array $invalidFields): void

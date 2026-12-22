@@ -39,7 +39,7 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
         $inner->expects($this->once())->method('hasType')->with(TextType::class)->willReturn(true);
         $inner->expects($this->once())->method('getTypeGuesser')->willReturn($guesser);
 
-        $sut = new ApiFormExtensionDecorator($inner, new ApiFormExtension($this->createMock(TranslatorInterface::class)));
+        $sut = new ApiFormExtensionDecorator($inner, new ApiFormExtension($this->createStub(TranslatorInterface::class)));
 
         self::assertSame($type, $sut->getType(TextType::class));
         self::assertTrue($sut->hasType(TextType::class));
@@ -60,7 +60,7 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
             [InvoiceEditForm::class, false],
         ]);
 
-        $sut = new ApiFormExtensionDecorator($inner, new ApiFormExtension($this->createMock(TranslatorInterface::class)));
+        $sut = new ApiFormExtensionDecorator($inner, new ApiFormExtension($this->createStub(TranslatorInterface::class)));
 
         self::assertSame([$extension], $sut->getTypeExtensions(TextType::class));
         self::assertTrue($sut->hasTypeExtensions(TextType::class));
@@ -73,7 +73,7 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
     public function testExtendsApiForms(): void
     {
         $extension = $this->createStub(FormTypeExtensionInterface::class);
-        $apiFormExtension = new ApiFormExtension($this->createMock(TranslatorInterface::class));
+        $apiFormExtension = new ApiFormExtension($this->createStub(TranslatorInterface::class));
 
         $inner = $this->createMock(FormExtensionInterface::class);
         $inner->method('getTypeExtensions')->willReturnMap([

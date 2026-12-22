@@ -26,9 +26,9 @@ class UserExporterTest extends TestCase
 {
     public function testExport(): void
     {
-        $spreadsheetExporter = new SpreadsheetExporter($this->createMock(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
+        $spreadsheetExporter = new SpreadsheetExporter($this->createStub(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
         $annotationExtractor = new AnnotationExtractor();
-        $userPreferenceExtractor = new UserPreferenceExtractor($this->createMock(EventDispatcherInterface::class));
+        $userPreferenceExtractor = new UserPreferenceExtractor($this->createStub(EventDispatcherInterface::class));
 
         $user = new User();
         $user->setAccountNumber('F-747864');

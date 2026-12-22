@@ -37,8 +37,8 @@ class PdfRendererTest extends AbstractRendererTestCase
     {
         $sut = new PDFRenderer(
             $this->createEmptyTemplateSandbox(),
-            $this->createMock(HtmlToPdfConverter::class),
-            $this->createMock(ProjectStatisticService::class),
+            $this->createStub(HtmlToPdfConverter::class),
+            $this->createStub(ProjectStatisticService::class),
             'pdf',
             'pdf',
             'export/pdf-layout.html.twig'
@@ -65,7 +65,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         $sut = new PDFRenderer(
             $this->getTemplateSandbox(),
             $converter,
-            $this->createMock(ProjectStatisticService::class),
+            $this->createStub(ProjectStatisticService::class),
             'pdf',
             'pdf',
             'export/pdf-layout.html.twig'
@@ -91,7 +91,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         $sut = new PDFRenderer(
             $this->getTemplateSandbox(),
             $converter,
-            $this->createMock(ProjectStatisticService::class),
+            $this->createStub(ProjectStatisticService::class),
             'pdf',
             'pdf',
             'export/pdf-layout.html.twig'
@@ -121,7 +121,7 @@ class PdfRendererTest extends AbstractRendererTestCase
 
         foreach ($templates as $filename => $template) {
             $this->checkTemplate($filename, 'export', function () use ($converter, $template, $filename): void {
-                $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class), 'pdf', 'pdf', $template);
+                $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createStub(ProjectStatisticService::class), 'pdf', 'pdf', $template);
 
                 try {
                     $response = $this->render($sut);

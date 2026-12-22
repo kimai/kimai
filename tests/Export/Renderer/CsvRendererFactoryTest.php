@@ -28,13 +28,13 @@ class CsvRendererFactoryTest extends TestCase
         $dispatcher = $this->createStub(EventDispatcherInterface::class);
         $converter = new ColumnConverter(
             $dispatcher,
-            $this->createMock(Security::class),
-            $this->createMock(LoggerInterface::class)
+            $this->createStub(Security::class),
+            $this->createStub(LoggerInterface::class)
         );
         $sut = new CsvRendererFactory(
             $converter,
             $dispatcher,
-            $this->createMock(TranslatorInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
 
         $template = new Template('foo-id', 'bar-title');

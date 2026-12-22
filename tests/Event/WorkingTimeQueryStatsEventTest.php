@@ -21,7 +21,7 @@ class WorkingTimeQueryStatsEventTest extends TestCase
 {
     public function testGetter(): void
     {
-        $qb = new QueryBuilder($this->createMock(EntityManager::class));
+        $qb = new QueryBuilder($this->createStub(EntityManager::class));
         self::assertCount(0, $qb->getParameters());
 
         $user = new User();
