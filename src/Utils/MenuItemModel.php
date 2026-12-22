@@ -21,7 +21,7 @@ final class MenuItemModel implements MenuItemInterface
     /** @var array<MenuItemModel> */
     private array $children = [];
     private ?string $icon;
-    private ?MenuItemModel $parent = null;
+    private ?self $parent = null;
     private ?string $badge = null;
     private ?string $badgeColor = null;
     private static int $dividerId = 0;
@@ -53,7 +53,7 @@ final class MenuItemModel implements MenuItemInterface
         return $this->children;
     }
 
-    public function getChild(string $id): ?MenuItemModel
+    public function getChild(string $id): ?self
     {
         foreach ($this->children as $child) {
             if ($child->getIdentifier() === $id) {
@@ -104,7 +104,7 @@ final class MenuItemModel implements MenuItemInterface
         return $this->parent !== null;
     }
 
-    public function getParent(): ?MenuItemModel
+    public function getParent(): ?self
     {
         return $this->parent;
     }
@@ -190,12 +190,12 @@ final class MenuItemModel implements MenuItemInterface
         }
     }
 
-    public function findChild(string $identifier): ?MenuItemModel
+    public function findChild(string $identifier): ?self
     {
         return $this->find($identifier, $this);
     }
 
-    private function find(string $identifier, MenuItemModel $menu): ?MenuItemModel
+    private function find(string $identifier, self $menu): ?self
     {
         if ($menu->getIdentifier() === $identifier) {
             return $this;
@@ -215,7 +215,7 @@ final class MenuItemModel implements MenuItemInterface
         return null;
     }
 
-    public function getActiveChild(): ?MenuItemModel
+    public function getActiveChild(): ?self
     {
         foreach ($this->children as $child) {
             if ($child->isActive()) {
@@ -253,14 +253,14 @@ final class MenuItemModel implements MenuItemInterface
 
     private array $childRoutes = [];
 
-    public function setChildRoutes(array $routes): MenuItemModel
+    public function setChildRoutes(array $routes): self
     {
         $this->childRoutes = $routes;
 
         return $this;
     }
 
-    public function addChildRoute(string $route): MenuItemModel
+    public function addChildRoute(string $route): self
     {
         $this->childRoutes[] = $route;
 
@@ -272,7 +272,7 @@ final class MenuItemModel implements MenuItemInterface
         return \in_array($route, $this->childRoutes);
     }
 
-    public static function createDivider(): MenuItemModel
+    public static function createDivider(): self
     {
         $model = new MenuItemModel('divider_' . self::$dividerId++, '');
         $model->setDivider(true);

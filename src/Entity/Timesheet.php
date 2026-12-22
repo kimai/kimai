@@ -298,7 +298,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->begin;
     }
 
-    public function setBegin(DateTime $begin): Timesheet
+    public function setBegin(DateTime $begin): self
     {
         $this->begin = $begin;
         $this->timezone = $begin->getTimezone()->getName();
@@ -320,7 +320,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->end === null;
     }
 
-    public function setEnd(?DateTime $end): Timesheet
+    public function setEnd(?DateTime $end): self
     {
         $this->end = $end;
 
@@ -334,7 +334,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this;
     }
 
-    public function setDuration(?int $duration): Timesheet
+    public function setDuration(?int $duration): self
     {
         $this->duration = $duration;
 
@@ -373,7 +373,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         $this->break = $break ?? 0;
     }
 
-    public function setUser(?User $user): Timesheet
+    public function setUser(?User $user): self
     {
         $this->user = $user;
 
@@ -385,7 +385,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->user;
     }
 
-    public function setActivity(?Activity $activity): Timesheet
+    public function setActivity(?Activity $activity): self
     {
         $this->activity = $activity;
 
@@ -402,14 +402,14 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->project;
     }
 
-    public function setProject(?Project $project): Timesheet
+    public function setProject(?Project $project): self
     {
         $this->project = $project;
 
         return $this;
     }
 
-    public function setDescription(?string $description): Timesheet
+    public function setDescription(?string $description): self
     {
         $this->description = $description;
 
@@ -421,7 +421,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->description;
     }
 
-    public function setRate(float $rate): Timesheet
+    public function setRate(float $rate): self
     {
         $this->rate = $rate;
 
@@ -433,7 +433,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->rate;
     }
 
-    public function setInternalRate(?float $rate): Timesheet
+    public function setInternalRate(?float $rate): self
     {
         $this->internalRate = $rate;
 
@@ -445,7 +445,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->internalRate;
     }
 
-    public function addTag(Tag $tag): Timesheet
+    public function addTag(Tag $tag): self
     {
         if ($this->tags->contains($tag)) {
             return $this;
@@ -492,7 +492,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->exported;
     }
 
-    public function setExported(bool $exported): Timesheet
+    public function setExported(bool $exported): self
     {
         $this->exported = $exported;
 
@@ -510,7 +510,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
      *
      * @internal
      */
-    public function setTimezone(string $timezone): Timesheet
+    public function setTimezone(string $timezone): self
     {
         $this->timezone = $timezone;
 
@@ -535,7 +535,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->category;
     }
 
-    public function setCategory(string $category): Timesheet
+    public function setCategory(string $category): self
     {
         @trigger_error('Timesheet::setCategory() is deprecated.', E_USER_DEPRECATED);
 
@@ -554,7 +554,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->billable;
     }
 
-    public function setBillable(bool $billable): Timesheet
+    public function setBillable(bool $billable): self
     {
         $this->billable = $billable;
 
@@ -576,7 +576,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->fixedRate;
     }
 
-    public function setFixedRate(?float $fixedRate): Timesheet
+    public function setFixedRate(?float $fixedRate): self
     {
         $this->fixedRate = $fixedRate;
 
@@ -588,7 +588,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->hourlyRate;
     }
 
-    public function setHourlyRate(?float $hourlyRate): Timesheet
+    public function setHourlyRate(?float $hourlyRate): self
     {
         $this->hourlyRate = $hourlyRate;
 
@@ -661,7 +661,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this;
     }
 
-    public function createCopy(): Timesheet
+    public function createCopy(): self
     {
         $timesheet = new Timesheet();
 

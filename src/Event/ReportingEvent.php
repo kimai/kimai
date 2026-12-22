@@ -29,7 +29,7 @@ final class ReportingEvent extends Event
         return $this->user;
     }
 
-    public function addReport(ReportInterface $report): ReportingEvent
+    public function addReport(ReportInterface $report): self
     {
         $this->reports[$report->getId()] = $report;
 

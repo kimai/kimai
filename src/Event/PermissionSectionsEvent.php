@@ -22,7 +22,7 @@ final class PermissionSectionsEvent extends Event
      */
     private array $sections = []; // @phpstan-ignore property.deprecatedInterface
 
-    public function addSection(PermissionSectionInterface $section): PermissionSectionsEvent // @phpstan-ignore parameter.deprecatedInterface
+    public function addSection(PermissionSectionInterface $section): self // @phpstan-ignore parameter.deprecatedInterface
     {
         $this->sections[] = $section;
 

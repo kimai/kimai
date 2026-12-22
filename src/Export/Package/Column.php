@@ -28,14 +28,14 @@ class Column
         return $this->name;
     }
 
-    public function withHeader(?string $header): Column
+    public function withHeader(?string $header): self
     {
         $this->header = $header;
 
         return $this;
     }
 
-    public function withColumnWidth(ColumnWidth $columnWidth): Column
+    public function withColumnWidth(ColumnWidth $columnWidth): self
     {
         $this->columnWidth = $columnWidth;
 
@@ -47,7 +47,7 @@ class Column
         return $this->columnWidth;
     }
 
-    public function withExtractor(\Closure $extractor): Column
+    public function withExtractor(\Closure $extractor): self
     {
         $this->extractor = $extractor;
 

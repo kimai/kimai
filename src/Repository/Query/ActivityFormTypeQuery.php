@@ -45,7 +45,7 @@ final class ActivityFormTypeQuery extends BaseFormTypeQuery
         return $this->activityToIgnore;
     }
 
-    public function setActivityToIgnore(Activity $activityToIgnore): ActivityFormTypeQuery
+    public function setActivityToIgnore(Activity $activityToIgnore): self
     {
         $this->activityToIgnore = $activityToIgnore;
 

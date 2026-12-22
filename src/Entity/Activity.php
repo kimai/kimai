@@ -147,14 +147,14 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->project;
     }
 
-    public function setProject(?Project $project): Activity
+    public function setProject(?Project $project): self
     {
         $this->project = $project;
 
         return $this;
     }
 
-    public function setName(string $name): Activity
+    public function setName(string $name): self
     {
         $this->name = $name;
 
@@ -166,7 +166,7 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->name;
     }
 
-    public function setComment(?string $comment): Activity
+    public function setComment(?string $comment): self
     {
         $this->comment = $comment;
 
@@ -178,7 +178,7 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->comment;
     }
 
-    public function setVisible(bool $visible): Activity
+    public function setVisible(bool $visible): self
     {
         $this->visible = $visible;
 

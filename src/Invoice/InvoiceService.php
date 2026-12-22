@@ -63,7 +63,7 @@ class InvoiceService
     ) {
     }
 
-    public function addNumberGenerator(NumberGeneratorInterface $generator): InvoiceService
+    public function addNumberGenerator(NumberGeneratorInterface $generator): self
     {
         $this->numberGenerator[] = $generator;
 
@@ -91,7 +91,7 @@ class InvoiceService
         return null;
     }
 
-    public function addCalculator(CalculatorInterface $calculator): InvoiceService
+    public function addCalculator(CalculatorInterface $calculator): self
     {
         $this->calculator[] = $calculator;
 
@@ -139,7 +139,7 @@ class InvoiceService
         return $this->documents->findAll();
     }
 
-    public function addRenderer(RendererInterface $renderer): InvoiceService
+    public function addRenderer(RendererInterface $renderer): self
     {
         $this->renderer[] = $renderer;
 
@@ -164,7 +164,7 @@ class InvoiceService
         return $this->invoiceItemRepositories;
     }
 
-    public function addInvoiceItemRepository(InvoiceItemRepositoryInterface $invoiceItemRepository): InvoiceService
+    public function addInvoiceItemRepository(InvoiceItemRepositoryInterface $invoiceItemRepository): self
     {
         $this->invoiceItemRepositories[] = $invoiceItemRepository;
 

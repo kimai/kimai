@@ -35,7 +35,7 @@ class MultiUpdateTableDTO
      * @param array<object>|Collection<int, object> $entities
      * @return MultiUpdateTableDTO
      */
-    public function setEntities(array|Collection $entities): MultiUpdateTableDTO
+    public function setEntities(array|Collection $entities): self
     {
         $this->entities = $entities;
 
@@ -55,21 +55,21 @@ class MultiUpdateTableDTO
         return \count($this->actions) > 1;
     }
 
-    public function addAction(string $label, string $url): MultiUpdateTableDTO
+    public function addAction(string $label, string $url): self
     {
         $this->actions[$label] = $url;
 
         return $this;
     }
 
-    public function addDelete(string $url): MultiUpdateTableDTO
+    public function addDelete(string $url): self
     {
         $this->actions['delete'] = $url;
 
         return $this;
     }
 
-    public function addUpdate(string $url): MultiUpdateTableDTO
+    public function addUpdate(string $url): self
     {
         $this->actions['edit'] = $url;
 
@@ -81,7 +81,7 @@ class MultiUpdateTableDTO
         return $this->action;
     }
 
-    public function setAction(string $action): MultiUpdateTableDTO
+    public function setAction(string $action): self
     {
         $this->action = $action;
 

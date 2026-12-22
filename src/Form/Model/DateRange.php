@@ -26,7 +26,7 @@ final class DateRange implements EquatableInterface
         return $this->begin;
     }
 
-    public function setBegin(\DateTimeInterface $begin): DateRange
+    public function setBegin(\DateTimeInterface $begin): self
     {
         $this->begin = DateTime::createFromInterface($begin);
         if ($this->resetTimes) {
@@ -41,7 +41,7 @@ final class DateRange implements EquatableInterface
         return $this->end;
     }
 
-    public function setEnd(\DateTimeInterface $end): DateRange
+    public function setEnd(\DateTimeInterface $end): self
     {
         $this->end = DateTime::createFromInterface($end);
         if ($this->resetTimes) {

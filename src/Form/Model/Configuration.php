@@ -43,7 +43,7 @@ final class Configuration
         return $this->value;
     }
 
-    public function setValue(string|int|null|bool|float $value): Configuration
+    public function setValue(string|int|null|bool|float $value): self
     {
         if ($this->type === CheckboxType::class || $this->type === YesNoType::class) {
             $value = (bool) $value;
@@ -59,7 +59,7 @@ final class Configuration
         return $this->type;
     }
 
-    public function setType(string $type): Configuration
+    public function setType(string $type): self
     {
         $this->type = $type;
 
@@ -71,7 +71,7 @@ final class Configuration
         return $this->enabled;
     }
 
-    public function setEnabled(bool $enabled): Configuration
+    public function setEnabled(bool $enabled): self
     {
         $this->enabled = $enabled;
 
@@ -83,7 +83,7 @@ final class Configuration
         return $this->label;
     }
 
-    public function setLabel(string $label): Configuration
+    public function setLabel(string $label): self
     {
         $this->label = $label;
 
@@ -102,7 +102,7 @@ final class Configuration
      * @param Constraint[] $constraints
      * @return Configuration
      */
-    public function setConstraints(array $constraints): Configuration
+    public function setConstraints(array $constraints): self
     {
         $this->constraints = $constraints;
 
@@ -114,7 +114,7 @@ final class Configuration
         return $this->translationDomain;
     }
 
-    public function setTranslationDomain(string $translationDomain): Configuration
+    public function setTranslationDomain(string $translationDomain): self
     {
         $this->translationDomain = $translationDomain;
 
@@ -126,7 +126,7 @@ final class Configuration
         return $this->required;
     }
 
-    public function setRequired(bool $required): Configuration
+    public function setRequired(bool $required): self
     {
         $this->required = $required;
 
@@ -144,7 +144,7 @@ final class Configuration
     /**
      * @param array<string, mixed> $options
      */
-    public function setOptions(array $options): Configuration
+    public function setOptions(array $options): self
     {
         $this->options = $options;
 
@@ -156,7 +156,7 @@ final class Configuration
         return $this->formTheme;
     }
 
-    public function setFormTheme(string $formTheme): Configuration
+    public function setFormTheme(string $formTheme): self
     {
         $this->formTheme = $formTheme;
 

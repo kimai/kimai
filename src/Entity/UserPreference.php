@@ -98,7 +98,7 @@ class UserPreference
         return $this->id;
     }
 
-    public function setId(int $id): UserPreference
+    public function setId(int $id): self
     {
         $this->id = $id;
 
@@ -110,7 +110,7 @@ class UserPreference
         return $this->user;
     }
 
-    public function setUser(User $user): UserPreference
+    public function setUser(User $user): self
     {
         $this->user = $user;
 
@@ -154,7 +154,7 @@ class UserPreference
      *
      * @param mixed $value
      */
-    public function setValue($value): UserPreference
+    public function setValue($value): self
     {
         // unchecked checkboxes / false bool would save an empty string in the database
         // those cannot be searched in the database
@@ -180,7 +180,7 @@ class UserPreference
     /**
      * Sets the form type to edit that setting.
      */
-    public function setType(string $type): UserPreference
+    public function setType(string $type): self
     {
         $this->type = $type;
 
@@ -197,7 +197,7 @@ class UserPreference
         return $this->enabled;
     }
 
-    public function setEnabled(bool $enabled): UserPreference
+    public function setEnabled(bool $enabled): self
     {
         $this->enabled = $enabled;
 
@@ -244,7 +244,7 @@ class UserPreference
      * @param array $options
      * @return UserPreference
      */
-    public function setOptions(array $options): UserPreference
+    public function setOptions(array $options): self
     {
         $this->options = $options;
 
@@ -275,14 +275,14 @@ class UserPreference
         return $this->order;
     }
 
-    public function setOrder(int $order): UserPreference
+    public function setOrder(int $order): self
     {
         $this->order = $order;
 
         return $this;
     }
 
-    public function setSection(string $section): UserPreference
+    public function setSection(string $section): self
     {
         $this->section = $section;
 

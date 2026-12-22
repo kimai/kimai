@@ -262,7 +262,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     #[Serializer\Expose]
     #[Serializer\Groups(['User_Entity'])]
     #[OA\Property(ref: '#/components/schemas/User')]
-    private ?User $supervisor = null;
+    private ?self $supervisor = null;
     #[ORM\Column(name: 'signature_date', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $signatureDate = null;
 
@@ -285,14 +285,14 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->registeredAt;
     }
 
-    public function setRegisteredAt(DateTime $registeredAt): User
+    public function setRegisteredAt(DateTime $registeredAt): self
     {
         $this->registeredAt = $registeredAt;
 
         return $this;
     }
 
-    public function setAlias(?string $alias): User
+    public function setAlias(?string $alias): self
     {
         $this->alias = StringHelper::ensureMaxLength($alias, 60);
 
@@ -309,7 +309,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->title;
     }
 
-    public function setTitle(?string $title): User
+    public function setTitle(?string $title): self
     {
         $this->title = StringHelper::ensureMaxLength($title, 50);
 
@@ -321,7 +321,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->avatar;
     }
 
-    public function setAvatar(?string $avatar): User
+    public function setAvatar(?string $avatar): self
     {
         $this->avatar = $avatar;
 
@@ -339,7 +339,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     /**
      * @deprecated since 2.57
      */
-    public function setApiToken(?string $apiToken): User
+    public function setApiToken(?string $apiToken): self
     {
         $this->apiToken = $apiToken;
 
@@ -369,7 +369,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     /**
      * @deprecated since 2.57
      */
-    public function setPlainApiToken(?string $plainApiToken): User
+    public function setPlainApiToken(?string $plainApiToken): self
     {
         $this->plainApiToken = $plainApiToken;
 
@@ -430,7 +430,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
      *
      * @param iterable<UserPreference> $preferences
      */
-    public function setPreferences(iterable $preferences): User
+    public function setPreferences(iterable $preferences): self
     {
         foreach ($preferences as $preference) {
             if (($name = $preference->getName()) === null) {
@@ -575,7 +575,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $allowNull ? $value : ($value ?? $default);
     }
 
-    public function addPreference(UserPreference $preference): User
+    public function addPreference(UserPreference $preference): self
     {
         if (null === $this->preferences) {
             $this->preferences = new ArrayCollection();
@@ -679,7 +679,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     /**
      * Checks if the given user is a team member.
      */
-    public function hasTeamMember(User $user): bool
+    public function hasTeamMember(self $user): bool
     {
         foreach ($this->memberships as $membership) {
             if ($membership->getTeam() !== null && $membership->getTeam()->hasUser($user)) {
@@ -695,7 +695,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
      *
      * @deprecated since 2.57 use RolePermissionManager::checkUserAccess() or is_granted('access_user', user)
      */
-    public function canSeeUser(User $user): bool
+    public function canSeeUser(self $user): bool
     {
         if ($user->getId() === $this->getId()) {
             return true;
@@ -825,7 +825,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return false;
     }
 
-    public function isTeamleadOfUser(User $user): bool
+    public function isTeamleadOfUser(self $user): bool
     {
         foreach ($this->memberships as $membership) {
             if ($membership->isTeamlead() && $membership->getTeam() !== null && $membership->getTeam()->hasUser($user)) {
@@ -906,7 +906,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->auth;
     }
 
-    public function setAuth(string $auth): User
+    public function setAuth(string $auth): self
     {
         // a changed authentication invalidates the local password, so it cannot be used for the form login:
         // after switching back to the internal authentication, a new password has to be set manually
@@ -1058,7 +1058,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->hasRole(static::ROLE_SUPER_ADMIN);
     }
 
-    public function removeRole($role): User
+    public function removeRole($role): self
     {
         if (false !== $key = array_search(strtoupper($role), $this->roles, true)) {
             unset($this->roles[$key]);
@@ -1083,7 +1083,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         $this->setUsername($identifier);
     }
 
-    public function setEmail(?string $email): User
+    public function setEmail(?string $email): self
     {
         $this->email = $email;
 
@@ -1095,21 +1095,21 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->enabled;
     }
 
-    public function setEnabled(bool $enabled): User
+    public function setEnabled(bool $enabled): self
     {
         $this->enabled = $enabled;
 
         return $this;
     }
 
-    public function setPassword(#[\SensitiveParameter] $password): User
+    public function setPassword(#[\SensitiveParameter] $password): self
     {
         $this->password = $password;
 
         return $this;
     }
 
-    public function setPlainPassword(#[\SensitiveParameter] $password): User
+    public function setPlainPassword(#[\SensitiveParameter] $password): self
     {
         $this->plainPassword = $password;
 
@@ -1120,7 +1120,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
      * @internal
      * @deprecated since 2.63 - internal field - method will be remove in 3.0
      */
-    public function setLastLogin(?\DateTime $time = null): User
+    public function setLastLogin(?\DateTime $time = null): self
     {
         $this->lastLogin = $time;
 
@@ -1148,7 +1148,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $date->getTimestamp() + $seconds > time();
     }
 
-    public function setRoles(array $roles): User
+    public function setRoles(array $roles): self
     {
         $this->roles = [];
 
@@ -1652,12 +1652,12 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->supervisor !== null;
     }
 
-    public function getSupervisor(): ?User
+    public function getSupervisor(): ?self
     {
         return $this->supervisor;
     }
 
-    public function setSupervisor(?User $supervisor): void
+    public function setSupervisor(?self $supervisor): void
     {
         $this->supervisor = $supervisor;
     }

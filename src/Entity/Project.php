@@ -211,14 +211,14 @@ class Project implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->customer;
     }
 
-    public function setCustomer(?Customer $customer): Project
+    public function setCustomer(?Customer $customer): self
     {
         $this->customer = $customer;
 
         return $this;
     }
 
-    public function setName(string $name): Project
+    public function setName(string $name): self
     {
         $this->name = $name;
 
@@ -230,7 +230,7 @@ class Project implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->name;
     }
 
-    public function setComment(?string $comment): Project
+    public function setComment(?string $comment): self
     {
         $this->comment = $comment;
 
@@ -242,7 +242,7 @@ class Project implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->comment;
     }
 
-    public function setVisible(bool $visible): Project
+    public function setVisible(bool $visible): self
     {
         $this->visible = $visible;
 
@@ -269,7 +269,7 @@ class Project implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->orderNumber;
     }
 
-    public function setOrderNumber(?string $orderNumber): Project
+    public function setOrderNumber(?string $orderNumber): self
     {
         $this->orderNumber = $orderNumber;
 
@@ -315,7 +315,7 @@ class Project implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->orderDate;
     }
 
-    public function setOrderDate(?\DateTime $orderDate): Project
+    public function setOrderDate(?\DateTime $orderDate): self
     {
         $this->orderDate = $orderDate;
 
@@ -334,7 +334,7 @@ class Project implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->start;
     }
 
-    public function setStart(?\DateTime $start): Project
+    public function setStart(?\DateTime $start): self
     {
         $this->start = $start;
 
@@ -353,7 +353,7 @@ class Project implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->end;
     }
 
-    public function setEnd(?\DateTime $end): Project
+    public function setEnd(?\DateTime $end): self
     {
         $this->end = $end;
 
@@ -370,7 +370,7 @@ class Project implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->lockedUntil;
     }
 
-    public function setLockedUntil(?\DateTimeImmutable $lockedUntil): Project
+    public function setLockedUntil(?\DateTimeImmutable $lockedUntil): self
     {
         // only the day matters, the time is dropped to keep the value comparable
         $this->lockedUntil = $lockedUntil?->setTime(0, 0, 0);

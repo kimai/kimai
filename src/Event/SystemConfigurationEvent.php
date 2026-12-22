@@ -32,7 +32,7 @@ final class SystemConfigurationEvent extends Event
         return $this->configurations;
     }
 
-    public function addConfiguration(SystemConfiguration $configuration): SystemConfigurationEvent
+    public function addConfiguration(SystemConfiguration $configuration): self
     {
         $this->configurations[] = $configuration;
 
