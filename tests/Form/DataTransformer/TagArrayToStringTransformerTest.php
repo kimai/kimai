@@ -27,7 +27,7 @@ class TagArrayToStringTransformerTest extends TestCase
             (new Tag())->setName('bar'),
         ];
 
-        $repository = $this->getMockBuilder(TagRepository::class)->disableOriginalConstructor()->getMock();
+        $repository = $this->createMock(TagRepository::class);
 
         $sut = new TagArrayToStringTransformer($repository, true);
 
@@ -49,7 +49,7 @@ class TagArrayToStringTransformerTest extends TestCase
             (new Tag())->setName('bar'),
         ];
 
-        $repository = $this->getMockBuilder(TagRepository::class)->disableOriginalConstructor()->getMock();
+        $repository = $this->createMock(TagRepository::class);
 
         $sut = new TagArrayToStringTransformer($repository, true);
         $sut->transform($results); // @phpstan-ignore argument.type

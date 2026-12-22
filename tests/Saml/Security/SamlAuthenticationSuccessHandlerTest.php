@@ -77,7 +77,7 @@ class SamlAuthenticationSuccessHandlerTest extends TestCase
 
     private function getUrlGenerator(array $rules = []): UrlGeneratorInterface
     {
-        $urlGenerator = $this->getMockBuilder(UrlGeneratorInterface::class)->getMock();
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
         $urlGenerator
             ->expects($this->any())
             ->method('generate')

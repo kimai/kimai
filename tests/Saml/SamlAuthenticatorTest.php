@@ -625,7 +625,7 @@ class SamlAuthenticatorTest extends TestCase
      */
     private function createUrlGenerator(array $rules = []): UrlGeneratorInterface
     {
-        $urlGenerator = $this->getMockBuilder(UrlGeneratorInterface::class)->getMock();
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
         $urlGenerator
             ->expects($this->any())
             ->method('generate')
@@ -646,7 +646,7 @@ class SamlAuthenticatorTest extends TestCase
      */
     private function createUrlMatcher(): UrlMatcherInterface
     {
-        $matcher = $this->getMockBuilder(UrlMatcherInterface::class)->getMock();
+        $matcher = $this->createMock(UrlMatcherInterface::class);
         $matcher
             ->expects($this->any())
             ->method('match')

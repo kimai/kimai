@@ -78,20 +78,20 @@ class TimesheetQueryTest extends BaseQueryTest
         self::assertEmpty($sut->getUsers());
         self::assertFalse($sut->hasUsers());
 
-        $user = $this->getMockBuilder(User::class)->disableOriginalConstructor()->getMock();
+        $user = $this->createMock(User::class);
         $user->method('getId')->willReturn(1);
         $sut->addUser($user);
         self::assertTrue($sut->hasUsers());
 
-        $user = $this->getMockBuilder(User::class)->disableOriginalConstructor()->getMock();
+        $user = $this->createMock(User::class);
         $user->method('getId')->willReturn(1);
         $sut->addUser($user);
 
-        $user = $this->getMockBuilder(User::class)->disableOriginalConstructor()->getMock();
+        $user = $this->createMock(User::class);
         $user->method('getId')->willReturn(13);
         $sut->addUser($user);
 
-        $user = $this->getMockBuilder(User::class)->disableOriginalConstructor()->getMock();
+        $user = $this->createMock(User::class);
         $user->method('getId')->willReturn(27);
         $sut->addUser($user);
         $sut->removeUser($user);
