@@ -46,13 +46,13 @@ class DurationStringToSecondsTransformerTest extends TestCase
     }
 
     #[DataProvider('getValidTestDataTransform')]
-    public function testTransform(?string $expected, string|int|null $transform): void
+    public function testTransform($expected, $transform): void
     {
         self::assertEquals($expected, $this->sut->transform($transform));
     }
 
     #[DataProvider('getInvalidTestDataTransform')]
-    public function testInvalidTransformThrowsException(string $transform): void
+    public function testInvalidTransformThrowsException($transform): void
     {
         $value = $this->sut->transform($transform);
         self::assertNull($value);
@@ -91,13 +91,13 @@ class DurationStringToSecondsTransformerTest extends TestCase
     }
 
     #[DataProvider('getValidTestDataReverseTransform')]
-    public function testReverseTransform(string|int|float|null $transform, ?int $expected): void
+    public function testReverseTransform($transform, $expected): void
     {
         self::assertEquals($expected, $this->sut->reverseTransform($transform));
     }
 
     #[DataProvider('getInvalidTestDataReverseTransform')]
-    public function testInvalidReverseTransformThrowsException(string|int $transform): void
+    public function testInvalidReverseTransformThrowsException($transform): void
     {
         $this->expectException(TransformationFailedException::class);
 

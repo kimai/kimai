@@ -14,7 +14,7 @@ use App\Invoice\NumberGeneratorInterface;
 
 class IncrementingNumberGenerator implements NumberGeneratorInterface
 {
-    private int $counter = 0;
+    private $counter = 0;
 
     public function setModel(InvoiceModel $model): void
     {
