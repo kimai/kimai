@@ -200,7 +200,7 @@ class DateTimeFactoryTest extends TestCase
         $dateTime = $sut->createDateTime();
         $difference = $expected->getTimestamp() - $dateTime->getTimestamp();
         // poor test, but there shouldn't be more than 2 seconds between the creation of two DateTime objects
-        self::assertTrue(2 >= $difference);
+        self::assertGreaterThanOrEqual($difference, 2);
     }
 
     public function testCreateStartOfYear(): void
