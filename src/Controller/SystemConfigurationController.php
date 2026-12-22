@@ -116,8 +116,6 @@ final class SystemConfigurationController extends AbstractController
 
     /**
      * @internal do not link directly to this route
-     * @param Request $request
-     * @param string $section
      * @return RedirectResponse|Response
      */
     #[Route(path: '/update/{section}/{single}', defaults: ['single' => 0], name: 'system_configuration_update', methods: ['POST'])]

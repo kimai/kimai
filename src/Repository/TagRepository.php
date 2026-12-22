@@ -105,7 +105,6 @@ class TagRepository extends EntityRepository
      * - name
      * - amount
      *
-     * @param TagQuery $query
      * @return Pagination<array<string, mixed>>
      */
     public function getTagCount(TagQuery $query): Pagination

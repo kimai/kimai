@@ -20,7 +20,6 @@ final class RoleService
     private bool $isInitialized = false;
 
     /**
-     * @param RoleRepository $repository
      * @param array<string> $roles as defined in security.yaml
      */
     public function __construct(private RoleRepository $repository, private array $roles)

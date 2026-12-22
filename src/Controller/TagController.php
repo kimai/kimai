@@ -29,8 +29,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class TagController extends AbstractController
 {
     /**
-     * @param TagRepository $repository
-     * @param Request $request
      * @param int $page
      * @return Response
      */

@@ -68,7 +68,6 @@ final class ProjectDetailsModel
     }
 
     /**
-     * @param string $year
      * @return ActivityStatistic[]
      */
     public function getYearActivities(string $year): array
@@ -119,7 +118,6 @@ final class ProjectDetailsModel
     }
 
     /**
-     * @param string $year
      * @return UserYear[]
      */
     public function getUserYears(string $year): array

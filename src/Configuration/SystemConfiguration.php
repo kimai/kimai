@@ -50,7 +50,6 @@ final class SystemConfiguration
     }
 
     /**
-     * @param string $key
      * @return string|int|bool|float|null
      */
     public function find(string $key): string|int|bool|float|null
@@ -68,7 +67,6 @@ final class SystemConfiguration
      * This method should be avoided if possible, use plain keys instead.
      *
      * @see https://github.com/divineomega/array_undot
-     * @param string $key
      * @return array
      */
     public function findArray(string $key): array

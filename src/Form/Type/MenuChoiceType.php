@@ -53,7 +53,6 @@ final class MenuChoiceType extends AbstractType
     }
 
     /**
-     * @param MenuItemModel $menu
      * @param array<string> $filter
      * @return array<string, string>
      */

@@ -26,7 +26,6 @@ interface ExportRepositoryInterface
     public function setExported(array $items): void;
 
     /**
-     * @param ExportQuery $query
      * @return ExportableItem[]
      */
     public function getExportItemsForQuery(ExportQuery $query): iterable;

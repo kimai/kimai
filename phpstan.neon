@@ -1608,11 +1608,6 @@ parameters:
             path: src/Form/Type/DurationType.php
 
         -
-            message: "#^Method App\\\\Form\\\\Type\\\\EntityMetaDefinitionType\\:\\:buildForm\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Form/Type/EntityMetaDefinitionType.php
-
-        -
             message: "#^Parameter \\#1 \\$key of method Doctrine\\\\Common\\\\Collections\\\\ArrayCollection\\<int\\|string,App\\\\Entity\\\\MetaTableTypeInterface\\>\\:\\:set\\(\\) expects int\\|string, string\\|null given\\.$#"
             count: 1
             path: src/Form/Type/MetaFieldsCollectionType.php
@@ -1626,16 +1621,6 @@ parameters:
             message: "#^Cannot clone DateTime\\|null\\.$#"
             count: 1
             path: src/Form/Type/QuickEntryTimesheetType.php
-
-        -
-            message: "#^Method App\\\\Form\\\\Type\\\\SearchTermType\\:\\:buildForm\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Form/Type/SearchTermType.php
-
-        -
-            message: "#^Method App\\\\Form\\\\Type\\\\SystemConfigurationType\\:\\:buildForm\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Form/Type/SystemConfigurationType.php
 
         -
             message: "#^Parameter \\#1 \\$format of static method DateTime\\:\\:createFromFormat\\(\\) expects string, mixed given\\.$#"

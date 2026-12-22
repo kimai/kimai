@@ -30,8 +30,6 @@ final class XlsxWriter implements WriterInterface
      * - freeze (string, default: null)    Coordinate of a column to freeze, like: D2
      * - autofilter (bool, default true)  Enable auto filter for header row
      *
-     * @param Spreadsheet $spreadsheet
-     * @param array $options
      * @return \SplFileInfo
      * @throws \Exception
      */

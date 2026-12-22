@@ -41,7 +41,6 @@ final class ProfileManager
     /**
      * Always returns a valid profile name (default: desktop).
      *
-     * @param string $profile
      * @return string
      */
     public function getProfile(string $profile): string
@@ -65,7 +64,6 @@ final class ProfileManager
     /**
      * Always returns a valid profile name (default: desktop).
      *
-     * @param Request $request
      * @return string
      */
     public function getProfileFromCookie(Request $request): string
@@ -78,7 +76,6 @@ final class ProfileManager
     /**
      * Always returns a valid profile name (default: desktop).
      *
-     * @param Session $session
      * @return string
      */
     public function getProfileFromSession(Session $session): string

@@ -145,8 +145,6 @@ final class DataTable implements \Countable, \IteratorAggregate
      * - orderBy (string|false)
      * - order (desc, asc)
      *
-     * @param string $name
-     * @param array $column
      * @return void
      */
     public function addColumn(string $name, array $column = []): void

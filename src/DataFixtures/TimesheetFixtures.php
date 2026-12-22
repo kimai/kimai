@@ -140,7 +140,6 @@ final class TimesheetFixtures extends Fixture implements FixtureGroupInterface
     /**
      * @template T of object
      * @param class-string<T> $class
-     * @param int $amount
      * @return non-empty-array<int, T>
      */
     private function findRandom(ObjectManager $manager, string $class, int $amount): array

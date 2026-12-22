@@ -28,7 +28,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class UserMonthController extends AbstractUserReportController
 {
     /**
-     * @param Request $request
      * @return Response
      * @throws Exception
      */

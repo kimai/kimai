@@ -84,7 +84,6 @@ class ColorChoicesValidatorTest extends ConstraintValidatorTestCase
     }
 
     /**
-     * @param string $color
      * @param string|null $invalidColor
      * @param string|null $invalidName
      * @param string|null $invalidNameCode

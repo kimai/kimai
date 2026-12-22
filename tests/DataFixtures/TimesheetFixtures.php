@@ -85,7 +85,6 @@ final class TimesheetFixtures implements TestFixture
     }
 
     /**
-     * @param string|\DateTime $date
      * @return TimesheetFixtures
      */
     public function setStartDate(string|\DateTime $date): TimesheetFixtures
@@ -162,7 +161,6 @@ final class TimesheetFixtures implements TestFixture
     /**
      * Will be called prior to persisting the object.
      *
-     * @param callable $callback
      * @return TimesheetFixtures
      */
     public function setCallback(callable $callback): TimesheetFixtures
@@ -173,7 +171,6 @@ final class TimesheetFixtures implements TestFixture
     }
 
     /**
-     * @param ObjectManager $manager
      * @return Timesheet[]
      */
     public function load(ObjectManager $manager): array

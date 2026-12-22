@@ -23,7 +23,6 @@ final class UTCDateTimeType extends DateTimeType
 
     /**
      * @param T $value
-     * @param AbstractPlatform $platform
      * @return (T is null ? null : string)
      * @template T
      * @throws ConversionException

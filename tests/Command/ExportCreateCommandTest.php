@@ -103,7 +103,6 @@ class ExportCreateCommandTest extends KernelTestCase
      * Allowed option: subject
      * Allowed option: body
      *
-     * @param array $options
      * @return CommandTester
      */
     protected function createExport(array $options = []): CommandTester
@@ -183,7 +182,6 @@ class ExportCreateCommandTest extends KernelTestCase
     }
 
     /**
-     * @param \DateTime $start
      * @return array{0: Customer, 1: array<Project>}
      */
     private function prepareFixtures(\DateTime $start): array

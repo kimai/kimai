@@ -36,8 +36,6 @@ class DebugRenderer extends AbstractRenderer implements RendererInterface
     /**
      * Render the given InvoiceDocument with the data from the InvoiceModel into a stupid array for testing only.
      *
-     * @param InvoiceDocument $document
-     * @param InvoiceModel $model
      * @return Response
      */
     public function render(InvoiceDocument $document, InvoiceModel $model): Response

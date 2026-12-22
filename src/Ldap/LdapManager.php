@@ -189,10 +189,6 @@ class LdapManager
         $user->setPreferenceValue('ldap_dn', $ldapEntry['dn']);
     }
 
-    /**
-     * @param User $user
-     * @param array $entries
-     */
     public function hydrateRoles(User $user, array $entries): void
     {
         $roleParams = $this->config->getRoleParameters();

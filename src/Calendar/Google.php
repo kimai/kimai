@@ -12,7 +12,6 @@ namespace App\Calendar;
 final class Google
 {
     /**
-     * @param string $apiKey
      * @param GoogleSource[] $sources
      */
     public function __construct(private string $apiKey, private array $sources = [])

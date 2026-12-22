@@ -25,7 +25,6 @@ final class WidgetExtension implements RuntimeExtensionInterface
 
     /**
      * @param WidgetInterface|string $widget
-     * @param array $options
      * @return string
      * @throws WidgetException
      */

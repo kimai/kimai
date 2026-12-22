@@ -172,8 +172,6 @@ trait RendererTrait
 
     /**
      * @param ExportableItem[] $exportItems
-     * @param TimesheetQuery $query
-     * @param ProjectStatisticService $projectStatisticService
      * @return array<mixed>
      */
     protected function calculateProjectBudget(array $exportItems, TimesheetQuery $query, ProjectStatisticService $projectStatisticService): array
@@ -261,8 +259,6 @@ trait RendererTrait
 
     /**
      * @param ExportableItem[] $exportItems
-     * @param TimesheetQuery $query
-     * @param ActivityStatisticService $activityStatisticService
      * @return array<mixed>
      */
     protected function calculateActivityBudget(array $exportItems, TimesheetQuery $query, ActivityStatisticService $activityStatisticService): array

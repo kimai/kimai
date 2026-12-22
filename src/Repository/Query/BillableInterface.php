@@ -41,8 +41,6 @@ interface BillableInterface
 
     /**
      * Pas null if you want to ignore the billable flag.
-     *
-     * @param bool|null $isBillable
      */
     public function setBillable(?bool $isBillable): void;
 }

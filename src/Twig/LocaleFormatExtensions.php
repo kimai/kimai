@@ -84,8 +84,6 @@ final class LocaleFormatExtensions extends AbstractExtension implements LocaleAw
 
     /**
      * Allows to switch the locale used for all twig filter and functions.
-     *
-     * @param string $locale
      */
     public function setLocale(string $locale): void
     {
@@ -155,7 +153,6 @@ final class LocaleFormatExtensions extends AbstractExtension implements LocaleAw
     }
 
     /**
-     * @param string|null $year
      * @return string[]
      */
     public function getMonthNames(?string $year = null): array
@@ -253,7 +250,6 @@ final class LocaleFormatExtensions extends AbstractExtension implements LocaleAw
      * Transforms seconds into a duration string.
      *
      * @param int|Timesheet|null $duration
-     * @param bool $decimal
      * @return string
      */
     public function duration(Timesheet|int|string|null $duration, bool $decimal = false): string

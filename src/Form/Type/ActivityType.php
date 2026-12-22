@@ -47,7 +47,6 @@ final class ActivityType extends AbstractType
     }
 
     /**
-     * @param Activity $activity
      * @param string $key
      * @param mixed $value
      * @return array<string, string|int|null>

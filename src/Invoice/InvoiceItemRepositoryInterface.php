@@ -23,7 +23,6 @@ interface InvoiceItemRepositoryInterface
     public function setExported(array $invoiceItems) /* : void */;
 
     /**
-     * @param InvoiceQuery $query
      * @return ExportableItem[]
      */
     public function getInvoiceItemsForQuery(InvoiceQuery $query): iterable;

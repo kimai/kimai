@@ -24,7 +24,6 @@ interface PermissionSectionInterface
     /**
      * Returns whether the given permission is part of this section
      *
-     * @param string $permission
      * @return bool
      */
     public function filter(string $permission): bool;
