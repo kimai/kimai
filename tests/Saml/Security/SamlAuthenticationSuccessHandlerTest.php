@@ -72,7 +72,7 @@ class SamlAuthenticationSuccessHandlerTest extends TestCase
         $loginPath = $httpUtils->generateUri($this->getRequest('/sso/login'), '/login');
         $response = $handler->onAuthenticationSuccess($this->getRequest($loginPath), $this->getSamlToken());
         self::assertInstanceOf(RedirectResponse::class, $response);
-        self::assertTrue(!$response->isRedirect($loginPath));
+        self::assertFalse($response->isRedirect($loginPath));
     }
 
     private function getUrlGenerator(array $rules = []): UrlGeneratorInterface
