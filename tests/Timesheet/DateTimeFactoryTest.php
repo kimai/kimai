@@ -109,7 +109,7 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
     }
 
-    public static function getStartOfWeekData()
+    public static function getStartOfWeekData(): \Iterator
     {
         yield [self::createDateTimeFactory(self::TEST_TIMEZONE), 'Monday', 23, 1];
         yield [self::createDateTimeFactory(self::TEST_TIMEZONE, false), 'Monday', 23, 1];
@@ -144,7 +144,7 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
     }
 
-    public static function getEndOfWeekData()
+    public static function getEndOfWeekData(): \Iterator
     {
         yield [self::createDateTimeFactory(self::TEST_TIMEZONE), 'Sunday', 29, 7];
         yield [self::createDateTimeFactory(self::TEST_TIMEZONE, false), 'Sunday', 29, 7];

@@ -86,7 +86,7 @@ class FormFormatConverterTest extends TestCase
         }
     }
 
-    public static function getProblemPattern()
+    public static function getProblemPattern(): \Iterator
     {
         yield ["yy-MM-dd HH 'h' mm", '2009-08-06 17 h 45'];
     }

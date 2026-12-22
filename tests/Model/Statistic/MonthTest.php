@@ -29,7 +29,7 @@ class MonthTest extends AbstractTimesheetTestCase
         self::assertSame(0.0, $sut->getBillableRate());
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         yield ['01', '01', 1];
         yield ['02', '02', 2];
@@ -65,7 +65,7 @@ class MonthTest extends AbstractTimesheetTestCase
         self::assertEquals($number, $sut->getMonthNumber());
     }
 
-    public static function getInvalidTestData()
+    public static function getInvalidTestData(): \Iterator
     {
         yield ['00'];
         yield ['13'];

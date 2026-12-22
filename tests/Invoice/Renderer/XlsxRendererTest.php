@@ -41,7 +41,7 @@ class XlsxRendererTest extends TestCase
         self::assertFalse($sut->supports($this->getInvoiceDocument('open-spreadsheet.ods', true)));
     }
 
-    public static function getTestModel()
+    public static function getTestModel(): \Iterator
     {
         yield [static fn (self $testCase) => $testCase->getInvoiceModel(), '1,947.99', 6, 5, 1, 2, 2];
         yield [static fn (self $testCase) => $testCase->getInvoiceModelOneEntry(), '293.27', 2, 1, 0, 1, 0];

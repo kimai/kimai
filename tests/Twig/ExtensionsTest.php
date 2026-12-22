@@ -205,7 +205,7 @@ sdfsdf' . PHP_EOL . "\n" .
         self::assertEquals(1, $sut->getIsoDayByName('sdfgsdf'));
     }
 
-    public static function getTestDataReplaceNewline()
+    public static function getTestDataReplaceNewline(): \Iterator
     {
         yield [',', new \stdClass(), new \stdClass()];
         yield [',', null, null];

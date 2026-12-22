@@ -29,7 +29,7 @@ class UtilTest extends TestCase
     /**
      * @return array<int, array<float, int, >>|\Generator
      */
-    public static function getRateCalculationData()
+    public static function getRateCalculationData(): \Iterator
     {
         yield [0.00, 0, 0.00];
         yield [10.00, 7260, 20.2];

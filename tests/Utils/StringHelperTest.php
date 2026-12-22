@@ -29,7 +29,7 @@ class StringHelperTest extends TestCase
         self::assertEquals(10, mb_strlen(StringHelper::ensureMaxLength('까깨꺄꺠꺼께껴꼐꼬꽈꼬꽈', 10)));
     }
 
-    public static function getDdeAttackStrings()
+    public static function getDdeAttackStrings(): \Iterator
     {
         yield ['DDE ("cmd";"/C calc";"!A0")A0'];
         yield [' DDE ("cmd";"/C calc";"!A0")A0'];
@@ -54,7 +54,7 @@ class StringHelperTest extends TestCase
         self::assertEquals("' " . $input, StringHelper::sanitizeDDE($input));
     }
 
-    public static function getNonDdeAttackStrings()
+    public static function getNonDdeAttackStrings(): \Iterator
     {
         yield [''];
         yield [' '];
