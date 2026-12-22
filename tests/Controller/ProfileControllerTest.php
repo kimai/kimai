@@ -18,6 +18,7 @@ use App\Entity\UserPreference;
 use App\Repository\AccessTokenRepository;
 use App\Tests\DataFixtures\TeamFixtures;
 use App\Tests\DataFixtures\TimesheetFixtures;
+use App\Tests\TeamRestrictedTimesheetTrait;
 use App\User\PermissionService;
 use App\User\UserService;
 use App\WorkingTime\Mode\WorkingTimeModeDay;
@@ -32,6 +33,8 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 #[Group('integration')]
 class ProfileControllerTest extends AbstractControllerBaseTestCase
 {
+    use TeamRestrictedTimesheetTrait;
+
     public function testIsSecure(): void
     {
         $this->assertUrlIsSecured('/profile/' . UserFixtures::USERNAME_USER);
@@ -89,6 +92,56 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $this->assertHasProfileBox($client, 'John Doe');
         $this->assertHasAboutMeBox($client, UserFixtures::USERNAME_USER);
+    }
+
+    /**
+     * A teamlead who may open the profile of his team members must not see statistics, which include
+     * their records for projects and activities that are limited to teams he is not part of.
+     */
+    public function testIndexActionHidesRecordsOfForeignTeams(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        // teamleads cannot see other profiles by default
+        $role = (new Role())->setName(User::ROLE_TEAMLEAD);
+        $em = $this->getEntityManager();
+        $em->persist($role);
+        $em->flush();
+        /** @var PermissionService $permissionService */
+        $permissionService = $this->getPrivateService(PermissionService::class);
+        $permissionService->saveRolePermission((new RolePermission())->setRole($role)->setPermission('view_other_profile')->setAllowed(true));
+
+        [$teamlead, $member] = $this->createTeamRestrictedTimesheets();
+
+        $this->request($client, '/profile/' . $member->getUserIdentifier());
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertEquals('1:00', $this->getProfileTotalDuration($client));
+
+        // users always see all of their own records
+        $this->request($client, '/profile/' . $teamlead->getUserIdentifier());
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertEquals('1:00', $this->getProfileTotalDuration($client));
+    }
+
+    /**
+     * Control for testIndexActionHidesRecordsOfForeignTeams(): users with the
+     * permission to see all data are not limited.
+     */
+    public function testIndexActionShowsRecordsOfForeignTeamsToAdmin(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        [$teamlead, $member] = $this->createTeamRestrictedTimesheets();
+
+        $this->request($client, '/profile/' . $member->getUserIdentifier());
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertEquals('3:00', $this->getProfileTotalDuration($client));
+    }
+
+    private function getProfileTotalDuration(HttpKernelBrowser $client): string
+    {
+        $node = $client->getCrawler()->filterXPath("//div[@class='datagrid-item'][div[@class='datagrid-title' and normalize-space(text())='Total']]/div[@class='datagrid-content']");
+        self::assertEquals(1, $node->count());
+
+        return trim($node->text());
     }
 
     protected function assertHasProfileBox(HttpKernelBrowser $client, string $username): void

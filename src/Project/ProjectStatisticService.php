@@ -32,6 +32,7 @@ use App\Repository\ActivityRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\TimesheetRepository;
 use App\Repository\UserRepository;
+use App\Security\RolePermissionManager;
 use App\Timesheet\DateTimeFactory;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -48,7 +49,8 @@ class ProjectStatisticService
         private readonly ActivityRepository $activityRepository,
         private readonly TimesheetRepository $timesheetRepository,
         private readonly EventDispatcherInterface $dispatcher,
-        private readonly UserRepository $userRepository
+        private readonly UserRepository $userRepository,
+        private readonly RolePermissionManager $permissionManager
     )
     {
     }
@@ -366,8 +368,11 @@ class ProjectStatisticService
     }
 
     /**
-     * @param ProjectDetailsQuery $query
-     * @return ProjectDetailsModel
+     * The totals (by year and month) always include all records of the project, otherwise the user would see
+     * wrong numbers, e.g. a remaining budget that is higher than the one which is really available.
+     *
+     * The breakdowns by activity and user are limited to the details which the user is allowed to see,
+     * so their sum can be lower than the totals.
      */
     public function getProjectsDetails(ProjectDetailsQuery $query): ProjectDetailsModel
     {
@@ -387,8 +392,13 @@ class ProjectStatisticService
             ->addGroupBy('billable')
         ;
 
+        // the breakdowns by activity and user must not include records, which the
+        // current user cannot see, e.g. for activities limited to a foreign team
+        $detailsQb = clone $qb;
+        $this->timesheetRepository->addPermissionCriteriaForUser($detailsQb, $query->getUser());
+
         // fetch stats grouped by ACTIVITY for all time
-        $qb1 = clone $qb;
+        $qb1 = clone $detailsQb;
         $qb1
             ->addSelect('IDENTITY(t.activity) as activity')
             ->addGroupBy('t.activity')
@@ -440,7 +450,7 @@ class ProjectStatisticService
         // ---------------------------------------------------
 
         // fetch stats grouped by YEAR, MONTH and USER
-        $qb1 = clone $qb;
+        $qb1 = clone $detailsQb;
         $qb1
             ->addSelect('YEAR(t.date) as year')
             ->addSelect('MONTH(t.date) as month')
@@ -461,10 +471,16 @@ class ProjectStatisticService
             /** @var array<int, User> $userResult */
             $userResult = $qb2->getQuery()->getResult();
             foreach ($userResult as $user) {
-                $users[$user->getId()] = new UserStatistic($user);
+                // projects can be shared between teams: do not reveal the members of foreign teams
+                if ($this->permissionManager->checkUserAccess($user, $query->getUser(), false)) {
+                    $users[$user->getId()] = new UserStatistic($user);
+                }
             }
 
             foreach ($userMonths as $tmp) {
+                if (!\array_key_exists($tmp['user'], $users)) {
+                    continue;
+                }
                 $user = $users[$tmp['user']]->getUser();
                 $year = $model->getUserYear($tmp['year'], $user);
                 if ($year === null) {
@@ -550,7 +566,7 @@ class ProjectStatisticService
         $yearActivities = [];
         foreach ($years as $yearName => $yearStat) {
             // fetch yearly stats grouped by ACTIVITY and YEAR
-            $qb2 = clone $qb;
+            $qb2 = clone $detailsQb;
             $qb2
                 ->addSelect('IDENTITY(t.activity) as activity')
                 ->addSelect('YEAR(t.date) as year')

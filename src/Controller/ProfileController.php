@@ -88,7 +88,7 @@ final class ProfileController extends AbstractController
     ): Response
     {
         $dateFactory = $this->getDateTimeFactory();
-        $userStats = $repository->getUserStatistics($profile);
+        $userStats = $repository->getUserStatistics($profile, $this->getUser());
         $workStartingDay = $profile->getWorkStartingDay();
         if ($workStartingDay === null) {
             $workStartingDay = $statisticService->findFirstRecordDate($profile);
@@ -102,6 +102,7 @@ final class ProfileController extends AbstractController
         $begin = $dateFactory->createStartOfYear($begin);
 
         $query = new TimesheetStatisticQuery($begin, $end, [$profile]);
+        $query->setCurrentUser($this->getUser());
 
         $viewVars = [
             'tab' => 'charts',

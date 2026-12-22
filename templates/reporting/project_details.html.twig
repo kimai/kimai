@@ -130,18 +130,22 @@
                 </div>
             {% endif %}
             <div class="chart tab-pane" id="activity-chart-{{ id }}">
-                {{ _self.activity_tab(activities, yearStat.duration, currency, chartPrefix, view_revenue) }}
+                {{ _self.activity_tab(activities, {'duration': yearStat.duration, 'rate': yearStat.rate, 'billable': yearStat.billableRate}, currency, chartPrefix, view_revenue) }}
             </div>
             {% if see_users %}
             <div class="chart tab-pane" id="user-chart-{{ id }}">
-                {{ _self.user_tab(year, users) }}
+                {{ _self.user_tab(yearStat, users) }}
             </div>
             {% endif %}
         </div>
     </div>
 {% endmacro %}
 
-{% macro user_tab(year, userYearStats) %}
+{#
+    yearStat         = Year (all records of the project)
+    userYearStats    = array<UserYear> (only users and records the current user can see)
+#}
+{% macro user_tab(yearStat, userYearStats) %}
     <div class="row">
         <div class="col-xs-12 table-responsive">
             <table class="table table-hover dataTable">
@@ -155,12 +159,12 @@
                 </tr>
                 </thead>
                 <tbody>
-                {% set yearTotal = 0 %}
+                {% set visibleTotal = 0 %}
                 {% for userYearStat in userYearStats|sort((a, b) => b.duration <=> a.duration) %}
                     {% set user = userYearStat.user %}
                     {% set userYear = userYearStat.year %}
                     {% set userTotal = userYearStat.duration %}
-                    {% set yearTotal = yearTotal + userTotal %}
+                    {% set visibleTotal = visibleTotal + userTotal %}
                     <tr>
                         <td class="text-nowrap">
                             {{ widgets.label_dot(user.displayName, user.color) }}
@@ -178,23 +182,32 @@
                         {% endfor %}
                     </tr>
                 {% endfor %}
+                {% if yearStat.duration > visibleTotal %}
+                    {# records the user is not allowed to see in detail, but which are part of the totals #}
+                    <tr class="hidden-records">
+                        <td class="text-nowrap">{{ 'other'|trans }}</td>
+                        <th class="text-nowrap text-center total">
+                            {{ (yearStat.duration - visibleTotal)|duration }}
+                        </th>
+                        {% for monthNumber in 1..12 %}
+                            {% set hidden = yearStat.month(monthNumber).duration ?? 0 %}
+                            {% for userYearStat in userYearStats %}
+                                {% set hidden = hidden - (userYearStat.year.getMonth(monthNumber).duration ?? 0) %}
+                            {% endfor %}
+                            <td class="text-nowrap text-center">{{ hidden|duration }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endif %}
                 </tbody>
                 <tfoot>
                 <tr class="summary">
                     <td></td>
                     <td class="text-nowrap text-center total">
-                        {{ yearTotal|duration }}
+                        {{ yearStat.duration|duration }}
                     </td>
                     {% for monthNumber in 1..12 %}
-                        {% set total = 0 %}
-                        {% for userYearStat in userYearStats %}
-                            {% set month = userYearStat.year.getMonth(monthNumber) %}
-                            {% if month is not null %}
-                                {% set total = total + month.duration %}
-                            {% endif %}
-                        {% endfor %}
                         <td class="text-nowrap text-center total">
-                        {{ total|duration }}
+                        {{ (yearStat.month(monthNumber).duration ?? 0)|duration }}
                         </td>
                     {% endfor %}
                 </tr>
@@ -205,13 +218,13 @@
 {% endmacro %}
 
 {#
-    activities       = array<ActivityStatistic>
-    totalDuration    = int
+    activities       = array<ActivityStatistic> (only activities and records the current user can see)
+    totals           = array{duration: int, rate: float, billable: float} (all records of the project)
     currency         = string
     chartPrefix      = string
     view_revenue     = boolean
 #}
-{% macro activity_tab(activities, totalDuration, currency, chartPrefix, view_revenue) %}
+{% macro activity_tab(activities, totals, currency, chartPrefix, view_revenue) %}
     {% set dataset = [] %}
     {% set labels = [] %}
     <div class="row">
@@ -229,16 +242,18 @@
                     </tr>
                 </thead>
                 <tbody>
-                {% set totalRate = 0.0 %}
-                {% set billable = 0 %}
+                {% set visibleDuration = 0 %}
+                {% set visibleRate = 0.0 %}
+                {% set visibleBillable = 0.0 %}
                 {% for stat in activities|sort((a, b) => b.duration <=> a.duration) %}
                     {% set rate = stat.rate %}
-                    {% set totalRate = totalRate + rate %}
-                    {% set billable = billable + stat.rateBillable %}
-                    {% set dataset = dataset|merge([{'value': stat.duration, 'name': stat.name, 'color': stat.activity.color|colorize(stat.activity.name), 'duration': stat.duration|duration, 'rate': rate|money(currency)}]) %}
+                    {% set visibleDuration = visibleDuration + stat.duration %}
+                    {% set visibleRate = visibleRate + rate %}
+                    {% set visibleBillable = visibleBillable + stat.rateBillable %}
+                    {% set dataset = dataset|merge([{'value': stat.duration, 'name': stat.name, 'color': stat.activity.color|colorize(stat.activity.name), 'duration': stat.duration|duration, 'rate': view_revenue ? rate|money(currency) : ''}]) %}
                     {% set percentage = 0 %}
-                    {% if totalDuration > 0 and stat.duration > 0 %}
-                        {% set percentage = (100 / (totalDuration / stat.duration)) %}
+                    {% if totals.duration > 0 and stat.duration > 0 %}
+                        {% set percentage = (100 / (totals.duration / stat.duration)) %}
                     {% endif %}
                     <tr>
                         <td>{{ widgets.label_activity(stat.activity, {'inherit': false, 'random': true}) }}</td>
@@ -250,14 +265,19 @@
                         <td class="text-nowrap text-end">{{ percentage|number_format(1) }} %</td>
                     </tr>
                 {% endfor %}
+                {% set hidden = {'duration': totals.duration - visibleDuration, 'rate': totals.rate - visibleRate, 'billable': totals.billable - visibleBillable} %}
+                {% if hidden.duration > 0 or (view_revenue and hidden.rate|abs >= 0.01) %}
+                    {% set dataset = dataset|merge([{'name': 'other'|trans, 'value': hidden.duration, 'color': config('theme.chart.background_color'), 'duration': hidden.duration|duration, 'rate': view_revenue ? hidden.rate|money(currency) : ''}]) %}
+                    {{ _self.hidden_row(hidden, totals, currency, view_revenue) }}
+                {% endif %}
                 </tbody>
                 <tfoot>
                 <tr class="summary">
                     <td></td>
-                    <td class="text-nowrap text-end">{{ totalDuration|duration }}</td>
+                    <td class="text-nowrap text-end">{{ totals.duration|duration }}</td>
                     {% if view_revenue %}
-                    <td class="text-nowrap text-end">{{ billable|money(currency) }}</td>
-                    <td class="text-nowrap text-end">{{ totalRate|money(currency) }}</td>
+                    <td class="text-nowrap text-end">{{ totals.billable|money(currency) }}</td>
+                    <td class="text-nowrap text-end">{{ totals.rate|money(currency) }}</td>
                     {% endif %}
                     <td></td>
                 </tr>
@@ -269,6 +289,26 @@
             {{ charts.doughnut_chart(chartPrefix ~ 'Activity', labels, dataset, chartOptions) }}
         </div>
     </div>
+{% endmacro %}
+
+{#
+    Records the user is not allowed to see in detail, but which are part of the project totals.
+
+    hidden           = array{duration: int, rate: float, billable: float}
+    totals           = array{duration: int, rate: float, billable: float}
+    currency         = string
+    view_revenue     = boolean
+#}
+{% macro hidden_row(hidden, totals, currency, view_revenue) %}
+    <tr class="hidden-records">
+        <td>{{ 'other'|trans }}</td>
+        <td class="text-nowrap text-end">{{ hidden.duration|duration }}</td>
+        {% if view_revenue %}
+        <td class="text-nowrap text-end">{{ hidden.billable|money(currency) }}</td>
+        <td class="text-nowrap text-end">{{ hidden.rate|money(currency) }}</td>
+        {% endif %}
+        <td class="text-nowrap text-end">{{ (totals.duration > 0 ? (hidden.duration / totals.duration * 100) : 0)|number_format(1) }} %</td>
+    </tr>
 {% endmacro %}
 
 {#
@@ -288,7 +328,10 @@
     {%- set labels = [] %}
     {% set rates = [] %}
     {% set durations = [] %}
+    {# calculated from all records, so the breakdowns add up to the same basis #}
+    {% set totals = {'duration': 0, 'rate': 0.0, 'billable': 0.0} %}
     {% for year in years %}
+        {% set totals = {'duration': totals.duration + year.duration, 'rate': totals.rate + year.rate, 'billable': totals.billable + year.billableRate} %}
         {% set labels = labels|merge([year.year]) %}
         {% set rates = rates|merge([{'label': year.rate|money(currency), 'value': year.rate}]) %}
         {% set durations = durations|merge([{'label': year.duration|duration, 'value': year.duration|chart_duration}]) %}
@@ -458,7 +501,7 @@
             {% endif %}
             {% if activities is not empty %}
             <div class="chart tab-pane" id="activity-chart">
-                {{ _self.activity_tab(activities, project_view.durationTotal, project.customer.currency, chartPrefix, view_revenue) }}
+                {{ _self.activity_tab(activities, totals, project.customer.currency, chartPrefix, view_revenue) }}
             </div>
             {% endif %}
             {% if see_users and project_details.userStats|length > 0 %}
@@ -478,21 +521,21 @@
                             </tr>
                             </thead>
                             <tbody>
-                            {% set rateTotal = 0 %}
-                            {% set rateTotalBillable = 0 %}
-                            {% set totalDuration = 0 %}
+                            {% set visibleDuration = 0 %}
+                            {% set visibleRate = 0.0 %}
+                            {% set visibleBillable = 0.0 %}
                             {% set datasets = [] %}
                             {% set labels = [] %}
                             {% for userStat in project_details.userStats|sort((a, b) => b.duration <=> a.duration) %}
                                 {% set user = userStat.user %}
                                 {% set color = user.color|colorize(user.displayName) %}
-                                {% set rateTotal = rateTotal + userStat.rate %}
-                                {% set rateTotalBillable = rateTotalBillable + userStat.rateBillable %}
-                                {% set totalDuration = totalDuration + userStat.duration %}
-                                {% set datasets = datasets|merge([{'name': user.displayName, 'duration': userStat.duration|duration, 'value': userStat.duration, 'color': color, 'rate': userStat.rate|money(currency)}]) %}
+                                {% set visibleDuration = visibleDuration + userStat.duration %}
+                                {% set visibleRate = visibleRate + userStat.rate %}
+                                {% set visibleBillable = visibleBillable + userStat.rateBillable %}
+                                {% set datasets = datasets|merge([{'name': user.displayName, 'duration': userStat.duration|duration, 'value': userStat.duration, 'color': color, 'rate': view_revenue ? userStat.rate|money(currency) : ''}]) %}
                                 {% set percentage = 0 %}
-                                {% if project_view.durationTotal > 0 and userStat.duration > 0 %}
-                                    {% set percentage = (100 / (project_view.durationTotal / userStat.duration)) %}
+                                {% if totals.duration > 0 and userStat.duration > 0 %}
+                                    {% set percentage = (100 / (totals.duration / userStat.duration)) %}
                                 {% endif %}
                                 <tr>
                                     <td>
@@ -514,14 +557,19 @@
                                     </td>
                                 </tr>
                             {% endfor %}
+                            {% set hidden = {'duration': totals.duration - visibleDuration, 'rate': totals.rate - visibleRate, 'billable': totals.billable - visibleBillable} %}
+                            {% if hidden.duration > 0 or (view_revenue and hidden.rate|abs >= 0.01) %}
+                                {% set datasets = datasets|merge([{'name': 'other'|trans, 'value': hidden.duration, 'color': config('theme.chart.background_color'), 'duration': hidden.duration|duration, 'rate': view_revenue ? hidden.rate|money(currency) : ''}]) %}
+                                {{ _self.hidden_row(hidden, totals, currency, view_revenue) }}
+                            {% endif %}
                             </tbody>
                             <tfoot>
                                 <tr class="summary">
                                     <td></td>
-                                    <td class="text-nowrap text-end total">{{ totalDuration|duration }}</td>
+                                    <td class="text-nowrap text-end total">{{ totals.duration|duration }}</td>
                                     {% if view_revenue %}
-                                    <td class="text-nowrap text-end total">{{ rateTotalBillable|money(currency) }}</td>
-                                    <td class="text-nowrap text-end total">{{ rateTotal|money(currency) }}</td>
+                                    <td class="text-nowrap text-end total">{{ totals.billable|money(currency) }}</td>
+                                    <td class="text-nowrap text-end total">{{ totals.rate|money(currency) }}</td>
                                     {% endif %}
                                     <td></td>
                                 </tr>

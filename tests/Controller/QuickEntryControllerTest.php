@@ -20,6 +20,7 @@ use App\Tests\DataFixtures\CustomerFixtures;
 use App\Tests\DataFixtures\ProjectFixtures;
 use App\Tests\DataFixtures\TimesheetFixtures;
 use App\Tests\Mocks\QuickEntryMetaFieldSubscriberMock;
+use App\Tests\TeamRestrictedTimesheetTrait;
 use App\User\PermissionService;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -27,6 +28,8 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 #[Group('integration')]
 class QuickEntryControllerTest extends AbstractControllerBaseTestCase
 {
+    use TeamRestrictedTimesheetTrait;
+
     public function testIsSecure(): void
     {
         $this->assertUrlIsSecured('/quick_entry/');
@@ -309,5 +312,107 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($timesheets);
 
         return $victim;
+    }
+
+    /**
+     * A teamlead can open the weekly hours of his team members, but he must not see their
+     * records for projects and activities, which are limited to teams he is not part of.
+     */
+    public function testQuickEntryHidesRecordsOfForeignTeams(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        [$teamlead, $member] = $this->createTeamRestrictedTimesheets();
+
+        $this->request($client, '/quick_entry/?user=' . $member->getId() . '&date=2020-05-13');
+        self::assertTrue($client->getResponse()->isSuccessful());
+        $option = $client->getCrawler()->filterXPath("//select[@id='user']/option[@selected]");
+        self::assertEquals($member->getId(), $option->attr('value'));
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertStringContainsString('Own project', $content);
+        self::assertStringNotContainsString('Foreign project', $content);
+        self::assertStringNotContainsString('Foreign activity', $content);
+        self::assertStringNotContainsString('Restricted activity', $content);
+    }
+
+    /**
+     * Control for testQuickEntryHidesRecordsOfForeignTeams(): users see all of their own
+     * records, even if they do not have access to the project (like in their own timesheet).
+     */
+    public function testQuickEntryShowsOwnRecordsOfForeignTeams(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        $this->createTeamRestrictedTimesheets();
+
+        $this->request($client, '/quick_entry/?date=2020-05-13');
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertStringContainsString('Lost project', $content);
+        self::assertStringContainsString('Lost activity', $content);
+    }
+
+    /**
+     * Own records for projects without access can still be changed, but neither can the row be moved to
+     * another project, nor can another row be moved to a project without access.
+     */
+    public function testQuickEntrySavesOwnRecordsOfForeignTeams(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        [$ownTeam, $foreignTeam] = $this->createOwnAndForeignTeam();
+        $teamlead = $this->getUserByRole(User::ROLE_TEAMLEAD);
+        $lost = $this->createTeamTimesheet($teamlead, 'Lost project', 'Lost activity', [$foreignTeam]);
+        $own = $this->createTeamTimesheet($teamlead, 'Own project', 'Own activity', [$ownTeam]);
+        $lostProjectId = $lost->getProject()?->getId();
+        $ownProjectId = $own->getProject()?->getId();
+
+        $this->request($client, '/quick_entry/?date=2020-05-13');
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $crawler = $client->getCrawler();
+        $lostSelect = $crawler->filterXPath(\sprintf("//select[contains(@name, '[project]')][.//option[@selected and @value='%s']]", $lostProjectId));
+        self::assertCount(1, $lostSelect);
+        self::assertNotNull($lostSelect->attr('disabled'));
+        // no other row offers the project
+        self::assertCount(1, $crawler->filterXPath(\sprintf("//select[contains(@name, '[project]')]//option[@value='%s']", $lostProjectId)));
+
+        $ownSelect = $crawler->filterXPath(\sprintf("//select[contains(@name, '[project]')][.//option[@selected and @value='%s']]", $ownProjectId));
+        self::assertCount(1, $ownSelect);
+        self::assertNull($ownSelect->attr('disabled'));
+
+        self::assertSame(1, preg_match('/\[rows\]\[(\d+)\]/', (string) $lostSelect->attr('name'), $matches));
+        $lostRow = (int) $matches[1];
+
+        $form = $crawler->filter('form[name=quick_entry_form]')->form();
+        $values = $form->getPhpValues();
+        // wednesday is the third column
+        $values['quick_entry_form']['rows'][$lostRow]['timesheets'][2]['duration'] = '2:30';
+        // manipulated request: a locked row must ignore the submitted project
+        $values['quick_entry_form']['rows'][$lostRow]['project'] = $ownProjectId;
+        $this->request($client, '/quick_entry/?date=2020-05-13', 'POST', $values);
+        self::assertTrue($client->getResponse()->isRedirect(), 'Saving own records failed');
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $saved = $em->getRepository(Timesheet::class)->find($lost->getId());
+        self::assertInstanceOf(Timesheet::class, $saved);
+        self::assertSame(9000, $saved->getDuration());
+        self::assertSame($lostProjectId, $saved->getProject()?->getId());
+        self::assertSame('Lost activity', $saved->getActivity()?->getName());
+
+        // manipulated request: move the accessible record to the foreign project
+        self::assertSame(1, preg_match('/\[rows\]\[(\d+)\]/', (string) $ownSelect->attr('name'), $matches));
+        $values = $form->getPhpValues();
+        $values['quick_entry_form']['rows'][(int) $matches[1]]['project'] = $lostProjectId;
+        $this->request($client, '/quick_entry/?date=2020-05-13', 'POST', $values);
+        self::assertFalse($client->getResponse()->isRedirect(), 'Record was moved to a foreign project');
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $saved = $em->getRepository(Timesheet::class)->find($own->getId());
+        self::assertInstanceOf(Timesheet::class, $saved);
+        self::assertSame($ownProjectId, $saved->getProject()?->getId());
     }
 }
