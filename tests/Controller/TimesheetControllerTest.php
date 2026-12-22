@@ -183,7 +183,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals('invoice_print', $body->getAttribute('class'));
 
         $result = $node->filter('section.invoice table.table tbody tr');
-        self::assertSame(5, \count($result));
+        self::assertCount(5, $result);
     }
 
     public function testExporterNotFoundAction(): void

@@ -182,7 +182,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(\count($expected), \count($result));
+        self::assertCount(\count($expected), $result);
         for ($i = 0; $i < \count($result); $i++) {
             $activity = $result[$i];
             $hasProject = $expected[$i][0];
@@ -262,7 +262,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(5, \count($result));
+        self::assertCount(5, $result);
 
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('ActivityCollection', $result[0], self::BUDGET_FIELDS);

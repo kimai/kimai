@@ -251,7 +251,7 @@ parameters:
             path: API/StatusControllerTest.php
 
         -
-            message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, mixed given\\.$#"
+            message: "#^Parameter \\#2 \\$haystack of static method PHPUnit\\\\Framework\\\\Assert\\:\\:assertCount\\(\\) expects Countable\\|iterable, mixed given\\.$#"
             count: 1
             path: API/TagControllerTest.php
 
@@ -305,7 +305,7 @@ parameters:
             path: API/TimesheetControllerTest.php
 
         -
-            message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, mixed given\\.$#"
+            message: "#^Parameter \\#2 \\$haystack of static method PHPUnit\\\\Framework\\\\Assert\\:\\:assertCount\\(\\) expects Countable\\|iterable, mixed given\\.$#"
             count: 1
             path: API/TimesheetControllerTest.php
 

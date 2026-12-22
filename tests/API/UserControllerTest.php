@@ -57,7 +57,7 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(7, \count($result));
+        self::assertCount(7, $result);
         foreach ($result as $user) {
             self::assertIsArray($user);
             self::assertApiResponseTypeStructure('UserCollection', $user);
@@ -143,7 +143,7 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(7, \count($result));
+        self::assertCount(7, $result);
         foreach ($result as $user) {
             self::assertIsArray($user);
             self::assertApiResponseTypeStructure('UserEntity', $user);
@@ -181,7 +181,7 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(1, \count($result));
+        self::assertCount(1, $result);
         foreach ($result as $user) {
             self::assertIsArray($user);
             self::assertApiResponseTypeStructure('UserCollection', $user);
@@ -198,7 +198,7 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(8, \count($result));
+        self::assertCount(8, $result);
         foreach ($result as $user) {
             self::assertIsArray($user);
             self::assertApiResponseTypeStructure('UserCollection', $user);

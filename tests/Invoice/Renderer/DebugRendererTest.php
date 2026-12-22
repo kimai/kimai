@@ -68,7 +68,7 @@ class DebugRendererTest extends TestCase
         $this->assertModelStructure($data['model'], \count($model->getQuery()->getProjects()), \count($model->getQuery()->getActivities()));
         $rows = $data['entries'];
         self::assertIsArray($rows);
-        self::assertEquals($expectedRows, \count($rows));
+        self::assertCount($expectedRows, $rows);
 
         $i = 0;
         foreach ($rows as $row) {
@@ -376,6 +376,6 @@ class DebugRendererTest extends TestCase
         sort($givenKeys);
 
         self::assertEquals($expectedKeys, $givenKeys);
-        self::assertSame(\count($keys), \count($givenKeys));
+        self::assertCount(\count($keys), $givenKeys);
     }
 }

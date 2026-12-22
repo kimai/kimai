@@ -195,10 +195,10 @@ class CsvRendererTest extends AbstractRendererTestCase
             '',
         ];
 
-        self::assertSame(7, \count($all));
+        self::assertCount(7, $all);
         self::assertEquals($expected, $all[5]);
         self::assertEquals($expected2, $all[6]);
-        self::assertSame(\count($expected), \count($all[0]));
+        self::assertCount(\count($expected), $all[0]);
         self::assertEquals('foo', $all[4][18]);
     }
 }

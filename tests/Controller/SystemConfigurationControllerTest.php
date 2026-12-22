@@ -40,14 +40,14 @@ class SystemConfigurationControllerTest extends AbstractControllerBaseTestCase
         $expectedCount = \count($expectedForms) + 1; // the menu is another card
 
         $result = $client->getCrawler()->filter('section.content div.card');
-        self::assertSame($expectedCount, \count($result));
+        self::assertCount($expectedCount, $result);
 
         $result = $client->getCrawler()->filter('section.content div.card form');
-        self::assertSame(\count($expectedForms), \count($result));
+        self::assertCount(\count($expectedForms), $result);
 
         foreach ($expectedForms as $formConfig) {
             $result = $client->getCrawler()->filter($formConfig[0]);
-            self::assertSame(1, \count($result));
+            self::assertCount(1, $result);
             $form = $result->form();
             self::assertStringEndsWith($formConfig[1], $form->getUri());
             self::assertEquals('POST', $form->getMethod());
@@ -60,13 +60,13 @@ class SystemConfigurationControllerTest extends AbstractControllerBaseTestCase
         $this->assertAccessIsGranted($client, '/admin/system-config/edit/timesheet');
 
         $result = $client->getCrawler()->filter('section.content div.card');
-        self::assertSame(1, \count($result));
+        self::assertCount(1, $result);
 
         $result = $client->getCrawler()->filter('section.content div.card form');
-        self::assertSame(1, \count($result));
+        self::assertCount(1, $result);
 
         $result = $client->getCrawler()->filter('form[name=system_configuration_form_timesheet]');
-        self::assertSame(1, \count($result));
+        self::assertCount(1, $result);
         $form = $result->form();
         self::assertEquals('POST', $form->getMethod());
     }

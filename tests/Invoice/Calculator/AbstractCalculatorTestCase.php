@@ -46,7 +46,7 @@ abstract class AbstractCalculatorTestCase extends TestCase
         self::assertEquals(0, $sut->getTotal());
         self::assertEquals(0, $sut->getSubtotal());
         self::assertSame(0, $sut->getTimeWorked());
-        self::assertSame(0, \count($sut->getEntries()));
+        self::assertCount(0, $sut->getEntries());
         self::assertEquals(0, $sut->getTax());
         self::assertTax($sut, 0);
     }
@@ -109,7 +109,7 @@ abstract class AbstractCalculatorTestCase extends TestCase
         $model->addEntries([$timesheet]);
 
         $sut->setModel($model);
-        self::assertSame(1, \count($sut->getEntries()));
+        self::assertCount(1, $sut->getEntries());
 
         /** @var Timesheet $result */
         $result = $sut->getEntries()[0];

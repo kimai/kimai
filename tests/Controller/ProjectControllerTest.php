@@ -771,7 +771,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -792,7 +792,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(0, \count($timesheets));
+        self::assertCount(0, $timesheets);
 
         $this->request($client, '/admin/project/1/edit');
         self::assertFalse($client->getResponse()->isSuccessful());
@@ -813,7 +813,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $id = $projects[0]->getId();
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -837,7 +837,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->assertHasFlashSuccess($client);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {

@@ -580,7 +580,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -601,7 +601,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(0, \count($timesheets));
+        self::assertCount(0, $timesheets);
 
         $this->request($client, '/admin/customer/1/edit');
         self::assertFalse($client->getResponse()->isSuccessful());
@@ -623,7 +623,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $id = $customer->getId();
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -647,7 +647,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $this->assertHasFlashSuccess($client);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {

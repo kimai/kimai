@@ -152,7 +152,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('CustomerCollection', $result[0], self::BUDGET_FIELDS);
     }
@@ -259,7 +259,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('CustomerCollectionFull', $result[0]);
     }
@@ -275,7 +275,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         // make sure that regular user cannot access detail fields
         self::assertApiResponseTypeStructure('CustomerCollection', $result[0], self::BUDGET_FIELDS);
@@ -293,7 +293,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('CustomerCollection', $result[0], self::BUDGET_FIELDS);
     }

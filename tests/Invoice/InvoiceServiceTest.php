@@ -250,13 +250,13 @@ class InvoiceServiceTest extends TestCase
         $sut->addNumberGenerator($this->getNumberGeneratorSut());
         $sut->addRenderer(new TwigRenderer(new TemplateSandbox(new Environment(new ArrayLoader()))));
 
-        self::assertSame(1, \count($sut->getCalculator()));
+        self::assertCount(1, $sut->getCalculator());
         self::assertInstanceOf(DefaultCalculator::class, $sut->getCalculatorByName('default'));
 
-        self::assertSame(1, \count($sut->getNumberGenerator()));
+        self::assertCount(1, $sut->getNumberGenerator());
         self::assertInstanceOf(DateNumberGenerator::class, $sut->getNumberGeneratorByName('date'));
 
-        self::assertSame(1, \count($sut->getRenderer()));
+        self::assertCount(1, $sut->getRenderer());
     }
 
     public function testCreateModelThrowsOnMissingTemplate(): void

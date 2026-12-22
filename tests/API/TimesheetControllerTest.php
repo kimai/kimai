@@ -84,7 +84,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(10, \count($result));
+        self::assertCount(10, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0], self::TIMESHEET_RATE_FIELDS);
     }
@@ -101,7 +101,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(10, \count($result));
+        self::assertCount(10, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollectionFull', $result[0], self::TIMESHEET_RATE_FIELDS);
     }
@@ -126,7 +126,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(10, \count($result));
+        self::assertCount(10, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0]);
 
@@ -139,7 +139,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(10, \count($result));
+        self::assertCount(10, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0]);
     }
@@ -226,7 +226,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertEmpty($result);
-        self::assertSame(0, \count($result));
+        self::assertCount(0, $result);
     }
 
     public function testGetCollectionForAllUserIsSecureForUser(): void
@@ -249,7 +249,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(10, \count($result));
+        self::assertCount(10, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0], self::TIMESHEET_RATE_FIELDS);
     }
@@ -274,7 +274,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(17, \count($result));
+        self::assertCount(17, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0]);
     }
@@ -332,7 +332,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         $this->assertPagination($client->getResponse(), 2, 4, 6, 22);
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(4, \count($result));
+        self::assertCount(4, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0], self::TIMESHEET_RATE_FIELDS);
     }
@@ -385,7 +385,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(5, \count($result));
+        self::assertCount(5, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0], self::TIMESHEET_RATE_FIELDS);
     }
@@ -425,7 +425,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(7, \count($result));
+        self::assertCount(7, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0], self::TIMESHEET_RATE_FIELDS);
 
@@ -444,7 +444,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(10, \count($result));
+        self::assertCount(10, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0], self::TIMESHEET_RATE_FIELDS);
 
@@ -461,7 +461,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(17, \count($result));
+        self::assertCount(17, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0], self::TIMESHEET_RATE_FIELDS);
     }
@@ -1588,7 +1588,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollectionFull', $result[0]);
     }
@@ -1613,7 +1613,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         self::assertIsString($content);
         $result = json_decode($content, true);
 
-        self::assertSame(3, \count($result));
+        self::assertCount(3, $result);
         foreach ($result as $timesheet) {
             self::assertIsArray($timesheet);
             self::assertApiResponseTypeStructure('TimesheetCollectionFull', $timesheet, self::TIMESHEET_RATE_FIELDS);
@@ -1733,7 +1733,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(10, \count($result));
+        self::assertCount(10, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0], self::TIMESHEET_RATE_FIELDS);
 
@@ -1746,7 +1746,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertSame(10, \count($result));
+        self::assertCount(10, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TimesheetCollection', $result[0], self::TIMESHEET_RATE_FIELDS);
 
