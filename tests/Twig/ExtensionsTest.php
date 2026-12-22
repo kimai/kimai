@@ -157,7 +157,7 @@ sdfsdf' . PHP_EOL . "\n" .
     }
 
     #[DataProvider('getMultilineTestData')]
-    public function testMultilineIndent($indent, $string, $expected): void
+    public function testMultilineIndent(string $indent, $string, array $expected): void
     {
         $sut = $this->getSut();
         self::assertEquals(implode("\n", $expected), $sut->multilineIndent($string, $indent));
@@ -217,7 +217,7 @@ sdfsdf' . PHP_EOL . "\n" .
     }
 
     #[DataProvider('getTestDataReplaceNewline')]
-    public function testReplaceNewline(string $replacer, $input, $expected): void
+    public function testReplaceNewline(string $replacer, $input, \stdClass|string|null $expected): void
     {
         $sut = $this->getSut();
 
