@@ -11,6 +11,7 @@ namespace App\Form\Type;
 
 use App\Entity\InvoiceTemplate;
 use App\Repository\InvoiceTemplateRepository;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -27,7 +28,7 @@ final class InvoiceTemplateType extends AbstractType
             'help' => 'help.invoiceTemplate',
             'class' => InvoiceTemplate::class,
             'choice_label' => 'name',
-            'query_builder' => function (InvoiceTemplateRepository $repository) {
+            'query_builder' => function (InvoiceTemplateRepository $repository): QueryBuilder {
                 return $repository->getQueryBuilderForFormType();
             }
         ]);

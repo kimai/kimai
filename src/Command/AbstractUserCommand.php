@@ -27,7 +27,7 @@ abstract class AbstractUserCommand extends Command
         $passwordQuestion = new Question('Please enter the password: ');
         $passwordQuestion->setHidden(true);
         $passwordQuestion->setHiddenFallback(true);
-        $passwordQuestion->setValidator(function (?string $value) {
+        $passwordQuestion->setValidator(function (?string $value): ?string {
             $password = trim($value);
             if (empty($password)) {
                 throw new \Exception('The password may not be empty');

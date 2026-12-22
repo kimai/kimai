@@ -59,7 +59,7 @@ class DurationYearTest extends AbstractWidgetTypeTestCase
     {
         $repository = $this->createMock(TimesheetRepository::class);
         $repository->expects($this->once())->method('getDurationForTimeRange')->willReturnCallback(
-            function (\DateTimeInterface $begin, \DateTimeInterface $end) {
+            function (\DateTimeInterface $begin, \DateTimeInterface $end): int {
                 self::assertEquals(date('Y') . '-01-01 00:00:00', $begin->format('Y-m-d H:i:s'));
                 self::assertEquals(date('Y') . '-12-31 23:59:59', $end->format('Y-m-d H:i:s'));
 

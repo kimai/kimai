@@ -36,10 +36,10 @@ final class UserType extends AbstractType
         $resolver->setDefaults([
             'class' => User::class,
             'label' => 'user',
-            'choice_label' => function (User $user) {
+            'choice_label' => function (User $user): string {
                 return $user->getDisplayName();
             },
-            'choice_attr' => function (User $user) {
+            'choice_attr' => function (User $user): array {
                 $color = $user->getColor();
 
                 if ($color === null) {
@@ -72,7 +72,7 @@ final class UserType extends AbstractType
             'include_current_user_if_system_account' => false,
         ]);
 
-        $resolver->setDefault('documentation', function (Options $options) {
+        $resolver->setDefault('documentation', function (Options $options): array {
             $example = 0;
             if ($options['user'] instanceof User) {
                 $example = $options['user']->getId();
@@ -85,7 +85,7 @@ final class UserType extends AbstractType
             ];
         });
 
-        $resolver->setDefault('choices', function (Options $options) {
+        $resolver->setDefault('choices', function (Options $options): array {
             $query = new UserFormTypeQuery();
             $query->setUser($options['user']);
 
@@ -102,7 +102,7 @@ final class UserType extends AbstractType
                 $ignoreIds[] = $user->getId();
             }
 
-            $users = array_filter($users, function (User $user) use ($ignoreIds) {
+            $users = array_filter($users, function (User $user) use ($ignoreIds): bool {
                 if ($user->getId() === null) {
                     return false;
                 }
@@ -131,7 +131,7 @@ final class UserType extends AbstractType
                 }
             }
 
-            usort($userById, function (User $a, User $b) {
+            usort($userById, function (User $a, User $b): int {
                 return $a->getDisplayName() <=> $b->getDisplayName();
             });
 

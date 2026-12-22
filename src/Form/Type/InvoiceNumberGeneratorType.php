@@ -33,7 +33,7 @@ final class InvoiceNumberGeneratorType extends AbstractType
         $resolver->setDefaults([
             'label' => 'invoice_number_generator',
             'choices' => $renderer,
-            'choice_label' => function ($renderer) {
+            'choice_label' => function ($renderer): string {
                 return 'invoice_number_generator.' . $renderer;
             },
             'search' => false,

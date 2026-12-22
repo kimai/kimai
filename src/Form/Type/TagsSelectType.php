@@ -12,6 +12,7 @@ namespace App\Form\Type;
 use App\Entity\Tag;
 use App\Repository\Query\TagFormTypeQuery;
 use App\Repository\TagRepository;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -82,19 +83,19 @@ final class TagsSelectType extends AbstractType
             'class' => Tag::class,
             'label' => 'tag',
             'allow_create' => false,
-            'choice_value' => function (Tag $tag) {
+            'choice_value' => function (Tag $tag): ?int {
                 return $tag->getId();
             },
-            'choice_attr' => function (Tag $tag) {
+            'choice_attr' => function (Tag $tag): array {
                 return ['data-color' => $tag->getColorSafe()];
             },
-            'choice_label' => function (Tag $tag) {
+            'choice_label' => function (Tag $tag): ?string {
                 return $tag->getName();
             },
         ]);
 
-        $resolver->setDefault('query_builder', function (Options $options) {
-            return function (TagRepository $repo) use ($options) {
+        $resolver->setDefault('query_builder', function (Options $options): \Closure {
+            return function (TagRepository $repo) use ($options): QueryBuilder {
                 $query = new TagFormTypeQuery();
                 $query->setUser($options['user']);
 

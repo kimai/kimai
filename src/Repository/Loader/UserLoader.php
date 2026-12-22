@@ -35,12 +35,12 @@ final class UserLoader implements LoaderInterface
             return;
         }
 
-        $userIds = array_filter(array_unique(array_map(function (User $user) {
+        $userIds = array_filter(array_unique(array_map(function (User $user): ?int {
             // make sure that this potential doctrine proxy is initialized and filled with all data
             $user->getDisplayName();
 
             return $user->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }, $results)), function ($value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 

@@ -685,7 +685,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $reloaded = $em->getRepository(Team::class)->find($foreignTeamId);
         self::assertInstanceOf(Team::class, $reloaded);
 
-        $memberIds = array_map(static function (User $user) { return $user->getId(); }, $reloaded->getUsers());
+        $memberIds = array_map(static function (User $user): ?int { return $user->getId(); }, $reloaded->getUsers());
         self::assertEquals([$victimId], $memberIds, 'The foreign team must not have gained a member');
 
         $boundProjects = [];

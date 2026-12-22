@@ -115,7 +115,7 @@ class CsvRendererTest extends AbstractRendererTestCase
         self::assertFalse(file_exists($file->getRealPath()));
 
         $all = [];
-        $rows = array_filter(explode(PHP_EOL, $content2), function (string $line) { return $line !== ''; });
+        $rows = array_filter(explode(PHP_EOL, $content2), function (string $line): bool { return $line !== ''; });
         foreach ($rows as $row) {
             self::assertIsString($row);
             $all[] = str_getcsv($row, ',', '"', '\\');

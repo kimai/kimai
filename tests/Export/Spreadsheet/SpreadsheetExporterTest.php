@@ -49,13 +49,13 @@ class SpreadsheetExporterTest extends TestCase
         $project->setVisible(false);
 
         $columns = [
-            new ColumnDefinition('test1', 'foo', function (Project $project) {
+            new ColumnDefinition('test1', 'foo', function (Project $project): ?string {
                 return $project->getName();
             }),
-            new ColumnDefinition('test2', 'bar', function (Project $project) {
+            new ColumnDefinition('test2', 'bar', function (Project $project): ?string {
                 return $project->getName();
             }),
-            new ColumnDefinition('test3', 'boolean', function (Project $project) {
+            new ColumnDefinition('test3', 'boolean', function (Project $project): bool {
                 return $project->isVisible();
             }),
         ];

@@ -28,7 +28,7 @@ final class UserLanguageType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->addModelTransformer(new CallbackTransformer(
-            function ($value) {
+            function ($value): ?string {
                 if ($value === null) {
                     return null;
                 }

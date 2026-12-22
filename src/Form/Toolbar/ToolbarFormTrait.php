@@ -33,6 +33,7 @@ use App\Repository\Query\BaseQuery;
 use App\Repository\Query\CustomerFormTypeQuery;
 use App\Repository\Query\ProjectFormTypeQuery;
 use App\Repository\Query\TimesheetQuery;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -121,7 +122,7 @@ trait ToolbarFormTrait
                     'project_select' => $multiProject ? 'projects' : 'project',
                     'end_date_param' => '%daterange%',
                     'start_date_param' => '%daterange%',
-                    'query_builder' => function (CustomerRepository $repo) use ($builder, $data, $name, $options) {
+                    'query_builder' => function (CustomerRepository $repo) use ($builder, $data, $name, $options): QueryBuilder {
                         $query = new CustomerFormTypeQuery();
                         $tu = $builder->getOption('user');
                         if ($tu instanceof User) {
@@ -223,7 +224,7 @@ trait ToolbarFormTrait
                     'required' => false,
                     'activity_enabled' => $multiProject ? 'projects[]' : 'project',
                     'activity_select' => $multiActivity ? 'activities' : 'activity',
-                    'query_builder' => function (ProjectRepository $repo) use ($builder, $data, $options, $multiCustomer, $multiProject) {
+                    'query_builder' => function (ProjectRepository $repo) use ($builder, $data, $options, $multiCustomer, $multiProject): QueryBuilder {
                         $query = new ProjectFormTypeQuery();
                         $tu = $builder->getOption('user');
                         if ($tu instanceof User) {
@@ -307,7 +308,7 @@ trait ToolbarFormTrait
                 /** @var array<string, mixed> $data */
                 $data = $event->getData();
                 $event->getForm()->add($name, ActivityType::class, array_merge($activityOptions, [
-                    'query_builder' => function (ActivityRepository $repo) use ($builder, $name, $data, $multiProject) {
+                    'query_builder' => function (ActivityRepository $repo) use ($builder, $name, $data, $multiProject): QueryBuilder {
                         $query = new ActivityFormTypeQuery();
                         $tu = $builder->getOption('user');
                         if ($tu instanceof User) {

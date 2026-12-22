@@ -14,6 +14,7 @@ use App\Form\Helper\ActivityHelper;
 use App\Form\Helper\ProjectHelper;
 use App\Repository\ActivityRepository;
 use App\Repository\Query\ActivityFormTypeQuery;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormInterface;
@@ -84,7 +85,7 @@ final class ActivityType extends AbstractType
             'allow_create' => false,
         ]);
 
-        $resolver->setDefault('api_data', function (Options $options) {
+        $resolver->setDefault('api_data', function (Options $options): array {
             if (false !== $options['allow_create']) {
                 return ['create' => 'post_activity'];
             }
@@ -92,8 +93,8 @@ final class ActivityType extends AbstractType
             return [];
         });
 
-        $resolver->setDefault('query_builder', function (Options $options) {
-            return function (ActivityRepository $repo) use ($options) {
+        $resolver->setDefault('query_builder', function (Options $options): \Closure {
+            return function (ActivityRepository $repo) use ($options): QueryBuilder {
                 $query = new ActivityFormTypeQuery($options['activities'], $options['projects']);
                 $query->setUser($options['user']);
 

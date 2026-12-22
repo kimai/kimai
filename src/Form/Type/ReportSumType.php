@@ -29,7 +29,7 @@ final class ReportSumType extends AbstractType
             'expanded' => true,
         ]);
 
-        $resolver->setDefault('choices', function (Options $options) {
+        $resolver->setDefault('choices', function (Options $options): array {
             $choices = ['duration' => 'duration'];
 
             if ($this->authorizationChecker->isGranted('view_rate_other_timesheet')) {

@@ -65,7 +65,7 @@ abstract class AbstractCalculator
      */
     protected function sortEntries(array $items): array
     {
-        usort($items, function (InvoiceItem $item1, InvoiceItem $item2) {
+        usort($items, function (InvoiceItem $item1, InvoiceItem $item2): int {
             return $item1->getBegin() <=> $item2->getBegin();
         });
 

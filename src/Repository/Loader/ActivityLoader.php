@@ -33,20 +33,20 @@ final class ActivityLoader implements LoaderInterface
             return;
         }
 
-        $activityIds = array_filter(array_unique(array_map(function (Activity $activity) {
+        $activityIds = array_filter(array_unique(array_map(function (Activity $activity): ?int {
             // make sure that this potential doctrine proxy is initialized and filled with all data
             $activity->getName();
             // using reporting controller tests will show that error
             $activity->getProject()?->getName();
 
             return $activity->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }, $results)), function ($value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 
         $projectIds = array_filter(array_unique(array_map(function (Activity $activity) {
             return $activity->getProject()?->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }, $results)), function ($value): bool { return $value !== null; });
 
         // global activities don't have projects
         if (\count($projectIds) > 0) {
@@ -68,7 +68,7 @@ final class ActivityLoader implements LoaderInterface
 
             $customerIds = array_filter(array_unique(array_map(function (Activity $activity) {
                 return $activity->getProject()?->getCustomer()?->getId();
-            }, $results)), function ($value) { return $value !== null; });
+            }, $results)), function ($value): bool { return $value !== null; });
 
             if (\count($customerIds) > 0) {
                 $qb = $em->createQueryBuilder();

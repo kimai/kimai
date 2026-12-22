@@ -44,7 +44,7 @@ class CustomerRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($customerIDs),
-            function ($value) {
+            function ($value): bool {
                 return $value > 0;
             }
         );
@@ -122,7 +122,7 @@ class CustomerRepository extends EntityRepository
         );
         $andX->add($or);
 
-        $ids = array_values(array_unique(array_map(function (Team $team) {
+        $ids = array_values(array_unique(array_map(function (Team $team): ?int {
             return $team->getId();
         }, $teams)));
 

@@ -49,7 +49,7 @@ class WidgetExtensionTest extends TestCase
     private function getEnvironment(): Environment
     {
         $env = $this->createMock(Environment::class);
-        $env->expects($this->any())->method('render')->willReturnCallback(function (string $template, array $options) {
+        $env->expects($this->any())->method('render')->willReturnCallback(function (string $template, array $options): string|false {
             self::assertArrayHasKey('data', $options);
             self::assertArrayHasKey('options', $options);
             self::assertArrayHasKey('title', $options);

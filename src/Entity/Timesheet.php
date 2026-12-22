@@ -480,7 +480,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         $tags = $this->getTags()->toArray();
 
         return array_map(
-            function ($element) {
+            function ($element): string {
                 return (string) $element->getName();
             },
             $tags

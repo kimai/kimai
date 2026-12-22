@@ -134,9 +134,9 @@ class ActivityQuery extends BaseQuery implements VisibilityInterface
      */
     public function getProjectIds(): array
     {
-        return array_values(array_filter(array_unique(array_map(function (Project $project) {
+        return array_values(array_filter(array_unique(array_map(function (Project $project): ?int {
             return $project->getId();
-        }, $this->projects)), function ($id) {
+        }, $this->projects)), function ($id): bool {
             return $id !== null;
         }));
     }

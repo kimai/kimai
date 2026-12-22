@@ -49,9 +49,9 @@ trait CustomerTrait
      */
     public function getCustomerIds(): array
     {
-        return array_filter(array_values(array_unique(array_map(function (Customer $customer) {
+        return array_filter(array_values(array_unique(array_map(function (Customer $customer): ?int {
             return $customer->getId();
-        }, $this->customers))), function ($id) {
+        }, $this->customers))), function ($id): bool {
             return $id !== null;
         });
     }

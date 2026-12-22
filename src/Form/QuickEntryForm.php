@@ -48,7 +48,7 @@ final class QuickEntryForm extends AbstractType
 
                 return $value;
             },
-            function (?QuickEntryWeek $value) {
+            function (?QuickEntryWeek $value): ?QuickEntryWeek {
                 if ($value === null) {
                     return null;
                 }
@@ -125,7 +125,7 @@ final class QuickEntryForm extends AbstractType
 
     public function finishView(FormView $view, FormInterface $form, array $options): void
     {
-        usort($view['rows']->children, function (FormView $a, FormView $b) {
+        usort($view['rows']->children, function (FormView $a, FormView $b): int {
             /** @var \App\Model\QuickEntryModel $objectA */
             $objectA = $a->vars['data'];
             /** @var \App\Model\QuickEntryModel $objectB */

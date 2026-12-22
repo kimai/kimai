@@ -10,6 +10,7 @@
 namespace App\Saml;
 
 use App\Configuration\SamlConfigurationInterface;
+use App\Entity\User;
 use App\Saml\Security\SamlAuthenticationFailureHandler;
 use App\Saml\Security\SamlAuthenticationSuccessHandler;
 use OneLogin\Saml2\Auth;
@@ -135,7 +136,7 @@ class SamlAuthenticator extends AbstractAuthenticator
         $loginAttributes->setUserIdentifier($username);
 
         return new SelfValidatingPassport(
-            new UserBadge($loginAttributes->getUserIdentifier(), function () use ($loginAttributes) {
+            new UserBadge($loginAttributes->getUserIdentifier(), function () use ($loginAttributes): User {
                 return $this->samlProvider->findUser($loginAttributes);
             }),
             [new RememberMeBadge(), new SamlBadge($loginAttributes)]

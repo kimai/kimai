@@ -37,7 +37,7 @@ final class DurationType extends AbstractType
     {
         $resolver->setDefaults([
             'label' => 'duration',
-            'constraints' => function (Options $options) {
+            'constraints' => function (Options $options): array {
                 return [new DurationConstraint(['allowNegative' => $options['allow_negative']])];
             },
             'preset_hours' => null,
