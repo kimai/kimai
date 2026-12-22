@@ -34,7 +34,7 @@ class MarkdownExtensionTest extends TestCase
 
     public function testTimesheetContent(): void
     {
-        $loader = $this->createMock(ConfigLoaderInterface::class);
+        $loader = $this->createStub(ConfigLoaderInterface::class);
         $config = SystemConfigurationFactory::create($loader, ['timesheet' => ['markdown_content' => false]]);
         $sut = new MarkdownExtension(new Markdown(), $config);
         self::assertEquals(
@@ -61,7 +61,7 @@ class MarkdownExtensionTest extends TestCase
 
     public function testCommentContent(): void
     {
-        $loader = $this->createMock(ConfigLoaderInterface::class);
+        $loader = $this->createStub(ConfigLoaderInterface::class);
         $config = SystemConfigurationFactory::create($loader, ['timesheet' => ['markdown_content' => false]]);
         $sut = new MarkdownExtension(new Markdown(), $config);
         self::assertEquals(

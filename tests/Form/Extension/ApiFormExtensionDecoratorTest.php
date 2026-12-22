@@ -48,7 +48,7 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
 
     public function testDoesNotExtendOtherTypes(): void
     {
-        $extension = $this->createMock(FormTypeExtensionInterface::class);
+        $extension = $this->createStub(FormTypeExtensionInterface::class);
 
         $inner = $this->createMock(FormExtensionInterface::class);
         $inner->method('getTypeExtensions')->willReturnMap([
@@ -72,7 +72,7 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
 
     public function testExtendsApiForms(): void
     {
-        $extension = $this->createMock(FormTypeExtensionInterface::class);
+        $extension = $this->createStub(FormTypeExtensionInterface::class);
         $apiFormExtension = new ApiFormExtension($this->createMock(TranslatorInterface::class));
 
         $inner = $this->createMock(FormExtensionInterface::class);
