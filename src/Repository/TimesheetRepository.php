@@ -454,6 +454,7 @@ class TimesheetRepository extends EntityRepository
      *
      * Returns the aliases the caller has to join for the added criteria: "p" (project),
      * "c" (customer) and "a" (activity). An empty list means no criteria were added.
+     * If a prefix is given, the caller has to prepend it to the returned aliases when joining.
      *
      * Especially the following question is still un-answered!
      *
@@ -464,7 +465,7 @@ class TimesheetRepository extends EntityRepository
      * @param array<Team> $teams
      * @return array<string>
      */
-    private function addPermissionCriteria(QueryBuilder $qb, ?User $user = null, array $teams = []): array
+    private function addPermissionCriteria(QueryBuilder $qb, ?User $user = null, array $teams = [], string $prefix = ''): array
     {
         // make sure that all queries without a user see all projects
         if (null === $user && empty($teams)) {
@@ -496,15 +497,15 @@ class TimesheetRepository extends EntityRepository
 
         if (empty($teams)) {
             if ($checkCustomer) {
-                $qb->andWhere('SIZE(c.teams) = 0');
+                $qb->andWhere('SIZE(' . $prefix . 'c.teams) = 0');
                 $aliases[] = 'c';
             }
             if ($checkProject) {
-                $qb->andWhere('SIZE(p.teams) = 0');
+                $qb->andWhere('SIZE(' . $prefix . 'p.teams) = 0');
                 $aliases[] = 'p';
             }
             if ($checkActivity) {
-                $qb->andWhere('SIZE(a.teams) = 0');
+                $qb->andWhere('SIZE(' . $prefix . 'a.teams) = 0');
                 $aliases[] = 'a';
             }
 
@@ -513,24 +514,24 @@ class TimesheetRepository extends EntityRepository
 
         if ($checkProject) {
             $qb->andWhere($qb->expr()->orX(
-                'SIZE(p.teams) = 0',
-                $qb->expr()->isMemberOf(':teams', 'p.teams')
+                'SIZE(' . $prefix . 'p.teams) = 0',
+                $qb->expr()->isMemberOf(':' . $prefix . 'teams', $prefix . 'p.teams')
             ));
             $aliases[] = 'p';
         }
 
         if ($checkCustomer) {
             $qb->andWhere($qb->expr()->orX(
-                'SIZE(c.teams) = 0',
-                $qb->expr()->isMemberOf(':teams', 'c.teams')
+                'SIZE(' . $prefix . 'c.teams) = 0',
+                $qb->expr()->isMemberOf(':' . $prefix . 'teams', $prefix . 'c.teams')
             ));
             $aliases[] = 'c';
         }
 
         if ($checkActivity) {
             $qb->andWhere($qb->expr()->orX(
-                'SIZE(a.teams) = 0',
-                $qb->expr()->isMemberOf(':teams', 'a.teams')
+                'SIZE(' . $prefix . 'a.teams) = 0',
+                $qb->expr()->isMemberOf(':' . $prefix . 'teams', $prefix . 'a.teams')
             ));
             $aliases[] = 'a';
         }
@@ -539,7 +540,7 @@ class TimesheetRepository extends EntityRepository
             return $team->getId();
         }, $teams)));
 
-        $qb->setParameter('teams', $ids);
+        $qb->setParameter($prefix . 'teams', $ids);
 
         return $aliases;
     }
@@ -551,12 +552,15 @@ class TimesheetRepository extends EntityRepository
      *
      * For reports, which build their own statistic queries instead of using a TimesheetQuery.
      *
+     * All joins and parameters are prefixed with "permission_", so they cannot collide with the ones
+     * from the caller or from plugins, which extend the query later on (TimesheetStatisticsQueryEvent).
+     *
      * @internal
      */
     public function addPermissionCriteriaForUser(QueryBuilder $qb, User $user): void
     {
         $permissions = $this->getEntityManager()->createQueryBuilder();
-        $aliases = $this->addPermissionCriteria($permissions, $user);
+        $aliases = $this->addPermissionCriteria($permissions, $user, [], 'permission_');
 
         if (\count($aliases) === 0) {
             return;
@@ -572,19 +576,16 @@ class TimesheetRepository extends EntityRepository
             $qb->setParameter($parameter->getName(), $parameter->getValue());
         }
 
-        // some callers already join the project, customer and activity with these aliases
-        $existing = $qb->getAllAliases();
-
-        if ((\in_array('p', $aliases, true) || \in_array('c', $aliases, true)) && !\in_array('p', $existing, true)) {
-            $qb->leftJoin('t.project', 'p');
+        if (\in_array('p', $aliases, true) || \in_array('c', $aliases, true)) {
+            $qb->leftJoin('t.project', 'permission_p');
         }
 
-        if (\in_array('c', $aliases, true) && !\in_array('c', $existing, true)) {
-            $qb->leftJoin('p.customer', 'c');
+        if (\in_array('c', $aliases, true)) {
+            $qb->leftJoin('permission_p.customer', 'permission_c');
         }
 
-        if (\in_array('a', $aliases, true) && !\in_array('a', $existing, true)) {
-            $qb->leftJoin('t.activity', 'a');
+        if (\in_array('a', $aliases, true)) {
+            $qb->leftJoin('t.activity', 'permission_a');
         }
     }
 

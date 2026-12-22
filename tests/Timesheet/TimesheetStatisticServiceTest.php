@@ -10,6 +10,7 @@
 namespace App\Tests\Timesheet;
 
 use App\Entity\User;
+use App\Event\TimesheetStatisticsQueryEvent;
 use App\Model\DailyStatistic;
 use App\Model\MonthlyStatistic;
 use App\Repository\Query\TimesheetStatisticQuery;
@@ -19,6 +20,7 @@ use App\Timesheet\TimesheetStatisticService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 #[CoversClass(TimesheetStatisticService::class)]
 #[Group('integration')]
@@ -112,6 +114,40 @@ class TimesheetStatisticServiceTest extends KernelTestCase
         self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
         self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
         self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+    }
+
+    /**
+     * Plugins can extend the query with their own joins and parameters. The names used here
+     * are the common ones and must not collide with the ones from the permission criteria.
+     */
+    public function testListenerCanJoinWithCommonAliases(): void
+    {
+        [$teamlead, $member] = $this->createTeamRestrictedTimesheets();
+        $query = $this->createQuery([$teamlead, $member], $teamlead);
+        $expected = [$teamlead->getId() => 3600, $member->getId() => 3600];
+
+        $calls = 0;
+        $dispatcher = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+        $dispatcher->addListener(TimesheetStatisticsQueryEvent::class, function (TimesheetStatisticsQueryEvent $event) use (&$calls): void {
+            $calls++;
+            $qb = $event->getQueryBuilder();
+            $qb
+                ->leftJoin('t.project', 'p')
+                ->leftJoin('p.customer', 'c')
+                ->leftJoin('t.activity', 'a')
+                ->andWhere($qb->expr()->notIn('p.id', ':teams'))
+                ->setParameter('teams', [0])
+            ;
+        });
+
+        $sut = $this->getSut();
+
+        self::assertEquals($expected, $this->getDurationByUser($sut->getDailyStatistics($query)));
+        self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
+        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
+        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+        self::assertSame(4, $calls);
     }
 
     public function testStatisticsForOwnRecordsAreNotLimited(): void
