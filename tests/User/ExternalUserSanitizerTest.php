@@ -65,7 +65,7 @@ class ExternalUserSanitizerTest extends TestCase
     {
         $message = '';
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())->method('warning')->willReturnCallback(function (string $logMessage) use (&$message) {
+        $logger->expects($this->once())->method('warning')->willReturnCallback(function (string $logMessage) use (&$message): void {
             $message = $logMessage;
         });
 
@@ -85,7 +85,7 @@ class ExternalUserSanitizerTest extends TestCase
     {
         $message = '';
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())->method('warning')->willReturnCallback(function (string $logMessage) use (&$message) {
+        $logger->expects($this->once())->method('warning')->willReturnCallback(function (string $logMessage) use (&$message): void {
             $message = $logMessage;
         });
 
@@ -147,7 +147,7 @@ class ExternalUserSanitizerTest extends TestCase
     {
         $message = '';
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())->method('warning')->willReturnCallback(function (string $logMessage) use (&$message) {
+        $logger->expects($this->once())->method('warning')->willReturnCallback(function (string $logMessage) use (&$message): void {
             $message = $logMessage;
         });
 

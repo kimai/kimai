@@ -114,7 +114,7 @@ class LdapCredentialsSubscriberTest extends TestCase
 
         $manager = $this->getMockBuilder(LdapManager::class)->disableOriginalConstructor()->onlyMethods(['bind', 'updateUser'])->getMock();
         $manager->method('bind')->willReturn(true);
-        $manager->method('updateUser')->willReturnCallback(function () use (&$calls) {
+        $manager->method('updateUser')->willReturnCallback(function () use (&$calls): void {
             $calls[] = 'updateUser';
         });
 

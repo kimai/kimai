@@ -41,7 +41,7 @@ class ViewHandlerTest extends TestCase
         $sut->setExclusionStrategyVersion('1.0');
         $sut->setSerializeNullStrategy(true);
 
-        $sut->registerHandler('bla', function () {});
+        $sut->registerHandler('bla', function (): void {});
         $response = $sut->createRedirectResponse(new View('bar123'), 'https://www.example.com', 'json');
         self::assertInstanceOf(Response::class, $response);
         $response = $sut->createResponse(new View('bar123'), new Request(), 'json');
