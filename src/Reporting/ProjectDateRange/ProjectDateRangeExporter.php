@@ -98,7 +98,7 @@ final class ProjectDateRangeExporter
         $writer->addRow(new Row(array_map(fn (string $title) => Cell::fromValue($this->translator->trans($title)), $header), $headerStyle));
         $currentRow = 1;
 
-        uasort($entries, fn (array $a, array $b) => $a['customer']->getName() <=> $b['customer']->getName());
+        uasort($entries, fn (array $a, array $b): int => $a['customer']->getName() <=> $b['customer']->getName());
 
         $totalDuration = 0;
         $totalRevenue = 0.0;
@@ -111,7 +111,7 @@ final class ProjectDateRangeExporter
             $currencies[$currency ?? ''] = $currency;
 
             $projects = $entry['projects'];
-            usort($projects, fn (ProjectBudgetStatisticModel $a, ProjectBudgetStatisticModel $b) => $a->getProject()->getName() <=> $b->getProject()->getName());
+            usort($projects, fn (ProjectBudgetStatisticModel $a, ProjectBudgetStatisticModel $b): int => $a->getProject()->getName() <=> $b->getProject()->getName());
 
             $customerDuration = 0;
             $customerRevenue = 0.0;

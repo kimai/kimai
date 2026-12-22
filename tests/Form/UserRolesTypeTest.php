@@ -47,7 +47,7 @@ class UserRolesTypeTest extends TypeTestCase
         ]);
 
         $security = $this->createMock(Security::class);
-        $security->method('getUser')->willReturnCallback(fn () => $this->actingUser);
+        $security->method('getUser')->willReturnCallback(fn (): ?User => $this->actingUser);
         $userExtension = new UserExtension($security);
 
         return [

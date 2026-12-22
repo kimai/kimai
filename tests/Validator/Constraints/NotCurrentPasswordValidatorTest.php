@@ -30,7 +30,7 @@ class NotCurrentPasswordValidatorTest extends ConstraintValidatorTestCase
     protected function createValidator(): NotCurrentPasswordValidator
     {
         $hasher = $this->createMock(UserPasswordHasherInterface::class);
-        $hasher->method('isPasswordValid')->willReturnCallback(fn () => $this->isPasswordValid);
+        $hasher->method('isPasswordValid')->willReturnCallback(fn (): bool => $this->isPasswordValid);
 
         return new NotCurrentPasswordValidator($hasher);
     }

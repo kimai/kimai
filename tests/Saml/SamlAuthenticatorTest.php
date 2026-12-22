@@ -591,7 +591,7 @@ class SamlAuthenticatorTest extends TestCase
 
     private function createTokenForUser(User $user): TokenInterface
     {
-        $passport = new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), static fn () => $user));
+        $passport = new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), static fn (): User => $user));
 
         return $this->createSut($this->createConfiguration())->createToken($passport, 'secured_area');
     }

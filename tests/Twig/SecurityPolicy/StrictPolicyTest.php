@@ -251,7 +251,7 @@ class StrictPolicyTest extends TestCase
             [new \ReflectionExtension('Core'), 'getFunctions', 'Tried to access runtime internals'],
             [(new \ReflectionFunction('strlen'))->getReturnType(), 'getName', 'Tried to access runtime internals'],
             [new \ReflectionGenerator((static function () { yield 1; })()), 'getThis', 'Tried to access runtime internals'],
-            [new \ReflectionFiber(new \Fiber(static fn () => null)), 'getCallable', 'Tried to access runtime internals'],
+            [new \ReflectionFiber(new \Fiber(static fn (): null => null)), 'getCallable', 'Tried to access runtime internals'],
             [\ReflectionReference::fromArrayElement($values, 0), 'getId', 'Tried to access runtime internals'],
         ];
     }

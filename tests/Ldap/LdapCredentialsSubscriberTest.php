@@ -48,7 +48,7 @@ class LdapCredentialsSubscriberTest extends TestCase
             $badges[] = new LdapBadge();
         }
 
-        $passport = new Passport(new UserBadge($user->getUserIdentifier(), fn () => $user), $badges[0], \array_slice($badges, 1));
+        $passport = new Passport(new UserBadge($user->getUserIdentifier(), fn (): User => $user), $badges[0], \array_slice($badges, 1));
 
         return new CheckPassportEvent($this->createMock(AuthenticatorInterface::class), $passport);
     }

@@ -68,7 +68,7 @@ class SamlProviderTest extends TestCase
         $userProvider->onlyMethods(['refreshUser', 'supportsClass', 'loadUserByIdentifier']);
         $userProvider = $userProvider->getMock();
         $userService = $this->getMockBuilder(UserService::class)->disableOriginalConstructor()->getMock();
-        $userService->method('createNewUser')->willReturnCallback(fn () => new User());
+        $userService->method('createNewUser')->willReturnCallback(fn (): User => new User());
         if ($user !== null) {
             $userProvider->method('loadUserByIdentifier')->willReturn($user);
         } else {

@@ -195,7 +195,7 @@ final class SecurityNotificationMailer
     private function generateUserUrl(string $route, User $user): ?string
     {
         if ($this->requestStack->getMainRequest() !== null) {
-            if (\count(array_filter($this->trustedHosts, fn ($host) => $host !== '')) === 0) {
+            if (\count(array_filter($this->trustedHosts, fn ($host): bool => $host !== '')) === 0) {
                 return null;
             }
         } elseif ($this->urlGenerator->getContext()->getHost() === 'localhost') {

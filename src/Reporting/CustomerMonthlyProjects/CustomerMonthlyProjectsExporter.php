@@ -139,7 +139,7 @@ final class CustomerMonthlyProjectsExporter
 
         // ---------------- body ----------------
         $projects = $stats['stats'];
-        uasort($projects, fn (array $a, array $b) => ($a['customer'] . '_' . $a['customer_id']) <=> ($b['customer'] . '_' . $b['customer_id']));
+        uasort($projects, fn (array $a, array $b): int => ($a['customer'] . '_' . $a['customer_id']) <=> ($b['customer'] . '_' . $b['customer_id']));
 
         $customer = null;
         foreach ($projects as $project) {

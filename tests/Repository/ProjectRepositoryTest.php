@@ -164,7 +164,7 @@ class ProjectRepositoryTest extends AbstractRepositoryTestCase
         /** @var ProjectRepository $repository */
         $repository = $this->getEntityManager()->getRepository(Project::class);
 
-        return array_map(fn (Project $project) => $project->getId(), $repository->getQueryBuilderForFormType($query)->getQuery()->getResult());
+        return array_map(fn (Project $project): ?int => $project->getId(), $repository->getQueryBuilderForFormType($query)->getQuery()->getResult());
     }
 
     /**
