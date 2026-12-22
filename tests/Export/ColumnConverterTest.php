@@ -37,7 +37,7 @@ class ColumnConverterTest extends TestCase
     public function testDefaultValues(): void
     {
         $dispatcher = new EventDispatcher();
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::never())->method('warning');
 
@@ -200,7 +200,7 @@ class ColumnConverterTest extends TestCase
     {
         $user = new User();
 
-        $dispatcher = $this->createMock(EventDispatcher::class);
+        $dispatcher = $this->createStub(EventDispatcher::class);
         $security = $this->createMock(Security::class);
         $security->method('getUser')->willReturn($user);
         $security->method('isGranted')->willReturn(true);

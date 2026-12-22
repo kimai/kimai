@@ -29,7 +29,7 @@ class TimesheetExportRepositoryTest extends TestCase
             self::assertCount(2, $items);
         });
 
-        $customerRepository = $this->createMock(CustomerRepository::class);
+        $customerRepository = $this->createStub(CustomerRepository::class);
 
         $sut = new TimesheetExportRepository($timesheetRepository, $customerRepository);
 

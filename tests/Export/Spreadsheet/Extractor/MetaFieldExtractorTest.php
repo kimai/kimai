@@ -56,7 +56,7 @@ class MetaFieldExtractorTest extends TestCase
 
     public function testCheckType(): void
     {
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher = $this->createStub(EventDispatcherInterface::class);
         $sut = new MetaFieldExtractor($dispatcher);
 
         $this->expectException(ExtractorException::class);

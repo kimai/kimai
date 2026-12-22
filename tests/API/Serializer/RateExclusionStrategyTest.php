@@ -134,7 +134,7 @@ class RateExclusionStrategyTest extends TestCase
         self::assertTrue($sut->shouldSkipProperty(new PropertyMetadata(Timesheet::class, 'rate'), $this->createContext(null)));
 
         // not a serialization context
-        $deserialization = $this->createMock(DeserializationContext::class);
+        $deserialization = $this->createStub(DeserializationContext::class);
         self::assertTrue($sut->shouldSkipProperty(new PropertyMetadata(Timesheet::class, 'rate'), $deserialization));
     }
 }

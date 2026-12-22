@@ -146,7 +146,7 @@ class UserEntityExclusionStrategyTest extends TestCase
         self::assertTrue($sut->shouldSkipProperty($property, $this->createContext()));
 
         // not a serialization context
-        $deserialization = $this->createMock(DeserializationContext::class);
+        $deserialization = $this->createStub(DeserializationContext::class);
         self::assertTrue($sut->shouldSkipProperty($property, $deserialization));
     }
 }
