@@ -27,14 +27,14 @@ class SamlLogoutSubscriberTest extends TestCase
 {
     public function testLogout(): void
     {
-        $auth = $this->getMockBuilder(Auth::class)->disableOriginalConstructor()->getMock();
+        $auth = $this->createMock(Auth::class);
         $auth->expects($this->once())->method('processSLO')->willThrowException(new Error('blub'));
         $auth->expects($this->once())->method('getSLOurl')->willReturn('');
 
         $request = new Request();
         $token = new SamlToken(new User(), 'secured_area', []);
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createMock(SamlAuthFactory::class);
         $factory->expects($this->once())->method('create')->willReturn($auth);
 
         $sut = new SamlLogoutSubscriber($factory);
@@ -46,14 +46,14 @@ class SamlLogoutSubscriberTest extends TestCase
 
     public function testLogoutWithProcessedLogoutRequestRedirectsViaResponse(): void
     {
-        $auth = $this->getMockBuilder(Auth::class)->disableOriginalConstructor()->getMock();
+        $auth = $this->createMock(Auth::class);
         $auth->expects($this->once())->method('processSLO')->with(false, null, false, null, true)->willReturn('https://idp.example.com/slo?SAMLResponse=foo');
         $auth->expects($this->never())->method('getSLOurl');
         $auth->expects($this->never())->method('logout');
 
         $token = new SamlToken(new User(), 'secured_area', []);
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createMock(SamlAuthFactory::class);
         $factory->expects($this->once())->method('create')->willReturn($auth);
 
         $sut = new SamlLogoutSubscriber($factory);
@@ -67,14 +67,14 @@ class SamlLogoutSubscriberTest extends TestCase
 
     public function testLogoutWithWrongTokenWillNotCallMethods(): void
     {
-        $auth = $this->getMockBuilder(Auth::class)->disableOriginalConstructor()->getMock();
+        $auth = $this->createMock(Auth::class);
         $auth->expects($this->never())->method('processSLO');
         $auth->expects($this->never())->method('getSLOurl');
 
         $request = new Request();
         $token = new UsernamePasswordToken(new User(), 'test');
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createMock(SamlAuthFactory::class);
         $factory->expects($this->never())->method('create');
 
         $sut = new SamlLogoutSubscriber($factory);
@@ -83,7 +83,7 @@ class SamlLogoutSubscriberTest extends TestCase
 
     public function testLogoutWithLogoutUrl(): void
     {
-        $auth = $this->getMockBuilder(Auth::class)->disableOriginalConstructor()->getMock();
+        $auth = $this->createMock(Auth::class);
         $auth->expects($this->once())->method('processSLO')->willThrowException(new Error('blub'));
         $auth->expects($this->once())->method('getSLOurl')->willReturn('/logout');
         $auth->expects($this->once())->method('logout')->willReturnCallback(function (): string {
@@ -104,7 +104,7 @@ class SamlLogoutSubscriberTest extends TestCase
         $token = new SamlToken($user, 'secured_area', []);
         $token->setAttribute('sessionIndex', 'foo-bar');
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createMock(SamlAuthFactory::class);
         $factory->expects($this->once())->method('create')->willReturn($auth);
 
         $sut = new SamlLogoutSubscriber($factory);

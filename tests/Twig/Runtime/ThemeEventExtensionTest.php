@@ -55,10 +55,10 @@ class ThemeEventExtensionTest extends TestCase
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
         $dispatcher->expects($hasListener ? $this->once() : $this->never())->method('dispatch');
 
-        $translator = $this->getMockBuilder(TranslatorInterface::class)->getMock();
+        $translator = $this->createMock(TranslatorInterface::class);
         $translator->method('trans')->willReturn('foo');
 
-        $security = $this->getMockBuilder(Security::class)->disableOriginalConstructor()->getMock();
+        $security = $this->createMock(Security::class);
         $security->method('getUser')->willReturn(null);
 
         $configs = [];

@@ -78,7 +78,7 @@ class SamlAuthFactoryTest extends TestCase
     private function createRequest(bool $fromTrustedProxy): Request
     {
         /** @var Request&MockObject $request */
-        $request = $this->getMockBuilder(Request::class)->getMock();
+        $request = $this->createMock(Request::class);
         $request->method('isFromTrustedProxy')->willReturn($fromTrustedProxy);
 
         return $request;
