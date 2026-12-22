@@ -40,7 +40,7 @@ final class ActivityLoader implements LoaderInterface
             $activity->getProject()?->getName();
 
             return $activity->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 

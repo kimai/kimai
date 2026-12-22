@@ -45,7 +45,7 @@ final class TimesheetLoader implements LoaderInterface
             $timesheet->getType();
 
             return $timesheet->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 
