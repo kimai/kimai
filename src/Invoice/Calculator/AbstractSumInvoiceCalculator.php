@@ -59,7 +59,7 @@ abstract class AbstractSumInvoiceCalculator extends AbstractMergedCalculator imp
     protected function calculateEntries(): array
     {
         $entries = $this->model->getEntries();
-        if (empty($entries)) {
+        if ($entries === []) {
             return [];
         }
 

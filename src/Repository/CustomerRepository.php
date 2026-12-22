@@ -97,7 +97,7 @@ class CustomerRepository extends EntityRepository
         $andX = $qb->expr()->andX();
 
         // make sure that all queries without a user see all customers
-        if (null === $user && empty($teams)) {
+        if (null === $user && $teams === []) {
             return $andX;
         }
 
@@ -110,7 +110,7 @@ class CustomerRepository extends EntityRepository
             $teams = array_merge($teams, $user->getTeams());
         }
 
-        if (empty($teams)) {
+        if ($teams === []) {
             $andX->add('SIZE(c.teams) = 0');
 
             return $andX;

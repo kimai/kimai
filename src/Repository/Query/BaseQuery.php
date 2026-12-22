@@ -192,7 +192,7 @@ class BaseQuery
 
     public function getOrderGroups(): array
     {
-        if (empty($this->orderGroups)) {
+        if ($this->orderGroups === []) {
             return [$this->orderBy => $this->order];
         }
 

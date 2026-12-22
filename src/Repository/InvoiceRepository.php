@@ -144,7 +144,7 @@ class InvoiceRepository extends EntityRepository
     private function addPermissionCriteria(QueryBuilder $qb, ?User $user = null, array $teams = []): void
     {
         // make sure that all queries without a user see all projects
-        if (null === $user && empty($teams)) {
+        if (null === $user && $teams === []) {
             return;
         }
 
@@ -159,7 +159,7 @@ class InvoiceRepository extends EntityRepository
 
         $qb->leftJoin('i.customer', 'c');
 
-        if (empty($teams)) {
+        if ($teams === []) {
             $qb->andWhere('SIZE(c.teams) = 0');
 
             return;

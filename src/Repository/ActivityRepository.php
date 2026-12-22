@@ -97,7 +97,7 @@ class ActivityRepository extends EntityRepository
         $andX = $qb->expr()->andX();
 
         // make sure that all queries without a user see all projects
-        if (null === $user && empty($teams)) {
+        if (null === $user && $teams === []) {
             return $andX;
         }
 
@@ -110,7 +110,7 @@ class ActivityRepository extends EntityRepository
             $teams = array_merge($teams, $user->getTeams());
         }
 
-        if (empty($teams)) {
+        if ($teams === []) {
             $andX->add('SIZE(a.teams) = 0');
             if (!$globalsOnly) {
                 $andX->add('SIZE(p.teams) = 0');

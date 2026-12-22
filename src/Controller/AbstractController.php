@@ -162,7 +162,7 @@ abstract class AbstractController extends BaseAbstractController implements Serv
      */
     private function addFlashTranslated(string $type, string $message, array $parameter = [], string $domain = 'flashmessages'): void
     {
-        if (!empty($parameter)) {
+        if ($parameter !== []) {
             foreach ($parameter as $key => $value) {
                 $parameter[$key] = $this->getTranslator()->trans($value, [], $domain);
             }

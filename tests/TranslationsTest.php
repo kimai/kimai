@@ -67,7 +67,7 @@ class TranslationsTest extends TestCase
                 }
             }
 
-            if (empty($trans)) {
+            if ($trans === []) {
                 continue;
             }
 

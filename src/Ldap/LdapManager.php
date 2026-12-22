@@ -144,7 +144,7 @@ class LdapManager
         }
         $roles = $this->getRoles($roleValue, $roleParameter);
 
-        if (!empty($roles)) {
+        if ($roles !== []) {
             $this->hydrateRoles($user, $roles);
         }
     }
