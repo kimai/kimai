@@ -21,7 +21,7 @@ class MarkdownExtensionTest extends TestCase
 {
     public function testMarkdownToHtml(): void
     {
-        $loader = $this->createMock(ConfigLoaderInterface::class);
+        $loader = $this->createStub(ConfigLoaderInterface::class);
         $config = SystemConfigurationFactory::create($loader, ['timesheet' => ['markdown_content' => true]]);
         $sut = new MarkdownExtension(new Markdown(), $config);
         self::assertEquals('<p><em>test</em></p>', $sut->markdownToHtml('*test*'));
@@ -101,7 +101,7 @@ class MarkdownExtensionTest extends TestCase
 
     public function testCommentOneLiner(): void
     {
-        $loader = $this->createMock(ConfigLoaderInterface::class);
+        $loader = $this->createStub(ConfigLoaderInterface::class);
         $config = SystemConfigurationFactory::create($loader, []);
         $sut = new MarkdownExtension(new Markdown(), $config);
 

@@ -142,7 +142,7 @@ class ProjectServiceTest extends TestCase
 
     public function testCreateNewProjectCopiesTeam(): void
     {
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher = $this->createStub(EventDispatcherInterface::class);
         $configuration = SystemConfigurationFactory::createStub(
             ['project' => ['copy_teams_on_create' => true]]
         );

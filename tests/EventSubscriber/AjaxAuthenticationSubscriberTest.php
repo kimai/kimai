@@ -66,7 +66,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $sut = $this->getSut();
 
         $exception = new AuthenticationExpiredException();
-        $kernel = $this->createMock(HttpKernelInterface::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
         $request = new Request();
         $request->initialize([], [], [], [], [], ['HTTP_X-Requested-With' => $requestedWith]);
 
@@ -88,7 +88,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $sut = $this->getSut();
 
         $exception = new AuthenticationException();
-        $kernel = $this->createMock(HttpKernelInterface::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
         $request = new Request();
         $request->initialize([], [], [], [], [], ['HTTP_X-Requested-With' => $requestedWith]);
 
@@ -110,7 +110,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $sut = $this->getSut();
 
         $exception = new AccessDeniedException();
-        $kernel = $this->createMock(HttpKernelInterface::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
         $request = new Request();
         $request->initialize([], [], [], [], [], ['HTTP_X-Requested-With' => $requestedWith]);
 
@@ -132,7 +132,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $sut = $this->getSut(true);
 
         $exception = new AccessDeniedException();
-        $kernel = $this->createMock(HttpKernelInterface::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
         $request = new Request();
         $request->initialize([], [], [], [], [], ['HTTP_X-Requested-With' => $requestedWith]);
 

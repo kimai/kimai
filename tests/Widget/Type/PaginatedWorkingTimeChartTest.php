@@ -65,7 +65,7 @@ class PaginatedWorkingTimeChartTest extends TestCase
         $project = $this->createMock(Project::class);
         $project->method('getId')->willReturn(4711);
 
-        $repository = $this->createMock(TimesheetRepository::class);
+        $repository = $this->createStub(TimesheetRepository::class);
 
         $expectedKeys = [
             'begin', 'end', 'dateYear', 'thisMonth', 'lastWeekInYear', 'lastWeekInLastYear', 'day', 'week', 'month', 'year'

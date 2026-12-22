@@ -73,7 +73,7 @@ class EnhancedChoiceTypeExtensionTest extends TestCase
     {
         $sut = new EnhancedChoiceTypeExtension();
         $view = new FormView();
-        $form = $this->createMock(FormInterface::class);
+        $form = $this->createStub(FormInterface::class);
 
         $sut->buildView($view, $form, $options);
         self::assertEquals($expected, $view->vars);

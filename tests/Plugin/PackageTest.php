@@ -20,7 +20,7 @@ class PackageTest extends TestCase
     public function testGetPackageFileReturnsCorrectFile(): void
     {
         $fileInfo = new \SplFileInfo('path/to/package.zip');
-        $metadata = $this->createMock(PluginMetadata::class);
+        $metadata = $this->createStub(PluginMetadata::class);
         $package = new Package($fileInfo, $metadata);
 
         self::assertSame($fileInfo, $package->getPackageFile());
