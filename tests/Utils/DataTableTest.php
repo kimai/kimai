@@ -44,7 +44,7 @@ class DataTableTest extends TestCase
         $query = new BaseQuery();
         $sut = new DataTable('foo_table', $query);
 
-        self::assertEquals('foo_table', $sut->getTableName());
+        self::assertSame('foo_table', $sut->getTableName());
         self::assertSame($query, $sut->getQuery());
         self::assertFalse($sut->hasResults());
         self::assertNull($sut->getResults());
@@ -57,7 +57,7 @@ class DataTableTest extends TestCase
         self::assertFalse($sut->hasConfiguration());
         self::assertNull($sut->getPaginationRoute());
         self::assertNull($sut->getTitle());
-        self::assertEquals('', $sut->getReloadEvents());
+        self::assertSame('', $sut->getReloadEvents());
         self::assertEquals(['columnConfig' => false, 'sticky' => true], $sut->getOptions());
         self::assertCount(0, $sut);
     }
@@ -248,17 +248,17 @@ class DataTableTest extends TestCase
         $sut = $this->createSut();
 
         $sut->setReloadEvents('kimai.timesheetUpdate kimai.timesheetDelete');
-        self::assertEquals('kimai.timesheetUpdate kimai.timesheetDelete', $sut->getReloadEvents());
+        self::assertSame('kimai.timesheetUpdate kimai.timesheetDelete', $sut->getReloadEvents());
 
         $sut->setReloadEvents(['kimai.customerUpdate', 'kimai.customerDelete']);
-        self::assertEquals('kimai.customerUpdate kimai.customerDelete', $sut->getReloadEvents());
+        self::assertSame('kimai.customerUpdate kimai.customerDelete', $sut->getReloadEvents());
 
         $sut->addReloadEvent('kimai.projectUpdate');
-        self::assertEquals('kimai.customerUpdate kimai.customerDelete kimai.projectUpdate', $sut->getReloadEvents());
+        self::assertSame('kimai.customerUpdate kimai.customerDelete kimai.projectUpdate', $sut->getReloadEvents());
         self::assertEquals('kimai.customerUpdate kimai.customerDelete kimai.projectUpdate', $sut->getOptions()['reload'] ?? null);
 
         $sut->setReloadEvents([]);
-        self::assertEquals('', $sut->getReloadEvents());
+        self::assertSame('', $sut->getReloadEvents());
         self::assertArrayNotHasKey('reload', $sut->getOptions());
     }
 

@@ -69,7 +69,7 @@ class TeamControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(2, \count($result));
+        self::assertSame(2, \count($result));
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TeamCollection', $result[0]);
     }

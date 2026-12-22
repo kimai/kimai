@@ -29,7 +29,7 @@ class CustomerHelperTest extends TestCase
     public function testInvalidPattern(): void
     {
         $helper = $this->createSut('sdfsdf');
-        self::assertEquals(CustomerHelper::PATTERN_NAME, $helper->getChoicePattern());
+        self::assertSame(CustomerHelper::PATTERN_NAME, $helper->getChoicePattern());
     }
 
     public function testGetChoicePattern(): void
@@ -41,7 +41,7 @@ class CustomerHelperTest extends TestCase
             CustomerHelper::PATTERN_NUMBER
         );
 
-        self::assertEquals(
+        self::assertSame(
             CustomerHelper::PATTERN_NAME . CustomerHelper::SPACER .
             CustomerHelper::PATTERN_COMMENT . CustomerHelper::SPACER .
             CustomerHelper::PATTERN_COMPANY . CustomerHelper::SPACER .
@@ -60,15 +60,15 @@ class CustomerHelperTest extends TestCase
         );
 
         $customer = new Customer(' - --- - -FOO BAR- --- -  -  - ');
-        self::assertEquals('--- - -FOO BAR- ---', $helper->getChoiceLabel($customer));
+        self::assertSame('--- - -FOO BAR- ---', $helper->getChoiceLabel($customer));
 
         $customer = new Customer('FOO BAR');
         $customer->setComment('Lorem Ipsum');
-        self::assertEquals('FOO BAR - Lorem Ipsum', $helper->getChoiceLabel($customer));
+        self::assertSame('FOO BAR - Lorem Ipsum', $helper->getChoiceLabel($customer));
         $customer->setCompany('Acme University');
-        self::assertEquals('FOO BAR - Lorem Ipsum - Acme University', $helper->getChoiceLabel($customer));
+        self::assertSame('FOO BAR - Lorem Ipsum - Acme University', $helper->getChoiceLabel($customer));
         $customer->setNumber('2023-0815');
-        self::assertEquals('FOO BAR - Lorem Ipsum - Acme University - 2023-0815', $helper->getChoiceLabel($customer));
+        self::assertSame('FOO BAR - Lorem Ipsum - Acme University - 2023-0815', $helper->getChoiceLabel($customer));
     }
 
     public function testGetChoiceLabelKeepsMaxLengthName(): void
@@ -89,8 +89,8 @@ class CustomerHelperTest extends TestCase
         $customer->setNumber('1234567890');
 
         $label = $helper->getChoiceLabel($customer);
-        self::assertEquals('1234567890 - ' . $name, $label);
-        self::assertEquals(163, \strlen($label));
+        self::assertSame('1234567890 - ' . $name, $label);
+        self::assertSame(163, \strlen($label));
     }
 
     public function testGetChoiceLabelIsTruncated(): void
@@ -102,7 +102,7 @@ class CustomerHelperTest extends TestCase
         $customer->setCompany(str_repeat('b', 100));
 
         $label = $helper->getChoiceLabel($customer);
-        self::assertEquals(180, \strlen($label));
-        self::assertEquals($name . ' - ' . str_repeat('b', 27), $label);
+        self::assertSame(180, \strlen($label));
+        self::assertSame($name . ' - ' . str_repeat('b', 27), $label);
     }
 }

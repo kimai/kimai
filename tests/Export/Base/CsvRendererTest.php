@@ -53,9 +53,9 @@ class CsvRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer('en');
 
-        self::assertEquals('csv', $sut->getType());
-        self::assertEquals('csv', $sut->getId());
-        self::assertEquals('default', $sut->getTitle());
+        self::assertSame('csv', $sut->getType());
+        self::assertSame('csv', $sut->getId());
+        self::assertSame('default', $sut->getTitle());
         self::assertFalse($sut->isInternal());
         $sut->setInternal(true);
         self::assertTrue($sut->isInternal());
@@ -195,10 +195,10 @@ class CsvRendererTest extends AbstractRendererTestCase
             '',
         ];
 
-        self::assertEquals(7, \count($all));
+        self::assertSame(7, \count($all));
         self::assertEquals($expected, $all[5]);
         self::assertEquals($expected2, $all[6]);
-        self::assertEquals(\count($expected), \count($all[0]));
+        self::assertSame(\count($expected), \count($all[0]));
         self::assertEquals('foo', $all[4][18]);
     }
 }

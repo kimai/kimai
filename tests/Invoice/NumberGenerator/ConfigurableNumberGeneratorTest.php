@@ -202,8 +202,8 @@ class ConfigurableNumberGeneratorTest extends TestCase
         $model->setUser($user);
         $sut->setModel($model);
 
-        self::assertEquals($expectedInvoiceNumber, $sut->getInvoiceNumber());
-        self::assertEquals('default', $sut->getId());
+        self::assertSame($expectedInvoiceNumber, $sut->getInvoiceNumber());
+        self::assertSame('default', $sut->getId());
     }
 
     /**

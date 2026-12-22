@@ -86,7 +86,7 @@ abstract class AbstractTrackingModeTestCase extends TestCase
 
         self::assertEquals('2017-07-23 10:00:00', $timesheet->getBegin()->format('Y-m-d H:i:s'));
         self::assertEquals('2017-07-23 18:00:00', $timesheet->getEnd()->format('Y-m-d H:i:s'));
-        self::assertEquals(28800, $timesheet->getDuration());
+        self::assertSame(28800, $timesheet->getDuration());
     }
 
     public function testCreateIgnoresValidEndOnInvalidBeginDateFromRequest(): void
@@ -157,7 +157,7 @@ abstract class AbstractTrackingModeTestCase extends TestCase
 
         self::assertEquals('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
         self::assertEquals('2018-05-24 01:11:11', $timesheet->getEnd()->format('Y-m-d H:i:s'));
-        self::assertEquals(12196, $timesheet->getDuration());
+        self::assertSame(12196, $timesheet->getDuration());
     }
 
     public function testCreateUseFromToDatetimeOverwritesBeginEndTatesFromRequest(): void
@@ -179,7 +179,7 @@ abstract class AbstractTrackingModeTestCase extends TestCase
 
         self::assertEquals('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
         self::assertEquals('2018-05-24 01:11:11', $timesheet->getEnd()->format('Y-m-d H:i:s'));
-        self::assertEquals(12196, $timesheet->getDuration());
+        self::assertSame(12196, $timesheet->getDuration());
     }
 
     public function testCreateIgnoresValidToOnInvalidFromDatetimeFromRequest(): void

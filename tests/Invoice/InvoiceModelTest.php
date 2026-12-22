@@ -82,7 +82,7 @@ class InvoiceModelTest extends TestCase
         $generator = new IncrementingNumberGenerator();
         self::assertInstanceOf(InvoiceModel::class, $sut->setNumberGenerator($generator));
         $number = $sut->getInvoiceNumber();
-        self::assertEquals($number, $sut->getInvoiceNumber());
+        self::assertSame($number, $sut->getInvoiceNumber());
 
         self::assertSame($template, $sut->getTemplate());
         self::assertInstanceOf(\DateTimeInterface::class, $sut->getDueDate());

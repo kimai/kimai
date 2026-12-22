@@ -488,7 +488,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $em->clear();
         $reloaded = $em->getRepository(Invoice::class)->find($invoiceId);
         self::assertInstanceOf(Invoice::class, $reloaded);
-        self::assertEquals(Invoice::STATUS_NEW, $reloaded->getStatus());
+        self::assertSame(Invoice::STATUS_NEW, $reloaded->getStatus());
     }
 
     /**
@@ -538,8 +538,8 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $event = $events[2];
         self::assertInstanceOf(InvoiceStatusChangedEvent::class, $event);
         self::assertEquals($invoiceId, $event->getInvoice()->getId());
-        self::assertEquals(Invoice::STATUS_NEW, $event->getStatusBefore());
-        self::assertEquals(Invoice::STATUS_PENDING, $event->getInvoice()->getStatus());
+        self::assertSame(Invoice::STATUS_NEW, $event->getStatusBefore());
+        self::assertSame(Invoice::STATUS_PENDING, $event->getInvoice()->getStatus());
     }
 
     public function testChangeStatusWithInvalidTokenDoesNotDispatchEvents(): void
@@ -586,8 +586,8 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $em->clear();
         $reloaded = $em->getRepository(Invoice::class)->find($invoiceId);
         self::assertInstanceOf(Invoice::class, $reloaded);
-        self::assertEquals(Invoice::STATUS_PENDING, $reloaded->getStatus());
-        self::assertNotEquals('foo', $reloaded->getComment());
+        self::assertSame(Invoice::STATUS_PENDING, $reloaded->getStatus());
+        self::assertNotSame('foo', $reloaded->getComment());
     }
 
     public function testEditActionDispatchesStatusChangedEvent(): void
@@ -623,8 +623,8 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $event = $events[2];
         self::assertInstanceOf(InvoiceStatusChangedEvent::class, $event);
         self::assertEquals($invoiceId, $event->getInvoice()->getId());
-        self::assertEquals(Invoice::STATUS_PENDING, $event->getStatusBefore());
-        self::assertEquals(Invoice::STATUS_PAID, $event->getInvoice()->getStatus());
+        self::assertSame(Invoice::STATUS_PENDING, $event->getStatusBefore());
+        self::assertSame(Invoice::STATUS_PAID, $event->getInvoice()->getStatus());
     }
 
     public function testEditActionWithoutStatusChangeDoesNotDispatchStatusChangedEvent(): void

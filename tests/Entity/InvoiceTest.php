@@ -40,14 +40,14 @@ class InvoiceTest extends AbstractEntityTestCase
         self::assertNull($sut->getCurrency());
         self::assertNull($sut->getCustomer());
         self::assertNull($sut->getDueDate());
-        self::assertEquals(30, $sut->getDueDays());
+        self::assertSame(30, $sut->getDueDays());
         self::assertNull($sut->getId());
         self::assertNull($sut->getInvoiceFilename());
         self::assertNull($sut->getInvoiceNumber());
-        self::assertEquals(0.0, $sut->getTax());
-        self::assertEquals(0.0, $sut->getTotal());
+        self::assertSame(0.0, $sut->getTax());
+        self::assertSame(0.0, $sut->getTotal());
         self::assertNull($sut->getUser());
-        self::assertEquals(0.0, $sut->getVat());
+        self::assertSame(0.0, $sut->getVat());
         self::assertTrue($sut->isNew());
         self::assertFalse($sut->isPending());
         self::assertFalse($sut->isPaid());
@@ -75,18 +75,18 @@ class InvoiceTest extends AbstractEntityTestCase
         self::assertTrue($sut->isPending());
         self::assertFalse($sut->isPaid());
         self::assertFalse($sut->isCanceled());
-        self::assertEquals(Invoice::STATUS_PENDING, $sut->getStatus());
+        self::assertSame(Invoice::STATUS_PENDING, $sut->getStatus());
 
         $sut->setIsPaid();
         self::assertFalse($sut->isNew());
         self::assertFalse($sut->isPending());
         self::assertTrue($sut->isPaid());
         self::assertFalse($sut->isCanceled());
-        self::assertEquals(Invoice::STATUS_PAID, $sut->getStatus());
+        self::assertSame(Invoice::STATUS_PAID, $sut->getStatus());
 
         $sut->setStatus(Invoice::STATUS_PENDING);
         self::assertTrue($sut->isPending());
-        self::assertEquals(Invoice::STATUS_PENDING, $sut->getStatus());
+        self::assertSame(Invoice::STATUS_PENDING, $sut->getStatus());
 
         $sut->setIsCanceled();
         self::assertFalse($sut->isNew());
@@ -94,7 +94,7 @@ class InvoiceTest extends AbstractEntityTestCase
         self::assertFalse($sut->isPaid());
         self::assertFalse($sut->isOverdue());
         self::assertTrue($sut->isCanceled());
-        self::assertEquals(Invoice::STATUS_CANCELED, $sut->getStatus());
+        self::assertSame(Invoice::STATUS_CANCELED, $sut->getStatus());
 
         $sut->setIsNew();
         self::assertTrue($sut->isNew());
@@ -102,7 +102,7 @@ class InvoiceTest extends AbstractEntityTestCase
         self::assertFalse($sut->isPaid());
         self::assertFalse($sut->isOverdue());
         self::assertFalse($sut->isCanceled());
-        self::assertEquals(Invoice::STATUS_NEW, $sut->getStatus());
+        self::assertSame(Invoice::STATUS_NEW, $sut->getStatus());
 
         $paymentDate = new \DateTime();
         $sut->setPaymentDate($paymentDate);
@@ -117,21 +117,21 @@ class InvoiceTest extends AbstractEntityTestCase
         self::assertTrue($sut->isOverdue());
 
         self::assertEquals($date, $sut->getCreatedAt());
-        self::assertEquals('USD', $sut->getCurrency());
+        self::assertSame('USD', $sut->getCurrency());
         self::assertNotNull($sut->getCustomer());
         self::assertNotNull($sut->getDueDate());
-        self::assertEquals(9, $sut->getDueDays());
+        self::assertSame(9, $sut->getDueDays());
         self::assertNull($sut->getId());
         self::assertNull($sut->getInvoiceFilename());
         self::assertEquals(date('ymd', $date->getTimestamp()), $sut->getInvoiceNumber());
-        self::assertEquals(293.27, $sut->getSubtotal());
-        self::assertEquals(55.72, $sut->getTax());
-        self::assertEquals(348.99, $sut->getTotal());
+        self::assertSame(293.27, $sut->getSubtotal());
+        self::assertSame(55.72, $sut->getTax());
+        self::assertSame(348.99, $sut->getTotal());
         self::assertNotNull($sut->getUser());
         self::assertEquals(19, $sut->getVat());
 
         $sut->setComment('foo bar');
-        self::assertEquals('foo bar', $sut->getComment());
+        self::assertSame('foo bar', $sut->getComment());
     }
 
     protected function getInvoiceModel(\DateTime $created): InvoiceModel
@@ -237,7 +237,7 @@ class InvoiceTest extends AbstractEntityTestCase
             self::assertEquals($cloneMeta->getValue(), $metaField->getValue());
         }
         self::assertEquals('1234567890', $clone->getInvoiceFilename());
-        self::assertEquals('foo kajsdhgf aksjdhfg', $clone->getComment());
+        self::assertSame('foo kajsdhgf aksjdhfg', $clone->getComment());
     }
 
     public function testMetaFields(): void

@@ -74,12 +74,12 @@ class DefaultCalculatorTest extends AbstractCalculatorTestCase
         $sut = $this->getCalculator();
         $sut->setModel($model);
 
-        self::assertEquals('default', $sut->getId());
-        self::assertEquals(581.17, $sut->getTotal());
+        self::assertSame('default', $sut->getId());
+        self::assertSame(581.17, $sut->getTotal());
         $this->assertTax($sut, 19);
-        self::assertEquals('EUR', $model->getCurrency());
-        self::assertEquals(488.38, $sut->getSubtotal());
-        self::assertEquals(5800, $sut->getTimeWorked());
+        self::assertSame('EUR', $model->getCurrency());
+        self::assertSame(488.38, $sut->getSubtotal());
+        self::assertSame(5800, $sut->getTimeWorked());
     }
 
     /**
@@ -156,7 +156,7 @@ class DefaultCalculatorTest extends AbstractCalculatorTestCase
         $sut = $this->getCalculator();
         $sut->setModel($model);
 
-        self::assertEquals('JPY', $model->getCurrency());
+        self::assertSame('JPY', $model->getCurrency());
         $items = $sut->getEntries();
         self::assertSame(617.0, $items[0]->getRate());
         self::assertSame(617.0, $items[1]->getRate());

@@ -43,7 +43,7 @@ class DurationFixedBeginModeTest extends TestCase
         self::assertTrue($sut->canEditDuration());
         self::assertFalse($sut->canUpdateTimesWithAPI());
         self::assertFalse($sut->canSeeBeginAndEndTimes());
-        self::assertEquals('duration_fixed_begin', $sut->getId());
+        self::assertSame('duration_fixed_begin', $sut->getId());
     }
 
     public function testValuesForAdmin(): void
@@ -55,7 +55,7 @@ class DurationFixedBeginModeTest extends TestCase
         self::assertTrue($sut->canEditDuration());
         self::assertTrue($sut->canUpdateTimesWithAPI());
         self::assertFalse($sut->canSeeBeginAndEndTimes());
-        self::assertEquals('duration_fixed_begin', $sut->getId());
+        self::assertSame('duration_fixed_begin', $sut->getId());
     }
 
     public function testNow(): void

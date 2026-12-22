@@ -192,7 +192,7 @@ class TimesheetTeamAccessValidatorTest extends ConstraintValidatorTestCase
     public function testGetTargets(): void
     {
         $constraint = new TimesheetTeamAccess();
-        self::assertEquals('class', $constraint->getTargets());
+        self::assertSame('class', $constraint->getTargets());
     }
 
     private function createPersistedTimesheet(): Timesheet

@@ -43,7 +43,7 @@ class EncoreExtensionTest extends TestCase
         $css = 'body { margin: 0; }p
 {
     color: red; font-style: italic; }';
-        self::assertEquals($css, $sut->getEncoreEntryCssSource('invoice'));
+        self::assertSame($css, $sut->getEncoreEntryCssSource('invoice'));
     }
 
     public function testGetEncoreEntryCssSourceIgnoresNonCssFiles(): void
@@ -53,7 +53,7 @@ class EncoreExtensionTest extends TestCase
 {
     color: red; font-style: italic; }';
 
-        self::assertEquals($css, $sut->getEncoreEntryCssSource('invoice-pdf'));
+        self::assertSame($css, $sut->getEncoreEntryCssSource('invoice-pdf'));
     }
 
     public function testGetEncoreEntryCssSourceIgnoresDirectoryTraversalPaths(): void

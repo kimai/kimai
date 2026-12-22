@@ -28,7 +28,7 @@ class ActivityRateTest extends TestCase
         self::assertNull($sut->getInternalRate());
         self::assertNull($sut->getActivity());
         self::assertNull($sut->getUser());
-        self::assertEquals(5, $sut->getScore());
+        self::assertSame(5, $sut->getScore());
         self::assertFalse($sut->isFixed());
     }
 

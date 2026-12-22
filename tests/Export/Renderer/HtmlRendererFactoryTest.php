@@ -35,8 +35,8 @@ class HtmlRendererFactoryTest extends TestCase
         $renderer = $sut->create('foo', 'bar.html.twig');
 
         self::assertInstanceOf(HtmlRenderer::class, $renderer);
-        self::assertEquals('foo', $renderer->getId());
-        self::assertEquals('print', $renderer->getTitle());
+        self::assertSame('foo', $renderer->getId());
+        self::assertSame('print', $renderer->getTitle());
         self::assertFalse($renderer->isInternal());
     }
 }

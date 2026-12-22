@@ -37,7 +37,7 @@ class TagRepositoryTest extends AbstractRepositoryTestCase
         $result = $repository->findAllTagNames('2018');
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(6, \count($result));
+        self::assertSame(6, \count($result));
         self::assertEquals('#2018-001', $result[0]);
         self::assertEquals('#2018-002', $result[1]);
         self::assertEquals('#2018-003', $result[2]);
@@ -55,6 +55,6 @@ class TagRepositoryTest extends AbstractRepositoryTestCase
         $result = $repository->findAllTagNames('Nothing');
         self::assertIsArray($result);
         self::assertEmpty($result);
-        self::assertEquals(0, \count($result));
+        self::assertSame(0, \count($result));
     }
 }

@@ -111,7 +111,7 @@ class InvoiceServiceTest extends TestCase
         }
 
         self::assertCount(0, $events);
-        self::assertEquals(Invoice::STATUS_PENDING, $invoice->getStatus());
+        self::assertSame(Invoice::STATUS_PENDING, $invoice->getStatus());
     }
 
     /**
@@ -250,13 +250,13 @@ class InvoiceServiceTest extends TestCase
         $sut->addNumberGenerator($this->getNumberGeneratorSut());
         $sut->addRenderer(new TwigRenderer(new TemplateSandbox(new Environment(new ArrayLoader()))));
 
-        self::assertEquals(1, \count($sut->getCalculator()));
+        self::assertSame(1, \count($sut->getCalculator()));
         self::assertInstanceOf(DefaultCalculator::class, $sut->getCalculatorByName('default'));
 
-        self::assertEquals(1, \count($sut->getNumberGenerator()));
+        self::assertSame(1, \count($sut->getNumberGenerator()));
         self::assertInstanceOf(DateNumberGenerator::class, $sut->getNumberGeneratorByName('date'));
 
-        self::assertEquals(1, \count($sut->getRenderer()));
+        self::assertSame(1, \count($sut->getRenderer()));
     }
 
     public function testCreateModelThrowsOnMissingTemplate(): void
@@ -287,7 +287,7 @@ class InvoiceServiceTest extends TestCase
 
         $model = $sut->createModel($query);
 
-        self::assertEquals('it', $model->getTemplate()->getLanguage());
+        self::assertSame('it', $model->getTemplate()->getLanguage());
     }
 
     public function testBeginAndEndDateFallback(): void
@@ -445,7 +445,7 @@ class InvoiceServiceTest extends TestCase
         $template->setNumberGenerator('date');
         $template->setLanguage('de');
 
-        self::assertEquals('de', $template->getLanguage());
+        self::assertSame('de', $template->getLanguage());
 
         $query = new InvoiceQuery();
         $query->setCustomers([$customer3, new Customer('tröööt'), $customer1, $customer3]);

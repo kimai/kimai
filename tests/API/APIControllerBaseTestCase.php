@@ -395,7 +395,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
             }
         }
 
-        self::assertEquals(\count($failedFields), \count($foundErrors), 'Expected and actual validation error amount differs');
+        self::assertSame(\count($failedFields), \count($foundErrors), 'Expected and actual validation error amount differs');
     }
 
     protected static function getExpectedResponseStructure(string $type): array
@@ -957,7 +957,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
 
         self::assertEquals($expectedKeys, $actual, \sprintf('Structure for API response type "%s" does not match', $type));
 
-        self::assertEquals(
+        self::assertSame(
             \count($actual),
             \count($expectedKeys),
             \sprintf('Mismatch between expected and result keys for API response type "%s". Expected %s keys but found %s.', $type, \count($expected), \count($actual))

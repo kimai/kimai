@@ -25,9 +25,9 @@ class ColumnTest extends TestCase
     {
         $formatter = $this->createMock(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
-        self::assertEquals('testName', $column->getName());
+        self::assertSame('testName', $column->getName());
         self::assertNull($column->getFormat());
-        self::assertEquals('testName', $column->getHeader());
+        self::assertSame('testName', $column->getHeader());
         self::assertSame(ColumnWidth::DEFAULT, $column->getColumnWidth());
 
         $column->withColumnWidth(ColumnWidth::LARGE);
@@ -49,7 +49,7 @@ class ColumnTest extends TestCase
         $formatter = $this->createMock(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
         $column->withHeader('testHeader');
-        self::assertEquals('testHeader', $column->getHeader());
+        self::assertSame('testHeader', $column->getHeader());
     }
 
     public function withExtractorSetsExtractor(): void
@@ -94,19 +94,19 @@ class ColumnTest extends TestCase
         $formatter = $this->createMock(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
         $column->withHeader('testHeader');
-        self::assertEquals('testHeader', $column->getHeader());
+        self::assertSame('testHeader', $column->getHeader());
     }
 
     public function testGetHeaderReturnsNameWhenHeaderIsNull(): void
     {
         $formatter = $this->createMock(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
-        self::assertEquals('testName', $column->getHeader());
+        self::assertSame('testName', $column->getHeader());
     }
 
     public function testWithFormatReturnsValueFromFormatter(): void
     {
         $column = new Column('testName', new DateFormatter());
-        self::assertEquals('yyyy-mm-dd', $column->getFormat());
+        self::assertSame('yyyy-mm-dd', $column->getFormat());
     }
 }

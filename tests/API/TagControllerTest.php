@@ -50,7 +50,7 @@ class TagControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(10, \count($result));
+        self::assertSame(10, \count($result));
         self::assertEquals('Test', $result[9]);
     }
 
@@ -65,7 +65,7 @@ class TagControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(3, \count($result));
+        self::assertSame(3, \count($result));
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('TagEntity', $result[0]);
     }
@@ -83,7 +83,7 @@ class TagControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertEmpty($result);
-        self::assertEquals(0, \count($result));
+        self::assertSame(0, \count($result));
     }
 
     public function testPostAction(): void
@@ -154,7 +154,7 @@ class TagControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(3, \count($result));
+        self::assertSame(3, \count($result));
 
         self::assertEquals('Administration', $result[0]);
         self::assertEquals('Bug Fixing', $result[1]);
@@ -178,7 +178,7 @@ class TagControllerTest extends APIControllerBaseTestCase
         self::assertNotFalse($content);
         $result = json_decode($content, true);
 
-        self::assertEquals(9, \count($result));
+        self::assertSame(9, \count($result));
     }
 
     public function testDeleteActionWithUnknownTimesheet(): void

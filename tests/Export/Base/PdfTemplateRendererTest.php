@@ -69,9 +69,9 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer($this->createMock(Environment::class));
 
-        self::assertEquals('test', $sut->getId());
-        self::assertEquals('bar', $sut->getTitle());
-        self::assertEquals('pdf', $sut->getType());
+        self::assertSame('test', $sut->getId());
+        self::assertSame('bar', $sut->getTitle());
+        self::assertSame('pdf', $sut->getType());
         self::assertTrue($sut->isInternal());
     }
 

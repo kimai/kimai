@@ -21,11 +21,11 @@ class PageSetupTest extends TestCase
     public function testDefaults(): void
     {
         $sut = new PageSetup('foo-bar');
-        self::assertEquals('foo-bar', $sut->getTitle());
+        self::assertSame('foo-bar', $sut->getTitle());
         self::assertNull($sut->getActionName());
         self::assertEquals([], $sut->getActionPayload());
-        self::assertEquals('index', $sut->getActionView());
-        self::assertEquals('messages', $sut->getTranslationDomain());
+        self::assertSame('index', $sut->getActionView());
+        self::assertSame('messages', $sut->getTranslationDomain());
         self::assertNull($sut->getHelp());
         self::assertNull($sut->getDataTable());
     }
@@ -41,12 +41,12 @@ class PageSetupTest extends TestCase
         $sut->setActionPayload(['foo' => 'bar']);
         $sut->setTranslationDomain('footuluuu');
 
-        self::assertEquals('footuluuu', $sut->getTranslationDomain());
-        self::assertEquals('foo-bar', $sut->getTitle());
-        self::assertEquals('some-action', $sut->getActionName());
+        self::assertSame('footuluuu', $sut->getTranslationDomain());
+        self::assertSame('foo-bar', $sut->getTitle());
+        self::assertSame('some-action', $sut->getActionName());
         self::assertEquals(['foo' => 'bar'], $sut->getActionPayload());
-        self::assertEquals('custom', $sut->getActionView());
-        self::assertEquals('kjhgkjhgkjhg', $sut->getHelp());
+        self::assertSame('custom', $sut->getActionView());
+        self::assertSame('kjhgkjhgkjhg', $sut->getHelp());
         self::assertSame($dataTable, $sut->getDataTable());
     }
 }

@@ -36,10 +36,10 @@ class InvoiceTemplateTest extends TestCase
         self::assertNull($sut->getAddress());
         self::assertNull($sut->getTitle());
         self::assertNull($sut->getCompany());
-        self::assertEquals('default', $sut->getCalculator());
-        self::assertEquals('default', $sut->getNumberGenerator());
-        self::assertEquals('default', $sut->getRenderer());
-        self::assertEquals(30, $sut->getDueDays());
+        self::assertSame('default', $sut->getCalculator());
+        self::assertSame('default', $sut->getNumberGenerator());
+        self::assertSame('default', $sut->getRenderer());
+        self::assertSame(30, $sut->getDueDays());
         self::assertTrue($sut->isDecimalDuration()); // @phpstan-ignore method.deprecated
         self::assertInstanceOf(Collection::class, $sut->getMetaFields());
         self::assertEquals(0, $sut->getMetaFields()->count());
@@ -52,7 +52,7 @@ class InvoiceTemplateTest extends TestCase
 
         $rates = $sut->getTaxRates();
         self::assertCount(1, $rates);
-        self::assertEquals(TaxType::STANDARD, $rates[0]->getType());
+        self::assertSame(TaxType::STANDARD, $rates[0]->getType());
         self::assertEquals(0.00, $rates[0]->getRate());
         self::assertEquals('vat', $rates[0]->getName());
         self::assertNull($rates[0]->getNote());
@@ -77,12 +77,12 @@ class InvoiceTemplateTest extends TestCase
 
         self::assertCount(2, $rates);
 
-        self::assertEquals(TaxType::REVERSE, $rates[0]->getType());
+        self::assertSame(TaxType::REVERSE, $rates[0]->getType());
         self::assertEquals(0.00, $rates[0]->getRate());
         self::assertEquals('tax.name.reverse_charge', $rates[0]->getName());
         self::assertNull($rates[0]->getNote());
 
-        self::assertEquals(TaxType::EXEMPT, $rates[1]->getType());
+        self::assertSame(TaxType::EXEMPT, $rates[1]->getType());
         self::assertEquals(0.00, $rates[1]->getRate());
         self::assertEquals('tax.name.exempt', $rates[1]->getName());
         self::assertNull($rates[1]->getNote());
@@ -93,13 +93,13 @@ class InvoiceTemplateTest extends TestCase
         $sut = new InvoiceTemplate();
 
         $sut->setPaymentTerms('foo bar');
-        self::assertEquals('foo bar', $sut->getPaymentTerms());
+        self::assertSame('foo bar', $sut->getPaymentTerms());
 
         $sut->setPaymentDetails('iuasdzgf isdfhvlksdjfbnvl ksdfbglisbdf');
-        self::assertEquals('iuasdzgf isdfhvlksdjfbnvl ksdfbglisbdf', $sut->getPaymentDetails());
+        self::assertSame('iuasdzgf isdfhvlksdjfbnvl ksdfbglisbdf', $sut->getPaymentDetails());
 
         $sut->setContact('hello world');
-        self::assertEquals('hello world', $sut->getContact());
+        self::assertSame('hello world', $sut->getContact());
 
         $sut->setVat(7.31);
         self::assertEquals(7.31, $sut->getVat());
@@ -108,16 +108,16 @@ class InvoiceTemplateTest extends TestCase
         self::assertEquals('1234567890', $sut->getVatId());
 
         $sut->setLanguage('de');
-        self::assertEquals('de', $sut->getLanguage());
+        self::assertSame('de', $sut->getLanguage());
 
         $sut->setNumberGenerator('foo');
-        self::assertEquals('foo', $sut->getNumberGenerator());
+        self::assertSame('foo', $sut->getNumberGenerator());
 
         $sut->setRenderer('bar');
-        self::assertEquals('bar', $sut->getRenderer());
+        self::assertSame('bar', $sut->getRenderer());
 
         $sut->setCalculator('fooBar');
-        self::assertEquals('fooBar', $sut->getCalculator());
+        self::assertSame('fooBar', $sut->getCalculator());
 
         $sut->setCompany('looney toon'); // @phpstan-ignore method.deprecated
         self::assertEquals('looney toon', $sut->getCompany());
@@ -148,8 +148,8 @@ class InvoiceTemplateTest extends TestCase
         $sut = new InvoiceTemplate();
 
         $sut->setName('a template name');
-        self::assertEquals('a template name', $sut->__toString());
-        self::assertEquals('a template name', (string) $sut);
+        self::assertSame('a template name', $sut->__toString());
+        self::assertSame('a template name', (string) $sut);
     }
 
     public function testMetaFields(): void

@@ -21,8 +21,8 @@ class XlsxWriterTest extends TestCase
     {
         $sut = new XlsxWriter();
 
-        self::assertEquals('xlsx', $sut->getFileExtension());
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $sut->getContentType());
+        self::assertSame('xlsx', $sut->getFileExtension());
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $sut->getContentType());
 
         $spreadsheet = new Spreadsheet();
 

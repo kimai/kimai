@@ -20,7 +20,7 @@ class UserPreferenceDisplayEventTest extends TestCase
     public function testGetterAndSetter(): void
     {
         $sut = new UserPreferenceDisplayEvent('blub');
-        self::assertEquals('blub', $sut->getLocation());
+        self::assertSame('blub', $sut->getLocation());
         self::assertIsArray($sut->getPreferences());
         self::assertEmpty($sut->getPreferences());
 

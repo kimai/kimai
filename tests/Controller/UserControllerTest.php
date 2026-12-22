@@ -151,7 +151,7 @@ class UserControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         $this->request($client, '/admin/user/' . $user->getId() . '/delete');
         self::assertTrue($client->getResponse()->isSuccessful());
@@ -188,7 +188,7 @@ class UserControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
         foreach ($timesheets as $timesheet) {
             self::assertEquals($user->getId(), $timesheet->getUser()->getId());
         }
@@ -210,7 +210,7 @@ class UserControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
         foreach ($timesheets as $timesheet) {
             self::assertEquals($userNew->getId(), $timesheet->getUser()->getId());
         }

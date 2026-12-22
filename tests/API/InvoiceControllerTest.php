@@ -68,7 +68,7 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(10, \count($result));
+        self::assertSame(10, \count($result));
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('InvoiceCollection', $result[0]);
     }
@@ -90,7 +90,7 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(7, \count($result));
+        self::assertSame(7, \count($result));
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('InvoiceCollection', $result[0]);
     }
@@ -109,7 +109,7 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(4, \count($result));
+        self::assertSame(4, \count($result));
         $this->assertPagination($client->getResponse(), 2, 4, 5, 20);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('InvoiceCollection', $result[0]);
@@ -685,7 +685,7 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
         self::assertCount(0, $events);
 
         $invoice = $this->assertInvoiceStatus($id, Invoice::STATUS_PENDING);
-        self::assertEquals('Paid in two installments', $invoice->getComment());
+        self::assertSame('Paid in two installments', $invoice->getComment());
     }
 
     public function testPatchStatusAndPaymentDate(): void
@@ -713,10 +713,10 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
         $event = $events[0];
         self::assertInstanceOf(InvoiceStatusChangedEvent::class, $event);
         self::assertEquals($id, $event->getInvoice()->getId());
-        self::assertEquals(Invoice::STATUS_PENDING, $event->getStatusBefore());
+        self::assertSame(Invoice::STATUS_PENDING, $event->getStatusBefore());
 
         $invoice = $this->assertInvoiceStatus($id, Invoice::STATUS_PAID);
-        self::assertEquals('2026-09-01', $invoice->getPaymentDate()?->format('Y-m-d'));
+        self::assertSame('2026-09-01', $invoice->getPaymentDate()?->format('Y-m-d'));
     }
 
     public function testPatchWithSameStatusDoesNotDispatchEvent(): void
@@ -741,7 +741,7 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
         $em->clear();
         $invoice = $em->getRepository(Invoice::class)->find($id);
         self::assertInstanceOf(Invoice::class, $invoice);
-        self::assertEquals($expected, $invoice->getStatus());
+        self::assertSame($expected, $invoice->getStatus());
 
         return $invoice;
     }
@@ -834,7 +834,7 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
         $em->clear();
         $invoice = $em->getRepository(Invoice::class)->find($id);
         self::assertInstanceOf(Invoice::class, $invoice, 'the invoice must not be deleted');
-        self::assertNotEquals('foo', $invoice->getComment());
+        self::assertNotSame('foo', $invoice->getComment());
         self::assertNull($invoice->getMetaField('foobar'));
         self::assertNotNull($em->getRepository(InvoiceTemplate::class)->find($templateId), 'the template must not be deleted');
     }

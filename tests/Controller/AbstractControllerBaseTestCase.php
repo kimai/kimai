@@ -442,7 +442,7 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
         $submittedForm = $result->filter($formSelector);
         $validationErrors = $submittedForm->filter('div.invalid-feedback.d-block');
 
-        self::assertEquals(
+        self::assertSame(
             \count($fieldNames),
             \count($validationErrors),
             \sprintf(

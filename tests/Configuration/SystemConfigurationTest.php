@@ -213,75 +213,75 @@ class SystemConfigurationTest extends TestCase
     public function testCalendarWithoutLoader(): void
     {
         $sut = $this->getSut($this->getDefaultSettings(), []);
-        self::assertEquals('07:49', $sut->getCalendarBusinessTimeBegin());
-        self::assertEquals('19:27', $sut->getCalendarBusinessTimeEnd());
-        self::assertEquals('06:00:00', $sut->getCalendarTimeframeBegin());
-        self::assertEquals('21:00:43', $sut->getCalendarTimeframeEnd());
-        self::assertEquals('01:11:00', $sut->getCalendarSlotDuration());
-        self::assertEquals(20, $sut->getCalendarDayLimit());
+        self::assertSame('07:49', $sut->getCalendarBusinessTimeBegin());
+        self::assertSame('19:27', $sut->getCalendarBusinessTimeEnd());
+        self::assertSame('06:00:00', $sut->getCalendarTimeframeBegin());
+        self::assertSame('21:00:43', $sut->getCalendarTimeframeEnd());
+        self::assertSame('01:11:00', $sut->getCalendarSlotDuration());
+        self::assertSame(20, $sut->getCalendarDayLimit());
         self::assertFalse($sut->isCalendarShowWeekNumbers());
         self::assertTrue($sut->isCalendarShowWeekends());
 
-        self::assertEquals('wertwertwegsdfbdf243w567fg8ihuon', $sut->getCalendarGoogleApiKey());
+        self::assertSame('wertwertwegsdfbdf243w567fg8ihuon', $sut->getCalendarGoogleApiKey());
         $sources = $sut->getCalendarGoogleSources();
-        self::assertEquals(2, \count($sources));
+        self::assertSame(2, \count($sources));
     }
 
     public function testCalendarWithLoader(): void
     {
         $sut = $this->getSut($this->getDefaultSettings(), $this->getDefaultLoaderSettings());
-        self::assertEquals('00:30:00', $sut->getCalendarSlotDuration());
+        self::assertSame('00:30:00', $sut->getCalendarSlotDuration());
         $sources = $sut->getCalendarGoogleSources();
-        self::assertEquals(2, \count($sources));
+        self::assertSame(2, \count($sources));
     }
 
     public function testFormDefaultWithoutLoader(): void
     {
         $sut = $this->getSut($this->getDefaultSettings(), []);
-        self::assertEquals('Europe/London', $sut->getCustomerDefaultTimezone());
-        self::assertEquals('GBP', $sut->getDefaultCurrency());
-        self::assertEquals('FR', $sut->getCustomerDefaultCountry());
-        self::assertEquals('de', $sut->getCustomerDefaultLanguage());
-        self::assertEquals('foo/bar', $sut->getUserDefaultTimezone());
-        self::assertEquals('blue', $sut->getUserDefaultTheme());
-        self::assertEquals('IT', $sut->getUserDefaultLanguage());
-        self::assertEquals('IT', $sut->getUserDefaultLocale());
+        self::assertSame('Europe/London', $sut->getCustomerDefaultTimezone());
+        self::assertSame('GBP', $sut->getDefaultCurrency());
+        self::assertSame('FR', $sut->getCustomerDefaultCountry());
+        self::assertSame('de', $sut->getCustomerDefaultLanguage());
+        self::assertSame('foo/bar', $sut->getUserDefaultTimezone());
+        self::assertSame('blue', $sut->getUserDefaultTheme());
+        self::assertSame('IT', $sut->getUserDefaultLanguage());
+        self::assertSame('IT', $sut->getUserDefaultLocale());
     }
 
     public function testUserDefaultLocaleFallsBackToLanguage(): void
     {
         $sut = $this->getSut($this->getDefaultSettings(), []);
-        self::assertEquals('IT', $sut->getUserDefaultLocale());
+        self::assertSame('IT', $sut->getUserDefaultLocale());
 
         $sut = $this->getSut($this->getDefaultSettings(), [(new Configuration())->setName('defaults.user.locale')->setValue('')]);
-        self::assertEquals('IT', $sut->getUserDefaultLocale());
+        self::assertSame('IT', $sut->getUserDefaultLocale());
 
         $sut = $this->getSut($this->getDefaultSettings(), [(new Configuration())->setName('defaults.user.locale')->setValue('en_AU')]);
-        self::assertEquals('en_AU', $sut->getUserDefaultLocale());
+        self::assertSame('en_AU', $sut->getUserDefaultLocale());
     }
 
     public function testFormDefaultWithLoader(): void
     {
         $sut = $this->getSut($this->getDefaultSettings(), $this->getDefaultLoaderSettings());
-        self::assertEquals('Russia/Moscov', $sut->getCustomerDefaultTimezone());
-        self::assertEquals('RUB', $sut->getDefaultCurrency());
-        self::assertEquals('FR', $sut->getCustomerDefaultCountry());
-        self::assertEquals('de', $sut->getCustomerDefaultLanguage());
-        self::assertEquals('foo/bar', $sut->getUserDefaultTimezone());
-        self::assertEquals('blue', $sut->getUserDefaultTheme());
-        self::assertEquals('IT', $sut->getUserDefaultLanguage());
+        self::assertSame('Russia/Moscov', $sut->getCustomerDefaultTimezone());
+        self::assertSame('RUB', $sut->getDefaultCurrency());
+        self::assertSame('FR', $sut->getCustomerDefaultCountry());
+        self::assertSame('de', $sut->getCustomerDefaultLanguage());
+        self::assertSame('foo/bar', $sut->getUserDefaultTimezone());
+        self::assertSame('blue', $sut->getUserDefaultTheme());
+        self::assertSame('IT', $sut->getUserDefaultLanguage());
     }
 
     public function testPasswordStrength(): void
     {
         $sut = $this->getSut($this->getDefaultSettings(), []);
-        self::assertEquals(0, $sut->getPasswordStrength());
+        self::assertSame(0, $sut->getPasswordStrength());
 
         $sut = $this->getSut(['user' => ['password_strength' => 3]], []);
-        self::assertEquals(3, $sut->getPasswordStrength());
+        self::assertSame(3, $sut->getPasswordStrength());
 
         $sut = $this->getSut(['user' => ['password_strength' => 3]], [(new Configuration())->setName('user.password_strength')->setValue('2')]);
-        self::assertEquals(2, $sut->getPasswordStrength());
+        self::assertSame(2, $sut->getPasswordStrength());
     }
 
     public function testUserWizardWithoutLoader(): void
@@ -299,36 +299,36 @@ class SystemConfigurationTest extends TestCase
     public function testTimesheetWithoutLoader(): void
     {
         $sut = $this->getSut($this->getDefaultSettings(), []);
-        self::assertEquals(99, $sut->getTimesheetActiveEntriesHardLimit());
+        self::assertSame(99, $sut->getTimesheetActiveEntriesHardLimit());
         self::assertFalse($sut->isTimesheetAllowFutureTimes());
         self::assertFalse($sut->isTimesheetMarkdownEnabled());
-        self::assertEquals('punch', $sut->getTimesheetTrackingMode());
-        self::assertEquals('now', $sut->getTimesheetDefaultBeginTime());
+        self::assertSame('punch', $sut->getTimesheetTrackingMode());
+        self::assertSame('now', $sut->getTimesheetDefaultBeginTime());
         self::assertEquals('', $sut->isTimesheetAllowOverlappingRecords());
-        self::assertEquals('', $sut->getTimesheetDefaultRoundingDays());
-        self::assertEquals('', $sut->getTimesheetDefaultRoundingMode());
-        self::assertEquals(0, $sut->getTimesheetDefaultRoundingDuration());
-        self::assertEquals(0, $sut->getTimesheetDefaultRoundingEnd());
-        self::assertEquals(0, $sut->getTimesheetDefaultRoundingBegin());
-        self::assertEquals(10, $sut->getTimesheetIncrementDuration());
-        self::assertEquals(5, $sut->getTimesheetIncrementMinutes());
+        self::assertSame('', $sut->getTimesheetDefaultRoundingDays());
+        self::assertSame('', $sut->getTimesheetDefaultRoundingMode());
+        self::assertSame(0, $sut->getTimesheetDefaultRoundingDuration());
+        self::assertSame(0, $sut->getTimesheetDefaultRoundingEnd());
+        self::assertSame(0, $sut->getTimesheetDefaultRoundingBegin());
+        self::assertSame(10, $sut->getTimesheetIncrementDuration());
+        self::assertSame(5, $sut->getTimesheetIncrementMinutes());
     }
 
     public function testTimesheetWithLoader(): void
     {
         $sut = $this->getSut($this->getDefaultSettings(), $this->getDefaultLoaderSettings());
-        self::assertEquals(7, $sut->getTimesheetActiveEntriesHardLimit());
+        self::assertSame(7, $sut->getTimesheetActiveEntriesHardLimit());
         self::assertTrue($sut->isTimesheetAllowFutureTimes());
         self::assertTrue($sut->isTimesheetMarkdownEnabled());
-        self::assertEquals('default', $sut->getTimesheetTrackingMode());
-        self::assertEquals('07:00', $sut->getTimesheetDefaultBeginTime());
+        self::assertSame('default', $sut->getTimesheetTrackingMode());
+        self::assertSame('07:00', $sut->getTimesheetDefaultBeginTime());
         self::assertEquals('', $sut->isTimesheetAllowOverlappingRecords());
-        self::assertEquals('', $sut->getTimesheetDefaultRoundingDays());
-        self::assertEquals('', $sut->getTimesheetDefaultRoundingMode());
-        self::assertEquals(0, $sut->getTimesheetDefaultRoundingDuration());
-        self::assertEquals(0, $sut->getTimesheetDefaultRoundingEnd());
-        self::assertEquals(0, $sut->getTimesheetDefaultRoundingBegin());
-        self::assertEquals(10, $sut->getTimesheetIncrementDuration());
-        self::assertEquals(5, $sut->getTimesheetIncrementMinutes());
+        self::assertSame('', $sut->getTimesheetDefaultRoundingDays());
+        self::assertSame('', $sut->getTimesheetDefaultRoundingMode());
+        self::assertSame(0, $sut->getTimesheetDefaultRoundingDuration());
+        self::assertSame(0, $sut->getTimesheetDefaultRoundingEnd());
+        self::assertSame(0, $sut->getTimesheetDefaultRoundingBegin());
+        self::assertSame(10, $sut->getTimesheetIncrementDuration());
+        self::assertSame(5, $sut->getTimesheetIncrementMinutes());
     }
 }

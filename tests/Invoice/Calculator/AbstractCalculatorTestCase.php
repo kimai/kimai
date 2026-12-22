@@ -39,14 +39,14 @@ abstract class AbstractCalculatorTestCase extends TestCase
     private function assertEmptyModel(CalculatorInterface $sut): void
     {
         $model = $this->getEmptyModel();
-        self::assertEquals('EUR', $model->getCurrency());
+        self::assertSame('EUR', $model->getCurrency());
 
         $sut->setModel($model);
 
         self::assertEquals(0, $sut->getTotal());
         self::assertEquals(0, $sut->getSubtotal());
-        self::assertEquals(0, $sut->getTimeWorked());
-        self::assertEquals(0, \count($sut->getEntries()));
+        self::assertSame(0, $sut->getTimeWorked());
+        self::assertSame(0, \count($sut->getEntries()));
         self::assertEquals(0, $sut->getTax());
         self::assertTax($sut, 0);
     }
@@ -109,7 +109,7 @@ abstract class AbstractCalculatorTestCase extends TestCase
         $model->addEntries([$timesheet]);
 
         $sut->setModel($model);
-        self::assertEquals(1, \count($sut->getEntries()));
+        self::assertSame(1, \count($sut->getEntries()));
 
         /** @var Timesheet $result */
         $result = $sut->getEntries()[0];

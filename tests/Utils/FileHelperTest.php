@@ -35,21 +35,21 @@ class FileHelperTest extends TestCase
     #[DataProvider('getFileTestData')]
     public function testEnsureMaxLength(string $expected, string $original): void
     {
-        self::assertEquals($expected, FileHelper::convertToAsciiFilename($original));
+        self::assertSame($expected, FileHelper::convertToAsciiFilename($original));
     }
 
     public function testDataDirectory(): void
     {
         $data = realpath(__DIR__ . '/../_data/');
         $sut = new FileHelper($data);
-        self::assertEquals($data . '/', $sut->getDataDirectory());
-        self::assertEquals($data . '/foo/', $sut->getDataDirectory('/foo/'));
-        self::assertEquals($data . '/foo/', $sut->getDataDirectory('foo'));
+        self::assertSame($data . '/', $sut->getDataDirectory());
+        self::assertSame($data . '/foo/', $sut->getDataDirectory('/foo/'));
+        self::assertSame($data . '/foo/', $sut->getDataDirectory('foo'));
 
         $data = realpath(__DIR__ . '/../../var/data/');
         $sut->setDataDirectory($data);
-        self::assertEquals($data . '/', $sut->getDataDirectory());
-        self::assertEquals($data . '/foo/', $sut->getDataDirectory('/foo/'));
-        self::assertEquals($data . '/foo/', $sut->getDataDirectory('foo'));
+        self::assertSame($data . '/', $sut->getDataDirectory());
+        self::assertSame($data . '/foo/', $sut->getDataDirectory('/foo/'));
+        self::assertSame($data . '/foo/', $sut->getDataDirectory('foo'));
     }
 }

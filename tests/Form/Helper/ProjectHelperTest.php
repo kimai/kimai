@@ -38,7 +38,7 @@ class ProjectHelperTest extends TestCase
     public function testInvalidPattern(): void
     {
         $helper = $this->createSut('sdfsdf');
-        self::assertEquals(ProjectHelper::PATTERN_NAME, $helper->getChoicePattern());
+        self::assertSame(ProjectHelper::PATTERN_NAME, $helper->getChoicePattern());
     }
 
     public function testGetChoicePattern(): void
@@ -53,7 +53,7 @@ class ProjectHelperTest extends TestCase
             ProjectHelper::PATTERN_DATERANGE
         );
 
-        self::assertEquals(
+        self::assertSame(
             ProjectHelper::PATTERN_NAME . ProjectHelper::SPACER .
             ProjectHelper::PATTERN_COMMENT . ProjectHelper::SPACER .
             ProjectHelper::PATTERN_CUSTOMER . ProjectHelper::SPACER .
@@ -78,7 +78,7 @@ class ProjectHelperTest extends TestCase
         $project->setName(' - --- - -FOO BAR- --- -  -  - ');
         $customer = new Customer(' - --- - - Acme company- --- -  -  - ');
         $project->setCustomer($customer);
-        self::assertEquals('--- - -FOO BAR- --- -  -  -  -  -  - --- - - Acme company- ---', $helper->getChoiceLabel($project));
+        self::assertSame('--- - -FOO BAR- --- -  -  -  -  -  - --- - - Acme company- ---', $helper->getChoiceLabel($project));
 
         $project = new Project();
         $project->setName('FOO BAR');
@@ -86,7 +86,7 @@ class ProjectHelperTest extends TestCase
         $project->setCustomer($customer);
         $project->setComment('Lorem Ipsum');
         $project->setOrderNumber('F76/123');
-        self::assertEquals('FOO BAR - Lorem Ipsum - Acme company - F76/123', $helper->getChoiceLabel($project));
+        self::assertSame('FOO BAR - Lorem Ipsum - Acme company - F76/123', $helper->getChoiceLabel($project));
     }
 
     public function testGetChoiceLabelWithDates(): void
@@ -100,11 +100,11 @@ class ProjectHelperTest extends TestCase
 
         $project = new Project();
         $project->setName('FOO BAR');
-        self::assertEquals('FOO BAR -  -  - -', $helper->getChoiceLabel($project));
+        self::assertSame('FOO BAR -  -  - -', $helper->getChoiceLabel($project));
         $project->setStart(new \DateTime('2018-12-27 18:45:12'));
-        self::assertEquals('FOO BAR - dating: 27.12.2018 -  - dating: 27.12.2018-', $helper->getChoiceLabel($project));
+        self::assertSame('FOO BAR - dating: 27.12.2018 -  - dating: 27.12.2018-', $helper->getChoiceLabel($project));
         $project->setEnd(new \DateTime('2019-02-14 01:23:45'));
-        self::assertEquals('FOO BAR - dating: 27.12.2018 - dating: 14.02.2019 - dating: 27.12.2018-dating: 14.02.2019', $helper->getChoiceLabel($project));
+        self::assertSame('FOO BAR - dating: 27.12.2018 - dating: 14.02.2019 - dating: 27.12.2018-dating: 14.02.2019', $helper->getChoiceLabel($project));
     }
 
     public function testGetChoiceLabelKeepsMaxLengthName(): void
@@ -127,8 +127,8 @@ class ProjectHelperTest extends TestCase
         $project->setNumber('1234567890');
 
         $label = $helper->getChoiceLabel($project);
-        self::assertEquals('1234567890 - ' . $name, $label);
-        self::assertEquals(163, \strlen($label));
+        self::assertSame('1234567890 - ' . $name, $label);
+        self::assertSame(163, \strlen($label));
     }
 
     public function testGetChoiceLabelIsTruncated(): void
@@ -141,7 +141,7 @@ class ProjectHelperTest extends TestCase
         $project->setCustomer(new Customer(str_repeat('b', 100)));
 
         $label = $helper->getChoiceLabel($project);
-        self::assertEquals(180, \strlen($label));
-        self::assertEquals($name . ' - ' . str_repeat('b', 27), $label);
+        self::assertSame(180, \strlen($label));
+        self::assertSame($name . ' - ' . str_repeat('b', 27), $label);
     }
 }

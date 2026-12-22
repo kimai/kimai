@@ -51,8 +51,8 @@ class DurationYearTest extends AbstractWidgetTypeTestCase
     {
         $sut = $this->createSut();
 
-        self::assertEquals('widget/widget-counter-duration.html.twig', $sut->getTemplateName());
-        self::assertEquals('DurationYear', $sut->getId());
+        self::assertSame('widget/widget-counter-duration.html.twig', $sut->getTemplateName());
+        self::assertSame('DurationYear', $sut->getId());
     }
 
     public function testUsesTheCalendarYear(): void
@@ -71,6 +71,6 @@ class DurationYearTest extends AbstractWidgetTypeTestCase
         $sut->setUser(new User());
 
         self::assertEquals(1234, $sut->getData());
-        self::assertEquals('stats.durationYear', $sut->getTitle());
+        self::assertSame('stats.durationYear', $sut->getTitle());
     }
 }

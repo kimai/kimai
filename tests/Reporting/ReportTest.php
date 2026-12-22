@@ -21,14 +21,14 @@ class ReportTest extends TestCase
     {
         $report = new Report('id', 'route', 'label', 'reporting');
         self::assertInstanceOf(ReportInterface::class, $report);
-        self::assertEquals('id', $report->getId());
-        self::assertEquals('route', $report->getRoute());
-        self::assertEquals('label', $report->getLabel());
-        self::assertEquals('reporting', $report->getReportIcon());
-        self::assertEquals('reporting', $report->getTranslationDomain());
+        self::assertSame('id', $report->getId());
+        self::assertSame('route', $report->getRoute());
+        self::assertSame('label', $report->getLabel());
+        self::assertSame('reporting', $report->getReportIcon());
+        self::assertSame('reporting', $report->getTranslationDomain());
 
         $report = new Report('id', 'route', 'label', 'foo', 'bar');
-        self::assertEquals('foo', $report->getReportIcon());
-        self::assertEquals('bar', $report->getTranslationDomain());
+        self::assertSame('foo', $report->getReportIcon());
+        self::assertSame('bar', $report->getTranslationDomain());
     }
 }

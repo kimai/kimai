@@ -264,7 +264,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $this->saveUser($user);
 
         self::assertNotNull($user->getId());
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $this->getEntityManager()->clear();
         self::assertTrue($this->getUserByName('new_user_with_reset')->requiresPasswordReset());

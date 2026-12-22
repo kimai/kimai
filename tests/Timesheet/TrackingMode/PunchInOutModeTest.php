@@ -38,7 +38,7 @@ class PunchInOutModeTest extends TestCase
         self::assertFalse($sut->canEditDuration());
         self::assertFalse($sut->canUpdateTimesWithAPI());
         self::assertTrue($sut->canSeeBeginAndEndTimes());
-        self::assertEquals('punch', $sut->getId());
+        self::assertSame('punch', $sut->getId());
     }
 
     public function testValuesForAdmin(): void
@@ -50,7 +50,7 @@ class PunchInOutModeTest extends TestCase
         self::assertFalse($sut->canEditDuration());
         self::assertTrue($sut->canUpdateTimesWithAPI());
         self::assertTrue($sut->canSeeBeginAndEndTimes());
-        self::assertEquals('punch', $sut->getId());
+        self::assertSame('punch', $sut->getId());
     }
 
     /**

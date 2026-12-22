@@ -20,8 +20,8 @@ class TemplateTest extends TestCase
     public function testDefaultValues(): void
     {
         $template = new Template('id', 'title');
-        self::assertEquals('id', $template->getId());
-        self::assertEquals('title', $template->getTitle());
+        self::assertSame('id', $template->getId());
+        self::assertSame('title', $template->getTitle());
         self::assertNull($template->getLocale());
         self::assertEquals([], $template->getColumns(new TimesheetQuery()));
         self::assertEquals([], $template->getOptions());
@@ -51,7 +51,7 @@ class TemplateTest extends TestCase
     {
         $template = new Template('id', 'title');
         $template->setLocale('en_US');
-        self::assertEquals('en_US', $template->getLocale());
+        self::assertSame('en_US', $template->getLocale());
     }
 
     public function testHandlesNullLocaleGracefully(): void

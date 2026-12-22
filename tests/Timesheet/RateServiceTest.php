@@ -214,8 +214,8 @@ class RateServiceTest extends TestCase
 
         $sut = $this->getSut([], $rates);
         $rate = $sut->calculate($timesheet);
-        self::assertEquals($expectedRate, $rate->getRate());
-        self::assertEquals($expectedInternalRate, $rate->getInternalRate());
+        self::assertSame($expectedRate, $rate->getRate());
+        self::assertSame($expectedInternalRate, $rate->getInternalRate());
     }
 
     protected function getTestUser(?float $rate = 75.0, ?float $internalRate = 75.0): User
@@ -269,7 +269,7 @@ class RateServiceTest extends TestCase
         $sut = $this->getSut($rules);
         $rate = $sut->calculate($record);
 
-        self::assertEquals($expectedRate, $rate->getRate());
+        self::assertSame($expectedRate, $rate->getRate());
     }
 
     public static function getRuleDefinitions(): array

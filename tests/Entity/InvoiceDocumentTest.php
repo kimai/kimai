@@ -21,10 +21,10 @@ class InvoiceDocumentTest extends TestCase
         $dir = realpath(__DIR__ . '/../../templates/invoice/renderer');
         $sut = new InvoiceDocument(new \SplFileInfo($dir . '/invoice.html.twig'));
 
-        self::assertEquals('twig', $sut->getFileExtension());
+        self::assertSame('twig', $sut->getFileExtension());
         self::assertStringContainsString('templates/invoice/renderer/invoice.html.twig', $sut->getFilename());
-        self::assertEquals('invoice', $sut->getId());
-        self::assertEquals('invoice.html.twig', $sut->getName());
+        self::assertSame('invoice', $sut->getId());
+        self::assertSame('invoice.html.twig', $sut->getName());
         self::assertIsInt($sut->getLastChange());
     }
 

@@ -19,7 +19,7 @@ class DurationFormatterTest extends TestCase
     public function testGetFormat(): void
     {
         $formatter = new DurationFormatter('[hh]:mm:ss');
-        self::assertEquals('[hh]:mm:ss', $formatter->getFormat());
+        self::assertSame('[hh]:mm:ss', $formatter->getFormat());
     }
 
     public function testFormatValueReturnsFormattedDurationQuiteLong(): void

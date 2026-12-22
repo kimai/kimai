@@ -124,26 +124,26 @@ class LocaleServiceTest extends TestCase
     public function testGetDurationFormat(): void
     {
         $sut = $this->getSut($this->getDefaultSettings());
-        self::assertEquals('%h:%m', $sut->getDurationFormat('de'));
+        self::assertSame('%h:%m', $sut->getDurationFormat('de'));
     }
 
     public function testGetDateFormat(): void
     {
         $sut = $this->getSut($this->getDefaultSettings());
-        self::assertEquals('d.m.Y', $sut->getDateFormat('de'));
+        self::assertSame('d.m.Y', $sut->getDateFormat('de'));
     }
 
     public function testGetDateTimeFormat(): void
     {
         $sut = $this->getSut($this->getDefaultSettings());
-        self::assertEquals('d.m.Y H:i', $sut->getDateTimeFormat('de'));
+        self::assertSame('d.m.Y H:i', $sut->getDateTimeFormat('de'));
     }
 
     public function testGetTimeFormat(): void
     {
         $sut = $this->getSut($this->getDefaultSettings());
-        self::assertEquals('H:i', $sut->getTimeFormat('de'));
-        self::assertEquals('H:i:s', $sut->getTimeFormat('en'));
+        self::assertSame('H:i', $sut->getTimeFormat('de'));
+        self::assertSame('H:i:s', $sut->getTimeFormat('en'));
     }
 
     #[DataProvider('getNearestTranslationLocaleData')]
@@ -151,7 +151,7 @@ class LocaleServiceTest extends TestCase
     {
         $sut = $this->getSut($this->getDefaultSettings());
         $actual = $sut->getNearestTranslationLocale($locale);
-        self::assertEquals($expected, $actual);
+        self::assertSame($expected, $actual);
     }
 
     /**

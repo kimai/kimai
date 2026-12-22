@@ -376,6 +376,6 @@ class DebugRendererTest extends TestCase
         sort($givenKeys);
 
         self::assertEquals($expectedKeys, $givenKeys);
-        self::assertEquals(\count($keys), \count($givenKeys));
+        self::assertSame(\count($keys), \count($givenKeys));
     }
 }

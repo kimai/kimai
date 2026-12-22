@@ -51,7 +51,7 @@ class UserDurationYearTest extends AbstractWidgetTypeTestCase
     {
         $sut = $this->createSut();
 
-        self::assertEquals('widget/widget-counter-duration.html.twig', $sut->getTemplateName());
-        self::assertEquals('userDurationYear', $sut->getId());
+        self::assertSame('widget/widget-counter-duration.html.twig', $sut->getTemplateName());
+        self::assertSame('userDurationYear', $sut->getId());
     }
 }

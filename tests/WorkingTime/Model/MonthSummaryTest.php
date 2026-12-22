@@ -19,8 +19,8 @@ class MonthSummaryTest extends TestCase
     public function testDefaults(): void
     {
         $sut = new MonthSummary(new \DateTimeImmutable());
-        self::assertEquals(0, $sut->getExpectedTime());
-        self::assertEquals(0, $sut->getActualTime());
+        self::assertSame(0, $sut->getExpectedTime());
+        self::assertSame(0, $sut->getActualTime());
     }
 
     public function testSetter(): void
@@ -28,7 +28,7 @@ class MonthSummaryTest extends TestCase
         $sut = new MonthSummary(new \DateTimeImmutable());
         $sut->setExpectedTime(98765);
         $sut->setActualTime(123456);
-        self::assertEquals(98765, $sut->getExpectedTime());
-        self::assertEquals(123456, $sut->getActualTime());
+        self::assertSame(98765, $sut->getExpectedTime());
+        self::assertSame(123456, $sut->getActualTime());
     }
 }

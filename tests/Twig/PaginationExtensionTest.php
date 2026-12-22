@@ -124,7 +124,7 @@ class PaginationExtensionTest extends TestCase
             '<li class="page-item active"><a class="page-link pagination-link" href="project_activities?id=137&page=1">1</a></li>' .
             '<li class="page-item  disabled"><span class="page-link pagination-link"><i class="fas fa-chevron-right"></i></span></li></ul>';
 
-        self::assertEquals($expected, $result);
+        self::assertSame($expected, $result);
     }
 
     public function testRenderPaginationWithoutRouteName(): void

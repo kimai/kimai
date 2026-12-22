@@ -19,11 +19,11 @@ class TimesheetStatisticTest extends TestCase
     public function testDefaultValues(): void
     {
         $sut = new TimesheetStatistic();
-        self::assertEquals(0, $sut->getRecordsTotal());
+        self::assertSame(0, $sut->getRecordsTotal());
         self::assertEquals(0, $sut->getAmountTotal());
         self::assertEquals(0, $sut->getAmountThisMonth());
-        self::assertEquals(0, $sut->getDurationTotal());
-        self::assertEquals(0, $sut->getDurationThisMonth());
+        self::assertSame(0, $sut->getDurationTotal());
+        self::assertSame(0, $sut->getDurationThisMonth());
     }
 
     public function testSetter(): void
@@ -35,10 +35,10 @@ class TimesheetStatisticTest extends TestCase
         $sut->setDurationTotal(13);
         $sut->setDurationThisMonth(200);
 
-        self::assertEquals(2, $sut->getRecordsTotal());
-        self::assertEquals(7654.298, $sut->getAmountTotal());
-        self::assertEquals(826.10, $sut->getAmountThisMonth());
-        self::assertEquals(13, $sut->getDurationTotal());
-        self::assertEquals(200, $sut->getDurationThisMonth());
+        self::assertSame(2, $sut->getRecordsTotal());
+        self::assertSame(7654.298, $sut->getAmountTotal());
+        self::assertSame(826.10, $sut->getAmountThisMonth());
+        self::assertSame(13, $sut->getDurationTotal());
+        self::assertSame(200, $sut->getDurationThisMonth());
     }
 }

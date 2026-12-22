@@ -40,14 +40,14 @@ class SystemConfigurationControllerTest extends AbstractControllerBaseTestCase
         $expectedCount = \count($expectedForms) + 1; // the menu is another card
 
         $result = $client->getCrawler()->filter('section.content div.card');
-        self::assertEquals($expectedCount, \count($result));
+        self::assertSame($expectedCount, \count($result));
 
         $result = $client->getCrawler()->filter('section.content div.card form');
-        self::assertEquals(\count($expectedForms), \count($result));
+        self::assertSame(\count($expectedForms), \count($result));
 
         foreach ($expectedForms as $formConfig) {
             $result = $client->getCrawler()->filter($formConfig[0]);
-            self::assertEquals(1, \count($result));
+            self::assertSame(1, \count($result));
             $form = $result->form();
             self::assertStringEndsWith($formConfig[1], $form->getUri());
             self::assertEquals('POST', $form->getMethod());
@@ -60,13 +60,13 @@ class SystemConfigurationControllerTest extends AbstractControllerBaseTestCase
         $this->assertAccessIsGranted($client, '/admin/system-config/edit/timesheet');
 
         $result = $client->getCrawler()->filter('section.content div.card');
-        self::assertEquals(1, \count($result));
+        self::assertSame(1, \count($result));
 
         $result = $client->getCrawler()->filter('section.content div.card form');
-        self::assertEquals(1, \count($result));
+        self::assertSame(1, \count($result));
 
         $result = $client->getCrawler()->filter('form[name=system_configuration_form_timesheet]');
-        self::assertEquals(1, \count($result));
+        self::assertSame(1, \count($result));
         $form = $result->form();
         self::assertEquals('POST', $form->getMethod());
     }
@@ -260,7 +260,7 @@ class SystemConfigurationControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals('auto', $configService->find('defaults.user.theme'));
         self::assertEquals('en', $configService->find('defaults.user.language'));
         self::assertNull($configService->find('defaults.user.locale'));
-        self::assertEquals('en', $configService->getUserDefaultLocale());
+        self::assertSame('en', $configService->getUserDefaultLocale());
 
         $form = $client->getCrawler()->filter('form[name=system_configuration_form_user]')->form();
         $client->submit($form, [
@@ -284,7 +284,7 @@ class SystemConfigurationControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals('dark', $configService->find('defaults.user.theme'));
         self::assertEquals('ru', $configService->find('defaults.user.language'));
         self::assertEquals('de_CH', $configService->find('defaults.user.locale'));
-        self::assertEquals('de_CH', $configService->getUserDefaultLocale());
+        self::assertSame('de_CH', $configService->getUserDefaultLocale());
     }
 
     public function testUpdateUserConfigWithoutLocaleKeepsLanguageFallback(): void
@@ -310,7 +310,7 @@ class SystemConfigurationControllerTest extends AbstractControllerBaseTestCase
         $configService = $this->getSystemConfiguration();
         self::assertEquals('ru', $configService->find('defaults.user.language'));
         self::assertNull($configService->find('defaults.user.locale'));
-        self::assertEquals('ru', $configService->getUserDefaultLocale());
+        self::assertSame('ru', $configService->getUserDefaultLocale());
     }
 
     public function testUpdateCustomerConfigValidation(): void

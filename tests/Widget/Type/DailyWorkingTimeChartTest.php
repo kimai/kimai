@@ -34,8 +34,8 @@ class DailyWorkingTimeChartTest extends TestCase
     public function testDefaultValues(): void
     {
         $sut = $this->createSut();
-        self::assertEquals('DailyWorkingTimeChart', $sut->getId());
-        self::assertEquals('stats.yourWorkingHours', $sut->getTitle());
+        self::assertSame('DailyWorkingTimeChart', $sut->getId());
+        self::assertSame('stats.yourWorkingHours', $sut->getTitle());
         $options = $sut->getOptions();
         self::assertNull($options['begin']);
         self::assertNull($options['end']);

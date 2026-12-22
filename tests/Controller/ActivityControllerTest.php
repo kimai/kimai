@@ -599,7 +599,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -620,7 +620,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(0, \count($timesheets));
+        self::assertSame(0, \count($timesheets));
 
         $this->request($client, '/admin/activity/1/edit');
         self::assertFalse($client->getResponse()->isSuccessful());
@@ -644,7 +644,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $id = $activity->getId();
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -668,7 +668,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $this->assertHasFlashSuccess($client);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {

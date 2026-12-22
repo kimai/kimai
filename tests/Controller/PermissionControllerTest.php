@@ -219,7 +219,7 @@ class PermissionControllerTest extends AbstractControllerBaseTestCase
 
         $em = $this->getEntityManager();
         $rolePermissions = $em->getRepository(RolePermission::class)->findAll();
-        self::assertEquals(0, \count($rolePermissions));
+        self::assertSame(0, \count($rolePermissions));
 
         $roles = $em->getRepository(Role::class)->findAll();
         $id = null;
@@ -261,7 +261,7 @@ class PermissionControllerTest extends AbstractControllerBaseTestCase
         self::assertArrayHasKey('token', $result);
 
         $rolePermissions = $em->getRepository(RolePermission::class)->findAll();
-        self::assertEquals(1, \count($rolePermissions));
+        self::assertSame(1, \count($rolePermissions));
         $permission = $rolePermissions[0];
         self::assertInstanceOf(RolePermission::class, $permission);
         self::assertEquals('view_user', $permission->getPermission());

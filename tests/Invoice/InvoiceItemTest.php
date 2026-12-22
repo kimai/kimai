@@ -24,9 +24,9 @@ class InvoiceItemTest extends TestCase
         self::assertNull($sut->getHourlyRate());
         self::assertNull($sut->getFixedRate());
         self::assertNull($sut->getEnd());
-        self::assertEquals(0.00, $sut->getRate());
-        self::assertEquals(0.00, $sut->getInternalRate()); // @phpstan-ignore method.deprecated
-        self::assertEquals(0.00, $sut->getAppliedRate());
+        self::assertSame(0.00, $sut->getRate());
+        self::assertSame(0.00, $sut->getInternalRate()); // @phpstan-ignore method.deprecated
+        self::assertSame(0.00, $sut->getAppliedRate());
         self::assertNull($sut->getProject());
         self::assertIsArray($sut->getAdditionalFields());
         self::assertEmpty($sut->getAdditionalFields());
@@ -40,7 +40,7 @@ class InvoiceItemTest extends TestCase
         self::assertNull($sut->getActivity());
         self::assertNull($sut->getUser());
         self::assertNull($sut->getDescription());
-        self::assertEquals(0, $sut->getDuration());
+        self::assertSame(0, $sut->getDuration());
         self::assertNull($sut->getCategory());
         self::assertNull($sut->getType());
         self::assertEquals([], $sut->getTags());
@@ -61,16 +61,16 @@ class InvoiceItemTest extends TestCase
 
         self::assertEquals(0.00, $sut->getHourlyRate());
         self::assertNull($sut->getFixedRate());
-        self::assertEquals(0.00, $sut->getAppliedRate());
+        self::assertSame(0.00, $sut->getAppliedRate());
 
         $sut->setHourlyRate(13.50);
         self::assertEquals(13.50, $sut->getHourlyRate());
         self::assertNull($sut->getFixedRate());
-        self::assertEquals(13.50, $sut->getAppliedRate());
+        self::assertSame(13.50, $sut->getAppliedRate());
 
         $sut->setFixedRate(30.24);
         self::assertEquals(13.50, $sut->getHourlyRate());
         self::assertEquals(30.24, $sut->getFixedRate());
-        self::assertEquals(30.24, $sut->getAppliedRate());
+        self::assertSame(30.24, $sut->getAppliedRate());
     }
 }

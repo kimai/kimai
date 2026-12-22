@@ -38,7 +38,7 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         self::assertEmpty($sut->getOptions());
         self::assertFalse($sut->isVisible());
         self::assertFalse($sut->isRequired());
-        self::assertEquals(0, $sut->getOrder());
+        self::assertSame(0, $sut->getOrder());
         self::assertNull($sut->getSection());
         self::assertNull($sut->getFormTheme());
         self::assertNull($sut->getViewTheme());
@@ -71,7 +71,7 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         self::assertEquals(DateTimePickerType::class, $sut->getType());
 
         self::assertInstanceOf(MetaTableTypeInterface::class, $sut->setOrder(7));
-        self::assertEquals(7, $sut->getOrder());
+        self::assertSame(7, $sut->getOrder());
 
         self::assertInstanceOf(MetaTableTypeInterface::class, $sut->addConstraint(new Length(['max' => 10])));
         self::assertInstanceOf(MetaTableTypeInterface::class, $sut->addConstraint(new NotNull([])));
@@ -138,7 +138,7 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         self::assertEquals('blub2', $meta1->getType());
         self::assertEquals('TRALALA', $meta1->getLabel());
         self::assertEquals('world', $meta1->getSection());
-        self::assertEquals(93, $meta1->getOrder());
+        self::assertSame(93, $meta1->getOrder());
         self::assertTrue($meta1->isRequired());
         self::assertTrue($meta1->isVisible());
         self::assertSame($entity1, $meta1->getEntity());

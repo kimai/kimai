@@ -65,9 +65,9 @@ class DatatableExtensionsTest extends TestCase
         foreach (['absence_requested', 'absence_approved', 'absence_rejected'] as $tableName) {
             $sut->initializeDatatable($user, $session, $tableName, $columns);
 
-            self::assertEquals('alwaysVisible w-min col_date', $sut->getDatatableColumnClass($tableName, 'date'), $tableName);
-            self::assertEquals('actions col_actions', $sut->getDatatableColumnClass($tableName, 'actions'), $tableName);
-            self::assertEquals('', $sut->getDatatableColumnClass($tableName, 'unknown'), $tableName);
+            self::assertSame('alwaysVisible w-min col_date', $sut->getDatatableColumnClass($tableName, 'date'), $tableName);
+            self::assertSame('actions col_actions', $sut->getDatatableColumnClass($tableName, 'actions'), $tableName);
+            self::assertSame('', $sut->getDatatableColumnClass($tableName, 'unknown'), $tableName);
         }
     }
 }

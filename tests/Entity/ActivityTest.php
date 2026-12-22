@@ -51,8 +51,8 @@ class ActivityTest extends AbstractEntityTestCase
     {
         $sut = new Activity();
         self::assertInstanceOf(Activity::class, $sut->setName('foo-bar'));
-        self::assertEquals('foo-bar', $sut->getName());
-        self::assertEquals('foo-bar', (string) $sut);
+        self::assertSame('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', (string) $sut);
 
         self::assertInstanceOf(Activity::class, $sut->setVisible(false));
         self::assertFalse($sut->isVisible());
@@ -63,10 +63,10 @@ class ActivityTest extends AbstractEntityTestCase
         self::assertTrue($sut->isVisible());
 
         self::assertInstanceOf(Activity::class, $sut->setComment('hello world'));
-        self::assertEquals('hello world', $sut->getComment());
+        self::assertSame('hello world', $sut->getComment());
 
         $sut->setInvoiceText('very long invoice text comment 12324');
-        self::assertEquals('very long invoice text comment 12324', $sut->getInvoiceText());
+        self::assertSame('very long invoice text comment 12324', $sut->getInvoiceText());
 
         self::assertFalse($sut->hasColor());
         $sut->setColor('#fffccc');

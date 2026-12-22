@@ -22,14 +22,14 @@ class UserPreferenceTest extends TestCase
     {
         $sut = new UserPreference('foo');
         self::assertTrue($sut->isEnabled());
-        self::assertEquals('default', $sut->getSection());
-        self::assertEquals(1000, $sut->getOrder());
+        self::assertSame('default', $sut->getSection());
+        self::assertSame(1000, $sut->getOrder());
         self::assertNull($sut->getValue());
         self::assertIsArray($sut->getConstraints());
         self::assertEmpty($sut->getConstraints());
         self::assertNull($sut->getId());
-        self::assertEquals('foo', $sut->getLabel());
-        self::assertEquals('foo', $sut->getName());
+        self::assertSame('foo', $sut->getLabel());
+        self::assertSame('foo', $sut->getName());
         self::assertIsArray($sut->getOptions());
         self::assertEmpty($sut->getOptions());
         self::assertNull($sut->getType());

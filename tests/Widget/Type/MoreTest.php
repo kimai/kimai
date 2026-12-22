@@ -27,7 +27,7 @@ class MoreTest extends AbstractWidgetTypeTestCase
     public function testTemplateName(): void
     {
         $sut = new More();
-        self::assertEquals('widget/widget-more.html.twig', $sut->getTemplateName());
+        self::assertSame('widget/widget-more.html.twig', $sut->getTemplateName());
     }
 
     public function testData(): void

@@ -116,8 +116,8 @@ class TeamRepositoryTest extends AbstractRepositoryTestCase
         foreach ($team->getMembers() as $member) {
             $user = $member->getUser();
             self::assertInstanceOf(User::class, $user);
-            self::assertEquals('de', $user->getLocale());
-            self::assertEquals('Europe/Berlin', $user->getTimezone());
+            self::assertSame('de', $user->getLocale());
+            self::assertSame('Europe/Berlin', $user->getTimezone());
         }
     }
 

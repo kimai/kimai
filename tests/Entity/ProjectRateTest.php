@@ -28,7 +28,7 @@ class ProjectRateTest extends TestCase
         self::assertNull($sut->getInternalRate());
         self::assertNull($sut->getProject());
         self::assertNull($sut->getUser());
-        self::assertEquals(3, $sut->getScore());
+        self::assertSame(3, $sut->getScore());
         self::assertFalse($sut->isFixed());
     }
 

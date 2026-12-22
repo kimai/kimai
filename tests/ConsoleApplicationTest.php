@@ -22,8 +22,8 @@ class ConsoleApplicationTest extends TestCase
     {
         $kernel = $this->createMock(KernelInterface::class);
         $sut = new ConsoleApplication($kernel);
-        self::assertEquals(Constants::SOFTWARE, $sut->getName());
-        self::assertEquals(Constants::VERSION, $sut->getVersion());
+        self::assertSame(Constants::SOFTWARE, $sut->getName());
+        self::assertSame(Constants::VERSION, $sut->getVersion());
         self::assertEquals(\sprintf('%s <info>%s</info> (env: <comment></>, debug: <comment>false</>)', Constants::SOFTWARE, Constants::VERSION), $sut->getLongVersion());
     }
 }
