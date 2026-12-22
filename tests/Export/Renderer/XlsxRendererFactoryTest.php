@@ -25,7 +25,7 @@ class XlsxRendererFactoryTest extends TestCase
 {
     public function testCreate(): void
     {
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher = $this->createStub(EventDispatcherInterface::class);
         $converter = new ColumnConverter(
             $dispatcher,
             $this->createMock(Security::class),

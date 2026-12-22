@@ -81,7 +81,7 @@ class ColumnConverterTest extends TestCase
     public function testSkipsRate(): void
     {
         $user = new User();
-        $dispatcher = $this->createMock(EventDispatcher::class);
+        $dispatcher = $this->createStub(EventDispatcher::class);
         $security = $this->createMock(Security::class);
         $security->method('getUser')->willReturn($user);
         $security->method('isGranted')->willReturn(false);
