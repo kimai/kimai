@@ -14,10 +14,7 @@ use App\Model\Statistic\BudgetStatistic;
 
 class ActivityStatistic extends BudgetStatistic implements \JsonSerializable
 {
-    /**
-     * @var Activity
-     */
-    private $activity;
+    private ?Activity $activity = null;
 
     public function getActivity(): ?Activity
     {
