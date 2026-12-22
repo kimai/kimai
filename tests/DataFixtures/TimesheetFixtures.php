@@ -84,9 +84,6 @@ final class TimesheetFixtures implements TestFixture
         return $this;
     }
 
-    /**
-     * @return TimesheetFixtures
-     */
     public function setStartDate(string|\DateTime $date): TimesheetFixtures
     {
         if (!($date instanceof \DateTime)) {
@@ -127,7 +124,6 @@ final class TimesheetFixtures implements TestFixture
 
     /**
      * @param Activity[] $activities
-     * @return TimesheetFixtures
      */
     public function setActivities(array $activities): TimesheetFixtures
     {
@@ -138,7 +134,6 @@ final class TimesheetFixtures implements TestFixture
 
     /**
      * @param Project[] $projects
-     * @return TimesheetFixtures
      */
     public function setProjects(array $projects): TimesheetFixtures
     {
@@ -149,7 +144,6 @@ final class TimesheetFixtures implements TestFixture
 
     /**
      * @param string[] $tags
-     * @return TimesheetFixtures
      */
     public function setTags(array $tags): TimesheetFixtures
     {
@@ -160,8 +154,6 @@ final class TimesheetFixtures implements TestFixture
 
     /**
      * Will be called prior to persisting the object.
-     *
-     * @return TimesheetFixtures
      */
     public function setCallback(callable $callback): TimesheetFixtures
     {

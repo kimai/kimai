@@ -88,8 +88,6 @@ class InvoiceCreateCommandTest extends KernelTestCase
      * Allowed option: by-customer
      * Allowed option: by-project
      * Allowed option: template-meta
-     *
-     * @return CommandTester
      */
     protected function createInvoice(array $options = []): CommandTester
     {

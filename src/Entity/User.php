@@ -559,7 +559,6 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     /**
      * @param bool|int|float|string|null $default
-     * @return bool|int|float|string|null
      */
     public function getPreferenceValue(string $name, mixed $default = null, bool $allowNull = true): bool|int|float|string|null
     {

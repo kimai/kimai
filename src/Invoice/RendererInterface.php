@@ -18,15 +18,11 @@ interface RendererInterface
 {
     /**
      * Checks whether the given InvoiceDocument can be rendered.
-     *
-     * @return bool
      */
     public function supports(InvoiceDocument $document): bool;
 
     /**
      * Render the given InvoiceDocument with the data from the InvoiceModel.
-     *
-     * @return Response
      */
     public function render(InvoiceDocument $document, InvoiceModel $model): Response;
 }

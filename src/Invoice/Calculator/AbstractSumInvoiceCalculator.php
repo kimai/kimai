@@ -79,9 +79,6 @@ abstract class AbstractSumInvoiceCalculator extends AbstractMergedCalculator imp
         return $this->sortEntries(array_values($invoiceItems));
     }
 
-    /**
-     * @return void
-     */
     protected function mergeSumInvoiceItem(InvoiceItem $invoiceItem, ExportableItem $entry): void
     {
     }

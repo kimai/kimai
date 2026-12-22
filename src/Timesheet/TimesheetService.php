@@ -56,8 +56,6 @@ final class TimesheetService
 
     /**
      * Calls prepareNewTimesheet() automatically if $request is not null.
-     *
-     * @return Timesheet
      */
     public function createNewTimesheet(User $user, ?Request $request = null): Timesheet
     {
@@ -89,7 +87,6 @@ final class TimesheetService
     }
 
     /**
-     * @return Timesheet
      * @throws ValidationFailedException for invalid timesheets or running timesheets that should be stopped
      * @throws InvalidArgumentException for already persisted timesheets
      * @throws AccessDeniedException if user is not allowed to start timesheet
@@ -176,7 +173,6 @@ final class TimesheetService
     /**
      * Does NOT validate the given timesheets!
      *
-     * @return array
      * @throws \Exception
      */
     public function updateMultipleTimesheets(array $timesheets): array
@@ -278,7 +274,6 @@ final class TimesheetService
      *
      * The given $timesheet will be ignored and not stopped (assuming it is the latest one that was re-started).
      *
-     * @return int
      * @throws ValidationException
      * @throws ValidationFailedException
      */

@@ -65,8 +65,6 @@ class TimesheetRepository extends EntityRepository
 
     /**
      * Fetches the raw data of a timesheet, to allow comparison e.g. of submitted and previously stored data.
-     *
-     * @return array
      */
     public function getRawData(int $id): array
     {

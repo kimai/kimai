@@ -239,8 +239,6 @@ class UserPreference
 
     /**
      * Set an array of options for the FormType.
-     *
-     * @return UserPreference
      */
     public function setOptions(array $options): UserPreference
     {
@@ -251,8 +249,6 @@ class UserPreference
 
     /**
      * Returns an array with options for the FormType.
-     *
-     * @return array
      */
     public function getOptions(): array
     {

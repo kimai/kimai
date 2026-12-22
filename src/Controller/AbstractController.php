@@ -119,7 +119,6 @@ abstract class AbstractController extends BaseAbstractController implements Serv
     /**
      * Adds an "error" flash message to the stack.
      *
-     * @return void
      * @throws \Exception
      */
     protected function flashError(string $translationKey, string $reason = ''): void

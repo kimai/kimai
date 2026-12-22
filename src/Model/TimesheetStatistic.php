@@ -38,8 +38,6 @@ class TimesheetStatistic
 
     /**
      * This is actually the rate, wrong wording...
-     *
-     * @return float
      */
     public function getAmountTotal(): float
     {
@@ -81,8 +79,6 @@ class TimesheetStatistic
 
     /**
      * This is actually the rate, wrong wording...
-     *
-     * @return float
      */
     public function getAmountThisMonth(): float
     {

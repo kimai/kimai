@@ -113,8 +113,6 @@ final class Extensions extends AbstractExtension
 
     /**
      * Returns null instead of the default color if $defaultColor is not set to true.
-     *
-     * @return string|null
      */
     public function color(EntityWithMetaFields $entity, bool $defaultColor = false): ?string
     {
@@ -138,7 +136,6 @@ final class Extensions extends AbstractExtension
 
     /**
      * @param object $object
-     * @return null|string
      */
     public function getClassName($object): ?string
     {

@@ -31,7 +31,6 @@ final class PaginationTemplate extends TwitterBootstrap5Template
 
     /**
      * @param int|string $text
-     * @return string
      */
     protected function linkLi(string $class, string $href, $text, ?string $rel = null): string
     {
@@ -43,7 +42,6 @@ final class PaginationTemplate extends TwitterBootstrap5Template
 
     /**
      * @param string $text
-     * @return string
      */
     protected function spanLi(string $class, $text): string
     {

@@ -25,9 +25,6 @@ class DebugRenderer extends AbstractRenderer implements RendererInterface
         return [];
     }
 
-    /**
-     * @return string
-     */
     protected function getContentType(): string
     {
         return 'array';
@@ -35,8 +32,6 @@ class DebugRenderer extends AbstractRenderer implements RendererInterface
 
     /**
      * Render the given InvoiceDocument with the data from the InvoiceModel into a stupid array for testing only.
-     *
-     * @return Response
      */
     public function render(InvoiceDocument $document, InvoiceModel $model): Response
     {
