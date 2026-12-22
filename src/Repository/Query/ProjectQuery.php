@@ -62,7 +62,7 @@ class ProjectQuery extends BaseQuery implements VisibilityInterface
             $this->setCustomers($query->getCustomers());
         }
 
-        if ($query instanceof ProjectQuery) {
+        if ($query instanceof self) {
             $this->setProjectIds($query->getProjectIds());
             $this->setProjectStart($query->getProjectStart());
             $this->setProjectEnd($query->getProjectEnd());

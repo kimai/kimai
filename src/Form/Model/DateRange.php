@@ -53,7 +53,7 @@ final class DateRange implements EquatableInterface
 
     public function isEqualTo(object $compare): bool
     {
-        if (!$compare instanceof DateRange) {
+        if (!$compare instanceof self) {
             return false;
         }
 

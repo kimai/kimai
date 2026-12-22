@@ -57,7 +57,7 @@ class CustomerQuery extends BaseQuery implements VisibilityInterface
     {
         parent::copyFrom($query);
 
-        if ($query instanceof CustomerQuery) {
+        if ($query instanceof self) {
             $this->setCustomerIds($query->getCustomerIds());
             $this->setCountry($query->getCountry());
             foreach ($query->getHydrate() as $hydrate) {

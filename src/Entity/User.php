@@ -257,7 +257,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     #[Serializer\Expose]
     #[Serializer\Groups(['Default'])]
     private bool $systemAccount = false;
-    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\ManyToOne(targetEntity: self::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     #[Serializer\Expose]
     #[Serializer\Groups(['User_Entity'])]
@@ -492,7 +492,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     public function setLocale(?string $locale): void
     {
-        $this->setPreferenceValue(UserPreference::LOCALE, $locale ?? User::DEFAULT_LANGUAGE);
+        $this->setPreferenceValue(UserPreference::LOCALE, $locale ?? self::DEFAULT_LANGUAGE);
     }
 
     #[Serializer\VirtualProperty]
@@ -518,12 +518,12 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     #[OA\Property(type: 'string')]
     public function getLanguage(): string
     {
-        return (string) $this->getPreferenceValue(UserPreference::LANGUAGE, User::DEFAULT_LANGUAGE, false);
+        return (string) $this->getPreferenceValue(UserPreference::LANGUAGE, self::DEFAULT_LANGUAGE, false);
     }
 
     public function setLanguage(?string $language): void
     {
-        $this->setPreferenceValue(UserPreference::LANGUAGE, $language ?? User::DEFAULT_LANGUAGE);
+        $this->setPreferenceValue(UserPreference::LANGUAGE, $language ?? self::DEFAULT_LANGUAGE);
     }
 
     public function isFirstDayOfWeekSunday(): bool
@@ -533,7 +533,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     public function getFirstDayOfWeek(): string
     {
-        return $this->getPreferenceValue(UserPreference::FIRST_WEEKDAY, User::DEFAULT_FIRST_WEEKDAY, false);
+        return $this->getPreferenceValue(UserPreference::FIRST_WEEKDAY, self::DEFAULT_FIRST_WEEKDAY, false);
     }
 
     /**
@@ -1161,7 +1161,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     public function isEqualTo(UserInterface $user): bool
     {
-        if (!$user instanceof User) {
+        if (!$user instanceof self) {
             return false;
         }
 
