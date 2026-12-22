@@ -563,14 +563,14 @@ class SamlAuthenticatorTest extends TestCase
         $userService->expects($this->once())->method('saveUser')->with($user);
         $userService->expects($this->never())->method('createNewUser');
 
-        return new SamlProvider($userService, $userProvider, $configuration, $this->createUserSanitizer(), $this->createMock(LoggerInterface::class));
+        return new SamlProvider($userService, $userProvider, $configuration, $this->createUserSanitizer(), $this->createStub(LoggerInterface::class));
     }
 
     private function createUserSanitizer(): ExternalUserSanitizer
     {
         $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
 
-        return new ExternalUserSanitizer($validator, $this->createMock(LoggerInterface::class));
+        return new ExternalUserSanitizer($validator, $this->createStub(LoggerInterface::class));
     }
 
     private function createUnusedProvider(TestSamlConfiguration $configuration): SamlProvider
@@ -586,7 +586,7 @@ class SamlAuthenticatorTest extends TestCase
         $userService->expects($this->never())->method('createNewUser');
         $userService->expects($this->never())->method('saveUser');
 
-        return new SamlProvider($userService, $userProvider, $configuration, $this->createUserSanitizer(), $this->createMock(LoggerInterface::class));
+        return new SamlProvider($userService, $userProvider, $configuration, $this->createUserSanitizer(), $this->createStub(LoggerInterface::class));
     }
 
     private function createTokenForUser(User $user): TokenInterface

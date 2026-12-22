@@ -108,8 +108,8 @@ class ServiceExportTest extends TestCase
         $renderer = new HtmlRenderer(
             new TemplateSandbox(new Environment(new ArrayLoader())),
             new EventDispatcher(),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class)
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class)
         );
         $sut->addRenderer($renderer);
 
@@ -126,8 +126,8 @@ class ServiceExportTest extends TestCase
         $exporter = new HtmlRenderer(
             new TemplateSandbox(new Environment(new ArrayLoader())),
             new EventDispatcher(),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class),
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class),
             'print'
         );
         $sut->addTimesheetExporter($exporter);

@@ -70,7 +70,7 @@ class LdapCredentialsSubscriberTest extends TestCase
     {
         $validator = $this->createMock(ValidatorInterface::class);
         $validator->method('validateProperty')->willReturn(new ConstraintViolationList());
-        $sanitizer = new ExternalUserSanitizer($validator, $this->createMock(LoggerInterface::class));
+        $sanitizer = new ExternalUserSanitizer($validator, $this->createStub(LoggerInterface::class));
 
         return new LdapCredentialsSubscriber($ldapManager, $userService, $sanitizer, $logger ?? $this->createMock(LoggerInterface::class));
     }
@@ -165,9 +165,9 @@ class LdapCredentialsSubscriberTest extends TestCase
         $userService->expects($this->once())->method('saveUser')->willReturnArgument(0);
 
         $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
-        $sanitizer = new ExternalUserSanitizer($validator, $this->createMock(LoggerInterface::class));
+        $sanitizer = new ExternalUserSanitizer($validator, $this->createStub(LoggerInterface::class));
 
-        $sut = new LdapCredentialsSubscriber($this->createLdapManager(), $userService, $sanitizer, $this->createMock(LoggerInterface::class));
+        $sut = new LdapCredentialsSubscriber($this->createLdapManager(), $userService, $sanitizer, $this->createStub(LoggerInterface::class));
         $sut->onCheckPassport($this->createEvent($user));
 
         self::assertNull($user->getAvatar());

@@ -23,7 +23,7 @@ class DefaultTemplateTest extends TestCase
 {
     public function testDefaultValues(): void
     {
-        $template = new DefaultTemplate($this->createMock(EventDispatcherInterface::class), 'foo');
+        $template = new DefaultTemplate($this->createStub(EventDispatcherInterface::class), 'foo');
         self::assertEquals('foo', $template->getId());
         self::assertEquals('default', $template->getTitle());
         self::assertEquals('en', $template->getLocale());

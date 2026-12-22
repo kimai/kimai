@@ -23,7 +23,7 @@ class SessionHandlerTest extends TestCase
     public function testConstruct(): void
     {
         $sut = new SessionHandler(
-            $this->createMock(Connection::class),
+            $this->createStub(Connection::class),
             new RateLimiterFactory(['id' => 'foo', 'policy' => 'sliding_window'], new InMemoryStorage()),
             new RequestStack(),
         );

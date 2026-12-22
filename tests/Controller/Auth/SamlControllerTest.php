@@ -60,7 +60,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('You must configure the check path in your firewall.');
 
-        $factory = $this->createMock(SamlAuthFactory::class);
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration());
         $sut->assertionConsumerServiceAction();
@@ -128,7 +128,7 @@ class SamlControllerTest extends TestCase
         $request->setSession($this->createMock(SessionInterface::class));
         $request->attributes->set(SecurityRequestAttributes::AUTHENTICATION_ERROR, new \Exception('My test error'));
 
-        $factory = $this->createMock(SamlAuthFactory::class);
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration());
         $sut->loginAction($request);
@@ -139,7 +139,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('SAML deactivated');
 
-        $factory = $this->createMock(SamlAuthFactory::class);
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration(false));
         $sut->loginAction(new Request());
@@ -150,7 +150,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('SAML deactivated');
 
-        $factory = $this->createMock(SamlAuthFactory::class);
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration(false));
         $sut->metadataAction();
@@ -161,7 +161,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('SAML deactivated');
 
-        $factory = $this->createMock(SamlAuthFactory::class);
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration(false));
         $sut->logoutAction();
@@ -172,7 +172,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('SAML deactivated');
 
-        $factory = $this->createMock(SamlAuthFactory::class);
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration(false));
         $sut->assertionConsumerServiceAction();

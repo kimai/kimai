@@ -35,7 +35,7 @@ class PdfRendererTest extends KernelTestCase
 
     public function testSupports(): void
     {
-        $sut = new PdfRenderer($this->createEmptyTemplateSandbox(), $this->createMock(HtmlToPdfConverter::class));
+        $sut = new PdfRenderer($this->createEmptyTemplateSandbox(), $this->createStub(HtmlToPdfConverter::class));
         self::assertTrue($sut->supports($this->getInvoiceDocument('default.pdf.twig', true)));
         self::assertTrue($sut->supports($this->getInvoiceDocument('service-date.pdf.twig')));
         self::assertFalse($sut->supports($this->getInvoiceDocument('timesheet.html.twig')));

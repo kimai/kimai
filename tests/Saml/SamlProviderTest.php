@@ -40,7 +40,7 @@ class SamlProviderTest extends TestCase
             ->setConstraintValidatorFactory(new ConstraintValidatorFactory([EmailValidator::class => new EmailValidator(Email::VALIDATION_MODE_HTML5)]))
             ->getValidator();
 
-        return new ExternalUserSanitizer($validator, $this->createMock(LoggerInterface::class));
+        return new ExternalUserSanitizer($validator, $this->createStub(LoggerInterface::class));
     }
 
     protected function getSamlProvider(array $mapping = null, ?User $user = null): SamlProvider
@@ -75,7 +75,7 @@ class SamlProviderTest extends TestCase
             $userProvider->method('loadUserByIdentifier')->willThrowException(new UserNotFoundException());
         }
 
-        $provider = new SamlProvider($userService, $userProvider, $samlConfig, $this->createUserSanitizer(), $this->createMock(LoggerInterface::class));
+        $provider = new SamlProvider($userService, $userProvider, $samlConfig, $this->createUserSanitizer(), $this->createStub(LoggerInterface::class));
 
         return $provider;
     }

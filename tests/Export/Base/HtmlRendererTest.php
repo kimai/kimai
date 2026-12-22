@@ -32,9 +32,9 @@ class HtmlRendererTest extends AbstractRendererTestCase
     {
         return new HtmlRenderer(
             $sandbox ?? $this->createEmptyTemplateSandbox(),
-            $this->createMock(EventDispatcherInterface::class),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class),
+            $this->createStub(EventDispatcherInterface::class),
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class),
             'foo',
             'bar',
             'export/print.html.twig'

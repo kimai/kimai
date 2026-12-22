@@ -493,7 +493,7 @@ class LdapManagerTest extends TestCase
 
         $config = new LdapConfiguration($systemConfig);
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, ['dn' => 'blub', 'foo' => ['blub']]);
@@ -526,7 +526,7 @@ class LdapManagerTest extends TestCase
 
         $config = new LdapConfiguration($systemConfig);
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, ['dn' => 'blub']);
@@ -566,7 +566,7 @@ class LdapManagerTest extends TestCase
             'dn' => 'blub',
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, $ldapEntry);
@@ -609,7 +609,7 @@ class LdapManagerTest extends TestCase
             'dn' => 'blub',
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, $ldapEntry);
@@ -657,7 +657,7 @@ class LdapManagerTest extends TestCase
         $user->setPassword('existing-hash');
         $user->eraseCredentials();
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $sut->hydrateUser($user, $ldapEntry);
 
         self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
@@ -688,7 +688,7 @@ class LdapManagerTest extends TestCase
         $user->setUserIdentifier('Karl-Heinz');
         $user->setPassword('hash-of-the-internal-password');
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $sut->hydrateUser($user, ['uid' => ['Karl-Heinz'], 'dn' => 'blub']);
 
         self::assertTrue($user->isLdapUser());
@@ -719,7 +719,7 @@ class LdapManagerTest extends TestCase
             'foo' => ['count' => 1, 0 => 'bar'],
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, $ldapEntry);
@@ -759,7 +759,7 @@ class LdapManagerTest extends TestCase
             'dn' => 'blub',
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, $ldapEntry);
@@ -805,7 +805,7 @@ class LdapManagerTest extends TestCase
             'dn' => 'blub',
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
 
         $user = new User();
         $user->setPassword('foobar');
@@ -878,7 +878,7 @@ class LdapManagerTest extends TestCase
             'ROLE_SUPER_ADMIN',
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create($roles), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create($roles), new NullLogger());
 
         $user = new User();
         $sut->hydrateRoles($user, $ldapGroups);
