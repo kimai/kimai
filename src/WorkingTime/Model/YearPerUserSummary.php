@@ -38,6 +38,9 @@ final class YearPerUserSummary implements \Countable, \IteratorAggregate
         return \count($this->summaries);
     }
 
+    /**
+     * @return \ArrayIterator<int, YearSummary>
+     */
     public function getIterator(): \ArrayIterator
     {
         return new \ArrayIterator($this->summaries);
