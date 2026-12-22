@@ -12,6 +12,7 @@ namespace App\Form\Type;
 use App\Entity\Timesheet;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
@@ -52,14 +53,28 @@ final class QuickEntryTimesheetType extends AbstractType
 
         $builder->add('duration', DurationType::class, $durationOptions);
 
+        // remembers whether the record was running when the form was rendered,
+        // so a record stopped after rendering is not deleted on submit (see QuickEntryController)
+        $builder->add('was_running', HiddenType::class, [
+            'mapped' => false,
+            'data' => '0',
+        ]);
+
+        $originalEnd = null;
+        $originalDuration = null;
+
         $builder->addEventListener(
             FormEvents::POST_SET_DATA,
-            function (FormEvent $event) use ($durationOptions): void {
+            function (FormEvent $event) use ($durationOptions, &$originalEnd, &$originalDuration): void {
                 /** @var Timesheet|null $data */
                 $data = $event->getData();
                 if (null === $data || $data->isRunning()) {
                     $event->getForm()->get('duration')->setData(null);
                 }
+
+                $event->getForm()->get('was_running')->setData(null !== $data && $data->isRunning() ? '1' : '0');
+                $originalEnd = $data?->getEnd();
+                $originalDuration = $data?->getDuration(false);
 
                 $isNew = true;
                 $disable = false;
@@ -105,12 +120,23 @@ final class QuickEntryTimesheetType extends AbstractType
         // make sure that duration is mapped back to end field
         $builder->addEventListener(
             FormEvents::SUBMIT,
-            function (FormEvent $event): void {
+            function (FormEvent $event) use (&$originalEnd, &$originalDuration): void {
                 /** @var Timesheet $data */
                 $data = $event->getData();
                 $duration = $data->getDuration(false);
                 try {
-                    if (null !== $duration) {
+                    if (null === $duration && '1' === $event->getForm()->get('was_running')->getData()) {
+                        // the record was running when the form was rendered and was submitted
+                        // with an empty duration: it may have been stopped in the meantime,
+                        // restore its real values instead of clearing the duration and let
+                        // the controller skip it (was_running stays '1')
+                        if (null !== $originalEnd) {
+                            $data->setEnd($originalEnd);
+                            $data->setDuration($originalDuration);
+                        }
+                    } elseif (null !== $duration) {
+                        // an explicitly entered duration is a normal edit, no protection needed
+                        $event->getForm()->get('was_running')->setData('0');
                         $duration += $data->getBreak();
                         $end = clone $data->getBegin();
                         $end->modify('+ ' . abs($duration) . ' seconds');
