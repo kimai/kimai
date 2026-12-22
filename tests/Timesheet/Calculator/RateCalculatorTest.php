@@ -130,7 +130,7 @@ class RateCalculatorTest extends TestCase
         ?float $customerRate,
         ?float $customerInternal,
         bool $customerIsFixed
-    ) {
+    ): void {
         $customer = new Customer('foo');
 
         $project = new Project();
