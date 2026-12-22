@@ -204,7 +204,7 @@ class InvoiceTest extends AbstractEntityTestCase
         return $model;
     }
 
-    private function getNumberGeneratorSut()
+    private function getNumberGeneratorSut(): DateNumberGenerator
     {
         $repository = $this->createMock(InvoiceRepository::class);
         $repository

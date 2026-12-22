@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DateNumberGenerator::class)]
 class DateNumberGeneratorTest extends TestCase
 {
-    private function getSut(bool $hasInitialInvoice, bool $followingInvoices)
+    private function getSut(bool $hasInitialInvoice, bool $followingInvoices): DateNumberGenerator
     {
         $repository = $this->createMock(InvoiceRepository::class);
         $repository
