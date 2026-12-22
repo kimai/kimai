@@ -341,7 +341,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
         if (\count($globalError) > 0) {
             self::assertArrayHasKey('errors', $result['errors']);
             foreach ($globalError as $err) {
-                self::assertTrue(\in_array($err, $result['errors']['errors']), 'Missing global validation error: ' . $err); // @phpstan-ignore binaryOp.invalid
+                self::assertContainsEquals($err, $result['errors']['errors'], 'Missing global validation error: ' . $err); // @phpstan-ignore binaryOp.invalid
             }
         }
 

@@ -73,7 +73,7 @@ class UserPreferenceSubscriberTest extends TestCase
 
         $prefs = $sut->getDefaultPreferences($user);
         foreach ($prefs as $pref) {
-            self::assertTrue(\in_array($pref->getName(), self::EXPECTED_PREFERENCES), 'Unknown user preference: ' . $pref->getName());
+            self::assertContainsEquals($pref->getName(), self::EXPECTED_PREFERENCES, 'Unknown user preference: ' . $pref->getName());
         }
 
         self::assertCount(\count(self::EXPECTED_PREFERENCES), $prefs);

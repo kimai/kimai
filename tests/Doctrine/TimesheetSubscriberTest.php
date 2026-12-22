@@ -21,6 +21,6 @@ class TimesheetSubscriberTest extends TestCase
     {
         $sut = new TimesheetSubscriber([]);
         $events = $sut->getSubscribedEvents();
-        self::assertTrue(\in_array(Events::onFlush, $events));
+        self::assertContainsEquals(Events::onFlush, $events);
     }
 }

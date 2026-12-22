@@ -28,7 +28,7 @@ class XlsxWriterTest extends TestCase
 
         $file = $sut->save($spreadsheet);
         self::assertInstanceOf(\SplFileInfo::class, $file);
-        self::assertTrue(file_exists($file->getRealPath()));
+        self::assertFileExists($file->getRealPath());
 
         // TODO test autofilter
         // TODO test freeze pane

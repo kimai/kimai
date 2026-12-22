@@ -67,8 +67,8 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         );
         $sut = new SecurityNotificationSubscriber($mailer, $this->createMock(LoggerInterface::class));
         $events = $sut->getSubscribedEvents();
-        self::assertTrue(\in_array(Events::onFlush, $events));
-        self::assertTrue(\in_array(Events::postFlush, $events));
+        self::assertContainsEquals(Events::onFlush, $events);
+        self::assertContainsEquals(Events::postFlush, $events);
     }
 
     public function testChangedEmailIsSentToPreviousAndNewAddress(): void
