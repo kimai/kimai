@@ -81,7 +81,6 @@ class UserPreference
     private array $constraints = [];
     /**
      * An array of options for the form element
-     * @var array
      */
     private array $options = [];
     private int $order = 1000;
