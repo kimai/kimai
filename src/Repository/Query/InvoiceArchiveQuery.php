@@ -71,12 +71,12 @@ class InvoiceArchiveQuery extends BaseQuery implements DateRangeInterface
 
     public function hasCustomers(): bool
     {
-        return !empty($this->customers);
+        return $this->customers !== [];
     }
 
     public function hasStatus(): bool
     {
-        return !empty($this->status);
+        return $this->status !== [];
     }
 
     public function getStatus(): array

@@ -35,7 +35,7 @@ final class DailyStatistic implements DateStatisticInterface
 
     private function setupDays(): void
     {
-        if (!empty($this->days)) {
+        if ($this->days !== []) {
             return;
         }
 

@@ -525,7 +525,7 @@ class TimesheetBudgetUsedValidatorTest extends ConstraintValidatorTestCase
         $project = null;
         $activity = null;
 
-        if (!empty($rawData)) {
+        if ($rawData !== []) {
             if (!\array_key_exists('activity', $rawData)) {
                 $rawData['activity'] = 1;
             }

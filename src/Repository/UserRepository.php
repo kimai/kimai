@@ -228,7 +228,7 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
     private function addPermissionCriteria(QueryBuilder $qb, ?User $user = null, array $teams = []): void
     {
         // make sure that all queries without a user see all user
-        if (null === $user && empty($teams)) {
+        if (null === $user && $teams === []) {
             return;
         }
 
