@@ -73,14 +73,32 @@ export default class KimaiTimesheetForm extends KimaiFormPlugin {
         /** @param {CustomEvent} event */
         this._activityListener = (event) => {
             const project = this._project.value;
+            const tempName = event.detail.value;
             /** @type {KimaiAPI} API */
             const API = this.getContainer().getPlugin('api');
             API.post(this._activity.dataset['create'], {
-                name: event.detail.value,
+                name: tempName,
                 project: (project === '' ? null : project),
                 visible: true,
-            }, () => {
+            }, (newActivity) => {
+                // the temporary TomSelect option uses the typed name as its value,
+                // replace it with the database id so the form validation accepts it
+                const ts = this._activity.tomselect;
+                if (ts && newActivity && newActivity.id !== undefined) {
+                    const realId = String(newActivity.id);
+                    ts.removeOption(tempName);
+                    ts.addOption({value: realId, text: newActivity.name});
+                    ts.addItem(realId, true);
+                }
                 this._project.dispatchEvent(new Event('change'));
+            }, (error) => {
+                // drop the temporary option, so the form cannot be submitted with the unknown name
+                const ts = this._activity.tomselect;
+                if (ts) {
+                    ts.removeItem(tempName);
+                    ts.removeOption(tempName);
+                }
+                API.handleError('action.update.error', error);
             });
         };
         this._activity.addEventListener('create', this._activityListener);
