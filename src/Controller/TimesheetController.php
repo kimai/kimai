@@ -70,6 +70,7 @@ final class TimesheetController extends TimesheetAbstractController
     }
 
     #[Route(path: '/multi-delete', name: 'timesheet_multi_delete', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete_own_timesheet')]
     public function multiDeleteAction(Request $request): Response
     {

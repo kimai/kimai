@@ -68,6 +68,13 @@ class FullAuthenticationRoutesTest extends KernelTestCase
         'user_profile_preferences',
     ];
 
+    /**
+     * Delete routes in the UI, which can be used with a remembered session: these only reset the table settings of the current user.
+     */
+    private const UI_DELETE_ROUTE_EXCEPTIONS = [
+        'bookmark_delete',
+    ];
+
     public function testApiDeleteRoutesRequireFullAuthentication(): void
     {
         $routes = $this->getRoutes(function (string $class, Route $route, string $name): bool {
@@ -102,6 +109,32 @@ class FullAuthenticationRoutesTest extends KernelTestCase
         });
 
         self::assertCount(11, $routes);
+        $this->assertRoutesRequireFullAuthentication($routes);
+    }
+
+    public function testUiDeleteRoutesRequireFullAuthentication(): void
+    {
+        // the controller includes the method name, which finds routes like "doctor_flush_log" (deleteLogfileAction) as well
+        $routes = $this->getRoutes(function (string $class, Route $route, string $name): bool {
+            $controller = $route->getDefault('_controller');
+
+            return str_starts_with($class, 'App\\Controller\\')
+                && (str_contains($name, 'delete') || (\is_string($controller) && stripos($controller, 'delete') !== false))
+                && !\in_array($name, self::UI_DELETE_ROUTE_EXCEPTIONS, true);
+        });
+
+        $expected = [
+            'admin_activity_delete',
+            'admin_customer_delete',
+            'admin_project_delete',
+            'admin_timesheet_multi_delete',
+            'admin_user_delete',
+            'doctor_flush_log',
+            'tags_multi_delete',
+            'timesheet_multi_delete',
+        ];
+        // new delete routes are found automatically, but the known ones must not be lost (e.g. by renaming them)
+        self::assertEmpty(array_diff($expected, array_keys($routes)));
         $this->assertRoutesRequireFullAuthentication($routes);
     }
 
