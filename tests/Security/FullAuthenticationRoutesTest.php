@@ -12,6 +12,7 @@ namespace App\Tests\Security;
 use App\API\DashboardController;
 use App\API\FavoritesController;
 use App\API\TeamController as ApiTeamController;
+use App\Controller\ProfileController;
 use App\Controller\TeamController;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -58,6 +59,13 @@ class FullAuthenticationRoutesTest extends KernelTestCase
         'activity_team_create',
         'admin_activity_permissions',
         'user_profile_teams',
+    ];
+
+    /**
+     * Profile routes, which can be used with a remembered session.
+     */
+    private const UI_PROFILE_ROUTE_EXCEPTIONS = [
+        'user_profile_preferences',
     ];
 
     public function testApiDeleteRoutesRequireFullAuthentication(): void
@@ -113,6 +121,19 @@ class FullAuthenticationRoutesTest extends KernelTestCase
         });
 
         self::assertCount(\count(self::UI_TEAM_ROUTES), $routes);
+        $this->assertRoutesRequireFullAuthentication($routes);
+    }
+
+    public function testUiProfileRoutesRequireFullAuthentication(): void
+    {
+        $routes = $this->getRoutes(function (string $class, Route $route, string $name): bool {
+            return $class === ProfileController::class
+                && \in_array('POST', $route->getMethods(), true)
+                && !\in_array($name, self::UI_PROFILE_ROUTE_EXCEPTIONS, true);
+        });
+
+        self::assertArrayHasKey('user_profile_edit', $routes);
+        self::assertCount(9, $routes);
         $this->assertRoutesRequireFullAuthentication($routes);
     }
 
