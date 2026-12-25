@@ -39,7 +39,7 @@ final class TeamController extends AbstractController
     }
 
     #[Route(path: '/', defaults: ['page' => 1], name: 'admin_team', methods: ['GET'])]
-    #[Route(path: '/page/{page}', requirements: ['page' => '[1-9]\d*'], name: 'admin_team_paginated', methods: ['GET'])]
+    #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'admin_team_paginated', methods: ['GET'])]
     public function listTeams(int $page, TeamRepository $repository, Request $request): Response
     {
         $query = new TeamQuery();

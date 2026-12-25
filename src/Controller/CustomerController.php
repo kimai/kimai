@@ -57,7 +57,7 @@ final class CustomerController extends AbstractController
     }
 
     #[Route(path: '/', defaults: ['page' => 1], name: 'admin_customer', methods: ['GET'])]
-    #[Route(path: '/page/{page}', requirements: ['page' => '[1-9]\d*'], name: 'admin_customer_paginated', methods: ['GET'])]
+    #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'admin_customer_paginated', methods: ['GET'])]
     #[IsGranted(new Expression("is_granted('listing', 'customer')"))]
     public function indexAction(int $page, Request $request, EventDispatcherInterface $dispatcher): Response
     {
