@@ -310,7 +310,7 @@ final class UserController extends BaseApiController
             $name = $preference['name'];
             $value = $preference['value'];
 
-            if (null === ($meta = $profile->getPreference($name))) {
+            if (null === ($meta = $profile->getPreference($name)) || $meta->getName() === null) {
                 throw $this->createNotFoundException(\sprintf('Unknown custom-field "%s" requested', $name));
             }
 
