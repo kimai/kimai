@@ -143,6 +143,7 @@ final class TagController extends AbstractController
     }
 
     #[Route(path: '/multi-delete', name: 'tags_multi_delete', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete_tag')]
     public function multiDelete(TagRepository $repository, Request $request): Response
     {
