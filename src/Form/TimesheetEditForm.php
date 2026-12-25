@@ -131,11 +131,8 @@ class TimesheetEditForm extends AbstractType
         // TODO pre-select if only one exists
         $this->addProject($builder, $isNew, $project, $customer);
 
-        // TODO make creation possible
-        //$allowCreate = (bool) $this->systemConfiguration->find('activity.allow_inline_create');
         $this->addActivity($builder, $activity, $project, [
-            'allow_create' => false,
-            // 'allow_create' => $allowCreate && $options['create_activity'],
+            'allow_create' => $options['create_activity'],
         ]);
 
         $descriptionOptions = ['required' => false];
