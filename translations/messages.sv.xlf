@@ -1472,7 +1472,7 @@
       </trans-unit>
       <trans-unit id="YPO294a" resname="absence_other.intro">
         <source>absence_other.intro</source>
-        <target state="needs-translation">Familjeangelägenheter, flytt, oväder, etc.</target>
+        <target state="translated">Utbildning, fortbildning och andra arbetsrelaterade eller personliga åtaganden.</target>
       </trans-unit>
       <trans-unit id="TTnaBm4" resname="day_full">
         <source>day_full</source>
@@ -2085,6 +2085,158 @@
       <trans-unit id="pNRR7CN" resname="release" xml:space="preserve">
         <source>release</source>
         <target state="translated">Släpp</target>
+      </trans-unit>
+      <trans-unit id="WrNTzd7" resname="assign_timesheets">
+        <source>assign_timesheets</source>
+        <target state="translated">Tilldela tidrapporter</target>
+      </trans-unit>
+      <trans-unit id="zO0oxtw" resname="start">
+        <source>start</source>
+        <target state="translated">Starta</target>
+      </trans-unit>
+      <trans-unit id="kwC00lZ" resname="assign">
+        <source>assign</source>
+        <target state="translated">Tilldela</target>
+      </trans-unit>
+      <trans-unit id="2ajb.ZU" resname="assign_self">
+        <source>assign_self</source>
+        <target state="translated">Tilldela mig</target>
+      </trans-unit>
+      <trans-unit id="LfO_otF" resname="reopen">
+        <source>reopen</source>
+        <target state="translated">Öppna igen</target>
+      </trans-unit>
+      <trans-unit id="nlJ2pW2" resname="invoice_email">
+        <source>invoice_email</source>
+        <target state="translated">Faktureringsadress</target>
+      </trans-unit>
+      <trans-unit id="G8ZoGoA" resname="api_token_qr_hint">
+        <source>api_token_qr_hint</source>
+        <target state="translated">Du kan skanna QR-koden med en mobilapp för att konfigurera serverns URL och token i ett steg. Dela inte bilden. Den innehåller din API-token.</target>
+      </trans-unit>
+      <trans-unit id="k8F51oP" resname="project_locked_until">
+        <source>project_locked_until</source>
+        <target state="translated">Tider låsta till</target>
+      </trans-unit>
+      <trans-unit id="C_ZcSX2" resname="help.project_start">
+        <source>help.project_start</source>
+        <target state="translated">Tider före detta datum kan inte registreras.</target>
+      </trans-unit>
+      <trans-unit id="9A.4S.i" resname="help.project_end">
+        <source>help.project_end</source>
+        <target state="translated">Tider efter detta datum kan inte registreras.</target>
+      </trans-unit>
+      <trans-unit id="ktmsI7g" resname="help.project_locked_until">
+        <source>help.project_locked_until</source>
+        <target state="translated">Tider till och med detta datum kan varken skapas eller ändras.</target>
+      </trans-unit>
+      <trans-unit id="DI8vH1J" resname="copy_to_clipboard">
+        <source>copy_to_clipboard</source>
+        <target state="translated">Kopiera till urklipp</target>
+      </trans-unit>
+      <trans-unit id="udkGKEU" resname="authentication">
+        <source>authentication</source>
+        <target state="translated">Autentisering</target>
+      </trans-unit>
+      <trans-unit id="LQXTGjm" resname="authentication.help">
+        <source>authentication.help</source>
+        <target state="translated">Om du byter till ”Intern” tas lösenordet bort. Ange sedan ett nytt lösenord eller använd ”Glömt lösenord”.</target>
+      </trans-unit>
+      <trans-unit id="NvQBTxG" resname="authentication.internal">
+        <source>authentication.internal</source>
+        <target state="translated">Intern</target>
+      </trans-unit>
+      <trans-unit id="LHDhK3o" resname="key">
+        <source>key</source>
+        <target state="translated">Internt namn</target>
+      </trans-unit>
+      <trans-unit id="Q3gmLM6" resname="key_help">
+        <source>key_help</source>
+        <target state="translated">Unikt tekniskt namn som inte kan ändras senare. Tillåtna tecken är gemener (a-z), siffror (0-9) och understreck (_).</target>
+      </trans-unit>
+      <trans-unit id="netluHi" resname="approval">
+        <source>approval</source>
+        <target state="translated">Godkännande</target>
+      </trans-unit>
+      <trans-unit id="9SkAbbx" resname="approval_required">
+        <source>approval_required</source>
+        <target state="translated">Godkännande krävs</target>
+      </trans-unit>
+      <trans-unit id="7dLJTuj" resname="fill_day">
+        <source>fill_day</source>
+        <target state="translated">Fyller upp den förväntade arbetstiden</target>
+      </trans-unit>
+      <trans-unit id="O6IGTDm" resname="Absence types">
+        <source>Absence types</source>
+        <target state="translated">Frånvarotyper</target>
+      </trans-unit>
+      <trans-unit id="2mFc5.v" resname="absence_type.category.help">
+        <source>absence_type.category.help</source>
+        <target state="translated">Kategorin avgör hur bokningar beräknas, till exempel mot semesterdagarna eller arbetstidskontot, och var typen visas. Den kan inte ändras senare.</target>
+      </trans-unit>
+      <trans-unit id="4YKqwfo" resname="absence_type.half_day">
+        <source>absence_type.half_day</source>
+        <target state="translated">Tillåt halvdagar</target>
+      </trans-unit>
+      <trans-unit id="ukwjp0C" resname="absence_type.date_range">
+        <source>absence_type.date_range</source>
+        <target state="translated">Tillåt bokning av flera dagar</target>
+      </trans-unit>
+      <trans-unit id="j6S5GDf" resname="absence_type.duration">
+        <source>absence_type.duration</source>
+        <target state="translated">Tillåt att ange en varaktighet</target>
+      </trans-unit>
+      <trans-unit id="E7XVJxv" resname="absence_type.duration_required">
+        <source>absence_type.duration_required</source>
+        <target state="translated">Varaktighet måste anges</target>
+      </trans-unit>
+      <trans-unit id="W_6BSlE" resname="absence_type.max_days">
+        <source>absence_type.max_days</source>
+        <target state="translated">Högsta antal dagar per bokning</target>
+      </trans-unit>
+      <trans-unit id="_cQHZDu" resname="fill_day.help">
+        <source>fill_day.help</source>
+        <target state="translated">Om ingen varaktighet anges används den återstående förväntade arbetstiden för dagen.</target>
+      </trans-unit>
+      <trans-unit id="fxkWjGQ" resname="password_current">
+        <source>password_current</source>
+        <target state="translated">Nuvarande lösenord</target>
+      </trans-unit>
+      <trans-unit id="dIuCbHU" resname="absence_type.overbooking">
+        <source>absence_type.overbooking</source>
+        <target state="translated">Tillåt övertrassering upp till</target>
+      </trans-unit>
+      <trans-unit id="Y9NoM.U" resname="absence_type.overbooking.help.holiday">
+        <source>absence_type.overbooking.help.holiday</source>
+        <target state="translated">0 = övertrassering är inte tillåten. Antal dagar som får bokas utöver tillgängliga semesterdagar.</target>
+      </trans-unit>
+      <trans-unit id="c1z3ItA" resname="absence_type.overbooking.help.time_off">
+        <source>absence_type.overbooking.help.time_off</source>
+        <target state="translated">0 = övertrassering är inte tillåten. Antal timmar som arbetstidskontot får gå på minus.</target>
+      </trans-unit>
+      <trans-unit id="8MwThZv" resname="export.too_many_entries">
+        <source>export.too_many_entries</source>
+        <target state="translated">Den begärda sökningen ger %count% resultat. Eftersom högst %limit% poster kan exporteras åt gången måste sökningen begränsas ytterligare.</target>
+      </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target state="translated">Årsöversikt</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target state="translated">Nyttjandegrad</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target state="translated">Uttaget</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target state="translated">Återstående semesterdagar</target>
+      </trans-unit>
+      <trans-unit id="5olf1Sl" resname="too_many_users_filter">
+        <source>The filter returns %count% users, only the first %limit% are shown and included in the totals. Please select a team or narrow down the search.</source>
+        <target state="translated">Filtret ger %count% användare. Bara de första %limit% visas och ingår i totalsummorna. Välj ett team eller begränsa sökningen.</target>
       </trans-unit>
     </body>
   </file>
