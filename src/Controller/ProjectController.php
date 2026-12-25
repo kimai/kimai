@@ -60,7 +60,7 @@ final class ProjectController extends AbstractController
     }
 
     #[Route(path: '/', defaults: ['page' => 1], name: 'admin_project', methods: ['GET'])]
-    #[Route(path: '/page/{page}', requirements: ['page' => '[1-9]\d*'], name: 'admin_project_paginated', methods: ['GET'])]
+    #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'admin_project_paginated', methods: ['GET'])]
     #[IsGranted(new Expression("is_granted('listing', 'project')"))]
     public function indexAction(int $page, Request $request, EventDispatcherInterface $dispatcher): Response
     {

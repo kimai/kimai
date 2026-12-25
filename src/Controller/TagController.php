@@ -35,7 +35,7 @@ final class TagController extends AbstractController
      * @return Response
      */
     #[Route(path: '/', defaults: ['page' => 1], name: 'tags', methods: ['GET'])]
-    #[Route(path: '/page/{page}', requirements: ['page' => '[1-9]\d*'], name: 'tags_paginated', methods: ['GET'])]
+    #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'tags_paginated', methods: ['GET'])]
     public function listTags(TagRepository $repository, Request $request, $page): Response
     {
         $query = new TagQuery();
