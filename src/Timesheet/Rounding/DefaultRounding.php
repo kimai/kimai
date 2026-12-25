@@ -30,7 +30,7 @@ final class DefaultRounding implements RoundingInterface
 
         $timestamp = $record->getBegin()->getTimestamp();
         $seconds = $minutes * 60;
-        $diff = $timestamp % $seconds;
+        $diff = ($timestamp + $record->getBegin()->getOffset()) % $seconds;
 
         if (0 === $diff) {
             return;
@@ -53,7 +53,7 @@ final class DefaultRounding implements RoundingInterface
 
         $timestamp = $record->getEnd()->getTimestamp();
         $seconds = $minutes * 60;
-        $diff = $timestamp % $seconds;
+        $diff = ($timestamp + $record->getEnd()->getOffset()) % $seconds;
 
         if (0 === $diff) {
             return;

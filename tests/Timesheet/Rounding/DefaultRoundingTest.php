@@ -148,4 +148,24 @@ class DefaultRoundingTest extends TestCase
             ],
         ];
     }
+
+    public function testRoundsInLocalTimeForTimezonesWithHalfHourOffset(): void
+    {
+        $timezone = new \DateTimeZone('Asia/Kolkata');
+
+        $record = new Timesheet();
+        $record->setBegin(new \DateTime('2026-03-02 09:10:00', $timezone));
+        $record->setEnd(new \DateTime('2026-03-02 10:50:00', $timezone));
+
+        $sut = new DefaultRounding();
+        $sut->roundBegin($record, 60);
+        $sut->roundEnd($record, 60);
+
+        $begin = $record->getBegin();
+        $end = $record->getEnd();
+        self::assertNotNull($begin);
+        self::assertNotNull($end);
+        self::assertEquals('2026-03-02 09:00:00', $begin->format('Y-m-d H:i:s'));
+        self::assertEquals('2026-03-02 11:00:00', $end->format('Y-m-d H:i:s'));
+    }
 }
