@@ -22,6 +22,7 @@ use App\Entity\Team;
 use App\Entity\Timesheet;
 use App\Entity\TimesheetMeta;
 use App\Entity\User;
+use App\Entity\UserPreference;
 use App\Tests\DataFixtures\TimesheetFixtures;
 use App\Tests\Mocks\TimesheetTestMetaFieldSubscriberMock;
 use App\Tests\Mocks\TimesheetTestUrlMetaFieldSubscriberMock;
@@ -1252,6 +1253,36 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         self::assertEquals(25200, $result['duration']);
         self::assertEquals('foo', $result['description']);
         self::assertFalse($result['billable']);
+    }
+
+    public function testPatchActionKeepsInternalRateIfOnlyDescriptionChanged(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $owner = $this->getUserByRole(User::ROLE_USER);
+        $em = $this->getEntityManager();
+
+        $project = $em->getRepository(Project::class)->find(1);
+        self::assertInstanceOf(Project::class, $project);
+        $activity = $em->getRepository(Activity::class)->find(1);
+        self::assertInstanceOf(Activity::class, $activity);
+
+        $owner->setPreferenceValue(UserPreference::INTERNAL_RATE, 500);
+        $timesheet = $this->persistFinishedTimesheet($owner, $project, $activity, 'before');
+        $internalRate = $timesheet->getInternalRate();
+        self::assertGreaterThan(0, $internalRate);
+
+        $owner->setPreferenceValue(UserPreference::INTERNAL_RATE, 550);
+        $em->persist($owner);
+        $em->flush();
+
+        $json = json_encode(['description' => 'after']);
+        self::assertIsString($json);
+        $this->request($client, '/api/timesheets/' . $timesheet->getId(), 'PATCH', [], $json);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $em->refresh($timesheet);
+        self::assertEquals('after', $timesheet->getDescription());
+        self::assertEquals($internalRate, $timesheet->getInternalRate());
     }
 
     public function testPatchActionRejectsReassigningOwnTimesheetToTeamRestrictedVisibleProject(): void

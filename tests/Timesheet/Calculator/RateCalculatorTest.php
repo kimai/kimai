@@ -198,6 +198,45 @@ class RateCalculatorTest extends TestCase
         return $user;
     }
 
+    /**
+     * @return iterable<string, array{0: array<string, array<mixed>>, 1: float|null, 2: float}>
+     */
+    public static function getInternalRateChangesets(): iterable
+    {
+        yield 'description' => [['description' => ['foo', 'bar']], 1000.0, 1000.0];
+        yield 'billable' => [['billable' => [true, false]], 1000.0, 1000.0];
+        yield 'same begin' => [['begin' => [new \DateTime('2026-01-01 10:00:00'), new \DateTime('2026-01-01 10:00:00')]], 1000.0, 1000.0];
+        yield 'begin' => [['begin' => [new \DateTime('2026-01-01 10:00:00'), new \DateTime('2026-01-01 11:00:00')]], 1000.0, 1100.0];
+        yield 'end of running record' => [['end' => [null, new \DateTime('2026-01-01 11:00:00')]], 0.0, 1100.0];
+        yield 'duration' => [['duration' => [3600, 7200]], 1000.0, 1100.0];
+        yield 'hourly rate' => [['hourlyRate' => [900, 1000]], 1000.0, 1100.0];
+        yield 'reset by project change' => [['project' => [null, null]], null, 1100.0];
+        yield 'rates were reset' => [['description' => ['foo', 'bar']], null, 1100.0];
+        yield 'new record' => [[], 1000.0, 1100.0];
+    }
+
+    /**
+     * @param array<string, array<mixed>> $changeset
+     */
+    #[DataProvider('getInternalRateChangesets')]
+    public function testInternalRateIsOnlyRecalculatedForRelevantChanges(array $changeset, ?float $internalRate, float $expected): void
+    {
+        $record = new Timesheet();
+        $record->setBegin(new \DateTime('-2 hours'));
+        $record->setEnd(new \DateTime());
+        $record->setDuration(7200);
+        $record->setHourlyRate(1000);
+        $record->setInternalRate($internalRate);
+        $record->setActivity(new Activity());
+        $record->setUser($this->getTestUser(1100, 550));
+
+        $sut = new RateCalculator($this->getRateService());
+        $sut->calculate($record, $changeset);
+
+        self::assertEquals(2000, $record->getRate());
+        self::assertEquals($expected, $record->getInternalRate());
+    }
+
     public function testCalculateWithEmptyEnd(): void
     {
         $record = new Timesheet();
