@@ -10,12 +10,13 @@ Perform EACH version specific task between your version and the new one, otherwi
 
 ## [2.78.0](https://github.com/kimai/kimai/releases/tag/2.78.0)
 
-The required minimum PHP version is now 8.3, read https://www.php.net/supported-versions.php
-
+The required minimum PHP version is now 8.3, read <https://www.php.net/supported-versions.php>. 
 If you are still using an older PHP version, please be aware it is EOL and does not receive any security updates.
+Do yourself the favor and upgrade directly to PHP 8.5.
 
-If you have to upgrade to a newer version, do yourself the favor and upgrade directly to PHP 8.5.
-The requirement for 8.3 is an intermediate solution for the near future, and the requirement will be raised to 8.5 rather sooner than later.
+The API method `PATCH /api/users/{id}` does not allow to change the email address of your own account anymore, if you
+authenticate with an API token. The field `email` is not available in that case: requests that contain it are rejected with `400`,
+even if the email address is unchanged. Changing the email address of other users still works (permission `edit_other_profile`).
 
 ## [2.77.0](https://github.com/kimai/kimai/releases/tag/2.77.0)
 

@@ -558,6 +558,94 @@ class UserControllerTest extends APIControllerBaseTestCase
         self::assertTrue($user->requiresPasswordReset());
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function getOwnEmailRoles(): iterable
+    {
+        yield 'user' => [User::ROLE_USER];
+        yield 'super-admin' => [User::ROLE_SUPER_ADMIN];
+    }
+
+    /**
+     * A stolen API token must not be usable to take over the account with the password reset function.
+     */
+    #[DataProvider('getOwnEmailRoles')]
+    public function testPatchActionCannotChangeOwnEmailWithApiToken(string $role): void
+    {
+        $client = $this->getClientForAuthenticatedUser($role);
+        $user = $this->getUserByRole($role);
+        $email = $user->getEmail();
+        $title = $user->getTitle();
+
+        $data = ['email' => 'attacker@example.com', 'title' => 'qwertzui'];
+        $this->request($client, '/api/users/' . $user->getId(), 'PATCH', [], (string) json_encode($data));
+
+        $response = $client->getResponse();
+        self::assertEquals(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+        $this->assertApiCallValidationError($response, [], true, [], [], ['email']);
+
+        $this->getEntityManager()->clear();
+        $user = $this->getUserByRole($role);
+        self::assertSame($email, $user->getEmail());
+        self::assertSame($title, $user->getTitle());
+    }
+
+    /**
+     * The field does not exist for the own account, so it is rejected even if the value is unchanged.
+     */
+    public function testPatchActionRejectsUnchangedOwnEmailWithApiToken(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $email = $user->getEmail();
+
+        $data = ['email' => $email, 'title' => 'qwertzui'];
+        $this->request($client, '/api/users/' . $user->getId(), 'PATCH', [], (string) json_encode($data));
+        $this->assertApiCallValidationError($client->getResponse(), [], true, [], [], ['email']);
+
+        // the other fields can still be changed
+        $this->request($client, '/api/users/' . $user->getId(), 'PATCH', [], (string) json_encode(['title' => 'qwertzui']));
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $this->getEntityManager()->clear();
+        $user = $this->getUserByRole(User::ROLE_USER);
+        self::assertSame($email, $user->getEmail());
+        self::assertSame('qwertzui', $user->getTitle());
+    }
+
+    /**
+     * Required to synchronize users from external systems.
+     */
+    public function testPatchActionCanChangeEmailOfOtherUserWithApiToken(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_USER);
+
+        $data = ['email' => 'changed@example.com'];
+        $this->request($client, '/api/users/' . $user->getId(), 'PATCH', [], (string) json_encode($data));
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $this->getEntityManager()->clear();
+        self::assertSame('changed@example.com', $this->getUserByRole(User::ROLE_USER)->getEmail());
+    }
+
+    /**
+     * Only API tokens are restricted: a full session is allowed to change the email in the UI as well.
+     */
+    public function testPatchActionCanChangeOwnEmailWithFullSession(): void
+    {
+        $client = $this->getClientWithFullSession(UserFixtures::USERNAME_USER);
+        $user = $this->loadUserFromDatabase(UserFixtures::USERNAME_USER);
+
+        $data = ['email' => 'changed@example.com'];
+        $this->requestFromFrontend($client, '/api/users/' . $user->getId(), 'PATCH', [], (string) json_encode($data));
+        self::assertEquals(Response::HTTP_OK, $client->getResponse()->getStatusCode());
+
+        $this->getEntityManager()->clear();
+        self::assertSame('changed@example.com', $this->loadUserFromDatabase(UserFixtures::USERNAME_USER)->getEmail());
+    }
+
     public function testPatchActionWithUnknownUser(): void
     {
         $this->assertEntityNotFoundForPatch(User::ROLE_SUPER_ADMIN, '/api/users/255', []);

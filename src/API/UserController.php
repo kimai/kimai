@@ -31,6 +31,7 @@ use FOS\RestBundle\View\ViewHandlerInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -194,15 +195,19 @@ final class UserController extends BaseApiController
      */
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'profile')]
-    #[OA\Patch(description: 'Update an existing user, you can pass all or just a subset of all attributes (passing roles will replace all existing ones)', responses: [new OA\Response(response: 200, description: 'Returns the updated user', content: new OA\JsonContent(ref: '#/components/schemas/UserEntity'))])]
+    #[OA\Patch(description: 'Update an existing user, you can pass all or just a subset of all attributes (passing roles will replace all existing ones). The field email is not available for your own account.', responses: [new OA\Response(response: 200, description: 'Returns the updated user', content: new OA\JsonContent(ref: '#/components/schemas/UserEntity'))])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/UserEditForm'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'User ID to update', required: true)]
     #[Route(methods: ['PATCH'], path: '/{id}', name: 'patch_user', requirements: ['id' => '\d+'])]
-    public function patchAction(Request $request, User $profile, EventDispatcherInterface $dispatcher): Response
+    public function patchAction(Request $request, User $profile, EventDispatcherInterface $dispatcher, Security $security): Response
     {
         $dispatcher->dispatch(new PrepareUserEvent($profile));
 
+        // a stolen API token must not be usable to take over the account by changing the email and requesting a login link
+        $canEditEmail = ($profile->getId() !== $this->getUser()->getId() || $security->getToken()?->hasAttribute('api-token') !== true);
+
         $form = $this->createForm(UserApiEditForm::class, $profile, [
+            'include_email' => $canEditEmail,
             'include_roles' => $this->isGranted('roles', $profile),
             'include_active_flag' => ($profile->getId() !== $this->getUser()->getId()),
             'include_preferences' => $this->isGranted('preferences', $profile),

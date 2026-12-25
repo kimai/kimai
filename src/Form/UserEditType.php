@@ -75,7 +75,9 @@ class UserEditType extends AbstractType
 
         $this->addColor($builder);
 
-        $builder->add('email', MailType::class);
+        if ($options['include_email']) {
+            $builder->add('email', MailType::class);
+        }
 
         if ($options['include_preferences']) {
             $builder->add('language', UserLanguageType::class, [
@@ -150,6 +152,7 @@ class UserEditType extends AbstractType
             'include_preferences' => true,
             'include_supervisor' => true,
             'include_username' => false,
+            'include_email' => true,
             'include_password_reset' => false,
             'include_auth' => false,
         ]);
