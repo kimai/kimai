@@ -32,7 +32,22 @@
 {%- endblock choice_widget_expanded %}
 
 {% block _quick_entry_form_rows_entry_timesheets_entry_widget %}
-    {{ form_row(form.duration, {row_attr: {class: 'p-0'}}) }}
+    {% set commentDisabled = form.description.vars.disabled %}
+    {% set hasComment = form.description.vars.value is not empty %}
+    <div class="qe-entry-cell">
+        <div class="qe-duration-line">
+            {{ form_row(form.duration, {row_attr: {class: 'p-0'}}) }}
+            {% if not commentDisabled or hasComment %}
+                <button type="button" class="btn btn-icon qe-comment-btn" data-bs-toggle="modal" data-bs-target="#qe-comment-modal" title="{{ 'comment'|trans }}" aria-label="{{ 'comment'|trans }}">
+                    {{ icon('comment') }}
+                    <span class="badge bg-primary qe-comment-badge{% if not hasComment %} d-none{% endif %}"></span>
+                </button>
+            {% endif %}
+        </div>
+        <div class="qe-comment-wrapper">
+            {{ form_row(form.description, {row_attr: {class: 'p-0'}}) }}
+        </div>
+    </div>
 {%- endblock %}
 
 {% block _quick_entry_form_rows_entry_metaFields_entry_widget %}
