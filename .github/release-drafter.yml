@@ -43,7 +43,7 @@ categories:
     - type: "version-resolver"
       semver-increment: minor
 template: |
-    **Compatible with PHP 8.2 to 8.5**
+    **Compatible with PHP 8.3 to 8.5**
     
     $CHANGES
     
