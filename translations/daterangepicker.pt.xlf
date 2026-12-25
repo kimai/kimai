@@ -34,6 +34,14 @@
         <source>daterangepicker.allTime</source>
         <target state="translated">Período total</target>
       </trans-unit>
+      <trans-unit id="8f61k.L" resname="daterangepicker.thisMonth">
+        <source>daterangepicker.thisMonth</source>
+        <target state="translated">Este mês</target>
+      </trans-unit>
+      <trans-unit id="AdEC6w4" resname="daterangepicker.lastMonth">
+        <source>daterangepicker.lastMonth</source>
+        <target state="translated">Mês passado</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

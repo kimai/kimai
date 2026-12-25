@@ -180,7 +180,7 @@
       </trans-unit>
       <trans-unit id="BlGGO.X" resname="activity">
         <source>activity</source>
-        <target>Atividade</target>
+        <target state="translated">Atividade</target>
       </trans-unit>
       <trans-unit id="JEIQ5IQ" resname="project">
         <source>project</source>
@@ -1012,7 +1012,7 @@
       </trans-unit>
       <trans-unit id="_cY.wHP" resname="resetting.check_email" xml:space="preserve">
         <source>An email has been sent with a link to reset your password. Note: You can only request a new password once every %tokenLifetime% hours. If you don't receive the email, please check your spam folder or try again.</source>
-        <target state="translated">Foi enviado um email que contém uma hiperligação para redefinir a senha. Nota: Apenas é possível solicitar uma palavra-passe nova uma vez a cada %tokenLifetime% horas. Se não receber o email, por favor verifique a pasta de SPAM ou tente novamente.</target>
+        <target state="translated">Um email que contém uma ligação para redefinir a palavra-passe foi enviado. Nota: apenas é possível solicitar uma palavra-passe nova uma vez a cada %tokenLifetime% horas. Se não receber o email, por favor verifique a pasta de SPAM ou tente novamente.</target>
       </trans-unit>
       <trans-unit id=".ndupSK" resname="registration.check_email">
         <source>registration.check_email</source>
@@ -1424,7 +1424,7 @@
       </trans-unit>
       <trans-unit id="YPO294a" resname="absence_other.intro">
         <source>absence_other.intro</source>
-        <target state="needs-translation">Eventos de família, mudança de casa, caos climático, etc.</target>
+        <target state="translated">Formação, formação contínua e outros compromissos relacionados com o trabalho ou pessoais.</target>
       </trans-unit>
       <trans-unit id="TTnaBm4" resname="day_full">
         <source>day_full</source>
@@ -1636,7 +1636,7 @@
       </trans-unit>
       <trans-unit id="mz4ieCN" resname="donate">
         <source>donate</source>
-        <target>Faça um donativo</target>
+        <target state="translated">Doe</target>
       </trans-unit>
       <trans-unit id="cR5DD88" resname="invoice_number_generator.date">
         <source>invoice_number_generator.date</source>
@@ -2093,6 +2093,150 @@
       <trans-unit id="LfO_otF" resname="reopen" xml:space="preserve">
         <source>reopen</source>
         <target state="translated">Reabrir</target>
+      </trans-unit>
+      <trans-unit id="udkGKEU" resname="authentication">
+        <source>authentication</source>
+        <target state="translated">Autenticação</target>
+      </trans-unit>
+      <trans-unit id="LQXTGjm" resname="authentication.help">
+        <source>authentication.help</source>
+        <target state="translated">Mudar para "Interno" remove a palavra-passe. Depois defina uma palavra-passe nova ou use a opção "Esqueci a palavra-passe".</target>
+      </trans-unit>
+      <trans-unit id="NvQBTxG" resname="authentication.internal">
+        <source>authentication.internal</source>
+        <target state="translated">Interno</target>
+      </trans-unit>
+      <trans-unit id="fxkWjGQ" resname="password_current">
+        <source>password_current</source>
+        <target state="translated">Palavra-passe atual</target>
+      </trans-unit>
+      <trans-unit id="8MwThZv" resname="export.too_many_entries">
+        <source>export.too_many_entries</source>
+        <target state="translated">A pesquisa solicitada retorna %count% resultados. Uma vez que um máximo de entradas %limit% pode ser exportado num momento, a pesquisa deve ser mais estreitada.</target>
+      </trans-unit>
+      <trans-unit id="k8F51oP" resname="project_locked_until">
+        <source>project_locked_until</source>
+        <target state="translated">Horários bloqueados até</target>
+      </trans-unit>
+      <trans-unit id="C_ZcSX2" resname="help.project_start">
+        <source>help.project_start</source>
+        <target state="translated">Horários anteriores a esta data não podem ser registados.</target>
+      </trans-unit>
+      <trans-unit id="9A.4S.i" resname="help.project_end">
+        <source>help.project_end</source>
+        <target state="translated">Horários posteriores a esta data não podem ser registados.</target>
+      </trans-unit>
+      <trans-unit id="ktmsI7g" resname="help.project_locked_until">
+        <source>help.project_locked_until</source>
+        <target state="translated">Registos de tempo até e incluindo esta data não podem ser criados nem alterados.</target>
+      </trans-unit>
+      <trans-unit id="j_0FPm3" resname="status.waiting">
+        <source>status.waiting</source>
+        <target state="translated">A esperar</target>
+      </trans-unit>
+      <trans-unit id="QdfOAGZ" resname="status.done">
+        <source>status.done</source>
+        <target state="translated">Feito</target>
+      </trans-unit>
+      <trans-unit id="G8ZoGoA" resname="api_token_qr_hint">
+        <source>api_token_qr_hint</source>
+        <target state="translated">Pode ler este código QR com uma app móvel para configurar a URL do servidor e o token numa única etapa. Não partilhe esta imagem: ela contém o seu token de API.</target>
+      </trans-unit>
+      <trans-unit id="nlJ2pW2" resname="invoice_email">
+        <source>invoice_email</source>
+        <target state="translated">E-mail de faturamento</target>
+      </trans-unit>
+      <trans-unit id="DI8vH1J" resname="copy_to_clipboard">
+        <source>copy_to_clipboard</source>
+        <target state="translated">Copiar para a área de transferência</target>
+      </trans-unit>
+      <trans-unit id="LHDhK3o" resname="key">
+        <source>key</source>
+        <target state="translated">Título interno</target>
+      </trans-unit>
+      <trans-unit id="Q3gmLM6" resname="key_help">
+        <source>key_help</source>
+        <target state="translated">Nome técnico único, que não pode ser alterado posteriormente. São permitidas letras minúsculas (a-z), dígitos (0-9) e sublinhado (_).</target>
+      </trans-unit>
+      <trans-unit id="netluHi" resname="approval">
+        <source>approval</source>
+        <target state="translated">Aprovação</target>
+      </trans-unit>
+      <trans-unit id="9SkAbbx" resname="approval_required">
+        <source>approval_required</source>
+        <target state="translated">Aprovação necessária</target>
+      </trans-unit>
+      <trans-unit id="7dLJTuj" resname="fill_day">
+        <source>fill_day</source>
+        <target state="translated">Preenche o tempo de trabalho previsto</target>
+      </trans-unit>
+      <trans-unit id="O6IGTDm" resname="Absence types">
+        <source>Absence types</source>
+        <target state="translated">Tipos de ausência</target>
+      </trans-unit>
+      <trans-unit id="2mFc5.v" resname="absence_type.category.help">
+        <source>absence_type.category.help</source>
+        <target state="translated">A categoria define como os lançamentos são calculados (por exemplo, a descontar dos dias de férias ou da conta de horas de trabalho) e onde o tipo é exibido. Ela não pode ser alterada posteriormente.</target>
+      </trans-unit>
+      <trans-unit id="4YKqwfo" resname="absence_type.half_day">
+        <source>absence_type.half_day</source>
+        <target state="translated">Permitir meios-períodos</target>
+      </trans-unit>
+      <trans-unit id="ukwjp0C" resname="absence_type.date_range">
+        <source>absence_type.date_range</source>
+        <target state="translated">Permitir o agendamento de vários dias</target>
+      </trans-unit>
+      <trans-unit id="j6S5GDf" resname="absence_type.duration">
+        <source>absence_type.duration</source>
+        <target state="translated">Permitir inserir uma duração</target>
+      </trans-unit>
+      <trans-unit id="E7XVJxv" resname="absence_type.duration_required">
+        <source>absence_type.duration_required</source>
+        <target state="translated">A duração é um campo obrigatório</target>
+      </trans-unit>
+      <trans-unit id="W_6BSlE" resname="absence_type.max_days">
+        <source>absence_type.max_days</source>
+        <target state="translated">Quantidade máxima de dias por reserva</target>
+      </trans-unit>
+      <trans-unit id="_cQHZDu" resname="fill_day.help">
+        <source>fill_day.help</source>
+        <target state="translated">Se nenhuma duração for dada, utiliza-se o tempo de trabalho restante previsto para o dia.</target>
+      </trans-unit>
+      <trans-unit id="dIuCbHU" resname="absence_type.overbooking">
+        <source>absence_type.overbooking</source>
+        <target state="translated">Permitir overbooking até</target>
+      </trans-unit>
+      <trans-unit id="Y9NoM.U" resname="absence_type.overbooking.help.holiday">
+        <source>absence_type.overbooking.help.holiday</source>
+        <target state="translated">0 = overbooking não é permitido. Quantidade de dias que podem ser reservados além dos dias de férias disponíveis.</target>
+      </trans-unit>
+      <trans-unit id="c1z3ItA" resname="absence_type.overbooking.help.time_off">
+        <source>absence_type.overbooking.help.time_off</source>
+        <target state="translated">0 = overbooking não é permitido. Quantidade de horas a conta de tempo de trabalho pode entrar no negativo.</target>
+      </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target state="translated">Visão geral anual</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target state="translated">Utilização</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target state="translated">Levado</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target state="translated">Feriados restantes</target>
+      </trans-unit>
+      <trans-unit id="5olf1Sl" resname="too_many_users_filter">
+        <source>The filter returns %count% users, only the first %limit% are shown and included in the totals. Please select a team or narrow down the search.</source>
+        <target state="translated">O filtro retorna %count% utilizadores, apenas os primeiros %limit% são mostrados e incluídos nos totais. Por favor, selecione uma equipa ou reduza a pesquisa.</target>
+      </trans-unit>
+      <trans-unit id="TTL.5NF" resname="status.todo">
+        <source>status.todo</source>
+        <target state="translated">A fazer</target>
       </trans-unit>
     </body>
   </file>

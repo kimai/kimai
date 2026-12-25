@@ -2234,6 +2234,10 @@
         <source>holidays_left</source>
         <target state="translated">Оставшиеся праздники</target>
       </trans-unit>
+      <trans-unit id="5olf1Sl" resname="too_many_users_filter">
+        <source>The filter returns %count% users, only the first %limit% are shown and included in the totals. Please select a team or narrow down the search.</source>
+        <target state="translated">Фильтр возвращает %count% (счёт) пользователей, только первый %limit% (лимит) показаны и входят в итог. Пожалуйста, выберите команду или сузьте область поиска.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

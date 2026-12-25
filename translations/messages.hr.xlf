@@ -2234,6 +2234,10 @@
         <source>holidays_left</source>
         <target state="translated">Preostali dani odmora</target>
       </trans-unit>
+      <trans-unit id="5olf1Sl" resname="too_many_users_filter">
+        <source>The filter returns %count% users, only the first %limit% are shown and included in the totals. Please select a team or narrow down the search.</source>
+        <target state="translated">Filtar vraća %count% korisnika. Prikazuju se i uključuju samo prva %limit% korisnika u ukupne brojeve. Odaberi tim ili suzi pretragu.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

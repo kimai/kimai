@@ -4,7 +4,7 @@
     <body>
       <trans-unit id="N7mikjJ" resname="time_tracking" xml:space="preserve">
         <source>Time Tracking</source>
-        <target state="translated">타임 트래킹</target>
+        <target state="translated">시간 추적</target>
       </trans-unit>
       <trans-unit id="inmIkP6" resname="yes">
         <source>yes</source>
@@ -47,12 +47,12 @@
         <target state="translated">확인</target>
       </trans-unit>
       <trans-unit id="XohImNo" resname="password">
-        <source>password</source>
-        <target state="translated">암호</target>
+        <source>Password</source>
+        <target state="translated">비밀번호</target>
       </trans-unit>
       <trans-unit id="hLEZkoC" resname="password_repeat">
         <source>password_repeat</source>
-        <target state="translated">암호확인</target>
+        <target state="translated">비밀번호 확인</target>
       </trans-unit>
       <trans-unit id="ACcM9j_" resname="logout">
         <source>logout</source>
@@ -60,7 +60,7 @@
       </trans-unit>
       <trans-unit id="_x2He8M" resname="user_profile">
         <source>user_profile</source>
-        <target state="translated">나의 프로필</target>
+        <target state="translated">내 프로필</target>
       </trans-unit>
       <trans-unit id="T4nAM7X" resname="api_token">
         <source>api_token</source>
@@ -68,7 +68,7 @@
       </trans-unit>
       <trans-unit id="aq59Sk8" resname="api_token_repeat">
         <source>api_token_repeat</source>
-        <target state="translated">API 비밀번호 재확인</target>
+        <target state="translated">API 비밀번호 확인</target>
       </trans-unit>
       <trans-unit id="UoOv6mx" resname="menu.homepage">
         <source>menu.homepage</source>
@@ -88,11 +88,11 @@
       </trans-unit>
       <trans-unit id="ebTjBb9" resname="my_times">
         <source>my_times</source>
-        <target state="translated">나의 근무시간</target>
+        <target state="translated">내 시간</target>
       </trans-unit>
       <trans-unit id="yxQop43" resname="all_times">
         <source>all_times</source>
-        <target state="translated">시간기록표</target>
+        <target state="translated">모든 시간</target>
       </trans-unit>
       <trans-unit id="IeshU90" resname="customers">
         <source>customers</source>
@@ -104,7 +104,7 @@
       </trans-unit>
       <trans-unit id="YkyVVAY" resname="activities">
         <source>activities</source>
-        <target state="translated">업무</target>
+        <target state="translated">활동</target>
       </trans-unit>
       <trans-unit id="fftM9nd" resname="users">
         <source>users</source>
@@ -144,7 +144,7 @@
       </trans-unit>
       <trans-unit id="yqea9Nt" resname="duration">
         <source>duration</source>
-        <target state="translated">소요시간</target>
+        <target state="translated">기간</target>
       </trans-unit>
       <trans-unit id="BPiZbad" resname="user">
         <source>user</source>
@@ -156,7 +156,7 @@
       </trans-unit>
       <trans-unit id="yQRveje" resname="description">
         <source>Description</source>
-        <target state="translated">업무 보고</target>
+        <target state="translated">설명</target>
       </trans-unit>
       <trans-unit id="gqNTf.D" resname="name">
         <source>name</source>
@@ -168,11 +168,11 @@
       </trans-unit>
       <trans-unit id="pWFFJwz" resname="id">
         <source>id</source>
-        <target state="translated">아이디</target>
+        <target state="translated">ID</target>
       </trans-unit>
       <trans-unit id="1C7xSXk" resname="visible">
-        <source>visible</source>
-        <target state="translated">보기</target>
+        <source>Visible</source>
+        <target state="translated">표시</target>
       </trans-unit>
       <trans-unit id="CvlqjtY" resname="budget">
         <source>budget</source>
@@ -240,7 +240,7 @@
       </trans-unit>
       <trans-unit id="tKZKI2Z" resname="action.reset">
         <source>action.reset</source>
-        <target state="translated">재설정</target>
+        <target state="translated">초기화</target>
       </trans-unit>
       <trans-unit id="wCazS.X" resname="action.close">
         <source>action.close</source>
@@ -252,15 +252,15 @@
       </trans-unit>
       <trans-unit id="muzkQpM" resname="toggle_dropdown">
         <source>toggle_dropdown</source>
-        <target state="translated">메뉴보기</target>
+        <target state="translated">메뉴 표시</target>
       </trans-unit>
       <trans-unit id="VXj0Y3h" resname="timesheet.title">
         <source>timesheet.title</source>
-        <target state="translated">나의 업무시간</target>
+        <target state="translated">내 시간</target>
       </trans-unit>
       <trans-unit id="dwEVXUR" resname="timesheet.edit">
         <source>timesheet.edit</source>
-        <target state="translated">기록 편집하기</target>
+        <target state="translated">기록 편집</target>
       </trans-unit>
       <trans-unit id="5vB9Q7X" resname="begin">
         <source>begin</source>
@@ -304,11 +304,11 @@
       </trans-unit>
       <trans-unit id="A6TLLQa" resname="profile.password">
         <source>profile.password</source>
-        <target state="translated">암호</target>
+        <target state="translated">비밀번호</target>
       </trans-unit>
       <trans-unit id="Z34ZpjK" resname="profile.api-token" xml:space="preserve">
         <source>profile.api-token</source>
-        <target state="translated">API엑세스</target>
+        <target state="translated">API 접근</target>
       </trans-unit>
       <trans-unit id="ygtTz8." resname="profile.roles">
         <source>profile.roles</source>
@@ -316,7 +316,7 @@
       </trans-unit>
       <trans-unit id="MQKiG33" resname="profile.preferences" xml:space="preserve">
         <source>profile.preferences</source>
-        <target state="translated">환경 설정</target>
+        <target state="translated">환경설정</target>
       </trans-unit>
       <trans-unit id="j4Kd9N1" resname="calendar_initial_view" xml:space="preserve">
         <source>calendar_initial_view</source>
@@ -324,7 +324,7 @@
       </trans-unit>
       <trans-unit id="H.IqJTQ" resname="login_initial_view">
         <source>login_initial_view</source>
-        <target state="translated">로그인 후 초기화면</target>
+        <target state="translated">로그인 후 초기 화면</target>
       </trans-unit>
       <trans-unit id="pcfRcZ4" resname="month">
         <source>month</source>
@@ -340,7 +340,7 @@
       </trans-unit>
       <trans-unit id="r49TNAg" resname="daily_stats">
         <source>daily_stats</source>
-        <target state="translated">일일통계 보기</target>
+        <target state="translated">시간표에 일일 통계 표시</target>
       </trans-unit>
       <trans-unit id="UVJ5Die" resname="calendar">
         <source>calendar</source>
@@ -352,11 +352,11 @@
       </trans-unit>
       <trans-unit id="8WjM3ZF" resname="company">
         <source>company</source>
-        <target state="translated">회사명</target>
+        <target state="translated">회사 이름</target>
       </trans-unit>
       <trans-unit id="fFErSLq" resname="vat">
         <source>vat</source>
-        <target state="translated">부가 가치세</target>
+        <target state="translated">세금</target>
       </trans-unit>
       <trans-unit id="CT59X9u" resname="contact">
         <source>contact</source>
@@ -380,7 +380,7 @@
       </trans-unit>
       <trans-unit id="1STBoIE" resname="mobile">
         <source>mobile</source>
-        <target state="translated">휴대폰</target>
+        <target state="translated">모바일</target>
       </trans-unit>
       <trans-unit id="pcWhXux" resname="homepage">
         <source>homepage</source>
@@ -388,7 +388,7 @@
       </trans-unit>
       <trans-unit id="OWLt7pw" resname="timezone">
         <source>timezone</source>
-        <target state="translated">표준시간대</target>
+        <target state="translated">시간대</target>
       </trans-unit>
       <trans-unit id="Rm5bnNV" resname="currency">
         <source>currency</source>
@@ -404,11 +404,11 @@
       </trans-unit>
       <trans-unit id="h7voece" resname="avatar">
         <source>avatar</source>
-        <target state="translated">프로필 사진</target>
+        <target state="translated">프로필 사진 (URL)</target>
       </trans-unit>
       <trans-unit id="loeWEWU" resname="active">
         <source>active</source>
-        <target state="translated">활동</target>
+        <target state="translated">활성</target>
       </trans-unit>
       <trans-unit id="Zs9VE7N" resname="roles">
         <source>roles</source>
@@ -456,7 +456,7 @@
       </trans-unit>
       <trans-unit id="IFOLMgp" resname="stats.yourWorkingHours">
         <source>stats.yourWorkingHours</source>
-        <target state="translated">근무시간</target>
+        <target state="translated">근무 시간</target>
       </trans-unit>
       <trans-unit id="023M9Ta" resname="stats.amountToday">
         <source>stats.amountToday</source>
@@ -480,27 +480,27 @@
       </trans-unit>
       <trans-unit id="HzICegM" resname="stats.activeUsersToday">
         <source>stats.activeUsersToday</source>
-        <target state="translated">오늘 활성화 사용자</target>
+        <target state="translated">오늘 활성 사용자</target>
       </trans-unit>
       <trans-unit id="7oP64Kh" resname="stats.activeUsersWeek">
         <source>stats.activeUsersWeek</source>
-        <target state="translated">이번 주 활성화 사용자</target>
+        <target state="translated">이번 주 활성 사용자</target>
       </trans-unit>
       <trans-unit id="40xQ.Qt" resname="stats.activeUsersMonth">
         <source>stats.activeUsersMonth</source>
-        <target state="translated">이번 달 활성화 사용자</target>
+        <target state="translated">이번 달 활성 사용자</target>
       </trans-unit>
       <trans-unit id="lGuZo7g" resname="stats.activeUsersYear">
         <source>stats.activeUsersYear</source>
-        <target state="translated">올해 활성화 사용자</target>
+        <target state="translated">올해 활성 사용자</target>
       </trans-unit>
       <trans-unit id="8FFVmiv" resname="stats.activeUsersTotal">
         <source>stats.activeUsersTotal</source>
-        <target state="translated">항시 활성화 사용자</target>
+        <target state="translated">항시 활성 사용자</target>
       </trans-unit>
       <trans-unit id="lEW82ex" resname="stats.activeRecordings">
         <source>stats.activeRecordings</source>
-        <target state="translated">활성화 기록</target>
+        <target state="translated">활성 기록</target>
       </trans-unit>
       <trans-unit id="t5eIWp8" resname="stats.userTotal">
         <source>stats.userTotal</source>
@@ -516,7 +516,7 @@
       </trans-unit>
       <trans-unit id="tnD6aPj" resname="stats.customerTotal">
         <source>stats.customerTotal</source>
-        <target state="translated">총 고객수</target>
+        <target state="translated">고객</target>
       </trans-unit>
       <trans-unit id="Oq.KtC6" resname="admin_invoice_template.title">
         <source>admin_invoice_template.title</source>
@@ -556,19 +556,19 @@
       </trans-unit>
       <trans-unit id="ohNu8DK" resname="due_days">
         <source>due_days</source>
-        <target state="translated">지불 기간</target>
+        <target state="translated">결제 기간</target>
       </trans-unit>
       <trans-unit id="rAJrxSK" resname="invoice.due_days">
         <source>invoice.due_days</source>
-        <target state="translated">지불 대상</target>
+        <target state="translated">결제 대상</target>
       </trans-unit>
       <trans-unit id="4XKFnWh" resname="invoice.from">
         <source>invoice.from</source>
-        <target state="translated">드림</target>
+        <target state="translated">발신</target>
       </trans-unit>
       <trans-unit id="hx7vsMA" resname="invoice.to">
         <source>invoice.to</source>
-        <target state="translated">귀하</target>
+        <target state="translated">수신</target>
       </trans-unit>
       <trans-unit id="x_W5sV4" resname="invoice.number">
         <source>invoice.number</source>
@@ -612,7 +612,7 @@
       </trans-unit>
       <trans-unit id="Q9ykNhO" resname="invoice.signature_customer">
         <source>invoice.signature_customer</source>
-        <target state="translated">확정: 일자/ 고객 성명 / 서명</target>
+        <target state="translated">확정: 일자 / 고객 성명 / 서명</target>
       </trans-unit>
       <trans-unit id="c3d6p33" resname="invoice.total_working_time">
         <source>invoice.total_working_time</source>
@@ -624,11 +624,11 @@
       </trans-unit>
       <trans-unit id="WMJwy8r" resname="invoice_tax_number">
         <source>invoice_tax_number</source>
-        <target state="translated">부가가치세(VAT) 번호:</target>
+        <target state="translated">부가세(VAT) 번호:</target>
       </trans-unit>
       <trans-unit id="lswYe8s" resname="invoice_bank_account">
         <source>invoice_bank_account</source>
-        <target state="translated">은행 계좌 번호</target>
+        <target state="translated">은행 계좌번호</target>
       </trans-unit>
       <trans-unit id="1GruCMx" resname="export">
         <source>export</source>
@@ -649,10 +649,6 @@
       <trans-unit id="N778uJ6" resname="export.summary">
         <source>export.summary</source>
         <target state="translated">요약</target>
-      </trans-unit>
-      <trans-unit id="ElDyzrx" resname="export.page_of">
-        <source>export.page_of</source>
-        <target state="translated">%page% 쪽 의 %pages% 쪽</target>
       </trans-unit>
       <trans-unit id="vKY0tof" resname="export.date_copyright">
         <source>export.date_copyright</source>
@@ -728,19 +724,19 @@
       </trans-unit>
       <trans-unit id="hlu4iX5" resname="error.no_comments_found">
         <source>error.no_comments_found</source>
-        <target>아직 코멘트가 생성되지 않았습니다.</target>
+        <target state="translated">아직 코멘트가 게시되지 않았습니다.</target>
       </trans-unit>
       <trans-unit id="JGaf9IK" resname="Doctor">
         <source>Doctor</source>
-        <target>박사</target>
+        <target state="translated">진단</target>
       </trans-unit>
       <trans-unit id="ypVQO7o" resname="menu.reporting">
         <source>menu.reporting</source>
-        <target>리포팅</target>
+        <target state="translated">보고</target>
       </trans-unit>
       <trans-unit id=".372.o7" resname="login_required">
         <source>login_required</source>
-        <target>권한이 없습니다. 로그인으로 되돌아 가겠습니까?</target>
+        <target state="translated">권한이 없습니다. 로그인으로 돌아가시겠습니까?</target>
       </trans-unit>
       <trans-unit id="0M_Gylq" resname="rates.empty">
         <source>rates.empty</source>
@@ -756,7 +752,7 @@
       </trans-unit>
       <trans-unit id="JBkykGe" resname="search">
         <source>search</source>
-        <target>찾기</target>
+        <target state="translated">검색</target>
       </trans-unit>
       <trans-unit id=".0CFrRV" resname="upload">
         <source>upload</source>
@@ -776,7 +772,7 @@
       </trans-unit>
       <trans-unit id="dherSTU" resname="export_decimal">
         <source>export_decimal</source>
-        <target>내보내기에서 소수점 지속시간 사용</target>
+        <target state="translated">내보내기에 소수점 기간 사용</target>
       </trans-unit>
       <trans-unit id="gRIArHS" resname="lastLogin">
         <source>lastLogin</source>
@@ -792,11 +788,11 @@
       </trans-unit>
       <trans-unit id="Ia0kvPi" resname="my_team_projects">
         <source>my_team_projects</source>
-        <target>팀 프로젝트들 &amp; 예산들</target>
+        <target state="translated">내 프로젝트</target>
       </trans-unit>
       <trans-unit id="L05Qw2x" resname="my_teams">
         <source>my_teams</source>
-        <target>나의 팀들</target>
+        <target state="translated">내 팀</target>
       </trans-unit>
       <trans-unit id="LIOnolg" resname="placeholder.type_message">
         <source>placeholder.type_message</source>
@@ -804,7 +800,7 @@
       </trans-unit>
       <trans-unit id="evFI7nW" resname="teamlead">
         <source>teamlead</source>
-        <target>팀리드</target>
+        <target state="translated">팀장</target>
       </trans-unit>
       <trans-unit id="Qc5nsFn" resname="recalculate_rates">
         <source>recalculate_rates</source>
@@ -812,11 +808,11 @@
       </trans-unit>
       <trans-unit id="Cxv_0wG" resname="help.internalRate">
         <source>help.internalRate</source>
-        <target>내부 비용 (지정되지 않은 경우 일반 요율이 사용됨)</target>
+        <target state="translated">지정하지 않으면, 일반 요율이 적용됨</target>
       </trans-unit>
       <trans-unit id="5ofAsOs" resname="internalRate">
         <source>internalRate</source>
-        <target>내부 수익률</target>
+        <target state="translated">내부 요율</target>
       </trans-unit>
       <trans-unit id="djL6LMC" resname="help.rate">
         <source>help.rate</source>
@@ -856,7 +852,7 @@
       </trans-unit>
       <trans-unit id="dicW36D" resname="mark_as_exported">
         <source>mark_as_exported</source>
-        <target>내보낸 것으로 표시</target>
+        <target state="translated">내보냄 표시</target>
       </trans-unit>
       <trans-unit id="WXXPG7p" resname="preview">
         <source>preview</source>
@@ -872,7 +868,7 @@
       </trans-unit>
       <trans-unit id="unC5MXv" resname="stats.percentUsed">
         <source>stats.percentUsed</source>
-        <target>%percent%% 사용됨</target>
+        <target state="translated">%percent%% 사용</target>
       </trans-unit>
       <trans-unit id="JnUFsNi" resname="stats.workingTimeYear">
         <source>stats.workingTimeYear</source>
@@ -880,19 +876,19 @@
       </trans-unit>
       <trans-unit id="JIKNAYP" resname="stats.workingTimeMonth">
         <source>stats.workingTimeMonth</source>
-        <target>%month%월 %year%년</target>
+        <target state="translated">%year% %month%</target>
       </trans-unit>
       <trans-unit id="XdYs3I8" resname="stats.workingTimeWeek">
         <source>stats.workingTimeWeek</source>
-        <target>주차별 달력 %week%</target>
+        <target state="translated">%week%주차 달력</target>
       </trans-unit>
       <trans-unit id="lfSTZGe" resname="stats.workingTimeToday">
         <source>stats.workingTimeToday</source>
         <target>오늘, %day%</target>
       </trans-unit>
       <trans-unit id="E7G60OF" resname="Allowed character: A-Z and _">
-        <source>Allowed character: A-Z and _</source>
-        <target>허용되는 문자: A-Z 그리고 _</target>
+        <source>Allowed character: A-Z and _ (min. 5 uppercase characters)</source>
+        <target state="translated">허용 문자: A-Z, _ (대문자 최소 5자)</target>
       </trans-unit>
       <trans-unit id="G.GEdlk" resname="user_role.title">
         <source>user_role.title</source>
@@ -939,8 +935,8 @@
         <target>예약 없이 항목 표시</target>
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
-        <source>preview.skipped_rows</source>
-        <target>%rows% 더 많은 행의 미리 보기를 건너뛰었습니다…</target>
+        <source>Skipped preview of %rows% more rows …</source>
+        <target state="translated">%rows%행 이상의 미리보기를 건너뛰었습니다…</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -956,7 +952,7 @@
       </trans-unit>
       <trans-unit id="XP5zkiN" resname="modal.dirty">
         <source>modal.dirty</source>
-        <target>양식이 변경되었습니다. 저장을 클릭하여 변경 내용을 저장하거나 닫기를 클릭하여 취소하십시오.</target>
+        <target state="translated">양식이 변경되었습니다. "저장"을 클릭하여 변경 내용을 저장하거나 "닫기"로 취소하십시오.</target>
       </trans-unit>
       <trans-unit id="zFfl7jw" resname="sum.total">
         <source>sum.total</source>
@@ -968,7 +964,7 @@
       </trans-unit>
       <trans-unit id="VSo_gmO" resname="orderBy">
         <source>orderBy</source>
-        <target>주문 기준</target>
+        <target state="translated">정렬 기준</target>
       </trans-unit>
       <trans-unit id="l4ZOh4." resname="desc">
         <source>desc</source>
@@ -980,15 +976,15 @@
       </trans-unit>
       <trans-unit id="DUDrvjk" resname="remove_default">
         <source>remove_default</source>
-        <target>즐겨찾기 검색 삭제</target>
+        <target state="translated">검색 즐겨찾기 삭제</target>
       </trans-unit>
       <trans-unit id="jdbtx6z" resname="action.add">
         <source>action.add</source>
-        <target>첨부</target>
+        <target state="translated">추가</target>
       </trans-unit>
       <trans-unit id=".ndupSK" resname="registration.check_email">
-        <source>registration.check_email</source>
-        <target>이메일이 %email%(으)로 전송되었습니다. 계정을 활성화하는 링크가 이메일에 포함되어 있으니 링크를 클릭하세요.</target>
+        <source>An e-mail has been sent to %email%. It contains a link you must click to activate your account.</source>
+        <target state="translated">이메일이 %email% 주소로 전송되었습니다. 계정을 활성화하는 링크가 이메일에 포함되어 있으니 링크를 클릭하세요.</target>
       </trans-unit>
       <trans-unit id="BXBFJP8" resname="stats.workingTime" xml:space="preserve">
         <source>Working hours</source>
@@ -1000,7 +996,7 @@
       </trans-unit>
       <trans-unit id="_cY.wHP" resname="resetting.check_email" xml:space="preserve">
         <source>An email has been sent with a link to reset your password. Note: You can only request a new password once every %tokenLifetime% hours. If you don't receive the email, please check your spam folder or try again.</source>
-        <target state="translated">비밀번호 재설정 링크가 전송되었습니다. 참고 : 한 번만 새로운 암호를 요청할 수 있습니다. %tokenLifetime% 시간. 이메일을받지 못하면 스팸 폴더를 확인하고 다시 시도하십시오.</target>
+        <target state="translated">비밀번호 재설정 링크가 전송되었습니다. 참고: %tokenLifetime%시간에 한 번만 새로운 암호를 요청할 수 있습니다. 이메일을 받지 못했다면 스팸함을 확인하고 다시 시도하십시오.</target>
       </trans-unit>
       <trans-unit id="Nx9_QiO" resname="revenue">
         <source>revenue</source>
@@ -1012,7 +1008,7 @@
       </trans-unit>
       <trans-unit id="vWJPpYU" resname="stats.percentUsedLeft_month">
         <source>stats.percentUsedLeft_month</source>
-        <target>%percent%% 사용됨 (%left% 이번 달 사용 가능)</target>
+        <target state="translated">%percent%% 사용 (아직 이번 달에 %left% 사용 가능)</target>
       </trans-unit>
       <trans-unit id="W92QGbY" resname="export.warn_result_amount">
         <source>export.warn_result_amount</source>
@@ -1020,7 +1016,7 @@
       </trans-unit>
       <trans-unit id="XQ2.pq2" resname="error.too_many_entries">
         <source>error.too_many_entries</source>
-        <target>요청을 처리할 수 없습니다. 검색된 결과가 너무 많습니다.</target>
+        <target state="translated">요청을 처리할 수 없습니다. 검색 결과가 너무 많습니다.</target>
       </trans-unit>
       <trans-unit id="KH2hgil" resname="account_number">
         <source>account_number</source>
@@ -1032,15 +1028,15 @@
       </trans-unit>
       <trans-unit id="HPhRbtc" resname="stats.workingTimeWeekShort">
         <source>stats.workingTimeWeekShort</source>
-        <target>주 %week%</target>
+        <target state="translated">%week%주</target>
       </trans-unit>
       <trans-unit id="xN7MfSA" resname="stats.percentUsed_month">
         <source>stats.percentUsed_month</source>
-        <target>%percent%% 이번달에 사용</target>
+        <target state="translated">이번 달에 %percent%% 사용</target>
       </trans-unit>
       <trans-unit id="gT9W2pZ" resname="status.canceled">
         <source>status.canceled</source>
-        <target>취소됨</target>
+        <target state="translated">취소</target>
       </trans-unit>
       <trans-unit id="EwPAaws" resname="type">
         <source>type</source>
@@ -1076,11 +1072,11 @@
       </trans-unit>
       <trans-unit id="C2TGff0" resname="error.directory_protected">
         <source>error.directory_protected</source>
-        <target>"%dir%" 디렉토리는 쓰기 금지되어 있습니다.</target>
+        <target state="translated">"%dir%" 경로는 쓰기 금지되어 있습니다.</target>
       </trans-unit>
       <trans-unit id="GzWKgBk" resname="error.directory_missing">
-        <source>error.directory_missing</source>
-        <target>Directory "%dir%" is not existing and could not be created.</target>
+        <source>The directory “%dir%” does not exist and could not be created.</source>
+        <target state="translated">"%dir%" 경로는 존재하지 않으며 생성할 수 없습니다.</target>
       </trans-unit>
       <trans-unit id="IPHM4iP" resname="updated_at">
         <source>Updated at</source>
@@ -1100,7 +1096,7 @@
       </trans-unit>
       <trans-unit id="OJ.wI1U" resname="invoiceText">
         <source>invoiceText</source>
-        <target state="translated">송장 텍스트</target>
+        <target state="translated">결제 정보</target>
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
@@ -1120,7 +1116,7 @@
       </trans-unit>
       <trans-unit id="853W5Iu" resname="security.unlock.button">
         <source>security.unlock.button</source>
-        <target state="translated">잠금해제</target>
+        <target state="translated">잠금 해제</target>
       </trans-unit>
       <trans-unit id="Eq2E_Rd" resname="menu.apps">
         <source>Apps</source>
@@ -1168,19 +1164,19 @@
       </trans-unit>
       <trans-unit id="nqEYrfk" resname="security.unlock.intro" xml:space="preserve">
         <source>security.unlock.intro</source>
-        <target state="translated">모든 기능에 접근하기 위해 암호를 입력하십시오</target>
+        <target state="translated">모든 기능에 접근하려면 비밀번호를 입력하세요</target>
       </trans-unit>
       <trans-unit id="EX27Gdt" resname="created_by" xml:space="preserve">
         <source>created_by</source>
-        <target state="translated">만든이:</target>
+        <target state="translated">생성자</target>
       </trans-unit>
       <trans-unit id="IDDfzoR" resname="invoiceLabel" xml:space="preserve">
         <source>invoiceLabel</source>
-        <target state="translated">송장 텍스트</target>
+        <target state="translated">청구서 텍스트</target>
       </trans-unit>
       <trans-unit id="AeMGtJO" resname="help.visible" xml:space="preserve">
         <source>help.visible</source>
-        <target state="translated">만약 설정이 꺼져 있다면, 해당 객체는 dropdown-boxes와 목록 보기에 표시되지 않습니다.</target>
+        <target state="translated">만약 설정이 꺼져 있다면, 해당 객체는 드롭다운 상자와 목록 보기에 표시되지 않습니다.</target>
       </trans-unit>
       <trans-unit id="t1r372x" resname="invisible" xml:space="preserve">
         <source>invisible</source>
@@ -1192,15 +1188,15 @@
       </trans-unit>
       <trans-unit id="3rJ5QDP" resname="help.teams" xml:space="preserve">
         <source>help.teams</source>
-        <target state="translated">선택한 팀에 대한 가시성을 제한합니다.</target>
+        <target state="translated">선택한 팀에게만 보이도록 제한합니다.</target>
       </trans-unit>
       <trans-unit id="jLzX0Ae" resname="help.invoiceLabel" xml:space="preserve">
         <source>help.invoiceLabel</source>
-        <target state="translated">이 텍스트는 물건의 이름을 대체하여 송장 품목에 대해 더 자세한 라벨을 제공할 수 있게 합니다.</target>
+        <target state="translated">이 텍스트는 객체의 이름을 대체하여, 청구서 항목의 이름을 더 상세하게 지정할 수 있도록 합니다.</target>
       </trans-unit>
       <trans-unit id="aOJITgv" resname="help.invoiceText" xml:space="preserve">
         <source>help.invoiceText</source>
-        <target state="translated">이 텍스트는 송장 문서에 사용되며 더 많은 배송 조건을 참고하기 위해 예를 들어 사용할 수 있습니다.</target>
+        <target state="translated">이 텍스트는 청구서에 쓰이며 예를 들어 추가 전달 사항을 기록하기 위해 사용할 수 있습니다.</target>
       </trans-unit>
       <trans-unit id="bEXLcqN" resname="stop">
         <source>stop</source>
@@ -1304,7 +1300,7 @@
       </trans-unit>
       <trans-unit id="W8XQTkJ" resname="complete_month.help" xml:space="preserve">
         <source>complete_month.help</source>
-        <target state="translated">이것은 선택한 날짜 전에 일년의 모든 날을 닫습니다. 사용자는 더 이상 잠금 기간 동안 시간을 만들거나 편집할 수 없습니다.</target>
+        <target state="translated">선택한 날짜 이전 1년 동안의 모든 날을 닫습니다. 사용자가 더 이상 잠긴 기간 내에서 시간을 만들거나 편집할 수 없습니다.</target>
       </trans-unit>
       <trans-unit id="Z9IIn_b" resname="api_token_hidden" xml:space="preserve">
         <source>api_token_hidden</source>
@@ -1312,7 +1308,7 @@
       </trans-unit>
       <trans-unit id="GxuKjNb" resname="help.invoiceTemplate_customer" xml:space="preserve">
         <source>help.invoiceTemplate_customer</source>
-        <target state="translated">이 클라이언트에 대한 청구서는 기본적으로이 템플릿으로 생성됩니다. 필요한 경우 청구서 생성 기간 동안 변경할 수 있습니다.</target>
+        <target state="translated">이 클라이언트에 대한 청구서는 기본적으로 이 템플릿으로 생성됩니다. 필요하면 청구서 생성 기간 동안 변경할 수 있습니다.</target>
       </trans-unit>
       <trans-unit id="BmDRYT." resname="sending_company.help" xml:space="preserve">
         <source>sending_company.help</source>
@@ -1324,7 +1320,7 @@
       </trans-unit>
       <trans-unit id="BrOQ92O" resname="notifications.denied" xml:space="preserve">
         <source>You have rejected notifications. Please refer to your web-browser documentation to find out how to turn them on.</source>
-        <target state="translated">당신은 알림을 거부했습니다. 귀하의 웹 브라우저 문서를 참조하여 그들을 켜는 방법을 알아보십시오.</target>
+        <target state="translated">알림을 거부했습니다. 귀하의 웹 브라우저 문서를 참조하여 그들을 켜는 방법을 알아보십시오.</target>
       </trans-unit>
       <trans-unit id="y1XHR1Q" resname="address_deprecated" xml:space="preserve">
         <source>address_deprecated</source>
@@ -1340,7 +1336,7 @@
       </trans-unit>
       <trans-unit id="mhOe3Iy" resname="unlock_month.help" xml:space="preserve">
         <source>unlock_month.help</source>
-        <target state="translated">이 기능은 선택한 날짜 이후 1년 내 모든 날짜를 사용할 수 없게 합니다</target>
+        <target state="translated">선택한 날짜 이전 1년 동안의 모든 날을 엽니다.</target>
       </trans-unit>
       <trans-unit id="IRzPWmL" resname="login.2fa_intro" xml:space="preserve">
         <source>login.2fa_intro</source>
@@ -1356,7 +1352,7 @@
       </trans-unit>
       <trans-unit id="DA1.Ln_" resname="time_off.intro" xml:space="preserve">
         <source>time_off.intro</source>
-        <target state="translated">근무 시간 계정은 %hours% 시간의 균형이 있습니다.</target>
+        <target state="translated">초과근무 시간이 %hours%시간 남아 있습니다.</target>
       </trans-unit>
       <trans-unit id="HQ2YM1b" resname="attendance_only_project" xml:space="preserve">
         <source>attendance_only_project</source>
@@ -1364,11 +1360,11 @@
       </trans-unit>
       <trans-unit id="AXr_aHI" resname="completed_month_pdf_note" xml:space="preserve">
         <source>completed_month_pdf_note</source>
-        <target state="translated">이 문서는 작업시간 증거자료로 이용됩니다.</target>
+        <target state="translated">이 문서는 업무 시간 증거 자료로 이용됩니다.</target>
       </trans-unit>
       <trans-unit id="IalLD5Q" resname="manual_bookings.work_contract_intro" xml:space="preserve">
         <source>manual_bookings.work_contract_intro</source>
-        <target state="translated">수동 조정은 변동하거나 삭제할 수 없습니다!</target>
+        <target state="translated">수동 예약은 나중에 변경하거나 삭제할 수 없습니다!</target>
       </trans-unit>
       <trans-unit id="YDrWFFP" resname="sickness.intro" xml:space="preserve">
         <source>Incapacity for work, medically necessary appointments, care leave, etc.</source>
@@ -1392,7 +1388,7 @@
       </trans-unit>
       <trans-unit id="0Hhg4zQ" resname="system_account.help" xml:space="preserve">
         <source>system_account.help</source>
-        <target state="translated">보고서와 붕괴에 숨어있을 것입니다</target>
+        <target state="translated">보고서와 드롭다운에서 숨겨집니다</target>
       </trans-unit>
       <trans-unit id="2lL9ACs" resname="help.invoiceTemplate" xml:space="preserve">
         <source>help.invoiceTemplate</source>
@@ -1404,11 +1400,11 @@
       </trans-unit>
       <trans-unit id="NOEx3FF" resname="invoice_date.help" xml:space="preserve">
         <source>invoice_date.help</source>
-        <target state="translated">여기서 청구 날짜를 변경할 수 있습니다</target>
+        <target state="translated">여기서 청구서 날짜를 변경할 수 있습니다</target>
       </trans-unit>
       <trans-unit id="YPO294a" resname="absence_other.intro" xml:space="preserve">
         <source>absence_other.intro</source>
-        <target state="needs-translation">가족 사건, 이동하는 집, 날씨 chaos 등.</target>
+        <target state="translated">훈련, 교육, 다른 업무나 개인 일정.</target>
       </trans-unit>
       <trans-unit id="ekN4GLW" resname="batch_table_checkbox_all" xml:space="preserve">
         <source>batch_table_checkbox_all</source>
@@ -1432,15 +1428,15 @@
       </trans-unit>
       <trans-unit id="DXcvOMM" resname="stats.userDurationWeek" xml:space="preserve">
         <source>stats.userDurationWeek</source>
-        <target state="translated">내 근무 시간 이번 주</target>
+        <target state="translated">내 이번 주 근무 시간</target>
       </trans-unit>
       <trans-unit id="0WpgaGa" resname="stats.userDurationMonth" xml:space="preserve">
         <source>stats.userDurationMonth</source>
-        <target state="translated">내 근무 시간 이달</target>
+        <target state="translated">내 이번 달 근무 시간</target>
       </trans-unit>
       <trans-unit id="BjyLITj" resname="stats.userDurationYear" xml:space="preserve">
         <source>stats.userDurationYear</source>
-        <target state="translated">내 일 시간 올해</target>
+        <target state="translated">내 올해 근무 시간</target>
       </trans-unit>
       <trans-unit id="wYcx0So" resname="search.no_results" xml:space="preserve">
         <source>search.no_results</source>
@@ -1448,7 +1444,7 @@
       </trans-unit>
       <trans-unit id="8yqaKzX" resname="confirmed_by_at" xml:space="preserve">
         <source>confirmed_by_at</source>
-        <target state="translated">%user%이 %date%에 확인함</target>
+        <target state="translated">%user% 님이 %date%에 확인함</target>
       </trans-unit>
       <trans-unit id="d9m85KE" resname="locale" xml:space="preserve" approved="no">
         <source>Time, date and currency format</source>
@@ -1468,23 +1464,23 @@
       </trans-unit>
       <trans-unit id="EI5gPkp" resname="stats.userDurationToday" xml:space="preserve">
         <source>stats.userDurationToday</source>
-        <target state="translated">내 근무 시간 오늘</target>
+        <target state="translated">내 오늘 근무 시간</target>
       </trans-unit>
       <trans-unit id="EedlgkM" resname="stats.userDurationTotal" xml:space="preserve">
         <source>stats.userDurationTotal</source>
-        <target state="translated">나의 근무 시간 합계</target>
+        <target state="translated">내 근무 시간 합계</target>
       </trans-unit>
       <trans-unit id="LDS9o5X" resname="stats.userAmountWeek" xml:space="preserve">
         <source>stats.userAmountWeek</source>
-        <target state="translated">이번 주 수익</target>
+        <target state="translated">내 이번 주 수익</target>
       </trans-unit>
       <trans-unit id="E3Kj9lt" resname="stats.userAmountMonth" xml:space="preserve">
         <source>stats.userAmountMonth</source>
-        <target state="translated">내 수익 이달</target>
+        <target state="translated">내 이번 달 수익</target>
       </trans-unit>
       <trans-unit id="xvdsZsS" resname="stats.userAmountYear" xml:space="preserve">
         <source>stats.userAmountYear</source>
-        <target state="translated">올해의 수익</target>
+        <target state="translated">내 올해의 수익</target>
       </trans-unit>
       <trans-unit id="5NugIxO" resname="includeWithBudget" xml:space="preserve">
         <source>includeWithBudget</source>
@@ -1496,15 +1492,15 @@
       </trans-unit>
       <trans-unit id="6Hip2aF" resname="created_at" xml:space="preserve">
         <source>created_at</source>
-        <target state="translated">만든 곳:</target>
+        <target state="translated">생성일시</target>
       </trans-unit>
       <trans-unit id="QG7.sen" resname="created" xml:space="preserve">
         <source>Created</source>
-        <target state="translated">만들어짐</target>
+        <target state="translated">생성함</target>
       </trans-unit>
       <trans-unit id="wv3n.FT" resname="dashboard.edit_mode" xml:space="preserve">
         <source>dashboard.edit_mode</source>
-        <target state="translated">드래그 앤 드롭을 사용하여 위젯을 배열할 수 있습니다. 위젯을 추가하면 변경 사항을 자동 저장합니다.</target>
+        <target state="translated">드래그 앤 드롭으로 위젯을 배열할 수 있습니다. 위젯을 추가하면 변경 사항을 자동 저장합니다.</target>
       </trans-unit>
       <trans-unit id="erN3h3b" resname="replace" xml:space="preserve">
         <source>replace</source>
@@ -1524,7 +1520,7 @@
       </trans-unit>
       <trans-unit id="hPY2VcD" resname="profile.2fa_intro" xml:space="preserve">
         <source>profile.2fa_intro</source>
-        <target state="translated">앱에서 이미지 스캐닝을 통해 새 기기 활성화가 가능합니다</target>
+        <target state="translated">앱에서 이미지를 스캔하여 새 기기를 활성화할 수 있습니다.</target>
       </trans-unit>
       <trans-unit id="Y0PRG9Z" resname="profile.2fa_confirmation" xml:space="preserve">
         <source>profile.2fa_confirmation</source>
@@ -1532,7 +1528,7 @@
       </trans-unit>
       <trans-unit id="FgKTw5v" resname="login.2fa_label" xml:space="preserve">
         <source>login.2fa_label</source>
-        <target state="translated">확정 코드</target>
+        <target state="translated">확인 코드</target>
       </trans-unit>
       <trans-unit id="eCEGRzN" resname="work_contract" xml:space="preserve">
         <source>work_contract</source>
@@ -1544,11 +1540,11 @@
       </trans-unit>
       <trans-unit id="4lrfIsZ" resname="complete_month" xml:space="preserve">
         <source>Complete month</source>
-        <target state="translated">이것은 선택한 달에 일하는 시간 승인하기라는 특징에 대한 제목인데, 사용자가 잠금할 수 있다. 그럼 그 달은 완료된 것입니다.</target>
+        <target state="translated">월 잠금</target>
       </trans-unit>
       <trans-unit id="4WlKIfD" resname="unlock_month" xml:space="preserve" approved="no">
         <source>Unlock month</source>
-        <target state="translated">잠금되지 않은 달</target>
+        <target state="translated">월 잠금 해제</target>
       </trans-unit>
       <trans-unit id="eWmotjb" resname="completed_month_pdf" xml:space="preserve">
         <source>completed_month_pdf</source>
@@ -1556,15 +1552,15 @@
       </trans-unit>
       <trans-unit id="yXrOTI." resname="review" xml:space="preserve">
         <source>Review</source>
-        <target state="translated">리뷰</target>
+        <target state="translated">검토</target>
       </trans-unit>
       <trans-unit id="mS4SSmt" resname="work_times" xml:space="preserve">
         <source>Working times</source>
-        <target state="translated">작업 시간</target>
+        <target state="translated">근무 시간</target>
       </trans-unit>
       <trans-unit id="iaJj4va" resname="work_times_account" xml:space="preserve">
         <source>Account working times</source>
-        <target state="translated">계정 운영 시간</target>
+        <target state="needs-translation">계정 운영 시간</target>
       </trans-unit>
       <trans-unit id="1btzNDa" resname="work_times_should" xml:space="preserve">
         <source>Expected number of hours</source>
@@ -1576,19 +1572,19 @@
       </trans-unit>
       <trans-unit id="31dFXhR" resname="work_times_is" xml:space="preserve">
         <source>work_times_is</source>
-        <target state="translated">작업 시간</target>
+        <target state="translated">근무 시간</target>
       </trans-unit>
       <trans-unit id="wZRRqg0" resname="manual_bookings" xml:space="preserve">
         <source>manual_bookings</source>
-        <target state="translated">수동 조정</target>
+        <target state="translated">수동 예약</target>
       </trans-unit>
       <trans-unit id="znIJiOw" resname="manual_bookings.duration_help" xml:space="preserve">
         <source>manual_bookings.duration_help</source>
-        <target state="translated">시간은 양수(실제 작업 시간 증가)와 음수(실제 작업 시간 감소)로 기록할 수 있습니다.</target>
+        <target state="translated">시간은 양수(실제 근무 시간이 초과)와 음수(실제 근무 시간이 미달)로 기록할 수 있습니다.</target>
       </trans-unit>
       <trans-unit id="M.zFjwe" resname="pto_year_holiday" approved="no" xml:space="preserve">
         <source>Holidays per year</source>
-        <target state="translated">년도별 휴일</target>
+        <target state="translated">연간 휴일</target>
       </trans-unit>
       <trans-unit id="gcFtM3o" resname="holiday" xml:space="preserve">
         <source>holiday</source>
@@ -1636,11 +1632,11 @@
       </trans-unit>
       <trans-unit id="Zngu6M9" resname="status.planned" xml:space="preserve">
         <source>status.planned</source>
-        <target state="translated">계획된</target>
+        <target state="translated">계획</target>
       </trans-unit>
       <trans-unit id="HF70hZq" resname="status.closed" xml:space="preserve">
         <source>status.closed</source>
-        <target state="translated">완료된</target>
+        <target state="translated">완료</target>
       </trans-unit>
       <trans-unit id="GIgQHa4" resname="absence" xml:space="preserve">
         <source>absence</source>
@@ -1648,7 +1644,7 @@
       </trans-unit>
       <trans-unit id="N6juwc4" resname="default" xml:space="preserve">
         <source>default</source>
-        <target state="translated">디폴트</target>
+        <target state="translated">기본</target>
       </trans-unit>
       <trans-unit id="opDmYAa" resname="status.approved" xml:space="preserve">
         <source>status.approved</source>
@@ -1656,7 +1652,7 @@
       </trans-unit>
       <trans-unit id="Na24cyT" resname="status.requested" xml:space="preserve">
         <source>status.requested</source>
-        <target state="translated">요청된</target>
+        <target state="translated">요청</target>
       </trans-unit>
       <trans-unit id="_WlU8Fp" resname="sickness" xml:space="preserve">
         <source>sickness</source>
@@ -1664,7 +1660,7 @@
       </trans-unit>
       <trans-unit id="2SmKENG" resname="other" xml:space="preserve">
         <source>other</source>
-        <target state="translated">다른 사람</target>
+        <target state="translated">기타</target>
       </trans-unit>
       <trans-unit id="Od3xvQK" resname="button.report" xml:space="preserve">
         <source>button.report</source>
@@ -1784,11 +1780,459 @@
       </trans-unit>
       <trans-unit id="fxkWjGQ" resname="password_current">
         <source>password_current</source>
-        <target state="translated">현재 암호</target>
+        <target state="translated">현재 비밀번호</target>
       </trans-unit>
       <trans-unit id="udkGKEU" resname="authentication">
         <source>authentication</source>
         <target state="translated">인증</target>
+      </trans-unit>
+      <trans-unit id="52lzpZE" resname="active.help">
+        <source>active.help</source>
+        <target state="translated">비활성화 사용자는 더 이상 로그인할 수 없으며, 보고서와 선택 목록에서 표시되지 않습니다</target>
+      </trans-unit>
+      <trans-unit id="8MwThZv" resname="export.too_many_entries">
+        <source>export.too_many_entries</source>
+        <target state="translated">요청하신 검색이 결과 %count%건을 반환합니다. 항목을 한 번에 최대 %limit%개만 보낼 수 있으므로, 좀 더 구체적으로 검색해야 합니다.</target>
+      </trans-unit>
+      <trans-unit id="5olf1Sl" resname="too_many_users_filter">
+        <source>The filter returns %count% users, only the first %limit% are shown and included in the totals. Please select a team or narrow down the search.</source>
+        <target state="translated">필터가 사용자 %count%명을 반환했으며, 첫 %limit%명만 표시되고 총합에 포함됩니다. 팀을 선택하거나 더 구체적으로 검색하세요.</target>
+      </trans-unit>
+      <trans-unit id="LDsHBXd" resname="modal.columns.label">
+        <source>modal.columns.label</source>
+        <target state="translated">표 열</target>
+      </trans-unit>
+      <trans-unit id="C_ZcSX2" resname="help.project_start">
+        <source>help.project_start</source>
+        <target state="translated">이 날짜 이전의 시간은 기록할 수 없습니다.</target>
+      </trans-unit>
+      <trans-unit id="9A.4S.i" resname="help.project_end">
+        <source>help.project_end</source>
+        <target state="translated">이 날짜 이후의 시간은 기록할 수 없습니다.</target>
+      </trans-unit>
+      <trans-unit id="ktmsI7g" resname="help.project_locked_until">
+        <source>help.project_locked_until</source>
+        <target state="translated">이 날짜 이전의 시간은 생성하거나 변경할 수 없습니다.</target>
+      </trans-unit>
+      <trans-unit id="LQXTGjm" resname="authentication.help">
+        <source>authentication.help</source>
+        <target state="translated">"내장"으로 전환하면 비밀번호를 제거합니다. 이후 새 비밀번호를 설정하거나 "비밀번호 잊음" 메뉴를 이용하세요.</target>
+      </trans-unit>
+      <trans-unit id="NvQBTxG" resname="authentication.internal">
+        <source>authentication.internal</source>
+        <target state="translated">내장</target>
+      </trans-unit>
+      <trans-unit id="On18MKP" resname="plugin.installed">
+        <source>plugin.installed</source>
+        <target state="translated">설치한 플러그인</target>
+      </trans-unit>
+      <trans-unit id="mQMcndl" resname="stats.userAmountToday">
+        <source>stats.userAmountToday</source>
+        <target state="translated">내 오늘 수익</target>
+      </trans-unit>
+      <trans-unit id="9jlbhkf" resname="stats.userAmountTotal">
+        <source>stats.userAmountTotal</source>
+        <target state="translated">내 총 수익</target>
+      </trans-unit>
+      <trans-unit id="t.jgy7A" resname="all_invoices">
+        <source>all_invoices</source>
+        <target state="translated">청구서 기록</target>
+      </trans-unit>
+      <trans-unit id="ojfv7Jl" resname="invoice_form.title">
+        <source>invoice_form.title</source>
+        <target state="translated">청구서 생성</target>
+      </trans-unit>
+      <trans-unit id="o0hsx2H" resname="mark_as_open">
+        <source>mark_as_open</source>
+        <target state="translated">열림 표시</target>
+      </trans-unit>
+      <trans-unit id="F7xeAn4" resname="invoice_date">
+        <source>invoice_date</source>
+        <target state="translated">청구서 날짜</target>
+      </trans-unit>
+      <trans-unit id="m8V2yFG" resname="status.progress">
+        <source>status.progress</source>
+        <target state="translated">진행중</target>
+      </trans-unit>
+      <trans-unit id="TTL.5NF" resname="status.todo">
+        <source>status.todo</source>
+        <target state="translated">예정</target>
+      </trans-unit>
+      <trans-unit id="j_0FPm3" resname="status.waiting">
+        <source>status.waiting</source>
+        <target state="translated">대기중</target>
+      </trans-unit>
+      <trans-unit id="QdfOAGZ" resname="status.done">
+        <source>status.done</source>
+        <target state="translated">완료</target>
+      </trans-unit>
+      <trans-unit id="mR_Y5Mv" resname="timesheet.stop">
+        <source>timesheet.stop</source>
+        <target state="translated">시간 추적 중지</target>
+      </trans-unit>
+      <trans-unit id="Fkrev.q" resname="help.globalActivities">
+        <source>help.globalActivities</source>
+        <target state="translated">설정을 끄면 프로젝트별 활동으로만 시간을 기록할 수 있습니다.</target>
+      </trans-unit>
+      <trans-unit id="JSBReoa" resname="api_password.intro">
+        <source>api_password.intro</source>
+        <target state="translated">여기서 Kimai에 애플리케이션을 인증하는 데 쓰이는 API 토큰을 관리할 수 있습니다.</target>
+      </trans-unit>
+      <trans-unit id="dru_Thv" resname="please_choose">
+        <source>please_choose</source>
+        <target state="translated">선택해주세요</target>
+      </trans-unit>
+      <trans-unit id="fWuGTog" resname="public_holiday">
+        <source>public_holiday</source>
+        <target state="translated">공휴일</target>
+      </trans-unit>
+      <trans-unit id="zlmddHB" resname="public_holidays">
+        <source>public_holidays</source>
+        <target state="translated">공휴일</target>
+      </trans-unit>
+      <trans-unit id="YTzKpcP" resname="Absence calendar">
+        <source>Absence calendar</source>
+        <target state="translated">부재 캘린더</target>
+      </trans-unit>
+      <trans-unit id="TTnaBm4" resname="day_full">
+        <source>day_full</source>
+        <target state="translated">전일</target>
+      </trans-unit>
+      <trans-unit id="Eml59KV" resname="day_half">
+        <source>day_half</source>
+        <target state="translated">반일</target>
+      </trans-unit>
+      <trans-unit id=".wmq_rT" resname="force_password_change">
+        <source>force_password_change</source>
+        <target state="translated">새 비밀번호 요청</target>
+      </trans-unit>
+      <trans-unit id="0bKwA0k" resname="force_password_change_help">
+        <source>force_password_change_help</source>
+        <target state="translated">사용자가 다음에 로그인할 때, 반드시 새 비밀번호를 입력해야 합니다.</target>
+      </trans-unit>
+      <trans-unit id="J6EJUj9" resname="Meta fields">
+        <source>Meta fields</source>
+        <target state="translated">사용자 지정 필드</target>
+      </trans-unit>
+      <trans-unit id="YRRgZCe" resname="Custom content">
+        <source>Custom content</source>
+        <target state="translated">사용자 지정 콘텐츠</target>
+      </trans-unit>
+      <trans-unit id="Ga4bvUX" resname="unpaid_vacation">
+        <source>unpaid_vacation</source>
+        <target state="translated">무급휴일</target>
+      </trans-unit>
+      <trans-unit id="q59lI2y" resname="user_identifier">
+        <source>user_identifier</source>
+        <target state="translated">사용자 ID</target>
+      </trans-unit>
+      <trans-unit id="q4ooRfF" resname="expires">
+        <source>Expiry date</source>
+        <target state="translated">만료일</target>
+      </trans-unit>
+      <trans-unit id="rkCw7Ml" resname="last_usage">
+        <source>Last usage</source>
+        <target state="translated">최근 사용</target>
+      </trans-unit>
+      <trans-unit id="G8ZoGoA" resname="api_token_qr_hint">
+        <source>api_token_qr_hint</source>
+        <target state="translated">모바일 앱에서 이 QR 코드를 스캔하여, 한 번에 서버 URL과 토큰을 설정할 수 있습니다. API 토큰이 포함되어 있으므로 사진을 공유하지 마세요.</target>
+      </trans-unit>
+      <trans-unit id="7p_pFHl" resname="work_days">
+        <source>work_days</source>
+        <target state="translated">근무일</target>
+      </trans-unit>
+      <trans-unit id="2pbkbn_" resname="work_hours_mode">
+        <source>work_hours_mode</source>
+        <target state="translated">근무일 계산</target>
+      </trans-unit>
+      <trans-unit id="IFT9pou" resname="last_working_day">
+        <source>last_working_day</source>
+        <target state="translated">최근 근무일</target>
+      </trans-unit>
+      <trans-unit id="2UL2SIZ" resname="import">
+        <source>import</source>
+        <target state="translated">가져오기</target>
+      </trans-unit>
+      <trans-unit id="9qIU96X" resname="result">
+        <source>result</source>
+        <target state="translated">결과</target>
+      </trans-unit>
+      <trans-unit id="rD4oQRR" resname="postcode">
+        <source>Postcode</source>
+        <target state="translated">우편번호</target>
+      </trans-unit>
+      <trans-unit id="EaYsI0E" resname="city">
+        <source>City</source>
+        <target state="translated">도시</target>
+      </trans-unit>
+      <trans-unit id="nsbR30p" resname="sending_company">
+        <source>sending_company</source>
+        <target state="translated">청구서 발행처</target>
+      </trans-unit>
+      <trans-unit id="UcWoKWo" resname="portrait">
+        <source>Portrait</source>
+        <target state="translated">세로</target>
+      </trans-unit>
+      <trans-unit id="rLlV34K" resname="landscape">
+        <source>Landscape</source>
+        <target state="translated">가로</target>
+      </trans-unit>
+      <trans-unit id="eV6j76Q" resname="font">
+        <source>font</source>
+        <target state="translated">글꼴</target>
+      </trans-unit>
+      <trans-unit id="PciSBv9" resname="address_row">
+        <source>address_row</source>
+        <target state="translated">줄 %row%</target>
+      </trans-unit>
+      <trans-unit id="nPJWKwW" resname="payment_type">
+        <source>payment_type</source>
+        <target state="translated">결제 유형</target>
+      </trans-unit>
+      <trans-unit id="uXB48Vj" resname="SEPA Credit Transfer">
+        <source>SEPA Credit Transfer</source>
+        <target state="translated">SEPA 신용이체</target>
+      </trans-unit>
+      <trans-unit id="s42A2gm" resname="SEPA Direct Debit">
+        <source>SEPA Direct Debit</source>
+        <target state="translated">SEPA 자동이체</target>
+      </trans-unit>
+      <trans-unit id="4toQj2M" resname="Cash">
+        <source>Cash</source>
+        <target state="translated">현금</target>
+      </trans-unit>
+      <trans-unit id="jMvh7bn" resname="Credit Transfer">
+        <source>Credit Transfer</source>
+        <target state="translated">신용이체</target>
+      </trans-unit>
+      <trans-unit id=".UIt099" resname="Card Payment">
+        <source>Card Payment</source>
+        <target state="translated">카드 결제</target>
+      </trans-unit>
+      <trans-unit id="Wnb_qF0" resname="Direct Debit">
+        <source>Direct Debit</source>
+        <target state="translated">자동이체</target>
+      </trans-unit>
+      <trans-unit id="rIdfGxM" resname="payment_account_name">
+        <source>payment_account_name</source>
+        <target state="translated">계좌 또는 카드 소유자</target>
+      </trans-unit>
+      <trans-unit id="jcT9Og6" resname="payment_account_number">
+        <source>payment_account_name</source>
+        <target state="translated">IBAN 또는 카드 번호</target>
+      </trans-unit>
+      <trans-unit id="N_ZNih_" resname="electronic_invoice">
+        <source>electronic_invoice</source>
+        <target state="translated">전자청구서</target>
+      </trans-unit>
+      <trans-unit id="QnN_ONc" resname="invoice_tax_type">
+        <source>invoice_tax_type</source>
+        <target state="translated">세금 유형</target>
+      </trans-unit>
+      <trans-unit id="Mi7y8Q3" resname="tax.type.exempt">
+        <source>tax.type.exempt</source>
+        <target state="translated">면세</target>
+      </trans-unit>
+      <trans-unit id="lU1Njcy" resname="tax.type.standard">
+        <source>tax.type.standard</source>
+        <target state="translated">과세</target>
+      </trans-unit>
+      <trans-unit id="E470U8W" resname="tax.type.reverse">
+        <source>tax.type.reverse</source>
+        <target state="translated">환급</target>
+      </trans-unit>
+      <trans-unit id="DI8vH1J" resname="copy_to_clipboard">
+        <source>copy_to_clipboard</source>
+        <target state="translated">클립보드에 복사</target>
+      </trans-unit>
+      <trans-unit id="netluHi" resname="approval">
+        <source>approval</source>
+        <target state="translated">승인</target>
+      </trans-unit>
+      <trans-unit id="9SkAbbx" resname="approval_required">
+        <source>approval_required</source>
+        <target state="translated">승인 필요</target>
+      </trans-unit>
+      <trans-unit id="O6IGTDm" resname="Absence types">
+        <source>Absence types</source>
+        <target state="translated">부재 유형</target>
+      </trans-unit>
+      <trans-unit id="4YKqwfo" resname="absence_type.half_day">
+        <source>absence_type.half_day</source>
+        <target state="translated">반일 허용</target>
+      </trans-unit>
+      <trans-unit id="ukwjp0C" resname="absence_type.date_range">
+        <source>absence_type.date_range</source>
+        <target state="translated">여러 날 예약 허용</target>
+      </trans-unit>
+      <trans-unit id="j6S5GDf" resname="absence_type.duration">
+        <source>absence_type.duration</source>
+        <target state="translated">기간 입력 허용</target>
+      </trans-unit>
+      <trans-unit id="W_6BSlE" resname="absence_type.max_days">
+        <source>absence_type.max_days</source>
+        <target state="translated">예약당 최대 일수</target>
+      </trans-unit>
+      <trans-unit id="bK2WHrZ" resname="holidays_left">
+        <source>holidays_left</source>
+        <target state="translated">남은 휴일</target>
+      </trans-unit>
+      <trans-unit id="XZSy7HO" resname="holidays_used">
+        <source>holidays_used</source>
+        <target state="translated">사용함</target>
+      </trans-unit>
+      <trans-unit id="1vgO1Gj" resname="year_overview">
+        <source>year_overview</source>
+        <target state="translated">연간 개요</target>
+      </trans-unit>
+      <trans-unit id="E7XVJxv" resname="absence_type.duration_required">
+        <source>absence_type.duration_required</source>
+        <target state="translated">기간 필수 입력</target>
+      </trans-unit>
+      <trans-unit id="zO0oxtw" resname="start">
+        <source>start</source>
+        <target state="translated">시작</target>
+      </trans-unit>
+      <trans-unit id="DAMFhpR" resname="lock">
+        <source>lock</source>
+        <target state="translated">잠금</target>
+      </trans-unit>
+      <trans-unit id="pNRR7CN" resname="release">
+        <source>release</source>
+        <target state="translated">잠금 해제</target>
+      </trans-unit>
+      <trans-unit id="kwC00lZ" resname="assign">
+        <source>assign</source>
+        <target state="translated">할당</target>
+      </trans-unit>
+      <trans-unit id="2ajb.ZU" resname="assign_self">
+        <source>assign_self</source>
+        <target state="translated">나에게 할당</target>
+      </trans-unit>
+      <trans-unit id="LfO_otF" resname="reopen">
+        <source>reopen</source>
+        <target state="translated">다시 열기</target>
+      </trans-unit>
+      <trans-unit id="LHDhK3o" resname="key">
+        <source>key</source>
+        <target state="translated">내부 제목</target>
+      </trans-unit>
+      <trans-unit id="Q3gmLM6" resname="key_help">
+        <source>key_help</source>
+        <target state="translated">고유한 기술적인 명칭으로, 나중에 변경할 수 없습니다. 소문자(a-z), 숫자(0-9), 밑줄(_)이 허용됩니다.</target>
+      </trans-unit>
+      <trans-unit id="_cQHZDu" resname="fill_day.help">
+        <source>fill_day.help</source>
+        <target state="translated">기간을 입력하지 않으면, 하루의 남은 예상 근무 시간을 기간으로 사용합니다.</target>
+      </trans-unit>
+      <trans-unit id="7dLJTuj" resname="fill_day">
+        <source>fill_day</source>
+        <target state="translated">예상 근무 시간 채우기</target>
+      </trans-unit>
+      <trans-unit id="KMH3o.M" resname="utilization">
+        <source>utilization</source>
+        <target state="translated">사용률</target>
+      </trans-unit>
+      <trans-unit id="2qbRs28" resname="hours_per_day">
+        <source>hours_per_day</source>
+        <target state="translated">일별 근무 시간</target>
+      </trans-unit>
+      <trans-unit id="y7KtuSS" resname="hours_per_week">
+        <source>hours_per_week</source>
+        <target state="translated">주별 근무 시간</target>
+      </trans-unit>
+      <trans-unit id="07e8ywS" resname="hours_per_month">
+        <source>hours_per_month</source>
+        <target state="translated">월별 근무 시간</target>
+      </trans-unit>
+      <trans-unit id="M_WE1pa" resname="booking_allow_only_work_days">
+        <source>booking_allow_only_work_days</source>
+        <target state="translated">근로계약서에서 명시한 예상 근무 시간에만 시간 생성 허용</target>
+      </trans-unit>
+      <trans-unit id="Vp7xjKh" resname="Audit logs">
+        <source>Audit logs</source>
+        <target state="translated">감사 기록</target>
+      </trans-unit>
+      <trans-unit id="Nw2x5hI" resname="sickness_child" xml:space="preserve">
+        <source>Sickness of a relative</source>
+        <target state="translated">친족 질병</target>
+      </trans-unit>
+      <trans-unit id="u4lbYD5" resname="public_holiday.group">
+        <source>public_holiday.group</source>
+        <target state="translated">휴일 그룹</target>
+      </trans-unit>
+      <trans-unit id="95DUED0" resname="send_to">
+        <source>send_to</source>
+        <target state="translated">%name%에게 발신</target>
+      </trans-unit>
+      <trans-unit id="5buBUCm" resname="receive_from">
+        <source>receive_from</source>
+        <target state="translated">%name%에게서 수신</target>
+      </trans-unit>
+      <trans-unit id="EiWubBr" resname="sessions">
+        <source>Sessions</source>
+        <target state="translated">세션</target>
+      </trans-unit>
+      <trans-unit id="wvt4jH3" resname="training">
+        <source>training</source>
+        <target state="translated">훈련</target>
+      </trans-unit>
+      <trans-unit id="Uzll0ps" resname="Customer portal">
+        <source>Customer portal</source>
+        <target state="translated">고객 포털</target>
+      </trans-unit>
+      <trans-unit id="UZUFKZg" resname="remaining_budget">
+        <source>remaining_budget</source>
+        <target state="translated">남은 예산</target>
+      </trans-unit>
+      <trans-unit id="nlJ2pW2" resname="invoice_email">
+        <source>invoice_email</source>
+        <target state="translated">청구 이메일</target>
+      </trans-unit>
+      <trans-unit id="_Ep8Ogx" resname="buyerReference">
+        <source>buyerReference</source>
+        <target state="translated">구매자 참조 번호</target>
+      </trans-unit>
+      <trans-unit id="cWZZc6D" resname="Cheque">
+        <source>Cheque</source>
+        <target state="translated">수표</target>
+      </trans-unit>
+      <trans-unit id="WrNTzd7" resname="assign_timesheets">
+        <source>assign_timesheets</source>
+        <target state="translated">시간표 배정</target>
+      </trans-unit>
+      <trans-unit id="WbT2QLP" resname="extended_settings">
+        <source>extended_settings</source>
+        <target state="translated">확장 설정</target>
+      </trans-unit>
+      <trans-unit id="ZZaqTEr" resname="no_activity">
+        <source>no_activity</source>
+        <target state="translated">활동 없음</target>
+      </trans-unit>
+      <trans-unit id="4PMHpIp" resname="time_off">
+        <source>time_off</source>
+        <target state="translated">유급휴가</target>
+      </trans-unit>
+      <trans-unit id="k8F51oP" resname="project_locked_until">
+        <source>project_locked_until</source>
+        <target state="translated">시간 설정 잠김. 해제 예정:</target>
+      </trans-unit>
+      <trans-unit id="2mFc5.v" resname="absence_type.category.help">
+        <source>absence_type.category.help</source>
+        <target state="translated">카테고리에 따라 예약의 계산 방식(예: 휴가일 또는 초과근무 차감)과 유형을 표시할 위치가 결정됩니다. 카테고리는 나중에 변경할 수 없습니다.</target>
+      </trans-unit>
+      <trans-unit id="dIuCbHU" resname="absence_type.overbooking">
+        <source>absence_type.overbooking</source>
+        <target state="translated">초과 예약 허용 한도</target>
+      </trans-unit>
+      <trans-unit id="Y9NoM.U" resname="absence_type.overbooking.help.holiday">
+        <source>absence_type.overbooking.help.holiday</source>
+        <target state="translated">0 = 초과 예약 불가. 사용 가능한 휴가일을 넘겨 예약할 수 있는 일수입니다.</target>
+      </trans-unit>
+      <trans-unit id="c1z3ItA" resname="absence_type.overbooking.help.time_off">
+        <source>absence_type.overbooking.help.time_off</source>
+        <target state="translated">0 = 초과 예약 불가. 초과근무 시간을 음수로 둘 수 있는 시간입니다.</target>
       </trans-unit>
     </body>
   </file>
