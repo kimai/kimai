@@ -276,9 +276,27 @@ final class QuickEntryController extends AbstractController
             $saveTimesheets = [];
             $deleteTimesheets = [];
 
+            // records which were running when the form was rendered and were submitted
+            // with an empty duration (the form type keeps was_running at '1' only for
+            // those): they may have been stopped after rendering, in another tab or
+            // device, and must neither be deleted nor saved with the empty duration
+            $wasRunning = [];
+            foreach ($form->get('rows') as $rowForm) {
+                foreach ($rowForm->get('timesheets') as $timesheetForm) {
+                    $submitted = $timesheetForm->getData();
+                    if ($submitted instanceof Timesheet && $submitted->getId() !== null
+                        && '1' === $timesheetForm->get('was_running')->getData()) {
+                        $wasRunning[$submitted->getId()] = true;
+                    }
+                }
+            }
+
             foreach ($data->getRows() as $tmpModel) {
                 foreach ($tmpModel->getTimesheets() as $timesheet) {
                     if ($timesheet->getId() !== null) {
+                        if (isset($wasRunning[$timesheet->getId()])) {
+                            continue;
+                        }
                         $duration = $timesheet->getDuration(false);
                         // running timesheets also have a empty duration.
                         // we distinguish them from temporary ones, to make sure they will not be deleted

@@ -24,6 +24,7 @@ use App\Tests\TeamRestrictedTimesheetTrait;
 use App\User\PermissionService;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpKernel\HttpKernelBrowser;
 
 #[Group('integration')]
 class QuickEntryControllerTest extends AbstractControllerBaseTestCase
@@ -243,6 +244,106 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
         $client->request('POST', $this->createUrl($url), $values);
 
         self::assertCount(2, $this->findTimesheets($victim));
+    }
+
+    /**
+     * A record that was running when the weekly form was rendered and was stopped
+     * afterwards (another tab or device) is submitted with an empty duration and
+     * was_running=1. It must not be deleted.
+     */
+    public function testStoppedAfterRenderIsNotDeleted(): void
+    {
+        $user = $this->prepareOwnTimesheet();
+        $client = $this->getClientForAuthenticatedUser();
+
+        $values = $this->submitClearedCell($client, '1');
+
+        self::assertIsArray($values);
+        $timesheets = $this->findTimesheets($user);
+        self::assertCount(1, $timesheets);
+        self::assertSame(3600, $timesheets[0]->getDuration(false));
+        self::assertNotNull($timesheets[0]->getEnd());
+    }
+
+    /**
+     * Control: deliberately clearing a stopped record (was_running=0) still deletes it.
+     */
+    public function testClearedStoppedRecordIsDeleted(): void
+    {
+        $user = $this->prepareOwnTimesheet();
+        $client = $this->getClientForAuthenticatedUser();
+
+        $this->submitClearedCell($client, '0');
+
+        self::assertCount(0, $this->findTimesheets($user));
+    }
+
+    /**
+     * Loads the weekly form for the week of 2020-05-11, clears the cell of the
+     * existing record and submits it with the given was_running marker.
+     *
+     * @return array<string, mixed> the submitted form values
+     */
+    private function submitClearedCell(HttpKernelBrowser $client, string $wasRunning): array
+    {
+        $url = '/quick_entry/?date=2020-05-11';
+        $this->request($client, $url);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $form = $client->getCrawler()->filter('form[name=quick_entry_form]')->form();
+        $values = $form->getPhpValues();
+
+        $cleared = false;
+        foreach ($values['quick_entry_form']['rows'] as $row => $rowValues) {
+            foreach ($rowValues['timesheets'] as $day => $cell) {
+                if (($cell['duration'] ?? '') !== '') {
+                    $values['quick_entry_form']['rows'][$row]['timesheets'][$day]['duration'] = '';
+                    $values['quick_entry_form']['rows'][$row]['timesheets'][$day]['was_running'] = $wasRunning;
+                    $cleared = true;
+                }
+            }
+        }
+        self::assertTrue($cleared, 'The existing record must be rendered with a duration');
+
+        $client->request('POST', $this->createUrl($url), $values);
+
+        return $values;
+    }
+
+    private function prepareOwnTimesheet(): User
+    {
+        $user = $this->getUserByRole(User::ROLE_USER);
+
+        $customers = new CustomerFixtures();
+        $customers->setIsVisible(true);
+        $customers->setAmount(1);
+        $customers = $this->importFixture($customers);
+
+        $projects = new ProjectFixtures();
+        $projects->setCustomers($customers);
+        $projects->setIsVisible(true);
+        $projects->setAmount(1);
+        $projects = $this->importFixture($projects);
+
+        $activities = new ActivityFixtures();
+        $activities->setIsGlobal(true);
+        $activities->setIsVisible(true);
+        $activities->setAmount(1);
+        $activities = $this->importFixture($activities);
+
+        $timesheets = new TimesheetFixtures();
+        $timesheets->setUser($user);
+        $timesheets->setProjects($projects);
+        $timesheets->setActivities($activities);
+        $timesheets->setAmount(1);
+        $timesheets->setCallback(function (Timesheet $timesheet): void {
+            $timesheet->setBegin(new \DateTime('2020-05-11 10:00:00'));
+            $timesheet->setEnd(new \DateTime('2020-05-11 11:00:00'));
+            $timesheet->setDuration(3600);
+        });
+        $this->importFixture($timesheets);
+
+        return $user;
     }
 
     /**
