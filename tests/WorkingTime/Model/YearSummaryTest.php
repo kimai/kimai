@@ -20,9 +20,9 @@ class YearSummaryTest extends TestCase
     {
         $monthDate = new \DateTimeImmutable();
         $sut = new YearSummary($monthDate, 'Foo-Bar');
-        self::assertEquals('Foo-Bar', $sut->getTitle());
-        self::assertEquals(0, $sut->getExpectedTime());
-        self::assertEquals(0, $sut->getActualTime());
+        self::assertSame('Foo-Bar', $sut->getTitle());
+        self::assertSame(0, $sut->getExpectedTime());
+        self::assertSame(0, $sut->getActualTime());
     }
 
     public function testWithSummary(): void
@@ -38,7 +38,7 @@ class YearSummaryTest extends TestCase
         $monthSummary->setActualTime(95679);
         $monthSummary->setExpectedTime(235679);
 
-        self::assertEquals(131358, $sut->getActualTime());
-        self::assertEquals(371358, $sut->getExpectedTime());
+        self::assertSame(131358, $sut->getActualTime());
+        self::assertSame(371358, $sut->getExpectedTime());
     }
 }

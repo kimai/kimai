@@ -109,7 +109,7 @@ class ExtensionsTest extends TestCase
             self::assertEquals($expected, $result);
         }
 
-        self::assertEquals(
+        self::assertSame(
             'https://www.kimai.org/documentation/timesheet.html?utm_source=kimai&utm_medium=float-help',
             $sut->documentationLink('timesheet.html', 'float-help')
         );
@@ -186,23 +186,23 @@ sdfsdf' . PHP_EOL . "\n" .
     {
         $sut = $this->getSut();
 
-        self::assertEquals('#000000', $sut->calculateFontContrastColor('#ccc'));
+        self::assertSame('#000000', $sut->calculateFontContrastColor('#ccc'));
     }
 
     public function testIsoDayByName(): void
     {
         $sut = $this->getSut();
 
-        self::assertEquals(1, $sut->getIsoDayByName('MoNdAy'));
-        self::assertEquals(2, $sut->getIsoDayByName('tuesDAY'));
-        self::assertEquals(3, $sut->getIsoDayByName('wednesday'));
-        self::assertEquals(4, $sut->getIsoDayByName('thursday'));
-        self::assertEquals(5, $sut->getIsoDayByName('FRIday'));
-        self::assertEquals(6, $sut->getIsoDayByName('saturday'));
-        self::assertEquals(7, $sut->getIsoDayByName('SUNDAY'));
+        self::assertSame(1, $sut->getIsoDayByName('MoNdAy'));
+        self::assertSame(2, $sut->getIsoDayByName('tuesDAY'));
+        self::assertSame(3, $sut->getIsoDayByName('wednesday'));
+        self::assertSame(4, $sut->getIsoDayByName('thursday'));
+        self::assertSame(5, $sut->getIsoDayByName('FRIday'));
+        self::assertSame(6, $sut->getIsoDayByName('saturday'));
+        self::assertSame(7, $sut->getIsoDayByName('SUNDAY'));
         // invalid days will return 'monday'
-        self::assertEquals(1, $sut->getIsoDayByName(''));
-        self::assertEquals(1, $sut->getIsoDayByName('sdfgsdf'));
+        self::assertSame(1, $sut->getIsoDayByName(''));
+        self::assertSame(1, $sut->getIsoDayByName('sdfgsdf'));
     }
 
     public static function getTestDataReplaceNewline()
@@ -231,7 +231,7 @@ sdfsdf' . PHP_EOL . "\n" .
         $begin = new \DateTimeImmutable('2025-02-01 17:13:45');
         $end = new \DateTimeImmutable('2025-02-25 06:10:00');
 
-        self::assertEquals('2025-02-01 - 2025-02-25', $sut->buildDateRange($begin, $end));
+        self::assertSame('2025-02-01 - 2025-02-25', $sut->buildDateRange($begin, $end));
     }
 
     public function testFormatReportDate(): void
@@ -240,7 +240,7 @@ sdfsdf' . PHP_EOL . "\n" .
 
         $date = new \DateTimeImmutable('2024-07-23 17:13:45');
 
-        self::assertEquals('2024-07-23', $sut->formatReportDate($date));
+        self::assertSame('2024-07-23', $sut->formatReportDate($date));
     }
 
     public function testGetRandomColor(): void
@@ -251,17 +251,17 @@ sdfsdf' . PHP_EOL . "\n" .
 
         $fooColor = $sut->randomColor('foo-bar');
         self::assertIsValidColor($fooColor);
-        self::assertEquals($fooColor, $sut->randomColor('foo-bar'));
+        self::assertSame($fooColor, $sut->randomColor('foo-bar'));
     }
 
     public function testGetDefaultColor(): void
     {
         $sut = $this->getSut();
 
-        self::assertEquals('#123456', $sut->defaultColor('#123456'));
-        self::assertEquals(Constants::DEFAULT_COLOR, $sut->defaultColor(null));
-        self::assertEquals(Constants::DEFAULT_COLOR, $sut->defaultColor());
-        self::assertEquals('', $sut->defaultColor(''));
+        self::assertSame('#123456', $sut->defaultColor('#123456'));
+        self::assertSame(Constants::DEFAULT_COLOR, $sut->defaultColor(null));
+        self::assertSame(Constants::DEFAULT_COLOR, $sut->defaultColor());
+        self::assertSame('', $sut->defaultColor(''));
     }
 
     public function testIsNumeric(): void
@@ -278,6 +278,6 @@ sdfsdf' . PHP_EOL . "\n" .
     private static function assertIsValidColor(string $color)
     {
         self::assertStringStartsWith('#', $color);
-        self::assertEquals(7, \strlen($color));
+        self::assertSame(7, \strlen($color));
     }
 }

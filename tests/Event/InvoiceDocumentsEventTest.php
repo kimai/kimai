@@ -22,10 +22,10 @@ class InvoiceDocumentsEventTest extends TestCase
         $sut = new InvoiceDocumentsEvent([]);
 
         self::assertEquals([], $sut->getInvoiceDocuments());
-        self::assertEquals(99, $sut->getMaximumAllowedDocuments());
+        self::assertSame(99, $sut->getMaximumAllowedDocuments());
 
         $sut->setMaximumAllowedDocuments(10);
-        self::assertEquals(10, $sut->getMaximumAllowedDocuments());
+        self::assertSame(10, $sut->getMaximumAllowedDocuments());
 
         $file = new \SplFileInfo(__FILE__);
         $document = new InvoiceDocument($file);

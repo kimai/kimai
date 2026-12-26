@@ -82,6 +82,6 @@ class TimesheetDeactivatedValidatorTest extends ConstraintValidatorTestCase
     public function testGetTargets(): void
     {
         $constraint = new TimesheetDeactivated();
-        self::assertEquals('class', $constraint->getTargets());
+        self::assertSame('class', $constraint->getTargets());
     }
 }

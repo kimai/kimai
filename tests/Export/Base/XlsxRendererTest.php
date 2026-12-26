@@ -52,9 +52,9 @@ class XlsxRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer();
 
-        self::assertEquals('xlsx', $sut->getType());
-        self::assertEquals('xlsx', $sut->getId());
-        self::assertEquals('xlsx', $sut->getTitle());
+        self::assertSame('xlsx', $sut->getType());
+        self::assertSame('xlsx', $sut->getId());
+        self::assertSame('xlsx', $sut->getTitle());
         self::assertFalse($sut->isInternal());
         $sut->setInternal(true);
         self::assertTrue($sut->isInternal());
@@ -72,13 +72,13 @@ class XlsxRendererTest extends AbstractRendererTestCase
         self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $prefix . '-Customer_Name-project_name.xlsx', $response->headers->get('Content-Disposition'));
 
-        self::assertTrue(file_exists($file->getRealPath()));
+        self::assertFileExists($file->getRealPath());
 
         ob_start();
         $response->sendContent();
         $content2 = ob_get_clean();
         self::assertNotEmpty($content2);
 
-        self::assertFalse(file_exists($file->getRealPath()));
+        self::assertFileDoesNotExist($file->getRealPath());
     }
 }

@@ -31,14 +31,14 @@ class ValidationFailedExceptionTest extends TestCase
     {
         $list = new ConstraintViolationList();
         $sut = new ValidationFailedException($list);
-        self::assertEquals('', $sut->getViolationsAsString());
+        self::assertSame('', $sut->getViolationsAsString());
 
         $list = new ConstraintViolationList([
             new ConstraintViolation('This value is not a valid URL.', null, [], null, 'avatar', 'foo'),
             new ConstraintViolation('This value should not be blank.', null, [], null, 'alias', null),
         ]);
         $sut = new ValidationFailedException($list);
-        self::assertEquals('avatar: This value is not a valid URL., alias: This value should not be blank.', $sut->getViolationsAsString());
+        self::assertSame('avatar: This value is not a valid URL., alias: This value should not be blank.', $sut->getViolationsAsString());
     }
 
     public function testConstruct(): void

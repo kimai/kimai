@@ -114,12 +114,12 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $this->request($client, '/profile/' . $member->getUserIdentifier());
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertEquals('1:00', $this->getProfileTotalDuration($client));
+        self::assertSame('1:00', $this->getProfileTotalDuration($client));
 
         // users always see all of their own records
         $this->request($client, '/profile/' . $teamlead->getUserIdentifier());
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertEquals('1:00', $this->getProfileTotalDuration($client));
+        self::assertSame('1:00', $this->getProfileTotalDuration($client));
     }
 
     /**
@@ -133,7 +133,7 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $this->request($client, '/profile/' . $member->getUserIdentifier());
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertEquals('3:00', $this->getProfileTotalDuration($client));
+        self::assertSame('3:00', $this->getProfileTotalDuration($client));
     }
 
     private function getProfileTotalDuration(HttpKernelBrowser $client): string
@@ -1109,13 +1109,13 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $user = $this->getUserByRole(User::ROLE_USER);
         $calculator = (new WorkingTimeModeDay())->getCalculator($user);
 
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('monday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('tuesday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('wednesday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('thursday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('friday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('monday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('tuesday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('wednesday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('thursday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('friday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
 
         $form = $client->getCrawler()->filter('form[name=user_contract]')->form();
 
@@ -1138,13 +1138,13 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $user = $this->getUserByRole(User::ROLE_USER);
         $calculator = (new WorkingTimeModeDay())->getCalculator($user);
 
-        self::assertEquals(3600, $calculator->getWorkHoursForDay(new \DateTime('monday this week')));
-        self::assertEquals(7200, $calculator->getWorkHoursForDay(new \DateTime('tuesday this week')));
-        self::assertEquals(10800, $calculator->getWorkHoursForDay(new \DateTime('wednesday this week')));
-        self::assertEquals(16200, $calculator->getWorkHoursForDay(new \DateTime('thursday this week')));
-        self::assertEquals(18720, $calculator->getWorkHoursForDay(new \DateTime('friday this week')));
-        self::assertEquals(25140, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
-        self::assertEquals(60, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
+        self::assertSame(3600, $calculator->getWorkHoursForDay(new \DateTime('monday this week')));
+        self::assertSame(7200, $calculator->getWorkHoursForDay(new \DateTime('tuesday this week')));
+        self::assertSame(10800, $calculator->getWorkHoursForDay(new \DateTime('wednesday this week')));
+        self::assertSame(16200, $calculator->getWorkHoursForDay(new \DateTime('thursday this week')));
+        self::assertSame(18720, $calculator->getWorkHoursForDay(new \DateTime('friday this week')));
+        self::assertSame(25140, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
+        self::assertSame(60, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
     }
 
     /**

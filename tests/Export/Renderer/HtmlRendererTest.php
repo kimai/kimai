@@ -38,8 +38,8 @@ class HtmlRendererTest extends AbstractRendererTestCase
             $this->createMock(ActivityStatisticService::class)
         );
 
-        self::assertEquals('html', $sut->getId());
-        self::assertEquals('print', $sut->getTitle());
+        self::assertSame('html', $sut->getId());
+        self::assertSame('print', $sut->getTitle());
     }
 
     public function testRender(): void

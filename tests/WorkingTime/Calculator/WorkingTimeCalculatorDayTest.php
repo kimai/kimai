@@ -37,13 +37,13 @@ class WorkingTimeCalculatorDayTest extends TestCase
         self::assertFalse($sut->isWorkDay($saturday));
         self::assertFalse($sut->isWorkDay($sunday));
 
-        self::assertEquals(0, $sut->getWorkHoursForDay($monday));
-        self::assertEquals(0, $sut->getWorkHoursForDay($tuesday));
-        self::assertEquals(0, $sut->getWorkHoursForDay($wednesday));
-        self::assertEquals(0, $sut->getWorkHoursForDay($thursday));
-        self::assertEquals(0, $sut->getWorkHoursForDay($friday));
-        self::assertEquals(0, $sut->getWorkHoursForDay($saturday));
-        self::assertEquals(0, $sut->getWorkHoursForDay($sunday));
+        self::assertSame(0, $sut->getWorkHoursForDay($monday));
+        self::assertSame(0, $sut->getWorkHoursForDay($tuesday));
+        self::assertSame(0, $sut->getWorkHoursForDay($wednesday));
+        self::assertSame(0, $sut->getWorkHoursForDay($thursday));
+        self::assertSame(0, $sut->getWorkHoursForDay($friday));
+        self::assertSame(0, $sut->getWorkHoursForDay($saturday));
+        self::assertSame(0, $sut->getWorkHoursForDay($sunday));
 
         $user = new User();
         $user->setPreferenceValue(WorkingTimeCalculatorDay::WORK_HOURS_MONDAY, 0);
@@ -64,12 +64,12 @@ class WorkingTimeCalculatorDayTest extends TestCase
         self::assertTrue($sut->isWorkDay($saturday));
         self::assertTrue($sut->isWorkDay($sunday));
 
-        self::assertEquals(0, $sut->getWorkHoursForDay($monday));
-        self::assertEquals(3600, $sut->getWorkHoursForDay($tuesday));
-        self::assertEquals(0, $sut->getWorkHoursForDay($wednesday));
-        self::assertEquals(7200, $sut->getWorkHoursForDay($thursday));
-        self::assertEquals(0, $sut->getWorkHoursForDay($friday));
-        self::assertEquals(1800, $sut->getWorkHoursForDay($saturday));
-        self::assertEquals(9000, $sut->getWorkHoursForDay($sunday));
+        self::assertSame(0, $sut->getWorkHoursForDay($monday));
+        self::assertSame(3600, $sut->getWorkHoursForDay($tuesday));
+        self::assertSame(0, $sut->getWorkHoursForDay($wednesday));
+        self::assertSame(7200, $sut->getWorkHoursForDay($thursday));
+        self::assertSame(0, $sut->getWorkHoursForDay($friday));
+        self::assertSame(1800, $sut->getWorkHoursForDay($saturday));
+        self::assertSame(9000, $sut->getWorkHoursForDay($sunday));
     }
 }

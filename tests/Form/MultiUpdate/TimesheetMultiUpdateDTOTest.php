@@ -64,7 +64,7 @@ class TimesheetMultiUpdateDTOTest extends TestCase
         );
 
         self::assertInstanceOf(TimesheetMultiUpdateDTO::class, $sut->setAction('sdfsdfsdf'));
-        self::assertEquals('sdfsdfsdf', $sut->getAction());
+        self::assertSame('sdfsdfsdf', $sut->getAction());
 
         $entities = [new Timesheet(), new Timesheet(), new Timesheet(), new Timesheet()];
 

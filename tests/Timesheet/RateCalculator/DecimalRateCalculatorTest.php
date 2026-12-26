@@ -24,7 +24,7 @@ class DecimalRateCalculatorTest extends TestCase
 
         $result = $sut->calculateRate($hourlyRate, $seconds);
 
-        $this->assertEquals($expected, $result);
+        $this->assertSame($expected, $result);
     }
 
     public static function provideRates(): array
@@ -102,7 +102,7 @@ class DecimalRateCalculatorTest extends TestCase
     public function testCalculateRates(float $hourlyRate, int $duration, float $expectedRate): void
     {
         $sut = new DecimalRateCalculator();
-        self::assertEquals($expectedRate, $sut->calculateRate($hourlyRate, $duration));
+        self::assertSame($expectedRate, $sut->calculateRate($hourlyRate, $duration));
     }
 
     /**

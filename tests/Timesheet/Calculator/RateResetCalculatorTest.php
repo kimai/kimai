@@ -36,7 +36,7 @@ class RateResetCalculatorTest extends TestCase
         ]);
         $record->setUser($user);
 
-        self::assertEquals(999.99, $record->getRate());
+        self::assertSame(999.99, $record->getRate());
         self::assertEquals(100, $record->getHourlyRate());
         self::assertEquals(123.45, $record->getFixedRate());
         self::assertEquals(98.76, $record->getInternalRate());
@@ -46,7 +46,7 @@ class RateResetCalculatorTest extends TestCase
         // 0 = before, 1 = after
         $sut->calculate($record, ['project' => [0 => new Project(), 1 => new Project()]]);
 
-        self::assertEquals(0.00, $record->getRate());
+        self::assertSame(0.00, $record->getRate());
         self::assertNull($record->getHourlyRate());
         self::assertNull($record->getFixedRate());
         self::assertNull($record->getInternalRate());

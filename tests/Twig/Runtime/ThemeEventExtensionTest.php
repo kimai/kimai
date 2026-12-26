@@ -139,12 +139,12 @@ class ThemeEventExtensionTest extends TestCase
     public function testProgressbarClass(string $expected, int $percent, ?bool $reverseColors = false): void
     {
         $sut = $this->getSut(false);
-        self::assertEquals($expected, $sut->getProgressbarClass($percent, $reverseColors));
+        self::assertSame($expected, $sut->getProgressbarClass($percent, $reverseColors));
     }
 
     public function testGetTitle(): void
     {
         $sut = $this->getSut(false);
-        self::assertEquals('Kimai', $sut->generateTitle());
+        self::assertSame('Kimai', $sut->generateTitle());
     }
 }

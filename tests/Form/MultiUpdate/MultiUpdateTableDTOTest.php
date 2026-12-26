@@ -49,7 +49,7 @@ class MultiUpdateTableDTOTest extends TestCase
         );
 
         self::assertInstanceOf(MultiUpdateTableDTO::class, $sut->setAction('sdfsdfsdf'));
-        self::assertEquals('sdfsdfsdf', $sut->getAction());
+        self::assertSame('sdfsdfsdf', $sut->getAction());
 
         $activity = new Activity();
         $project = new Project();

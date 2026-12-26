@@ -436,13 +436,13 @@ class WizardControllerTest extends AbstractControllerBaseTestCase
 
         $this->request($client, '/wizard/intro');
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertEquals(1, $counter->getCount(), 'the first visit stores that the intro was seen');
+        self::assertSame(1, $counter->getCount(), 'the first visit stores that the intro was seen');
 
         $this->getEntityManager()->clear();
         self::assertTrue($this->getUserByRole(User::ROLE_USER)->hasSeenWizard('intro'));
 
         $this->request($client, '/wizard/intro');
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertEquals(1, $counter->getCount(), 'every further visit must not save the user again');
+        self::assertSame(1, $counter->getCount(), 'every further visit must not save the user again');
     }
 }

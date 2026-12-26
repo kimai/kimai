@@ -26,6 +26,6 @@ class ConstantsTest extends TestCase
 
         $expectedId = $major * 10000 + $minor * 100 + $patch;
 
-        self::assertEquals($expectedId, Constants::VERSION_ID, 'Invalid version ID');
+        self::assertSame($expectedId, Constants::VERSION_ID, 'Invalid version ID');
     }
 }

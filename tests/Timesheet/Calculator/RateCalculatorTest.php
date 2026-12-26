@@ -46,7 +46,7 @@ class RateCalculatorTest extends TestCase
 
         $sut = new RateCalculator($this->getRateService());
         $sut->calculate($record, []);
-        self::assertEquals($rate, $record->getRate());
+        self::assertSame($rate, $record->getRate());
     }
 
     public function testCalculateWithTimesheetHourlyRate(): void
@@ -182,7 +182,7 @@ class RateCalculatorTest extends TestCase
 
         $sut = new RateCalculator($this->getRateService([], $rates));
         $sut->calculate($timesheet, []);
-        self::assertEquals($expectedRate, $timesheet->getRate());
+        self::assertSame($expectedRate, $timesheet->getRate());
         self::assertEquals($expectedInternalRate, $timesheet->getInternalRate());
     }
 
@@ -237,7 +237,7 @@ class RateCalculatorTest extends TestCase
         $sut = new RateCalculator($this->getRateService($rules));
         $sut->calculate($record, []);
 
-        self::assertEquals($expectedRate, $record->getRate());
+        self::assertSame($expectedRate, $record->getRate());
     }
 
     public static function getRuleDefinitions(): array

@@ -73,7 +73,7 @@ class UserPreferenceSubscriberTest extends TestCase
 
         $prefs = $sut->getDefaultPreferences($user);
         foreach ($prefs as $pref) {
-            self::assertTrue(\in_array($pref->getName(), self::EXPECTED_PREFERENCES), 'Unknown user preference: ' . $pref->getName());
+            self::assertContainsEquals($pref->getName(), self::EXPECTED_PREFERENCES, 'Unknown user preference: ' . $pref->getName());
         }
 
         self::assertCount(\count(self::EXPECTED_PREFERENCES), $prefs);
@@ -131,7 +131,7 @@ class UserPreferenceSubscriberTest extends TestCase
         $user->setLanguage('de');
         $sut->loadUserPreferences(new PrepareUserEvent($user));
 
-        self::assertEquals('de', $user->getLocale());
+        self::assertSame('de', $user->getLocale());
         self::assertEquals('de', $user->getPreferenceValue(UserPreference::LOCALE));
     }
 
@@ -144,7 +144,7 @@ class UserPreferenceSubscriberTest extends TestCase
         $user->setLocale('de_CH');
         $sut->loadUserPreferences(new PrepareUserEvent($user));
 
-        self::assertEquals('de_CH', $user->getLocale());
+        self::assertSame('de_CH', $user->getLocale());
     }
 
     protected function getSubscriber(bool $seeHourlyRate, ?string $defaultLocale = null): UserPreferenceSubscriber

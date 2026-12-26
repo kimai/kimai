@@ -51,7 +51,7 @@ class StringHelperTest extends TestCase
     #[DataProvider('getDdeAttackStrings')]
     public function testSanitizeDde(string $input): void
     {
-        self::assertEquals("' " . $input, StringHelper::sanitizeDDE($input));
+        self::assertSame("' " . $input, StringHelper::sanitizeDDE($input));
     }
 
     public static function getNonDdeAttackStrings()

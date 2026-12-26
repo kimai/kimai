@@ -24,12 +24,12 @@ class RecentActivitiesSourceTest extends TestCase
 
         $sut = new RecentActivitiesSource($entries);
 
-        self::assertEquals('calendar/drag-drop.html.twig', $sut->getBlockInclude());
+        self::assertSame('calendar/drag-drop.html.twig', $sut->getBlockInclude());
         self::assertSame($entries, $sut->getEntries());
-        self::assertEquals('POST', $sut->getMethod());
-        self::assertEquals('post_timesheet', $sut->getRoute());
+        self::assertSame('POST', $sut->getMethod());
+        self::assertSame('post_timesheet', $sut->getRoute());
         self::assertEquals(['full' => 'true'], $sut->getRouteParams());
         self::assertEquals([], $sut->getRouteReplacer());
-        self::assertEquals('recent.activities', $sut->getTitle());
+        self::assertSame('recent.activities', $sut->getTitle());
     }
 }

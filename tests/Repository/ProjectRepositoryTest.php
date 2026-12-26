@@ -89,7 +89,7 @@ class ProjectRepositoryTest extends AbstractRepositoryTestCase
 
                 $project = $em->getRepository(Project::class)->find($id);
                 self::assertInstanceOf(Project::class, $project);
-                self::assertEquals('2026-08-06', $project->getLockedUntil()?->format('Y-m-d'), $readerTimezone);
+                self::assertSame('2026-08-06', $project->getLockedUntil()?->format('Y-m-d'), $readerTimezone);
 
                 $zone = new \DateTimeZone($readerTimezone);
                 self::assertTrue($project->isLockedAtDate(new \DateTime('2026-08-06 23:00:00', $zone)), $readerTimezone);

@@ -48,8 +48,8 @@ class PdfRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer();
 
-        self::assertEquals('foo', $sut->getId());
-        self::assertEquals('bar', $sut->getTitle());
+        self::assertSame('foo', $sut->getId());
+        self::assertSame('bar', $sut->getTitle());
         self::assertEquals([], $sut->getPdfOptions());
         $sut->setPdfOption('foo', 'bar');
         self::assertEquals(['foo' => 'bar'], $sut->getPdfOptions());
@@ -67,7 +67,7 @@ class PdfRendererTest extends AbstractRendererTestCase
 
         $sut->setTemplate('some'); // @phpstan-ignore method.deprecated
         $sut->setTitle('xxxxxx'); // @phpstan-ignore method.deprecated
-        self::assertEquals('xxxxxx', $sut->getTitle());
+        self::assertSame('xxxxxx', $sut->getTitle());
     }
 
     public function testRender(): void

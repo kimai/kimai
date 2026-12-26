@@ -135,7 +135,7 @@ class LocaleFormatExtensionsTest extends TestCase
             'en' => array_merge(LocaleService::DEFAULT_SETTINGS, ['date' => 'Y-MM-dd']),
             'ru' => array_merge(LocaleService::DEFAULT_SETTINGS, ['date' => 'dd.MM.Y']),
         ]);
-        self::assertEquals($expected, $sut->dateShort($date));
+        self::assertSame($expected, $sut->dateShort($date));
     }
 
     /**
@@ -163,7 +163,7 @@ class LocaleFormatExtensionsTest extends TestCase
             'de' => array_merge(LocaleService::DEFAULT_SETTINGS, ['date' => 'dd.MM.Y', 'time' => 'HH:mm:s']),
             'en' => array_merge(LocaleService::DEFAULT_SETTINGS, ['date' => 'Y-MM-dd', 'time' => 'h:mm a']),
         ]);
-        self::assertEquals($expected, $sut->dateTime($date));
+        self::assertSame($expected, $sut->dateTime($date));
     }
 
     /**
@@ -187,7 +187,7 @@ class LocaleFormatExtensionsTest extends TestCase
     public function testDayName(string $locale, string $date, string $expectedName, bool $short): void
     {
         $sut = $this->getSut($locale, []);
-        self::assertEquals($expectedName, $sut->dayName(new \DateTime($date), $short));
+        self::assertSame($expectedName, $sut->dayName(new \DateTime($date), $short));
     }
 
     /**
@@ -207,7 +207,7 @@ class LocaleFormatExtensionsTest extends TestCase
     public function testMonthName(string $locale, string $date, string $expectedName, bool $withYear = false): void
     {
         $sut = $this->getSut($locale, []);
-        self::assertEquals($expectedName, $sut->monthName(new \DateTime($date), $withYear));
+        self::assertSame($expectedName, $sut->monthName(new \DateTime($date), $withYear));
     }
 
     /**
@@ -235,7 +235,7 @@ class LocaleFormatExtensionsTest extends TestCase
     {
         $date = new \DateTime('7 January 2010 17:43:21', new \DateTimeZone('Europe/Berlin'));
         $sut = $this->getSut('en', []);
-        self::assertEquals('2010-01-07T17:43:21+01:00', $sut->dateFormat($date, 'c'));
+        self::assertSame('2010-01-07T17:43:21+01:00', $sut->dateFormat($date, 'c'));
         self::assertStringStartsWith('2010-01-07T17:43:21', $sut->dateFormat('7 January 2010 17:43:21', 'c'));
     }
 
@@ -245,8 +245,8 @@ class LocaleFormatExtensionsTest extends TestCase
         $time->setTime(17, 53, 23);
 
         $sut = $this->getSut('en', ['en' => array_merge(LocaleService::DEFAULT_SETTINGS, ['time' => 'HH:mm'])]);
-        self::assertEquals('17:53', $sut->time($time));
-        self::assertEquals('17:53', $sut->time('2016-06-23 17:53'));
+        self::assertSame('17:53', $sut->time($time));
+        self::assertSame('17:53', $sut->time('2016-06-23 17:53'));
     }
 
     public function testCreateDate(): void
@@ -272,9 +272,9 @@ class LocaleFormatExtensionsTest extends TestCase
         self::assertEquals('123.75', $sut->money(123.75));
 
         $sut = $this->getSut('de', $this->localeEn);
-        self::assertEquals('123.234,76', $sut->money(123234.7554, null, true));
-        self::assertEquals('123.234,76', $sut->money(123234.7554, null, false));
-        self::assertEquals('123.234,76', $sut->money(123234.7554, 'EUR', false));
+        self::assertSame('123.234,76', $sut->money(123234.7554, null, true));
+        self::assertSame('123.234,76', $sut->money(123234.7554, null, false));
+        self::assertSame('123.234,76', $sut->money(123234.7554, 'EUR', false));
     }
 
     #[DataProvider('getMoneyNoCurrencyData')]
@@ -313,7 +313,7 @@ class LocaleFormatExtensionsTest extends TestCase
     public function testMoney(string $result, float|int|null $amount, string $currency, string $locale): void
     {
         $sut = $this->getSut($locale, $this->localeEn);
-        self::assertEquals($result, $sut->money($amount, $currency));
+        self::assertSame($result, $sut->money($amount, $currency));
     }
 
     /**
@@ -344,7 +344,7 @@ class LocaleFormatExtensionsTest extends TestCase
     public function testAmount(string $result, null|int|float|string $amount, string $locale): void
     {
         $sut = $this->getSut($locale, $this->localeEn);
-        self::assertEquals($result, $sut->amount($amount));
+        self::assertSame($result, $sut->amount($amount));
     }
 
     /**
@@ -373,7 +373,7 @@ class LocaleFormatExtensionsTest extends TestCase
         IntlTestHelper::requireFullIntl($this, '62.1');
 
         $sut = $this->getSut($locale, $this->localeEn);
-        self::assertEquals($result, $sut->money($amount, $currency));
+        self::assertSame($result, $sut->money($amount, $currency));
     }
 
     /**
@@ -392,32 +392,32 @@ class LocaleFormatExtensionsTest extends TestCase
         $record = $this->getTimesheet(9437);
 
         $sut = $this->getSut('en', $this->localeEn);
-        self::assertEquals('2:37', $sut->duration($record->getDuration()));
+        self::assertSame('2:37', $sut->duration($record->getDuration()));
         self::assertEquals('2.62', $sut->duration($record->getDuration(), true));
 
         // test Timesheet object
-        self::assertEquals('2:37', $sut->duration($record));
+        self::assertSame('2:37', $sut->duration($record));
         self::assertEquals('2.62', $sut->duration($record, true));
 
         // test extended format
         $sut = $this->getSut('XX', $this->localeFake);
-        self::assertEquals('2:37', $sut->duration($record->getDuration()));
+        self::assertSame('2:37', $sut->duration($record->getDuration()));
 
         // test negative duration
         $sut = $this->getSut('en', $this->localeEn);
-        self::assertEquals('0:00', $sut->duration(0));
-        self::assertEquals('0:00', $sut->duration(-1));
-        self::assertEquals('0:00', $sut->duration(-59));
-        self::assertEquals('-0:01', $sut->duration(-60));
-        self::assertEquals('-1:36', $sut->duration(-5786));
+        self::assertSame('0:00', $sut->duration(0));
+        self::assertSame('0:00', $sut->duration(-1));
+        self::assertSame('0:00', $sut->duration(-59));
+        self::assertSame('-0:01', $sut->duration(-60));
+        self::assertSame('-1:36', $sut->duration(-5786));
 
         // test zero duration
         $sut = $this->getSut('en', $this->localeEn);
-        self::assertEquals('0:00', $sut->duration(0));
+        self::assertSame('0:00', $sut->duration(0));
 
         $sut = $this->getSut('en', $this->localeEn);
 
-        self::assertEquals('0:00', $sut->duration(null));
+        self::assertSame('0:00', $sut->duration(null));
         self::assertEquals('0.00', $sut->duration(null, true));
     }
 
@@ -498,7 +498,7 @@ class LocaleFormatExtensionsTest extends TestCase
 
         // test extended format
         $sut = $this->getSut('de', $this->localeDe);
-        self::assertEquals('2,62', $sut->durationDecimal($record->getDuration()));
+        self::assertSame('2,62', $sut->durationDecimal($record->getDuration()));
 
         // test negative duration
         $sut = $this->getSut('en', $this->localeEn);
@@ -598,8 +598,8 @@ class LocaleFormatExtensionsTest extends TestCase
         $dateTime = new \DateTimeImmutable('2026-08-13 08:00:00 Europe/Berlin');
 
         $sut = $this->getSut('en', $this->localeEn);
-        self::assertEquals('Thu 13', $sut->dateWeekday($dateTime));
-        self::assertEquals('Thu#-#13', $sut->dateWeekday($dateTime, '#-#'));
-        self::assertEquals('Thu<br>13', $sut->dateWeekday($dateTime, '<br>'));
+        self::assertSame('Thu 13', $sut->dateWeekday($dateTime));
+        self::assertSame('Thu#-#13', $sut->dateWeekday($dateTime, '#-#'));
+        self::assertSame('Thu<br>13', $sut->dateWeekday($dateTime, '<br>'));
     }
 }

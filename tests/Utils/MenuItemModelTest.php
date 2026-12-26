@@ -20,15 +20,15 @@ class MenuItemModelTest extends TestCase
     {
         $sut = new MenuItemModel('test', 'foo', 'bar');
 
-        self::assertEquals('test', $sut->getIdentifier());
+        self::assertSame('test', $sut->getIdentifier());
 
-        self::assertEquals('foo', $sut->getLabel());
+        self::assertSame('foo', $sut->getLabel());
         $sut->setLabel('new-label');
-        self::assertEquals('new-label', $sut->getLabel());
+        self::assertSame('new-label', $sut->getLabel());
 
-        self::assertEquals('messages', $sut->getTranslationDomain());
+        self::assertSame('messages', $sut->getTranslationDomain());
         $sut->setTranslationDomain('custom');
-        self::assertEquals('custom', $sut->getTranslationDomain());
+        self::assertSame('custom', $sut->getTranslationDomain());
 
         self::assertNull($sut->getIcon());
         $sut->setIcon('icon-123');
@@ -94,11 +94,11 @@ class MenuItemModelTest extends TestCase
     {
         $sut = new MenuItemModel('test', 'foo', 'bar');
 
-        self::assertEquals('foo', $sut->getLabel());
-        self::assertEquals('messages', $sut->getTranslationDomain());
+        self::assertSame('foo', $sut->getLabel());
+        self::assertSame('messages', $sut->getTranslationDomain());
 
         $sut->setTranslationDomain('foo');
-        self::assertEquals('foo', $sut->getTranslationDomain());
+        self::assertSame('foo', $sut->getTranslationDomain());
 
         self::assertFalse($sut->isChildRoute('blub'));
         self::assertFalse($sut->isChildRoute('bla'));
@@ -135,9 +135,9 @@ class MenuItemModelTest extends TestCase
 
         self::assertNull($sut->getParent());
         $parent = new MenuItemModel('a', 'b');
-        self::assertEquals('b', $parent->getLabel());
+        self::assertSame('b', $parent->getLabel());
         $parent->setLabel('x');
-        self::assertEquals('x', $parent->getLabel());
+        self::assertSame('x', $parent->getLabel());
         $sut->setParent($parent);
         self::assertSame($parent, $sut->getParent());
 

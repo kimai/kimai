@@ -39,7 +39,7 @@ class CalendarDragAndDropSourceEventTest extends TestCase
         self::assertInstanceOf(CalendarDragAndDropSourceEvent::class, $sut->addSource($tmp3));
         self::assertCount(4, $sut->getSources());
         self::assertEquals([$tmp1, $tmp2, $hello, $tmp3], $sut->getSources());
-        self::assertEquals(10, $sut->getMaxEntries());
+        self::assertSame(10, $sut->getMaxEntries());
 
         self::assertFalse($sut->removeSource(new TestDragAndDropSource('foo')));
         self::assertTrue($sut->removeSource($hello));

@@ -23,7 +23,7 @@ class UtilTest extends TestCase
     #[DataProvider('getRateCalculationData')]
     public function testCalculateRate(float $hourlyRate, int $duration, float $expectedRate): void
     {
-        self::assertEquals($expectedRate, Util::calculateRate($hourlyRate, $duration));
+        self::assertSame($expectedRate, Util::calculateRate($hourlyRate, $duration));
     }
 
     /**

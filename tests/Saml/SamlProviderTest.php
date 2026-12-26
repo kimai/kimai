@@ -99,9 +99,9 @@ class SamlProviderTest extends TestCase
 
         self::assertSame($user, $tokenUser);
         self::assertTrue($tokenUser->isSamlUser());
-        self::assertEquals('foo1@example.com', $tokenUser->getUserIdentifier());
-        self::assertEquals('Tralalala', $tokenUser->getTitle());
-        self::assertEquals('foo@example.com', $tokenUser->getEmail());
+        self::assertSame('foo1@example.com', $tokenUser->getUserIdentifier());
+        self::assertSame('Tralalala', $tokenUser->getTitle());
+        self::assertSame('foo@example.com', $tokenUser->getEmail());
     }
 
     public function testFindUserCreatesNewUser(): void
@@ -117,9 +117,9 @@ class SamlProviderTest extends TestCase
         $tokenUser = $sut->findUser($token);
 
         self::assertTrue($tokenUser->isSamlUser());
-        self::assertEquals('foo2@example.com', $tokenUser->getUserIdentifier());
-        self::assertEquals('Tralalala', $tokenUser->getTitle());
-        self::assertEquals('foo@example.com', $tokenUser->getEmail());
+        self::assertSame('foo2@example.com', $tokenUser->getUserIdentifier());
+        self::assertSame('Tralalala', $tokenUser->getTitle());
+        self::assertSame('foo@example.com', $tokenUser->getEmail());
         // a new user needs a plain password to pass the validation in UserService
         self::assertNotEmpty($tokenUser->getPlainPassword());
         self::assertSame('', $tokenUser->getPassword());
@@ -155,7 +155,7 @@ class SamlProviderTest extends TestCase
 
         self::assertTrue($tokenUser->isSamlUser());
         self::assertSame('', $tokenUser->getPassword());
-        self::assertNotEquals('i-know-your-password', $tokenUser->getPlainPassword());
+        self::assertNotSame('i-know-your-password', $tokenUser->getPlainPassword());
     }
 
     public function testFindUserIgnoresMappedCredentialsForExistingSamlUser(): void
@@ -198,8 +198,8 @@ class SamlProviderTest extends TestCase
 
         self::assertSame($user, $tokenUser);
         self::assertTrue($tokenUser->isSamlUser());
-        self::assertEquals('foo@example.com', $tokenUser->getEmail());
-        self::assertEquals('existing-hash', $tokenUser->getPassword());
+        self::assertSame('foo@example.com', $tokenUser->getEmail());
+        self::assertSame('existing-hash', $tokenUser->getPassword());
         self::assertNull($tokenUser->getPlainPassword());
         self::assertNull($tokenUser->getApiToken()); // @phpstan-ignore method.deprecated
         self::assertNull($tokenUser->getTotpSecret());
@@ -282,7 +282,7 @@ class SamlProviderTest extends TestCase
         $sut = $this->getSamlProvider($mapping, $user);
         $tokenUser = $sut->findUser($token);
 
-        self::assertEquals('https://www.example.com/avatar.png', $tokenUser->getAvatar());
+        self::assertSame('https://www.example.com/avatar.png', $tokenUser->getAvatar());
     }
 
     public function testAuthenticateThrowsAuthenticationException(): void
@@ -332,8 +332,8 @@ class SamlProviderTest extends TestCase
         $tokenUser = $sut->findUser($token);
         self::assertSame($user, $tokenUser);
         self::assertTrue($tokenUser->isSamlUser());
-        self::assertEquals('foo@example.com', $tokenUser->getAlias());
-        self::assertEquals('I will not be overwritten', $tokenUser->getTitle());
+        self::assertSame('foo@example.com', $tokenUser->getAlias());
+        self::assertSame('I will not be overwritten', $tokenUser->getTitle());
     }
 
     /**

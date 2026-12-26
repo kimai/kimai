@@ -39,8 +39,8 @@ class PdfRendererTest extends AbstractRendererTestCase
             $this->createMock(ProjectStatisticService::class)
         );
 
-        self::assertEquals('pdf', $sut->getId());
-        self::assertEquals('pdf', $sut->getTitle());
+        self::assertSame('pdf', $sut->getId());
+        self::assertSame('pdf', $sut->getTitle());
     }
 
     public function testRender(): void

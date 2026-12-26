@@ -30,7 +30,7 @@ class TimesheetMetaDisplayEventTest extends TestCase
         self::assertSame($sut->getQuery(), $query);
         self::assertIsArray($sut->getFields());
         self::assertEmpty($sut->getFields());
-        self::assertEquals('export', $sut->getLocation());
+        self::assertSame('export', $sut->getLocation());
 
         $sut->addField(new TimesheetMeta());
         $sut->addField(new TimesheetMeta());

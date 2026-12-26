@@ -30,8 +30,8 @@ class TimesheetTest extends TestCase
     public function testDefaultValues(): void
     {
         $sut = new Timesheet();
-        self::assertEquals('timesheet', $sut->getType());
-        self::assertEquals('work', $sut->getCategory());
+        self::assertSame('timesheet', $sut->getType());
+        self::assertSame('work', $sut->getCategory());
         self::assertNull($sut->getId());
         self::assertNull($sut->getBegin());
         self::assertNull($sut->getEnd());

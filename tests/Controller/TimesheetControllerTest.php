@@ -204,7 +204,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals('invoice_print', $body->getAttribute('class'));
 
         $result = $node->filter('section.invoice table.table tbody tr');
-        self::assertEquals(5, \count($result));
+        self::assertCount(5, $result);
     }
 
     public function testExporterNotFoundAction(): void
@@ -1390,7 +1390,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         $em->clear();
         $reloaded = $em->getRepository(Timesheet::class)->find($timesheet->getId());
         self::assertInstanceOf(Timesheet::class, $reloaded);
-        self::assertEquals('edited hidden entities', $reloaded->getDescription());
+        self::assertSame('edited hidden entities', $reloaded->getDescription());
         self::assertEquals($project->getId(), $reloaded->getProject()?->getId());
         self::assertEquals($activity->getId(), $reloaded->getActivity()?->getId());
     }

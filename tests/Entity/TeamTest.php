@@ -127,8 +127,8 @@ class TeamTest extends TestCase
     public function testSetterAndGetter(): void
     {
         $sut = new Team('foo-bar');
-        self::assertEquals('foo-bar', $sut->getName());
-        self::assertEquals('foo-bar', (string) $sut);
+        self::assertSame('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', (string) $sut);
 
         $user = $this->createMock(User::class);
         $user->method('getId')->willReturn(99);

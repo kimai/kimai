@@ -21,7 +21,7 @@ class SearchConfigurationTest extends TestCase
         $sut = new SearchConfiguration();
         self::assertNull($sut->getMetaFieldClass());
         self::assertNull($sut->getMetaFieldName());
-        self::assertEquals('meta', $sut->getEntityFieldName());
+        self::assertSame('meta', $sut->getEntityFieldName());
         self::assertEquals([], $sut->getSearchableFields());
     }
 
@@ -30,10 +30,10 @@ class SearchConfigurationTest extends TestCase
         $fields = ['field1', 'field2'];
         $sut = new SearchConfiguration($fields, 'SomeClassName', 'foo-bar');
         self::assertEquals($fields, $sut->getSearchableFields());
-        self::assertEquals('SomeClassName', $sut->getMetaFieldClass());
-        self::assertEquals('foo-bar', $sut->getMetaFieldName());
+        self::assertSame('SomeClassName', $sut->getMetaFieldClass());
+        self::assertSame('foo-bar', $sut->getMetaFieldName());
 
         $sut->setEntityFieldName('customField');
-        self::assertEquals('customField', $sut->getEntityFieldName());
+        self::assertSame('customField', $sut->getEntityFieldName());
     }
 }

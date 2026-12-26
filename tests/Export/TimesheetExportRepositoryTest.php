@@ -45,6 +45,6 @@ class TimesheetExportRepositoryTest extends TestCase
             $this->createMock(TimesheetRepository::class),
             $this->createMock(CustomerRepository::class)
         );
-        self::assertEquals('timesheet', $sut->getType());
+        self::assertSame('timesheet', $sut->getType());
     }
 }

@@ -29,7 +29,7 @@ class ActivityHelperTest extends TestCase
     public function testInvalidPattern(): void
     {
         $helper = $this->createSut('sdfsdf');
-        self::assertEquals(ActivityHelper::PATTERN_NAME, $helper->getChoicePattern());
+        self::assertSame(ActivityHelper::PATTERN_NAME, $helper->getChoicePattern());
     }
 
     public function testGetChoicePattern(): void
@@ -39,7 +39,7 @@ class ActivityHelperTest extends TestCase
             ActivityHelper::PATTERN_COMMENT
         );
 
-        self::assertEquals(
+        self::assertSame(
             ActivityHelper::PATTERN_NAME . ActivityHelper::SPACER .
             ActivityHelper::PATTERN_COMMENT,
             $helper->getChoicePattern()
@@ -52,11 +52,11 @@ class ActivityHelperTest extends TestCase
 
         $activity = new Activity();
         $activity->setName(' - --- - -FOO BAR- --- -  -  - ');
-        self::assertEquals('--- - -FOO BAR- ---', $helper->getChoiceLabel($activity));
+        self::assertSame('--- - -FOO BAR- ---', $helper->getChoiceLabel($activity));
 
         $activity->setName('FOO BAR');
         $activity->setComment('Lorem Ipsum');
-        self::assertEquals('FOO BAR - Lorem Ipsum', $helper->getChoiceLabel($activity));
+        self::assertSame('FOO BAR - Lorem Ipsum', $helper->getChoiceLabel($activity));
     }
 
     public function testGetChoiceLabelKeepsMaxLengthName(): void
@@ -79,8 +79,8 @@ class ActivityHelperTest extends TestCase
         $activity->setNumber('1234567890');
 
         $label = $helper->getChoiceLabel($activity);
-        self::assertEquals('1234567890 - ' . $name, $label);
-        self::assertEquals(163, \strlen($label));
+        self::assertSame('1234567890 - ' . $name, $label);
+        self::assertSame(163, \strlen($label));
     }
 
     public function testGetChoiceLabelIsTruncated(): void
@@ -93,7 +93,7 @@ class ActivityHelperTest extends TestCase
         $activity->setComment(str_repeat('b', 100));
 
         $label = $helper->getChoiceLabel($activity);
-        self::assertEquals(180, \strlen($label));
-        self::assertEquals($name . ' - ' . str_repeat('b', 27), $label);
+        self::assertSame(180, \strlen($label));
+        self::assertSame($name . ' - ' . str_repeat('b', 27), $label);
     }
 }

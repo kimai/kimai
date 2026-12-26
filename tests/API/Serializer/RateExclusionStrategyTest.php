@@ -107,7 +107,7 @@ class RateExclusionStrategyTest extends TestCase
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects(self::exactly(2))->method('isGranted')->willReturnCallback(
             function (string $attribute, Timesheet $timesheet) use ($mine): bool {
-                self::assertEquals('view_rate', $attribute);
+                self::assertSame('view_rate', $attribute);
 
                 return $timesheet === $mine;
             }

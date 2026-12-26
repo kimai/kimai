@@ -19,7 +19,7 @@ class DateFormatterTest extends TestCase
     public function testGetFormat(): void
     {
         $formatter = new DateFormatter();
-        self::assertEquals('yyyy-mm-dd', $formatter->getFormat());
+        self::assertSame('yyyy-mm-dd', $formatter->getFormat());
     }
 
     public function testFormatValueReturnsFormattedDateForDateTime(): void

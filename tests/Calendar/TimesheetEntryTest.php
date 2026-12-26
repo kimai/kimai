@@ -40,11 +40,11 @@ class TimesheetEntryTest extends TestCase
 
         $sut = new TimesheetEntry($timesheet, '#cccccc');
 
-        self::assertEquals('a wonderful activity!!', $sut->getTitle());
-        self::assertEquals('#cccccc', $sut->getColor());
+        self::assertSame('a wonderful activity!!', $sut->getTitle());
+        self::assertSame('#cccccc', $sut->getColor());
         self::assertSame($project, $sut->getProject());
         self::assertSame($activity, $sut->getActivity());
-        self::assertEquals('dd_timesheet', $sut->getBlockName());
+        self::assertSame('dd_timesheet', $sut->getBlockName());
         self::assertEquals($expectedData, $sut->getData());
 
         $expectedData = [
@@ -70,8 +70,8 @@ class TimesheetEntryTest extends TestCase
 
         $sut = new TimesheetEntry($timesheet, '#ddd');
 
-        self::assertEquals('', $sut->getTitle());
-        self::assertEquals('#ddd', $sut->getColor());
+        self::assertSame('', $sut->getTitle());
+        self::assertSame('#ddd', $sut->getColor());
         self::assertNull($sut->getProject());
         self::assertNull($sut->getActivity());
         self::assertEquals($expectedData, $sut->getData());
@@ -85,14 +85,14 @@ class TimesheetEntryTest extends TestCase
         $timesheet->setProject($project);
 
         $sut = new TimesheetEntry($timesheet, '#ddd');
-        self::assertEquals('sdfsdf', $sut->getTitle());
+        self::assertSame('sdfsdf', $sut->getTitle());
 
         $project = new Project();
         $timesheet = new Timesheet();
         $timesheet->setProject($project);
 
         $sut = new TimesheetEntry($timesheet, '#ddd');
-        self::assertEquals('', $sut->getTitle());
+        self::assertSame('', $sut->getTitle());
 
         $project = new Project();
         $timesheet = new Timesheet();
@@ -100,6 +100,6 @@ class TimesheetEntryTest extends TestCase
         $timesheet->setProject($project);
 
         $sut = new TimesheetEntry($timesheet, '#ddd');
-        self::assertEquals('fooooo', $sut->getTitle());
+        self::assertSame('fooooo', $sut->getTitle());
     }
 }

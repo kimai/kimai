@@ -105,10 +105,10 @@ class ProjectTest extends AbstractEntityTestCase
         self::assertNull($sut->getLockedUntil());
 
         self::assertInstanceOf(Project::class, $sut->setComment('a comment'));
-        self::assertEquals('a comment', $sut->getComment());
+        self::assertSame('a comment', $sut->getComment());
 
         $sut->setInvoiceText('very long invoice text comment 12324');
-        self::assertEquals('very long invoice text comment 12324', $sut->getInvoiceText());
+        self::assertSame('very long invoice text comment 12324', $sut->getInvoiceText());
 
         self::assertInstanceOf(Project::class, $sut->setVisible(false));
         self::assertFalse($sut->isVisible());
@@ -329,7 +329,7 @@ class ProjectTest extends AbstractEntityTestCase
             $zone = new \DateTimeZone($timezone);
             $sut->setLockedUntil(new \DateTimeImmutable('2020-06-15 23:59:59', $zone));
 
-            self::assertEquals('2020-06-15', $sut->getLockedUntil()?->format('Y-m-d'), $timezone);
+            self::assertSame('2020-06-15', $sut->getLockedUntil()?->format('Y-m-d'), $timezone);
             self::assertTrue($sut->isLockedAtDate(new \DateTime('2020-06-15 22:00:00')), $timezone);
             self::assertTrue($sut->isLockedAtDate(new \DateTime('2020-06-15 22:00:00', $zone)), $timezone);
             self::assertFalse($sut->isLockedAtDate(new \DateTime('2020-06-16 01:00:00')), $timezone);

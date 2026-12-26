@@ -24,9 +24,9 @@ class DefaultTemplateTest extends TestCase
     public function testDefaultValues(): void
     {
         $template = new DefaultTemplate($this->createMock(EventDispatcherInterface::class), 'foo');
-        self::assertEquals('foo', $template->getId());
-        self::assertEquals('default', $template->getTitle());
-        self::assertEquals('en', $template->getLocale());
+        self::assertSame('foo', $template->getId());
+        self::assertSame('default', $template->getTitle());
+        self::assertSame('en', $template->getLocale());
         self::assertEquals([], $template->getOptions());
 
         $columns = [
@@ -65,8 +65,8 @@ class DefaultTemplateTest extends TestCase
         $dispatcher->addSubscriber(new MetaFieldColumnSubscriberMock());
 
         $template = new DefaultTemplate($dispatcher, 'hello', null, 'world');
-        self::assertEquals('hello', $template->getId());
-        self::assertEquals('world', $template->getTitle());
+        self::assertSame('hello', $template->getId());
+        self::assertSame('world', $template->getTitle());
         self::assertNull($template->getLocale());
         self::assertEquals([], $template->getOptions());
 

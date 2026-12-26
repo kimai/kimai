@@ -53,7 +53,7 @@ class ColorTest extends TestCase
         $timesheet->setActivity($activity);
         $timesheet->setProject($project);
         self::assertEquals('#000003', $sut->getColor($timesheet));
-        self::assertEquals('#000003', $sut->getTimesheetColor($timesheet));
+        self::assertSame('#000003', $sut->getTimesheetColor($timesheet));
 
         $activity->setProject($project);
         self::assertEquals('#000003', $sut->getColor($activity));
@@ -62,7 +62,7 @@ class ColorTest extends TestCase
         $timesheet->setActivity($activity);
         $timesheet->setProject($project);
         self::assertEquals('#000003', $sut->getColor($timesheet));
-        self::assertEquals('#000003', $sut->getTimesheetColor($timesheet));
+        self::assertSame('#000003', $sut->getTimesheetColor($timesheet));
 
         $activity->setColor('#000002');
         self::assertEquals('#000002', $sut->getColor($activity));
@@ -71,10 +71,10 @@ class ColorTest extends TestCase
         $timesheet->setActivity($activity);
         $timesheet->setProject($project);
         self::assertEquals('#000002', $sut->getColor($timesheet));
-        self::assertEquals('#000002', $sut->getTimesheetColor($timesheet));
+        self::assertSame('#000002', $sut->getTimesheetColor($timesheet));
 
         $timesheet = new Timesheet();
-        self::assertEquals(Constants::DEFAULT_COLOR, $sut->getTimesheetColor($timesheet));
+        self::assertSame(Constants::DEFAULT_COLOR, $sut->getTimesheetColor($timesheet));
         self::assertNull($sut->getColor($timesheet));
         self::assertEquals(Constants::DEFAULT_COLOR, $sut->getColor($timesheet, true));
 
@@ -91,26 +91,26 @@ class ColorTest extends TestCase
     public function testGetFontContrastColor(): void
     {
         $sut = new Color();
-        self::assertEquals('#ffffff', $sut->getFontContrastColor('#666'));
-        self::assertEquals('#ffffff', $sut->getFontContrastColor('#666666'));
-        self::assertEquals('#ffffff', $sut->getFontContrastColor('#000000'));
-        self::assertEquals('#000000', $sut->getFontContrastColor('#ccc'));
-        self::assertEquals('#000000', $sut->getFontContrastColor('#cccccc'));
-        self::assertEquals('#000000', $sut->getFontContrastColor('#ffffff'));
+        self::assertSame('#ffffff', $sut->getFontContrastColor('#666'));
+        self::assertSame('#ffffff', $sut->getFontContrastColor('#666666'));
+        self::assertSame('#ffffff', $sut->getFontContrastColor('#000000'));
+        self::assertSame('#000000', $sut->getFontContrastColor('#ccc'));
+        self::assertSame('#000000', $sut->getFontContrastColor('#cccccc'));
+        self::assertSame('#000000', $sut->getFontContrastColor('#ffffff'));
     }
 
     public function testGetFontContrastColorReturnsContrastForDefaultColorOnInvalidColor(): void
     {
         $sut = new Color();
-        self::assertEquals('#000000', $sut->getFontContrastColor(''));
-        self::assertEquals('#000000', $sut->getFontContrastColor('000000'));
-        self::assertEquals('#000000', $sut->getFontContrastColor(Constants::DEFAULT_COLOR));
-        self::assertEquals('#000000', $sut->getFontContrastColor('#6'));
-        self::assertEquals('#000000', $sut->getFontContrastColor('#66'));
-        self::assertEquals('#000000', $sut->getFontContrastColor('#6666'));
-        self::assertEquals('#000000', $sut->getFontContrastColor('#cccc'));
-        self::assertEquals('#000000', $sut->getFontContrastColor('#ccccc'));
-        self::assertEquals('#000000', $sut->getFontContrastColor('#ccccccc'));
+        self::assertSame('#000000', $sut->getFontContrastColor(''));
+        self::assertSame('#000000', $sut->getFontContrastColor('000000'));
+        self::assertSame('#000000', $sut->getFontContrastColor(Constants::DEFAULT_COLOR));
+        self::assertSame('#000000', $sut->getFontContrastColor('#6'));
+        self::assertSame('#000000', $sut->getFontContrastColor('#66'));
+        self::assertSame('#000000', $sut->getFontContrastColor('#6666'));
+        self::assertSame('#000000', $sut->getFontContrastColor('#cccc'));
+        self::assertSame('#000000', $sut->getFontContrastColor('#ccccc'));
+        self::assertSame('#000000', $sut->getFontContrastColor('#ccccccc'));
     }
 
     public function testGetRandomColor(): void
@@ -122,12 +122,12 @@ class ColorTest extends TestCase
         self::assertIsValidColor($sut->getRandom());
         self::assertIsValidColor($sut->getRandomColor());
         self::assertIsValidColor($sut->getRandom('1234'));
-        self::assertEquals($sut->getRandom('1234'), $sut->getRandomFromPalette('1234'));
+        self::assertSame($sut->getRandom('1234'), $sut->getRandomFromPalette('1234'));
     }
 
     private static function assertIsValidColor(string $color)
     {
         self::assertStringStartsWith('#', $color);
-        self::assertEquals(7, \strlen($color));
+        self::assertSame(7, \strlen($color));
     }
 }

@@ -44,8 +44,8 @@ class CustomerTest extends AbstractEntityTestCase
         self::assertNull($sut->getInvoiceEmail());
         self::assertNull($sut->getBuyerReference());
         self::assertNull($sut->getCountry());
-        self::assertEquals('en', $sut->getLanguage());
-        self::assertEquals('EUR', $sut->getCurrency());
+        self::assertSame('en', $sut->getLanguage());
+        self::assertSame('EUR', $sut->getCurrency());
         self::assertEquals('EUR', Customer::DEFAULT_CURRENCY);
         self::assertNull($sut->getPhone());
         self::assertNull($sut->getFax());
@@ -92,8 +92,8 @@ class CustomerTest extends AbstractEntityTestCase
     public function testSetterAndGetter(): void
     {
         $sut = new Customer('foo-bar');
-        self::assertEquals('foo-bar', $sut->getName());
-        self::assertEquals('foo-bar', (string) $sut);
+        self::assertSame('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', (string) $sut);
 
         $sut->setVisible(false);
         self::assertFalse($sut->isVisible());
@@ -104,7 +104,7 @@ class CustomerTest extends AbstractEntityTestCase
         self::assertTrue($sut->isVisible());
 
         $sut->setComment('hello world');
-        self::assertEquals('hello world', $sut->getComment());
+        self::assertSame('hello world', $sut->getComment());
 
         self::assertFalse($sut->hasColor());
         $sut->setColor('#fffccc');
@@ -116,34 +116,34 @@ class CustomerTest extends AbstractEntityTestCase
         self::assertFalse($sut->hasColor());
 
         $sut->setCompany('test company');
-        self::assertEquals('test company', $sut->getCompany());
+        self::assertSame('test company', $sut->getCompany());
 
         $sut->setContact('test contact');
-        self::assertEquals('test contact', $sut->getContact());
+        self::assertSame('test contact', $sut->getContact());
 
         $sut->setPhone('0123456789');
         self::assertEquals('0123456789', $sut->getPhone());
 
         $sut->setFax('asdfghjkl');
-        self::assertEquals('asdfghjkl', $sut->getFax());
+        self::assertSame('asdfghjkl', $sut->getFax());
 
         $sut->setMobile('76576534');
         self::assertEquals('76576534', $sut->getMobile());
 
         $sut->setEmail('test@example.com');
-        self::assertEquals('test@example.com', $sut->getEmail());
+        self::assertSame('test@example.com', $sut->getEmail());
 
         $sut->setHomepage('https://www.example.com');
-        self::assertEquals('https://www.example.com', $sut->getHomepage());
+        self::assertSame('https://www.example.com', $sut->getHomepage());
 
         $sut->setVatId('ID 1234567890');
-        self::assertEquals('ID 1234567890', $sut->getVatId());
+        self::assertSame('ID 1234567890', $sut->getVatId());
 
         $sut->setCountry(null);
         self::assertNull($sut->getCountry());
 
         $sut->setLanguage('es');
-        self::assertEquals('es', $sut->getLanguage());
+        self::assertSame('es', $sut->getLanguage());
 
         $sut->setCurrency('USD');
         self::assertEquals('USD', $sut->getCurrency());
@@ -340,7 +340,7 @@ zip 12345 looney toon', $sut->getFormattedAddress());
         self::assertEquals($clone->getBudget(), $sut->getBudget());
         self::assertEquals($clone->getTimeBudget(), $sut->getTimeBudget());
         self::assertEquals($clone->getColor(), $sut->getColor());
-        self::assertEquals('DE-0123456789', $clone->getVatId());
+        self::assertSame('DE-0123456789', $clone->getVatId());
         self::assertEquals('mycustomer', $clone->getName());
     }
 }

@@ -24,7 +24,7 @@ class CalendarQueryTest extends TestCase
 
         self::assertNull($sut->getDate());
         self::assertNull($sut->getUser());
-        self::assertEquals('month', $sut->getView());
+        self::assertSame('month', $sut->getView());
 
         $user = new User();
         $sut->setUser($user);
@@ -36,7 +36,7 @@ class CalendarQueryTest extends TestCase
         self::assertEquals('2025-08-13 12:13:14', $sut->getDate()->format('Y-m-d H:i:s'));
 
         $sut->setView('foo');
-        self::assertEquals('month', $sut->getView());
+        self::assertSame('month', $sut->getView());
     }
 
     #[DataProvider('getTestData')]
@@ -44,7 +44,7 @@ class CalendarQueryTest extends TestCase
     {
         $sut = new CalendarQuery();
         $sut->setView($value);
-        self::assertEquals($expected, $sut->getView());
+        self::assertSame($expected, $sut->getView());
     }
 
     /**

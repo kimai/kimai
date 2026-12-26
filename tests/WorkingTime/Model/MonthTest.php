@@ -32,8 +32,8 @@ class MonthTest extends TestCase
             self::assertEquals(\sprintf('2020-%s-25', $monthKey), $month->getMonth()->format('Y-m-d'));
             self::assertCount($days, $month->getDays());
             self::assertFalse($month->isLocked());
-            self::assertEquals(0, $month->getActualTime());
-            self::assertEquals(0, $month->getExpectedTime(new \DateTimeImmutable('2035-01-02')));
+            self::assertSame(0, $month->getActualTime());
+            self::assertSame(0, $month->getExpectedTime(new \DateTimeImmutable('2035-01-02')));
             self::assertNull($month->getLockDate());
             self::assertNull($month->getLockedBy());
             foreach ($month->getDays() as $day) {

@@ -498,9 +498,9 @@ class LdapManagerTest extends TestCase
         $user->setEnabled(true);
         $sut->hydrateUser($user, ['dn' => 'blub', 'foo' => ['blub']]);
         self::assertInstanceOf(User::class, $user);
-        self::assertEquals('blub', $user->getUserIdentifier());
-        self::assertEquals('blub', $user->getUserIdentifier());
-        self::assertEquals('blub', $user->getEmail());
+        self::assertSame('blub', $user->getUserIdentifier());
+        self::assertSame('blub', $user->getUserIdentifier());
+        self::assertSame('blub', $user->getEmail());
         // a new user needs a plain password to pass the validation in UserService
         self::assertNotEmpty($user->getPlainPassword());
         self::assertEquals('', $user->getPassword());
@@ -572,12 +572,12 @@ class LdapManagerTest extends TestCase
         $sut->hydrateUser($user, $ldapEntry);
 
         self::assertInstanceOf(User::class, $user);
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
-        self::assertEquals('bar', $user->getAlias());
-        self::assertEquals('foo', $user->getTitle());
+        self::assertSame('Karl-Heinz', $user->getUserIdentifier());
+        self::assertSame('bar', $user->getAlias());
+        self::assertSame('foo', $user->getTitle());
         self::assertEquals(['ROLE_TEAMLEAD', 'ROLE_ADMIN', 'ROLE_USER'], $user->getRoles());
-        self::assertEquals('https://www.example.com', $user->getAvatar());
-        self::assertEquals('Karl-Heinz', $user->getEmail());
+        self::assertSame('https://www.example.com', $user->getAvatar());
+        self::assertSame('Karl-Heinz', $user->getEmail());
     }
 
     public function testHydrateIgnoresMappedPasswordAndAuth(): void
@@ -614,9 +614,9 @@ class LdapManagerTest extends TestCase
         $user->setEnabled(true);
         $sut->hydrateUser($user, $ldapEntry);
 
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
+        self::assertSame('Karl-Heinz', $user->getUserIdentifier());
         self::assertEquals('', $user->getPassword());
-        self::assertNotEquals('i-know-your-password', $user->getPlainPassword());
+        self::assertNotSame('i-know-your-password', $user->getPlainPassword());
         self::assertEquals(User::AUTH_LDAP, $user->getAuth());
     }
 
@@ -660,9 +660,9 @@ class LdapManagerTest extends TestCase
         $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $sut->hydrateUser($user, $ldapEntry);
 
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
+        self::assertSame('Karl-Heinz', $user->getUserIdentifier());
         self::assertEquals(User::AUTH_LDAP, $user->getAuth());
-        self::assertEquals('existing-hash', $user->getPassword());
+        self::assertSame('existing-hash', $user->getPassword());
         self::assertNull($user->getPlainPassword());
         self::assertNull($user->getApiToken()); // @phpstan-ignore method.deprecated
         self::assertNull($user->getTotpSecret());
@@ -765,12 +765,12 @@ class LdapManagerTest extends TestCase
         $sut->hydrateUser($user, $ldapEntry);
 
         self::assertInstanceOf(User::class, $user);
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
-        self::assertEquals('bar', $user->getAlias());
-        self::assertEquals('foo', $user->getTitle());
+        self::assertSame('Karl-Heinz', $user->getUserIdentifier());
+        self::assertSame('bar', $user->getAlias());
+        self::assertSame('foo', $user->getTitle());
         self::assertEquals(['ROLE_TEAMLEAD', 'ROLE_ADMIN', 'ROLE_USER'], $user->getRoles());
-        self::assertEquals('https://www.example.com', $user->getAvatar());
-        self::assertEquals('Karl-Heinz', $user->getEmail());
+        self::assertSame('https://www.example.com', $user->getAvatar());
+        self::assertSame('Karl-Heinz', $user->getEmail());
     }
 
     public function testHydrateUser(): void
@@ -810,11 +810,11 @@ class LdapManagerTest extends TestCase
         $user = new User();
         $user->setPassword('foobar');
         $sut->hydrateUser($user, $ldapEntry);
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
-        self::assertEquals('bar', $user->getAlias());
-        self::assertEquals('foo', $user->getTitle());
-        self::assertEquals('https://www.example.com', $user->getAvatar());
-        self::assertEquals('karl-heinz@example.com', $user->getEmail());
+        self::assertSame('Karl-Heinz', $user->getUserIdentifier());
+        self::assertSame('bar', $user->getAlias());
+        self::assertSame('foo', $user->getTitle());
+        self::assertSame('https://www.example.com', $user->getAvatar());
+        self::assertSame('karl-heinz@example.com', $user->getEmail());
 
         // make sure that the password was resetted in hydrate
         $pwdCheck = clone $user;

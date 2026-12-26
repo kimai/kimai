@@ -28,7 +28,7 @@ class SystemConfigurationTest extends TestCase
     {
         $sut = new SystemConfiguration('foo');
 
-        self::assertEquals('foo', $sut->getSection());
+        self::assertSame('foo', $sut->getSection());
 
         self::assertInstanceOf(SystemConfiguration::class, $sut->setConfiguration([]));
         self::assertEquals([], $sut->getConfiguration());

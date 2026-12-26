@@ -135,12 +135,12 @@ class ProjectActivityInvoiceCalculatorTest extends AbstractCalculatorTestCase
         $sut = $this->getCalculator();
         $sut->setModel($model);
 
-        self::assertEquals('project_activity', $sut->getId());
-        self::assertEquals(3119.13, $sut->getTotal());
+        self::assertSame('project_activity', $sut->getId());
+        self::assertSame(3119.13, $sut->getTotal());
         $this->assertTax($sut, 19);
-        self::assertEquals('EUR', $model->getCurrency());
-        self::assertEquals(2621.12, $sut->getSubtotal());
-        self::assertEquals(7600, $sut->getTimeWorked());
+        self::assertSame('EUR', $model->getCurrency());
+        self::assertSame(2621.12, $sut->getSubtotal());
+        self::assertSame(7600, $sut->getTimeWorked());
 
         $entries = $sut->getEntries();
         self::assertCount(5, $entries);

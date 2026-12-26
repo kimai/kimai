@@ -143,6 +143,6 @@ class InvoiceItemDefaultHydratorTest extends TestCase
         sort($givenKeys);
 
         self::assertEquals($expectedKeys, $givenKeys);
-        self::assertEquals(\count($keys), \count($givenKeys));
+        self::assertCount(\count($keys), $givenKeys);
     }
 }

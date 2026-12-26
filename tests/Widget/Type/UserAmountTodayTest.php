@@ -53,7 +53,7 @@ class UserAmountTodayTest extends AbstractWidgetTestCase
     {
         $sut = $this->createSut();
 
-        self::assertEquals('widget/widget-counter-money.html.twig', $sut->getTemplateName());
+        self::assertSame('widget/widget-counter-money.html.twig', $sut->getTemplateName());
         self::assertEquals('UserAmountToday', $sut->getId());
     }
 }

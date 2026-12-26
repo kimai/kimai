@@ -28,7 +28,7 @@ class CustomerRateTest extends TestCase
         self::assertNull($sut->getInternalRate());
         self::assertNull($sut->getCustomer());
         self::assertNull($sut->getUser());
-        self::assertEquals(1, $sut->getScore());
+        self::assertSame(1, $sut->getScore());
         self::assertFalse($sut->isFixed());
     }
 

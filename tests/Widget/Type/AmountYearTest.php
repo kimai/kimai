@@ -53,8 +53,8 @@ class AmountYearTest extends AbstractWidgetTypeTestCase
     {
         $sut = $this->createSut();
 
-        self::assertEquals('widget/widget-counter-money.html.twig', $sut->getTemplateName());
-        self::assertEquals('AmountYear', $sut->getId());
+        self::assertSame('widget/widget-counter-money.html.twig', $sut->getTemplateName());
+        self::assertSame('AmountYear', $sut->getId());
     }
 
     public function testUsesTheCalendarYear(): void
@@ -73,6 +73,6 @@ class AmountYearTest extends AbstractWidgetTypeTestCase
         $sut->setUser(new User());
 
         self::assertEquals([], $sut->getData());
-        self::assertEquals('stats.amountYear', $sut->getTitle());
+        self::assertSame('stats.amountYear', $sut->getTitle());
     }
 }

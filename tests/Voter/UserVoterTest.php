@@ -443,7 +443,7 @@ class UserVoterTest extends AbstractVoterTestCase
             }
         }
 
-        self::assertEquals($result, $this->voteOnDelete($actor, $subject, [$actorRole => ['delete_user']]));
+        self::assertSame($result, $this->voteOnDelete($actor, $subject, [$actorRole => ['delete_user']]));
     }
 
     public static function getDeleteTestData(): \Generator
@@ -495,13 +495,13 @@ class UserVoterTest extends AbstractVoterTestCase
         $team = new Team('shared team');
         $team->addUser($subject);
         $team->addTeamlead($actor);
-        self::assertEquals($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor is teamlead of subject');
+        self::assertSame($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor is teamlead of subject');
 
         // access is given, because the actor can see all data
         $actor = self::getUser(162, $actorRole);
         $actor->initCanSeeAllData(true);
         $subject = self::getUser(163, $subjectRole);
-        self::assertEquals($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor can see all data');
+        self::assertSame($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor can see all data');
     }
 
     /**

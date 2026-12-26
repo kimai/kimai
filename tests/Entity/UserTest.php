@@ -46,8 +46,8 @@ class UserTest extends TestCase
         self::assertNull($user->getPlainApiToken());
         self::assertFalse($user->hasTotpSecret());
         self::assertNull($user->getTotpSecret());
-        self::assertEquals(User::DEFAULT_LANGUAGE, $user->getLanguage());
-        self::assertEquals(User::DEFAULT_LANGUAGE, $user->getLocale());
+        self::assertSame(User::DEFAULT_LANGUAGE, $user->getLanguage());
+        self::assertSame(User::DEFAULT_LANGUAGE, $user->getLocale());
         self::assertFalse($user->hasTeamAssignment());
         self::assertFalse($user->canSeeAllData());
         self::assertFalse($user->isExportDecimal());
@@ -58,11 +58,11 @@ class UserTest extends TestCase
         self::assertFalse($user->isPasswordRequestNonExpired(PHP_INT_MAX));
 
         $user->setUserIdentifier('foo');
-        self::assertEquals('foo', $user->getUserIdentifier());
-        self::assertEquals('foo', $user->getIdentifier());
-        self::assertEquals('foo', $user->getDisplayName());
+        self::assertSame('foo', $user->getUserIdentifier());
+        self::assertSame('foo', $user->getIdentifier());
+        self::assertSame('foo', $user->getDisplayName());
         $user->setAlias('BAR');
-        self::assertEquals('BAR', $user->getDisplayName());
+        self::assertSame('BAR', $user->getDisplayName());
 
         $user->setAvatar('https://www.gravatar.com/avatar/00000000000000000000000000000000?d=retro&f=y');
         self::assertEquals('https://www.gravatar.com/avatar/00000000000000000000000000000000?d=retro&f=y', $user->getAvatar());
@@ -98,13 +98,13 @@ class UserTest extends TestCase
         $user = new User();
         self::assertFalse($user->hasContractSettings());
 
-        self::assertEquals(0, $user->getWorkHoursMonday());
-        self::assertEquals(0, $user->getWorkHoursTuesday());
-        self::assertEquals(0, $user->getWorkHoursWednesday());
-        self::assertEquals(0, $user->getWorkHoursThursday());
-        self::assertEquals(0, $user->getWorkHoursFriday());
-        self::assertEquals(0, $user->getWorkHoursSaturday());
-        self::assertEquals(0, $user->getWorkHoursSunday());
+        self::assertSame(0, $user->getWorkHoursMonday());
+        self::assertSame(0, $user->getWorkHoursTuesday());
+        self::assertSame(0, $user->getWorkHoursWednesday());
+        self::assertSame(0, $user->getWorkHoursThursday());
+        self::assertSame(0, $user->getWorkHoursFriday());
+        self::assertSame(0, $user->getWorkHoursSaturday());
+        self::assertSame(0, $user->getWorkHoursSunday());
         self::assertFalse($user->hasWorkHourConfiguration());
 
         $monday = new \DateTime('2023-05-08 12:00:00', new \DateTimeZone('Europe/Berlin'));
@@ -137,22 +137,22 @@ class UserTest extends TestCase
         self::assertTrue($user->hasWorkHourConfiguration());
         self::assertTrue($user->hasContractSettings());
 
-        self::assertEquals(7200, $user->getWorkHoursMonday());
-        self::assertEquals(7300, $user->getWorkHoursTuesday());
-        self::assertEquals(7400, $user->getWorkHoursWednesday());
-        self::assertEquals(7500, $user->getWorkHoursThursday());
-        self::assertEquals(7600, $user->getWorkHoursFriday());
-        self::assertEquals(7700, $user->getWorkHoursSaturday());
-        self::assertEquals(7800, $user->getWorkHoursSunday());
-        self::assertEquals(10.5, $user->getHolidaysPerYear());
+        self::assertSame(7200, $user->getWorkHoursMonday());
+        self::assertSame(7300, $user->getWorkHoursTuesday());
+        self::assertSame(7400, $user->getWorkHoursWednesday());
+        self::assertSame(7500, $user->getWorkHoursThursday());
+        self::assertSame(7600, $user->getWorkHoursFriday());
+        self::assertSame(7700, $user->getWorkHoursSaturday());
+        self::assertSame(7800, $user->getWorkHoursSunday());
+        self::assertSame(10.5, $user->getHolidaysPerYear());
 
-        self::assertEquals(7200, $user->getWorkHoursForDay($monday));
-        self::assertEquals(7300, $user->getWorkHoursForDay($tuesday));
-        self::assertEquals(7400, $user->getWorkHoursForDay($wednesday));
-        self::assertEquals(7500, $user->getWorkHoursForDay($thursday));
-        self::assertEquals(7600, $user->getWorkHoursForDay($friday));
-        self::assertEquals(7700, $user->getWorkHoursForDay($saturday));
-        self::assertEquals(7800, $user->getWorkHoursForDay($sunday));
+        self::assertSame(7200, $user->getWorkHoursForDay($monday));
+        self::assertSame(7300, $user->getWorkHoursForDay($tuesday));
+        self::assertSame(7400, $user->getWorkHoursForDay($wednesday));
+        self::assertSame(7500, $user->getWorkHoursForDay($thursday));
+        self::assertSame(7600, $user->getWorkHoursForDay($friday));
+        self::assertSame(7700, $user->getWorkHoursForDay($saturday));
+        self::assertSame(7800, $user->getWorkHoursForDay($sunday));
 
         self::assertTrue($user->isWorkDay($monday));
         self::assertTrue($user->isWorkDay($tuesday));
@@ -445,15 +445,15 @@ class UserTest extends TestCase
         $user = new User();
 
         $user->setUserIdentifier('bar');
-        self::assertEquals('bar', $user->getDisplayName());
-        self::assertEquals('bar', $user->getUserIdentifier());
-        self::assertEquals('bar', (string) $user);
+        self::assertSame('bar', $user->getDisplayName());
+        self::assertSame('bar', $user->getUserIdentifier());
+        self::assertSame('bar', (string) $user);
 
         $user->setAlias('foo');
-        self::assertEquals('foo', $user->getAlias());
-        self::assertEquals('bar', $user->getUserIdentifier());
-        self::assertEquals('foo', $user->getDisplayName());
-        self::assertEquals('foo', (string) $user);
+        self::assertSame('foo', $user->getAlias());
+        self::assertSame('bar', $user->getUserIdentifier());
+        self::assertSame('foo', $user->getDisplayName());
+        self::assertSame('foo', (string) $user);
     }
 
     public function testGetUsername(): void
@@ -461,33 +461,33 @@ class UserTest extends TestCase
         $user = new User();
 
         $user->setUserIdentifier('bar');
-        self::assertEquals('bar', $user->getDisplayName());
-        self::assertEquals('bar', $user->getUserIdentifier());
-        self::assertEquals('bar', (string) $user);
+        self::assertSame('bar', $user->getDisplayName());
+        self::assertSame('bar', $user->getUserIdentifier());
+        self::assertSame('bar', (string) $user);
 
         $user->setAlias('foo');
-        self::assertEquals('foo', $user->getAlias());
-        self::assertEquals('bar', $user->getUserIdentifier());
-        self::assertEquals('foo', $user->getDisplayName());
-        self::assertEquals('foo', (string) $user);
+        self::assertSame('foo', $user->getAlias());
+        self::assertSame('bar', $user->getUserIdentifier());
+        self::assertSame('foo', $user->getDisplayName());
+        self::assertSame('foo', (string) $user);
     }
 
     public function testGetLocale(): void
     {
         $user = new User();
-        self::assertEquals(User::DEFAULT_LANGUAGE, $user->getLocale());
+        self::assertSame(User::DEFAULT_LANGUAGE, $user->getLocale());
 
-        self::assertEquals('en', $user->getLanguage());
-        self::assertEquals('en', $user->getLocale());
+        self::assertSame('en', $user->getLanguage());
+        self::assertSame('en', $user->getLocale());
         $user->setLanguage('it');
-        self::assertEquals('it', $user->getLanguage());
-        self::assertEquals('it', $user->getLocale());
+        self::assertSame('it', $user->getLanguage());
+        self::assertSame('it', $user->getLocale());
         $user->setLocale('de');
-        self::assertEquals('it', $user->getLanguage());
-        self::assertEquals('de', $user->getLocale());
+        self::assertSame('it', $user->getLanguage());
+        self::assertSame('de', $user->getLocale());
         $user->setPreferenceValue(UserPreference::LOCALE, 'hu');
-        self::assertEquals('it', $user->getLanguage());
-        self::assertEquals('hu', $user->getLocale());
+        self::assertSame('it', $user->getLanguage());
+        self::assertSame('hu', $user->getLocale());
     }
 
     public function testTeams(): void
@@ -928,7 +928,7 @@ class UserTest extends TestCase
             'password' => 'ABC-1234567890',
         ]);
 
-        self::assertEquals('', $sut->getSignatureDate());
+        self::assertSame('', $sut->getSignatureDate());
     }
 
     public function testTeamMemberships(): void
@@ -1126,7 +1126,7 @@ class UserTest extends TestCase
     {
         $user = new User();
 
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
         $user->resetSecuritySignature();
         // shortest possible result: 2026-05-31T01:18:19Z
         self::assertGreaterThanOrEqual(20, \strlen($user->getSignatureDate()));

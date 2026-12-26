@@ -21,13 +21,13 @@ class GoogleSourceTest extends TestCase
         $sut = new GoogleSource('0815', 'askdjfhlaksjdhflaksjhdflkjasdlkfjh', '#fffccc');
 
         self::assertEquals('0815', $sut->getId());
-        self::assertEquals('askdjfhlaksjdhflaksjhdflkjasdlkfjh', $sut->getUri());
+        self::assertSame('askdjfhlaksjdhflaksjhdflkjasdlkfjh', $sut->getUri());
         self::assertEquals('#fffccc', $sut->getColor());
 
         $sut = new GoogleSource('0815', 'askdjfhlaksjdhflaksjhdflkjasdlkfjh', null);
 
         self::assertEquals('0815', $sut->getId());
-        self::assertEquals('askdjfhlaksjdhflaksjhdflkjasdlkfjh', $sut->getUri());
+        self::assertSame('askdjfhlaksjdhflaksjhdflkjasdlkfjh', $sut->getUri());
         self::assertNull($sut->getColor());
     }
 }
