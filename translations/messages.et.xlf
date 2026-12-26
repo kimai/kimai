@@ -1064,7 +1064,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows" xml:space="preserve">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="translated">Vahele jäetud %count% rida …</target>
+        <target state="needs-translation">Vahele jäetud %count% rida …</target>
       </trans-unit>
       <trans-unit id="1GruCMx" resname="export" xml:space="preserve">
         <source>export</source>

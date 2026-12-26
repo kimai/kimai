@@ -1004,7 +1004,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target state="translated">Hiện tại có %count% bản ghi tồn tại, tổng thời lượng là %duration%.</target>
+        <target state="needs-translation">Hiện tại có %count% bản ghi tồn tại, tổng thời lượng là %duration%.</target>
       </trans-unit>
       <trans-unit id="IPHM4iP" resname="updated_at">
         <source>Updated at</source>
@@ -1083,8 +1083,8 @@
         <target state="translated">Đã hủy</target>
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
-        <source>preview.skipped_rows</source>
-        <target state="translated">Đã bỏ qua bản xem trước của %count% hàng khác …</target>
+        <source>Skipped preview of %rows% more rows …</source>
+        <target state="needs-translation">Đã bỏ qua bản xem trước của %count% hàng khác …</target>
       </trans-unit>
       <trans-unit id="8BPmHPa" resname="batch_meta_fields">
         <source>batch_meta_fields</source>
@@ -1876,7 +1876,7 @@
       </trans-unit>
       <trans-unit id="8MwThZv" resname="export.too_many_entries">
         <source>export.too_many_entries</source>
-        <target state="translated">Kết quả tìm kiếm theo yêu cầu là %count% kết quả. Do mỗi lần chỉ có thể xuất tối đa %limit% mục, nên cần thu hẹp phạm vi tìm kiếm hơn nữa.</target>
+        <target state="needs-translation">Kết quả tìm kiếm theo yêu cầu là %count% kết quả. Do mỗi lần chỉ có thể xuất tối đa %limit% mục, nên cần thu hẹp phạm vi tìm kiếm hơn nữa.</target>
       </trans-unit>
     </body>
   </file>

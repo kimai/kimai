@@ -867,8 +867,8 @@
         <target>Εξοφλήθηκε</target>
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
-        <source>preview.skipped_rows</source>
-        <target>Παράλειψη προ-επισκόπησης %count% και περισσότερων γραμμών …</target>
+        <source>Skipped preview of %rows% more rows …</source>
+        <target state="needs-translation">Παράλειψη προ-επισκόπησης %count% και περισσότερων γραμμών …</target>
       </trans-unit>
       <trans-unit id="1GruCMx" resname="export">
         <source>export</source>
@@ -1016,7 +1016,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target>Προς το παρόν %count% καταγραφές χρόνου εργασίας υπάρχουν, που συνοψίζονται σε συνολική διάρκεια από %duration%.</target>
+        <target state="needs-translation">Προς το παρόν %count% καταγραφές χρόνου εργασίας υπάρχουν, που συνοψίζονται σε συνολική διάρκεια από %duration%.</target>
       </trans-unit>
       <trans-unit id="wYqyL6A" resname="budgetType_month">
         <source>budgetType_month</source>
