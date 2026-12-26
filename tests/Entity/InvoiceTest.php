@@ -208,7 +208,6 @@ class InvoiceTest extends AbstractEntityTestCase
     {
         $repository = $this->createMock(InvoiceRepository::class);
         $repository
-            ->expects($this->any())
             ->method('hasInvoice')
             ->willReturn(false);
 

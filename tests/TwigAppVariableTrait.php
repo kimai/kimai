@@ -43,7 +43,7 @@ trait TwigAppVariableTrait
         $stack->push($request);
 
         $token = $this->createMock(TokenInterface::class);
-        $token->expects($this->any())->method('getUser')->willReturn($user ?? $this->createTwigAppUser());
+        $token->method('getUser')->willReturn($user ?? $this->createTwigAppUser());
 
         $tokenStorage = new TokenStorage();
         $tokenStorage->setToken($token);

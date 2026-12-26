@@ -28,7 +28,7 @@ class PluginCommandTest extends KernelTestCase
     public function testWithPlugins(): void
     {
         $plugin1 = $this->getMockBuilder(PluginInterface::class)->onlyMethods(['getName', 'getPath'])->getMock();
-        $plugin1->expects($this->any())->method('getName')->willReturn('TestBundle');
+        $plugin1->method('getName')->willReturn('TestBundle');
         $plugin1->expects($this->exactly(2))->method('getPath')->willReturn(__DIR__ . '/../Plugin/Fixtures/TestPlugin');
 
         $commandTester = $this->getCommandTester([$plugin1], []);

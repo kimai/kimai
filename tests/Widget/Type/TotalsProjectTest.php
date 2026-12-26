@@ -38,7 +38,7 @@ class TotalsProjectTest extends AbstractWidgetTestCase
     private function createWidget(int $results = 1): TotalsProject
     {
         $repository = $this->createMock(ProjectRepository::class);
-        $repository->expects($this->any())->method('countProjectsForQuery')->willReturn($results);
+        $repository->method('countProjectsForQuery')->willReturn($results);
 
         $widget = new TotalsProject($repository);
         $widget->setUser($this->user);

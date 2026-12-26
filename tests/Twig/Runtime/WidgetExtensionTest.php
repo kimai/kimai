@@ -35,11 +35,11 @@ class WidgetExtensionTest extends TestCase
         }
 
         $interface = $this->createMock(TokenInterface::class);
-        $interface->expects($this->any())->method('getUser')->willReturn(new User());
+        $interface->method('getUser')->willReturn(new User());
         $storage = $this->createMock(TokenStorageInterface::class);
-        $storage->expects($this->any())->method('getToken')->willReturn($interface);
+        $storage->method('getToken')->willReturn($interface);
         $container = $this->createMock(ContainerInterface::class);
-        $container->expects($this->any())->method('get')->willReturn($storage);
+        $container->method('get')->willReturn($storage);
 
         $security = new Security($container);
 
@@ -49,7 +49,7 @@ class WidgetExtensionTest extends TestCase
     private function getEnvironment(): Environment
     {
         $env = $this->createMock(Environment::class);
-        $env->expects($this->any())->method('render')->willReturnCallback(function (string $template, array $options) {
+        $env->method('render')->willReturnCallback(function (string $template, array $options) {
             self::assertArrayHasKey('data', $options);
             self::assertArrayHasKey('options', $options);
             self::assertArrayHasKey('title', $options);

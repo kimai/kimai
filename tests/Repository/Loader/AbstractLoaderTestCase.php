@@ -26,20 +26,20 @@ abstract class AbstractLoaderTestCase extends TestCase
         $expr = $this->createMock(Expr::class);
 
         if ($resultMock !== null) {
-            $query->expects($this->any())->method('execute')->willReturn($resultMock);
+            $query->method('execute')->willReturn($resultMock);
         }
 
-        $expr->expects($this->any())->method('isNotNull')->willReturn('');
-        $expr->expects($this->any())->method('in')->willReturn('');
+        $expr->method('isNotNull')->willReturn('');
+        $expr->method('in')->willReturn('');
 
-        $qb->expects($this->any())->method('andWhere')->willReturnSelf();
-        $qb->expects($this->any())->method('from')->willReturnSelf();
-        $qb->expects($this->any())->method('expr')->willReturn($expr);
-        $qb->expects($this->any())->method('from')->willReturnSelf();
-        $qb->expects($this->any())->method('select')->willReturnSelf();
-        $qb->expects($this->any())->method('leftJoin')->willReturnSelf();
-        $qb->expects($this->any())->method('getQuery')->willReturn($query);
-        $query->expects($this->any())->method('execute')->willReturn(null);
+        $qb->method('andWhere')->willReturnSelf();
+        $qb->method('from')->willReturnSelf();
+        $qb->method('expr')->willReturn($expr);
+        $qb->method('from')->willReturnSelf();
+        $qb->method('select')->willReturnSelf();
+        $qb->method('leftJoin')->willReturnSelf();
+        $qb->method('getQuery')->willReturn($query);
+        $query->method('execute')->willReturn(null);
 
         $em->expects($this->exactly($createQueryBuilderCount))->method('createQueryBuilder')->willReturn($qb);
 

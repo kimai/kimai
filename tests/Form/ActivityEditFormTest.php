@@ -93,8 +93,8 @@ class ActivityEditFormTest extends TypeTestCase
         $project->setCustomer($customer);
         $model = $this->createMock(Activity::class);
 
-        $model->expects($this->any())->method('getId')->willReturn(1);
-        $model->expects($this->any())->method('getProject')->willReturn($project);
+        $model->method('getId')->willReturn(1);
+        $model->method('getProject')->willReturn($project);
         $form = $this->factory->createBuilder(ActivityEditForm::class, $model, [
             'include_budget' => true,
             'include_time' => true,

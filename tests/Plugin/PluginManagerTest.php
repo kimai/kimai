@@ -34,8 +34,8 @@ class PluginManagerTest extends TestCase
     public function testAdd(): void
     {
         $plugin = $this->createMock(PluginInterface::class);
-        $plugin->expects($this->any())->method('getName')->willReturn('foo');
-        $plugin->expects($this->any())->method('getPath')->willReturn('bar');
+        $plugin->method('getName')->willReturn('foo');
+        $plugin->method('getPath')->willReturn('bar');
 
         $plugins = [
             new TestPlugin(),
