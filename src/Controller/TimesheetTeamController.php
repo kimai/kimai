@@ -58,14 +58,25 @@ final class TimesheetTeamController extends TimesheetAbstractController
         return $this->export($exporter, $request, $serviceExport);
     }
 
+    /**
+     * This form shows all fields, so we cannot only check if the user can edit the timesheet.
+     * This would allow regular users to edit their own timesheets with "edit_own_timesheet" and
+     * give them the start/end/duration fields, even if those were hidden in "punch-in / punch-out" mode.
+     */
     #[Route(path: '/{id}/edit', name: 'admin_timesheet_edit', methods: ['GET', 'POST'])]
+    #[IsGranted('edit_other_timesheet')]
     #[IsGranted('edit', 'entry')]
     public function editAction(Timesheet $entry, Request $request): Response
     {
         return $this->edit($entry, $request);
     }
 
+    /**
+     * Uses the same form as createAction(), which always shows the start/end/duration fields.
+     * Therefore, the "duplicate" check is not enough: it is granted for own timesheets with "create_own_timesheet".
+     */
     #[Route(path: '/{id}/duplicate', name: 'admin_timesheet_duplicate', methods: ['GET', 'POST'])]
+    #[IsGranted('create_other_timesheet')]
     #[IsGranted('duplicate', 'entry')]
     public function duplicateAction(Timesheet $entry, Request $request): Response
     {
@@ -236,7 +247,8 @@ final class TimesheetTeamController extends TimesheetAbstractController
 
     protected function getEditRoute(): string
     {
-        return 'admin_timesheet_edit';
+        // users who can only edit their own records have no access to the team form
+        return $this->isGranted('edit_other_timesheet') ? 'admin_timesheet_edit' : 'timesheet_edit';
     }
 
     protected function getMultiUpdateRoute(): string

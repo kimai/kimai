@@ -218,7 +218,7 @@
             {% endif %}
 
             {{ tables.datatable_header(tableName, columns, query, {columnConfig: false}) }}
-            {% set edit_route = is_granted('view_other_timesheet') ? 'admin_timesheet_edit' : 'timesheet_edit' %}
+            {% set edit_route = (is_granted('view_other_timesheet') and is_granted('edit_other_timesheet')) ? 'admin_timesheet_edit' : 'timesheet_edit' %}
             {% for entry in entries %}
                 {% set currency = entry.project.customer.currency %}
                 {% if entry.fixedRate is not null %}
