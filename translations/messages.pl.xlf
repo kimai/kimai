@@ -936,7 +936,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target>Pominięto podgląd %rows% więcej wierszy…</target>
+        <target>Pominięto podgląd %count% więcej wierszy…</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -1016,7 +1016,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target state="translated">Obecnie istnieją %records% wpisy, które sumują się do całkowitej długości (czasu trwania) %duration%.</target>
+        <target state="translated">Obecnie istnieją %count% wpisy, które sumują się do całkowitej długości (czasu trwania) %duration%.</target>
       </trans-unit>
       <trans-unit id="WMJwy8r" resname="invoice_tax_number">
         <source>invoice_tax_number</source>

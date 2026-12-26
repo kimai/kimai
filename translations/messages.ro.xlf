@@ -920,7 +920,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target>A sărit previzualizarea peste %rows% rânduri …</target>
+        <target>A sărit previzualizarea peste %count% rânduri …</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -976,7 +976,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target>În prezent, există %records% înregistrări de timp, care însumează o durată totală de %duration%.</target>
+        <target>În prezent, există %count% înregistrări de timp, care însumează o durată totală de %duration%.</target>
       </trans-unit>
       <trans-unit id="wYqyL6A" resname="budgetType_month">
         <source>budgetType_month</source>

@@ -972,7 +972,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target>Pretersaltis antaŭrigardon de %rows% pliaj vicoj…</target>
+        <target>Pretersaltis antaŭrigardon de %count% pliaj vicoj…</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -1036,7 +1036,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target>Nuntempe ekzistas %records% tempo-registraĵoj, kiuj sumiĝas al daŭro de %duration%.</target>
+        <target>Nuntempe ekzistas %count% tempo-registraĵoj, kiuj sumiĝas al daŭro de %duration%.</target>
       </trans-unit>
       <trans-unit id="4Ndj7Xo" resname="budgetType">
         <source>budgetType</source>

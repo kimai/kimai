@@ -972,7 +972,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target>Přeskočen náhled %rows% dalších řádků…</target>
+        <target>Přeskočen náhled %count% dalších řádků…</target>
       </trans-unit>
       <trans-unit id="L0hRlcf" resname="includeNoBudget">
         <source>includeNoBudget</source>
@@ -1080,7 +1080,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target state="translated">Aktuální počet časových záznamů: %records%. Celková doba trvání: %duration%.</target>
+        <target state="translated">Aktuální počet časových záznamů: %count%. Celková doba trvání: %duration%.</target>
       </trans-unit>
       <trans-unit id="7zptTeh" resname="update_browser_title">
         <source>update_browser_title</source>

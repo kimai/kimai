@@ -916,7 +916,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target>Voorbeeld van nog %rows% rijen overgeslagen …</target>
+        <target>Voorbeeld van nog %count% rijen overgeslagen …</target>
       </trans-unit>
       <trans-unit id="o0yOFHL" resname="not_invoiced">
         <source>not_invoiced</source>
@@ -1312,7 +1312,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target state="translated">Momenteel bestaan er %records% tijdvermeldingen, die samen een totale duur van %duration% hebben.</target>
+        <target state="translated">Momenteel bestaan er %count% tijdvermeldingen, die samen een totale duur van %duration% hebben.</target>
       </trans-unit>
       <trans-unit id="5kFod8o" resname="team.configure_teamlead.help">
         <source>team.configure_teamlead.help</source>

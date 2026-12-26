@@ -984,7 +984,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target>Aperçu de %rows% lignes supplémentaires ignoré…</target>
+        <target>Aperçu de %count% lignes supplémentaires ignoré…</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -1028,7 +1028,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target>Il existe actuellement %records% enregistrements de temps, dont la durée totale est de %duration%.</target>
+        <target>Il existe actuellement %count% enregistrements de temps, dont la durée totale est de %duration%.</target>
       </trans-unit>
       <trans-unit id="wYqyL6A" resname="budgetType_month">
         <source>budgetType_month</source>

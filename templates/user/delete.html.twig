@@ -6,6 +6,7 @@
     {% set inUse = (stats.recordsTotal > 0) %}
 
     {% set params = {
+        '%count%': stats.recordsTotal,
         '%records%': stats.recordsTotal,
         '%duration%': stats.durationTotal|duration
     } %}

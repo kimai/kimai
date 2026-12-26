@@ -964,7 +964,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target>Überspringe Vorschau von %rows% weiteren Zeilen …</target>
+        <target>Überspringe Vorschau von %count% weiteren Zeilen …</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -1032,7 +1032,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target>Momentan existieren insgesamt %records% Zeiteinträge, welche sich auf eine Gesamtdauer von %duration% belaufen.</target>
+        <target>Momentan existieren insgesamt %count% Zeiteinträge, welche sich auf eine Gesamtdauer von %duration% belaufen.</target>
       </trans-unit>
       <trans-unit id="EwPAaws" resname="type">
         <source>type</source>

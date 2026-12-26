@@ -948,7 +948,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target>Пропущен предварительный просмотр %rows% строк …</target>
+        <target>Пропущен предварительный просмотр %count% строк …</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -1036,7 +1036,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats" xml:space="preserve">
         <source>delete_warning.short_stats</source>
-        <target state="translated">В настоящее время существует %records% записей времени, общая продолжительность которых составляет %duration%.</target>
+        <target state="translated">В настоящее время существует %count% записей времени, общая продолжительность которых составляет %duration%.</target>
       </trans-unit>
       <trans-unit id="W92QGbY" resname="export.warn_result_amount" xml:space="preserve">
         <source>export.warn_result_amount</source>

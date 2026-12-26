@@ -744,7 +744,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="translated">پیش‌نمایش %rows% ردیف‌های بیشتر رد شد…</target>
+        <target state="translated">پیش‌نمایش %count% ردیف‌های بیشتر رد شد…</target>
       </trans-unit>
       <trans-unit id="vjmoQGo" resname="export.period">
         <source>export.period</source>
@@ -816,7 +816,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target state="translated">در حال حاضر %records% رکورد زمانی وجود دارد که در مجموع مدت زمان %duration% را جمع آوری می کند.</target>
+        <target state="translated">در حال حاضر %count% رکورد زمانی وجود دارد که در مجموع مدت زمان %duration% را جمع آوری می کند.</target>
       </trans-unit>
       <trans-unit id="tp.gIrE" resname="team.add_user.help">
         <source>team.add_user.help</source>
