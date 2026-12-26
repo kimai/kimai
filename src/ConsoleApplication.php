@@ -28,8 +28,6 @@ final class ConsoleApplication extends Application
 
     /**
      * Overwritten to prevent unwanted SF core messages to show up here.
-     *
-     * @return string
      */
     public function getLongVersion(): string
     {

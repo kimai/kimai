@@ -62,9 +62,7 @@ final class MenuBuilderSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * @param string $route
      * @param MenuItemInterface[] $items
-     * @return bool
      */
     private function activateByRoute(string $route, array $items): bool
     {

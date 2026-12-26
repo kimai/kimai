@@ -16,9 +16,6 @@ use Doctrine\DBAL\Types\Types;
 
 final class UTCDateTimeImmutableType extends DateTimeImmutableType
 {
-    /**
-     * @var \DateTimeZone|null
-     */
     private static ?\DateTimeZone $utc = null;
 
     /**

@@ -21,7 +21,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
 final class UserChecker implements UserCheckerInterface
 {
     /**
-     * @param UserInterface $user
      * @throws AccountStatusException
      */
     public function checkPreAuth(UserInterface $user): void
@@ -38,7 +37,6 @@ final class UserChecker implements UserCheckerInterface
     }
 
     /**
-     * @param UserInterface $user
      * @throws AccountStatusException
      */
     public function checkPostAuth(UserInterface $user): void

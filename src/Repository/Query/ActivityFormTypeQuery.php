@@ -37,9 +37,6 @@ final class ActivityFormTypeQuery extends BaseFormTypeQuery
         }
     }
 
-    /**
-     * @return Activity|null
-     */
     public function getActivityToIgnore(): ?Activity
     {
         return $this->activityToIgnore;

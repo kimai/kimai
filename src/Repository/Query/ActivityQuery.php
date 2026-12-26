@@ -80,10 +80,6 @@ class ActivityQuery extends BaseQuery implements VisibilityInterface
         return $this->globalsOnly;
     }
 
-    /**
-     * @param bool $globalsOnly
-     * @return self
-     */
     public function setGlobalsOnly(bool $globalsOnly): self
     {
         $this->globalsOnly = $globalsOnly;

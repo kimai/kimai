@@ -130,8 +130,6 @@ abstract class TimesheetAbstractController extends AbstractController
     }
 
     /**
-     * @param TimesheetQuery $query
-     * @param string $location
      * @return MetaTableTypeInterface[]
      */
     protected function findMetaColumns(TimesheetQuery $query, string $location): array

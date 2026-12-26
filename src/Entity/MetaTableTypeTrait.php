@@ -244,7 +244,6 @@ trait MetaTableTypeTrait
 
     /**
      * @param array<string, mixed> $options
-     * @return MetaTableTypeInterface
      */
     public function setOptions(array $options): MetaTableTypeInterface
     {

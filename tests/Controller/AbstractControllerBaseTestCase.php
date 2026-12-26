@@ -100,7 +100,6 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
     /**
      * Using a special container, to access private services as well.
      *
-     * @param string $service
      * @return object|null
      * @see https://symfony.com/blog/new-in-symfony-4-1-simpler-service-testing
      */

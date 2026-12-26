@@ -22,10 +22,6 @@ use Symfony\Component\Validator\Constraints\NotNull;
  */
 final class EntityMetaDefinitionType extends AbstractType
 {
-    /**
-     * @param FormBuilderInterface $builder
-     * @param array $options
-     */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->addEventListener(

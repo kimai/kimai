@@ -81,7 +81,6 @@ class UserPreference
     private array $constraints = [];
     /**
      * An array of options for the form element
-     * @var array
      */
     private array $options = [];
     private int $order = 1000;
@@ -220,7 +219,6 @@ class UserPreference
     /**
      * Adds a constraint which is used for validation of the value.
      *
-     * @param Constraint $constraint
      * @return $this
      */
     public function addConstraint(Constraint $constraint)
@@ -240,9 +238,6 @@ class UserPreference
 
     /**
      * Set an array of options for the FormType.
-     *
-     * @param array $options
-     * @return UserPreference
      */
     public function setOptions(array $options): UserPreference
     {
@@ -253,8 +248,6 @@ class UserPreference
 
     /**
      * Returns an array with options for the FormType.
-     *
-     * @return array
      */
     public function getOptions(): array
     {

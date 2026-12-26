@@ -21,7 +21,6 @@ final class ReportingExtension implements RuntimeExtensionInterface
     }
 
     /**
-     * @param User $user
      * @return ReportInterface[]
      */
     public function getAvailableReports(User $user): array

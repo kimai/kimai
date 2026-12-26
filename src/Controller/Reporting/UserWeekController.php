@@ -27,8 +27,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class UserWeekController extends AbstractUserReportController
 {
     /**
-     * @param Request $request
-     * @return Response
      * @throws Exception
      */
     #[Route(path: '/week', name: 'report_user_week', methods: ['GET', 'POST'])]

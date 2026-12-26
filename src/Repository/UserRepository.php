@@ -165,7 +165,6 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
     }
 
     /**
-     * @param string $identifier
      * @return User
      * @throws UserNotFoundException
      */
@@ -395,7 +394,6 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
     }
 
     /**
-     * @param UserQuery $query
      * @return User[]
      */
     public function getUsersForQuery(UserQuery $query): array

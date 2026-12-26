@@ -221,8 +221,6 @@ class Team
 
     /**
      * Removes the teamlead flag, but leaves the user within the team.
-     *
-     * @param User $user
      */
     public function demoteTeamlead(User $user): void
     {

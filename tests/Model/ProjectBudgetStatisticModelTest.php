@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
 class ProjectBudgetStatisticModelTest extends TestCase
 {
     /**
-     * @param EntityWithBudget $entity
      * @return ProjectBudgetStatisticModel
      */
     protected function getSut(EntityWithBudget $entity): BudgetStatisticModel

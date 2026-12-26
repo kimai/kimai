@@ -701,7 +701,6 @@ final class InvoiceController extends AbstractController
     }
 
     /**
-     * @param InvoiceArchiveQuery $query
      * @return MetaTableTypeInterface[]
      */
     private function findMetaColumns(InvoiceArchiveQuery $query): array

@@ -22,9 +22,7 @@ final class PermissionsEvent extends Event
     private array $sections = [];
 
     /**
-     * @param string $section
      * @param string[] $permissions
-     * @return PermissionsEvent
      */
     public function addPermissions(string $section, array $permissions): PermissionsEvent
     {

@@ -60,7 +60,6 @@ class Parsedown extends \Parsedown
      * - If that is not unique, add "-1", "-2", "-3",... to make it unique
      * #
      * @param non-empty-string $text
-     * @return string
      */
     private function getIDfromText(string $text): string
     {

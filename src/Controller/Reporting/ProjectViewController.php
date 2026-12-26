@@ -41,8 +41,6 @@ final class ProjectViewController extends AbstractController
     }
 
     /**
-     * @param Request $request
-     * @param ProjectStatisticService $service
      * @return array{'entries': array<mixed>, 'form': FormView, 'now': \DateTimeInterface}
      */
     private function getData(Request $request, ProjectStatisticService $service): array

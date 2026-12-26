@@ -127,7 +127,6 @@ class InvoiceService
     /**
      * Returns an array of invoice renderer, which will consist of a unique name and a controller action.
      *
-     * @param bool $customOnly
      * @return InvoiceDocument[]
      */
     public function getDocuments(bool $customOnly = false): array

@@ -104,7 +104,6 @@ class BaseQuery
      * By setting the current user, you activate (team) permission checks.
      *
      * @param User $user
-     * @return self
      */
     public function setCurrentUser(?User $user): self
     {
@@ -261,7 +260,6 @@ class BaseQuery
      * You have to add ALL user facing form fields as default!
      *
      * @param array<string, string|int|null|bool|array<mixed>|DateRange> $defaults
-     * @return self
      */
     protected function setDefaults(array $defaults): self
     {
