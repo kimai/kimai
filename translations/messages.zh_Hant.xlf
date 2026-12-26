@@ -832,7 +832,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows" xml:space="preserve" approved="yes">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="final">已跳過額外 %rows% 橫列的預覽……</target>
+        <target state="final">已跳過額外 %count% 橫列的預覽……</target>
       </trans-unit>
       <trans-unit id="lswYe8s" resname="invoice_bank_account" xml:space="preserve" approved="yes">
         <source>invoice_bank_account</source>
@@ -1324,7 +1324,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats" xml:space="preserve" approved="yes">
         <source>delete_warning.short_stats</source>
-        <target state="final">目前有 %records% 條工時紀錄，總持續時長為 %duration%。</target>
+        <target state="final">目前有 %count% 條工時紀錄，總持續時長為 %duration%。</target>
       </trans-unit>
       <trans-unit id="0Hhg4zQ" resname="system_account.help" xml:space="preserve" approved="yes">
         <source>system_account.help</source>

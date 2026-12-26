@@ -1004,7 +1004,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target state="translated">Hiện tại có %records% bản ghi tồn tại, tổng thời lượng là %duration%.</target>
+        <target state="translated">Hiện tại có %count% bản ghi tồn tại, tổng thời lượng là %duration%.</target>
       </trans-unit>
       <trans-unit id="IPHM4iP" resname="updated_at">
         <source>Updated at</source>
@@ -1084,7 +1084,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target state="translated">Đã bỏ qua bản xem trước của %rows% hàng khác …</target>
+        <target state="translated">Đã bỏ qua bản xem trước của %count% hàng khác …</target>
       </trans-unit>
       <trans-unit id="8BPmHPa" resname="batch_meta_fields">
         <source>batch_meta_fields</source>

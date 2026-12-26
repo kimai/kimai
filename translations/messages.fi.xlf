@@ -948,7 +948,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>preview.skipped_rows</source>
-        <target>%rows% esikatselua ohitettiin…</target>
+        <target>%count% esikatselua ohitettiin…</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -1052,7 +1052,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target state="translated">Tällä hetkellä on olemassa %records% aikatietueita, joiden yhteenlaskettu kesto on %duration%.</target>
+        <target state="translated">Tällä hetkellä on olemassa %count% aikatietueita, joiden yhteenlaskettu kesto on %duration%.</target>
       </trans-unit>
       <trans-unit id="Zif614Q" resname="add_user.label">
         <source>add_user.label</source>

@@ -11,6 +11,7 @@ namespace App\Tests;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Yaml\Yaml;
 
 #[Group('integration')]
@@ -62,8 +63,10 @@ class TranslationsTest extends TestCase
             foreach ($body->children() as $transUnit) {
                 preg_match_all('/%[a-zA-Z]{1,}%/Uu', (string) $transUnit->target, $matches);
                 if (!empty($matches[0])) {
-                    asort($matches[0]);
-                    $trans[(string) $transUnit->source] = array_values($matches[0]);
+                    // the amount of plural forms differs between languages, so every replacer is only compared once
+                    $replacer = array_unique($matches[0]);
+                    sort($replacer);
+                    $trans[(string) $transUnit->source] = $replacer;
                 }
             }
 
@@ -91,8 +94,9 @@ class TranslationsTest extends TestCase
                     if (isset($transLang[$key])) {
                         // some special cases, which don't work properly - base translation should be changed
                         preg_match_all('/%[a-zA-Z]{1,}%/Uu', (string) $transUnit->target, $matches);
-                        asort($matches[0]);
-                        self::assertEquals($transLang[$key], array_values($matches[0]), \sprintf('Invalid replacer "%s" in "%s"', $key, basename($file)));
+                        $replacer = array_unique($matches[0]);
+                        sort($replacer);
+                        self::assertEquals($transLang[$key], $replacer, \sprintf('Invalid replacer "%s" in "%s"', $key, basename($file)));
                         $counter++;
                         unset($transLang[$key]);
                     }
@@ -102,6 +106,45 @@ class TranslationsTest extends TestCase
                 self::assertEquals($expectedCounter, $counter, \sprintf('Missing replacer in "%s", did not find translation keys: %s', basename($file), implode(', ', array_keys($transLang))));
             }
         }
+    }
+
+    /**
+     * Symfony throws an exception if a translation has fewer plural forms than the language requires.
+     */
+    public function testPluralFormsAreComplete(): void
+    {
+        $translator = new IdentityTranslator();
+        $numbers = [...range(0, 200), 1000, 1000000];
+        $checked = 0;
+
+        $files = glob(__DIR__ . '/../translations/*.xlf');
+        self::assertIsArray($files);
+        foreach ($files as $file) {
+            $locale = explode('.', basename($file))[1];
+            $xml = simplexml_load_file($file);
+            self::assertInstanceOf(\SimpleXMLElement::class, $xml);
+
+            /** @var \SimpleXMLElement $body */
+            $body = $xml->file->body;
+
+            foreach ($body->children() as $transUnit) {
+                $target = (string) $transUnit->target;
+                if (!str_contains($target, '|') || !str_contains($target, '%count%')) {
+                    continue;
+                }
+
+                foreach ($numbers as $number) {
+                    try {
+                        $translator->trans($target, ['%count%' => $number], null, $locale);
+                    } catch (\InvalidArgumentException $ex) {
+                        self::fail(\sprintf('Missing plural form for number %s in "%s" for key "%s"', $number, basename($file), $transUnit->attributes()['resname']));
+                    }
+                }
+                $checked++;
+            }
+        }
+
+        self::assertGreaterThan(0, $checked);
     }
 
     public function testEnabledLocalesAreLimitedToTranslatedLocales(): void

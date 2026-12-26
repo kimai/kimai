@@ -308,7 +308,7 @@
             {% endfor %}
             {% if totalItems > preview_items %}
                 <tr class="warning">
-                    <td colspan="10">&raquo; {{ 'preview.skipped_rows'|trans({'%rows%': (totalItems - preview_items)}) }}</td>
+                    <td colspan="10">&raquo; {{ 'preview.skipped_rows'|trans({'%count%': (totalItems - preview_items), '%rows%': (totalItems - preview_items)}) }}</td>
                 </tr>
             {% endif %}
             {{ tables.data_table_footer(entries) }}

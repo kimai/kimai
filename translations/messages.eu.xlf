@@ -944,7 +944,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="translated">Skipped preview of %rows% more rows …</target>
+        <target state="translated">Skipped preview of %count% more rows …</target>
       </trans-unit>
       <trans-unit id="3Clo55j" resname="about.title">
         <source>about.title</source>
