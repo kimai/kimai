@@ -10,6 +10,7 @@
 namespace App\Tests\Export\Renderer;
 
 use App\Activity\ActivityStatisticService;
+use App\Entity\User;
 use App\Export\Base\HtmlRenderer;
 use App\Export\Base\RendererTrait;
 use App\Project\ProjectStatisticService;
@@ -17,6 +18,7 @@ use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Twig\Environment;
 use Twig\Sandbox\SecurityError;
@@ -49,12 +51,11 @@ class HtmlRendererTest extends AbstractRendererTestCase
 
         $this->prepareTwigAppVariable();
 
-        $sut = new HtmlRenderer(
-            $this->getTemplateSandbox(),
-            new EventDispatcher(),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class)
-        );
+        $security = $this->createMock(Security::class);
+        $security->method('getUser')->willReturn(new User());
+        $security->method('isGranted')->willReturn(true);
+
+        $sut = $this->createRenderer($security);
 
         $response = $this->render($sut);
 
@@ -76,6 +77,41 @@ class HtmlRendererTest extends AbstractRendererTestCase
         // 5 times in the "full list" and once in the "summary with activities"
         self::assertEquals(7, substr_count($content, 'activity description'));
         self::assertEquals(1, substr_count($content, '<td>activity description</td>'));
+    }
+
+    private function createRenderer(?Security $security): HtmlRenderer
+    {
+        return new HtmlRenderer(
+            $this->getTemplateSandbox(),
+            new EventDispatcher(),
+            $this->createMock(ProjectStatisticService::class),
+            $this->createMock(ActivityStatisticService::class),
+            'html',
+            'print',
+            'export/print.html.twig',
+            $security
+        );
+    }
+
+    public function testRenderShowsRatesOnCommandLine(): void
+    {
+        $this->prepareTwigAppVariable();
+
+        // no authenticated user
+        $content = $this->render($this->createRenderer($this->createMock(Security::class)))->getContent();
+
+        self::assertIsString($content);
+        self::assertStringContainsString('€2,437.12', $content);
+    }
+
+    public function testRenderHidesRatesWithoutSecurity(): void
+    {
+        $this->prepareTwigAppVariable();
+
+        $content = $this->render($this->createRenderer(null))->getContent();
+
+        self::assertIsString($content);
+        self::assertStringNotContainsString('€', $content);
     }
 
     public function testRenderAll(): void

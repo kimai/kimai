@@ -10,13 +10,70 @@
 namespace App\Export\Base;
 
 use App\Activity\ActivityStatisticService;
+use App\Entity\Activity;
 use App\Entity\ExportableItem;
+use App\Entity\Project;
 use App\Model\TimesheetCountedStatistic;
 use App\Project\ProjectStatisticService;
 use App\Repository\Query\TimesheetQuery;
+use Symfony\Bundle\SecurityBundle\Security;
 
 trait RendererTrait
 {
+    private function isRateVisible(TimesheetQuery $query, ?Security $security): bool
+    {
+        if ($security === null) {
+            return false;
+        }
+
+        if ($security->getUser() === null) {
+            // for command line export
+            return true;
+        }
+
+        if (null !== $query->getUser()) {
+            return $security->isGranted('view_rate_own_timesheet');
+        }
+
+        return $security->isGranted('view_rate_other_timesheet');
+    }
+
+    /**
+     * @param 'budget'|'time' $permission
+     */
+    private function isBudgetVisible(string $permission, Project|Activity $subject, ?Security $security): bool
+    {
+        if ($security === null) {
+            return false;
+        }
+
+        if ($security->getUser() === null) {
+            // for command line export
+            return true;
+        }
+
+        return $security->isGranted($permission, $subject);
+    }
+
+    /**
+     * The totals include all records, even those which are not visible for the current user.
+     *
+     * @return array<string, int|float>
+     */
+    private function filterBudgetTotals(TimesheetCountedStatistic $statistic, bool $showMoney, bool $showTime): array
+    {
+        /** @var array<string, int|float> $totals */
+        $totals = $statistic->jsonSerialize();
+
+        foreach ($totals as $key => $value) {
+            if (!(str_starts_with($key, 'rate') ? $showMoney : $showTime)) {
+                $totals[$key] = 0;
+            }
+        }
+
+        return $totals;
+    }
+
     /**
      * FIXME use statistic events to calculate budgets and do NOT iterate all results!
      *
@@ -171,15 +228,19 @@ trait RendererTrait
     }
 
     /**
+     * Budgets are only included if the current user has the "budget" (money) or "time" permission for the project.
+     *
      * @param ExportableItem[] $exportItems
      * @param TimesheetQuery $query
      * @param ProjectStatisticService $projectStatisticService
      * @return array<mixed>
      */
-    protected function calculateProjectBudget(array $exportItems, TimesheetQuery $query, ProjectStatisticService $projectStatisticService): array
+    protected function calculateProjectBudget(array $exportItems, TimesheetQuery $query, ProjectStatisticService $projectStatisticService, ?Security $security = null): array
     {
         $summary = [];
         $projects = [];
+        $showMoney = [];
+        $showTime = [];
         $empty = new TimesheetCountedStatistic();
 
         foreach ($exportItems as $exportItem) {
@@ -192,8 +253,10 @@ trait RendererTrait
                 $customerId = $project->getCustomer()?->getId();
                 $projectId = $project->getId();
                 $projects[] = $project;
-                $time = $project->getTimeBudget();
-                $money = $project->getBudget();
+                $showMoney[$projectId] ??= $this->isBudgetVisible('budget', $project, $security);
+                $showTime[$projectId] ??= $this->isBudgetVisible('time', $project, $security);
+                $time = $showTime[$projectId] ? $project->getTimeBudget() : 0;
+                $money = $showMoney[$projectId] ? $project->getBudget() : 0;
             }
 
             $id = $customerId . '_' . $projectId;
@@ -222,12 +285,14 @@ trait RendererTrait
             if ($total === null) {
                 continue;
             }
-            $summary[$id]['totals'] = $total->jsonSerialize();
-            if ($statisticModel->hasTimeBudget()) {
+            $moneyVisible = $showMoney[$projectId] ?? false;
+            $timeVisible = $showTime[$projectId] ?? false;
+            $summary[$id]['totals'] = $this->filterBudgetTotals($total, $moneyVisible, $timeVisible);
+            if ($timeVisible && $statisticModel->hasTimeBudget()) {
                 $summary[$id]['time_left'] = $statisticModel->getTimeBudgetOpenRelative();
                 $summary[$id]['time_left_total'] = $statisticModel->getTimeBudgetOpen();
             }
-            if ($statisticModel->hasBudget()) {
+            if ($moneyVisible && $statisticModel->hasBudget()) {
                 $summary[$id]['money_left'] = $statisticModel->getBudgetOpenRelative();
                 $summary[$id]['money_left_total'] = $statisticModel->getBudgetOpen();
             }
@@ -260,15 +325,19 @@ trait RendererTrait
     }
 
     /**
+     * Budgets are only included if the current user has the "budget" (money) or "time" permission for the activity.
+     *
      * @param ExportableItem[] $exportItems
      * @param TimesheetQuery $query
      * @param ActivityStatisticService $activityStatisticService
      * @return array<mixed>
      */
-    protected function calculateActivityBudget(array $exportItems, TimesheetQuery $query, ActivityStatisticService $activityStatisticService): array
+    protected function calculateActivityBudget(array $exportItems, TimesheetQuery $query, ActivityStatisticService $activityStatisticService, ?Security $security = null): array
     {
         $summary = [];
         $activities = [];
+        $showMoney = [];
+        $showTime = [];
         $empty = new TimesheetCountedStatistic();
 
         foreach ($exportItems as $exportItem) {
@@ -297,12 +366,14 @@ trait RendererTrait
             }
 
             $activityId = $activity->getId();
+            $showMoney[$activityId] ??= $this->isBudgetVisible('budget', $activity, $security);
+            $showTime[$activityId] ??= $this->isBudgetVisible('time', $activity, $security);
 
             if (!isset($summary[$id][$activityId])) {
                 $summary[$id][$activityId] = [
                     'totals' => $empty->jsonSerialize(),
-                    'time' => $activity->getTimeBudget(),
-                    'money' => $activity->getBudget(),
+                    'time' => $showTime[$activityId] ? $activity->getTimeBudget() : 0,
+                    'money' => $showMoney[$activityId] ? $activity->getBudget() : 0,
                     'time_left' => null,
                     'money_left' => null,
                     'time_left_total' => null,
@@ -322,14 +393,16 @@ trait RendererTrait
             }
             $id = $project->getCustomer()?->getId() . '_' . $project->getId();
             $total = $statisticModel->getStatisticTotal();
+            $moneyVisible = $showMoney[$activityId] ?? false;
+            $timeVisible = $showTime[$activityId] ?? false;
             if ($total !== null) {
-                $summary[$id][$activityId]['totals'] = $total->jsonSerialize();
+                $summary[$id][$activityId]['totals'] = $this->filterBudgetTotals($total, $moneyVisible, $timeVisible);
             }
-            if ($statisticModel->hasTimeBudget()) {
+            if ($timeVisible && $statisticModel->hasTimeBudget()) {
                 $summary[$id][$activityId]['time_left'] = $statisticModel->getTimeBudgetOpenRelative();
                 $summary[$id][$activityId]['time_left_total'] = $statisticModel->getTimeBudgetOpen();
             }
-            if ($statisticModel->hasBudget()) {
+            if ($moneyVisible && $statisticModel->hasBudget()) {
                 $summary[$id][$activityId]['money_left'] = $statisticModel->getBudgetOpenRelative();
                 $summary[$id][$activityId]['money_left_total'] = $statisticModel->getBudgetOpen();
             }

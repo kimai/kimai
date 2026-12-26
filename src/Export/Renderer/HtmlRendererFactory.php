@@ -14,6 +14,7 @@ use App\Export\Base\HtmlRenderer;
 use App\Project\ProjectStatisticService;
 use App\Twig\TemplateSandbox;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 
 final class HtmlRendererFactory
 {
@@ -21,7 +22,8 @@ final class HtmlRendererFactory
         private readonly TemplateSandbox $sandbox,
         private readonly EventDispatcherInterface $dispatcher,
         private readonly ProjectStatisticService $projectStatisticService,
-        private readonly ActivityStatisticService $activityStatisticService
+        private readonly ActivityStatisticService $activityStatisticService,
+        private readonly Security $security,
     ) {
     }
 
@@ -34,7 +36,8 @@ final class HtmlRendererFactory
             $this->activityStatisticService,
             $id,
             $title,
-            $template
+            $template,
+            $this->security,
         );
     }
 }

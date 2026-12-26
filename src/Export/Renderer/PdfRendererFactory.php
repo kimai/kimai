@@ -16,6 +16,7 @@ use App\Export\Template;
 use App\Pdf\HtmlToPdfConverter;
 use App\Project\ProjectStatisticService;
 use App\Twig\TemplateSandbox;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Twig\Environment;
 
@@ -28,6 +29,7 @@ final class PdfRendererFactory
         private readonly LocaleSwitcher $localeSwitcher,
         private readonly ColumnConverter $columnConverter,
         private readonly TemplateSandbox $sandbox,
+        private readonly Security $security,
     ) {
     }
 
@@ -40,6 +42,7 @@ final class PdfRendererFactory
             $id,
             $title ?? $id,
             $template,
+            $this->security,
         );
     }
 
@@ -51,7 +54,8 @@ final class PdfRendererFactory
             $this->projectStatisticService,
             $this->columnConverter,
             $this->localeSwitcher,
-            $template
+            $template,
+            $this->security,
         );
     }
 }

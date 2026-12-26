@@ -18,6 +18,7 @@ use App\Pdf\PdfRendererTrait;
 use App\Project\ProjectStatisticService;
 use App\Repository\Query\TimesheetQuery;
 use App\Twig\TemplateSandbox;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Exclude;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -40,6 +41,7 @@ class PDFRenderer implements DispositionInlineInterface, ExportRendererInterface
         private string $id = 'pdf', // deprecated default parameter - TODO 3.0
         private string $title = 'pdf', // deprecated default parameter - TODO 3.0
         private string $template = 'export/pdf-layout.html.twig', // deprecated default parameter - TODO 3.0
+        private readonly ?Security $security = null, // budgets are hidden if missing - TODO 3.0 make mandatory
     )
     {
     }
@@ -107,7 +109,7 @@ class PDFRenderer implements DispositionInlineInterface, ExportRendererInterface
             'entries' => $exportItems,
             'query' => $query,
             'summaries' => $summary,
-            'budgets' => $this->calculateProjectBudget($exportItems, $query, $this->projectStatisticService),
+            'budgets' => $this->calculateProjectBudget($exportItems, $query, $this->projectStatisticService, $this->security),
             'decimal' => false,
             'pdfContext' => $context
         ], $this->getOptions($query)));

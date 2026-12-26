@@ -26,6 +26,7 @@ use App\Repository\Query\ProjectQuery;
 use App\Repository\Query\TimesheetQuery;
 use App\Twig\TemplateSandbox;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Exclude;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -46,6 +47,7 @@ class HtmlRenderer implements ExportRendererInterface
         private string $id = 'html', // deprecated default parameter - TODO 3.0
         private readonly string $title = 'print', // deprecated default parameter - TODO 3.0
         private string $template = 'export/print.html.twig', // deprecated default parameter - TODO 3.0
+        private readonly ?Security $security = null, // rates and budgets are hidden if missing - TODO 3.0 make mandatory
     ) {
     }
 
@@ -104,8 +106,9 @@ class HtmlRenderer implements ExportRendererInterface
             'entries' => $exportItems,
             'query' => $query,
             'summaries' => $summary,
-            'budgets' => $this->calculateProjectBudget($exportItems, $query, $this->projectStatisticService),
-            'activity_budgets' => $this->calculateActivityBudget($exportItems, $query, $this->activityStatisticService),
+            'show_rates' => $this->isRateVisible($query, $this->security),
+            'budgets' => $this->calculateProjectBudget($exportItems, $query, $this->projectStatisticService, $this->security),
+            'activity_budgets' => $this->calculateActivityBudget($exportItems, $query, $this->activityStatisticService, $this->security),
             'timesheetMetaFields' => $timesheetMetaFields,
             'customerMetaFields' => $customerMetaFields,
             'projectMetaFields' => $projectMetaFields,

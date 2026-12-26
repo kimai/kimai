@@ -14,6 +14,7 @@ use App\Export\Renderer\HtmlRendererFactory;
 use App\Project\ProjectStatisticService;
 use App\Tests\Mocks\AbstractMockFactory;
 use App\Twig\TemplateSandbox;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
@@ -26,7 +27,8 @@ class HtmlRendererFactoryMock extends AbstractMockFactory
             $sandbox ?? new TemplateSandbox(new Environment(new ArrayLoader())),
             $this->createMock(EventDispatcherInterface::class),
             $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class)
+            $this->createMock(ActivityStatisticService::class),
+            $this->createMock(Security::class),
         );
     }
 }

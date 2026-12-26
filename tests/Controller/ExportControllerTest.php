@@ -9,14 +9,21 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\Activity;
+use App\Entity\Customer;
 use App\Entity\ExportTemplate;
+use App\Entity\Project;
+use App\Entity\Role;
+use App\Entity\RolePermission;
 use App\Entity\Team;
 use App\Entity\Timesheet;
 use App\Entity\User;
+use App\Entity\UserPreference;
 use App\Event\ExportItemsQueryEvent;
 use App\Export\TooManyItemsExportException;
 use App\Tests\DataFixtures\ExportTemplateFixtures;
 use App\Tests\DataFixtures\TimesheetFixtures;
+use App\User\PermissionService;
 use Doctrine\ORM\EntityManager;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -122,6 +129,31 @@ class ExportControllerTest extends AbstractControllerBaseTestCase
             unset($expected[$type]);
         }
         self::assertEmpty($expected);
+    }
+
+    /**
+     * The team form is only accessible with "edit_other_timesheet".
+     */
+    public function testIndexActionLinksToOwnEditFormWithoutEditOtherPermission(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->grantPermissions(User::ROLE_USER, 'ROLE_EXPORT_VIEW', ['create_export', 'view_other_timesheet']);
+
+        $fixture = new TimesheetFixtures();
+        $fixture
+            ->setUser($this->getUserByRole(User::ROLE_USER))
+            ->setAmount(1)
+            ->setStartDate(new \DateTime('first day of this month'))
+        ;
+        $timesheets = $this->importFixture($fixture);
+        self::assertInstanceOf(Timesheet::class, $timesheets[0]);
+
+        $this->request($client, '/export/?performSearch=performSearch');
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $row = $client->getCrawler()->filter('div.datatable_export tr.open-edit');
+        self::assertCount(1, $row);
+        self::assertSame($this->createUrl('/timesheet/' . $timesheets[0]->getId() . '/edit'), $row->attr('data-href'));
     }
 
     public function testIndexActionWithEntriesForTeamleadDoesNotShowUserWithoutTeam(): void
@@ -429,6 +461,137 @@ class ExportControllerTest extends AbstractControllerBaseTestCase
         /** @var Timesheet $timesheet */
         foreach ($timesheets as $timesheet) {
             self::assertTrue($timesheet->isExported());
+        }
+    }
+
+    /**
+     * Creates a project and an activity with budgets and one record for the teamlead.
+     */
+    private function createBudgetRecord(bool $withTeam): void
+    {
+        $em = $this->getEntityManager();
+        $teamlead = $this->getUserByRole(User::ROLE_TEAMLEAD);
+        $teamlead->setPreferenceValue(UserPreference::INTERNAL_RATE, 77.25);
+
+        $customer = new Customer('Globex');
+        $customer->setCountry('DE');
+        $customer->setCurrency('EUR');
+        $customer->setTimezone('Europe/Berlin');
+
+        $project = new Project();
+        $project->setName('Globex Portal');
+        $project->setCustomer($customer);
+        $project->setBudget(9321.50);
+        $project->setTimeBudget(360000);
+
+        $activity = new Activity();
+        $activity->setName('Globex Activity');
+        $activity->setProject($project);
+        $activity->setBudget(8321.50);
+        $activity->setTimeBudget(180000);
+
+        $em->persist($customer);
+        $em->persist($project);
+        $em->persist($activity);
+
+        if ($withTeam) {
+            $team = new Team('Globex Team');
+            $team->addTeamlead($teamlead);
+            $team->addProject($project);
+            $em->persist($team);
+        }
+
+        $begin = new \DateTime('first day of this month 10:00:00');
+        $timesheet = new Timesheet();
+        $timesheet->setUser($teamlead);
+        $timesheet->setProject($project);
+        $timesheet->setActivity($activity);
+        $timesheet->setBegin($begin);
+        $timesheet->setEnd((clone $begin)->modify('+1 hour'));
+        $timesheet->setDuration(3600);
+        $timesheet->setRate(121.50);
+        $timesheet->setHourlyRate(121.50);
+        $em->persist($timesheet);
+        $em->flush();
+    }
+
+    private function exportAsTeamlead(HttpKernelBrowser $client): string
+    {
+        $this->request($client, '/export/');
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $this->submitExport($client, ['renderer' => 'print']);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertStringContainsString('Globex Portal', $content);
+
+        return $content;
+    }
+
+    public function testPrintExportHidesBudgetsWithoutPermission(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        $this->createBudgetRecord(false);
+
+        $content = $this->exportAsTeamlead($client);
+
+        self::assertStringNotContainsString('€9,200.00', $content);
+        self::assertStringNotContainsString('€8,200.00', $content);
+        self::assertStringNotContainsString('99:00', $content);
+        self::assertStringNotContainsString('49:00', $content);
+        // teamleads can see rates by default
+        self::assertStringContainsString('€121.50', $content);
+        self::assertStringContainsString('€77.25', $content);
+    }
+
+    public function testPrintExportShowsBudgetsWithPermission(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        $this->createBudgetRecord(true);
+
+        $content = $this->exportAsTeamlead($client);
+
+        self::assertStringContainsString('€9,200.00', $content);
+        self::assertStringContainsString('€8,200.00', $content);
+        self::assertStringContainsString('99:00', $content);
+        self::assertStringContainsString('49:00', $content);
+    }
+
+    public function testPrintExportHidesRatesWithoutPermission(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        $this->createBudgetRecord(false);
+
+        $em = $this->getEntityManager();
+        $role = (new Role())->setName(User::ROLE_TEAMLEAD);
+        $em->persist($role);
+        $em->flush();
+
+        $permissionService = self::getContainer()->get(PermissionService::class);
+        self::assertInstanceOf(PermissionService::class, $permissionService);
+        foreach (['view_rate_own_timesheet', 'view_rate_other_timesheet'] as $permission) {
+            $permissionService->saveRolePermission(
+                (new RolePermission())->setRole($role)->setPermission($permission)->setAllowed(false)
+            );
+        }
+
+        $content = $this->exportAsTeamlead($client);
+
+        self::assertStringNotContainsString('121.50', $content);
+        self::assertStringNotContainsString('77.25', $content);
+
+        // the number of columns must be the same in all rows
+        $crawler = $client->getCrawler();
+        foreach (['column-hourlyRate', 'column-fixedRate', 'column-internalRate', 'column-rate', 'summary-internalRate', 'summary-rate'] as $class) {
+            self::assertCount(0, $crawler->filter('.' . $class), $class);
+        }
+        $table = $crawler->filter('#export-records table');
+        $columns = $table->filter('thead th')->count();
+        foreach ($table->filter('tbody tr') as $row) {
+            self::assertInstanceOf(\DOMElement::class, $row);
+            self::assertSame($columns, $row->getElementsByTagName('td')->length + $row->getElementsByTagName('th')->length);
         }
     }
 
