@@ -40,7 +40,7 @@ class InvoiceQuery extends TimesheetQuery
         return $this->template;
     }
 
-    public function setTemplate(InvoiceTemplate $template): InvoiceQuery
+    public function setTemplate(InvoiceTemplate $template): self
     {
         $this->template = $template;
 

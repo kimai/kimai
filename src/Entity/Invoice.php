@@ -223,14 +223,14 @@ class Invoice implements EntityWithMetaFields
         return $dueDate->getTimestamp() < (new \DateTime('now', new \DateTimeZone($this->timezone)))->getTimestamp();
     }
 
-    public function setFilename(string $filename): Invoice
+    public function setFilename(string $filename): self
     {
         $this->invoiceFilename = $filename;
 
         return $this;
     }
 
-    public function setModel(InvoiceModel $model): Invoice
+    public function setModel(InvoiceModel $model): self
     {
         $template = $model->getTemplate();
 
@@ -263,7 +263,7 @@ class Invoice implements EntityWithMetaFields
         return $this->status === self::STATUS_NEW;
     }
 
-    public function setIsNew(): Invoice
+    public function setIsNew(): self
     {
         $this->setPaymentDate(null);
         $this->status = self::STATUS_NEW;
@@ -276,7 +276,7 @@ class Invoice implements EntityWithMetaFields
         return $this->status === self::STATUS_PENDING;
     }
 
-    public function setIsPending(): Invoice
+    public function setIsPending(): self
     {
         $this->setPaymentDate(null);
         $this->status = self::STATUS_PENDING;
@@ -289,7 +289,7 @@ class Invoice implements EntityWithMetaFields
         return $this->status === self::STATUS_PAID;
     }
 
-    public function setIsPaid(): Invoice
+    public function setIsPaid(): self
     {
         $this->status = self::STATUS_PAID;
 
@@ -356,7 +356,7 @@ class Invoice implements EntityWithMetaFields
         return $this->paymentDate;
     }
 
-    public function setPaymentDate(?\DateTimeInterface $paymentDate): Invoice
+    public function setPaymentDate(?\DateTimeInterface $paymentDate): self
     {
         if ($paymentDate !== null) {
             $paymentDate = \DateTime::createFromInterface($paymentDate);

@@ -125,7 +125,7 @@ class ColorTest extends TestCase
         self::assertEquals($sut->getRandom('1234'), $sut->getRandomFromPalette('1234'));
     }
 
-    private static function assertIsValidColor(string $color)
+    private static function assertIsValidColor(string $color): void
     {
         self::assertStringStartsWith('#', $color);
         self::assertEquals(7, \strlen($color));

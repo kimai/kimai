@@ -47,7 +47,7 @@ class TimesheetVoterTest extends AbstractVoterTestCase
         $this->assertVote($user, $subject, $attribute, $result);
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         $user0 = self::getTestUser(0, 'unknown');
         $user1 = self::getTestUser(1, User::ROLE_USER);
@@ -113,7 +113,7 @@ class TimesheetVoterTest extends AbstractVoterTestCase
         self::assertEquals($expected, $sut->vote($token, $timesheet, [$permission]));
     }
 
-    public static function getLockDownTestData()
+    public static function getLockDownTestData(): \Iterator
     {
         yield ['view', VoterInterface::ACCESS_GRANTED, '+1 days', 'first day of this month', 'last day of this month', '+10 days'];
         yield ['start', VoterInterface::ACCESS_DENIED, '+1 days', 'first day of this month', 'last day of this month', '+10 days'];

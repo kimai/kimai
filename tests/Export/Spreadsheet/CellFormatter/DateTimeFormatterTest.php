@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(DateTimeFormatter::class)]
 class DateTimeFormatterTest extends AbstractFormatterTestCase
 {
-    private $date;
+    private ?\DateTime $date = null;
 
     protected function getFormatter(): CellFormatterInterface
     {

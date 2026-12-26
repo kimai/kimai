@@ -157,7 +157,7 @@ sdfsdf' . PHP_EOL . "\n" .
     }
 
     #[DataProvider('getMultilineTestData')]
-    public function testMultilineIndent($indent, $string, $expected): void
+    public function testMultilineIndent(string $indent, $string, array $expected): void
     {
         $sut = $this->getSut();
         self::assertEquals(implode("\n", $expected), $sut->multilineIndent($string, $indent));
@@ -205,7 +205,7 @@ sdfsdf' . PHP_EOL . "\n" .
         self::assertEquals(1, $sut->getIsoDayByName('sdfgsdf'));
     }
 
-    public static function getTestDataReplaceNewline()
+    public static function getTestDataReplaceNewline(): \Iterator
     {
         yield [',', new \stdClass(), new \stdClass()];
         yield [',', null, null];
@@ -217,7 +217,7 @@ sdfsdf' . PHP_EOL . "\n" .
     }
 
     #[DataProvider('getTestDataReplaceNewline')]
-    public function testReplaceNewline(string $replacer, $input, $expected): void
+    public function testReplaceNewline(string $replacer, $input, \stdClass|string|null $expected): void
     {
         $sut = $this->getSut();
 
@@ -275,7 +275,7 @@ sdfsdf' . PHP_EOL . "\n" .
         self::assertTrue(\call_user_func($test->getCallable(), 1.0));
     }
 
-    private static function assertIsValidColor(string $color)
+    private static function assertIsValidColor(string $color): void
     {
         self::assertStringStartsWith('#', $color);
         self::assertEquals(7, \strlen($color));

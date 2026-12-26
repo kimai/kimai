@@ -101,7 +101,7 @@ class LockdownServiceTest extends TestCase
         }
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         // changing before last dockdown period is not allowed
         yield [false, '-5 days', '+5 days', true];
@@ -136,7 +136,7 @@ class LockdownServiceTest extends TestCase
         }
     }
 
-    public static function getConfigTestData()
+    public static function getConfigTestData(): \Iterator
     {
         yield [false, null, null, null, false];
         yield [false, '+5 days', null, null, false];

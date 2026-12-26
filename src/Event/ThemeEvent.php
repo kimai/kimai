@@ -47,7 +47,7 @@ class ThemeEvent extends Event implements \Stringable
         return $this->content;
     }
 
-    public function addContent(string $content): ThemeEvent
+    public function addContent(string $content): self
     {
         $this->content .= $content;
 

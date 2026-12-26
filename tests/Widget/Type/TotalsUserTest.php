@@ -18,8 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(TotalsUser::class)]
 class TotalsUserTest extends AbstractWidgetTestCase
 {
-    /** @var User */
-    private $user;
+    private User $user;
 
     protected function setUp(): void
     {

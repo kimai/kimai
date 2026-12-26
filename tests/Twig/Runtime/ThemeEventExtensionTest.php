@@ -101,7 +101,7 @@ class ThemeEventExtensionTest extends TestCase
         self::assertCount(ThemeJavascriptTranslationsEventTest::COUNTER, $values);
     }
 
-    public static function getProgressbarColors()
+    public static function getProgressbarColors(): \Iterator
     {
         yield ['bg-red', 100, false];
         yield ['bg-red', 91, false];

@@ -59,7 +59,7 @@ class Tag
         return $this->id;
     }
 
-    public function setName(?string $tagName): Tag
+    public function setName(?string $tagName): self
     {
         $this->name = $tagName !== null ? trim($tagName) : $tagName;
 

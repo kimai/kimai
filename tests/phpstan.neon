@@ -435,11 +435,6 @@ parameters:
             path: Controller/ActivityControllerTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Controller\\\\ActivityControllerTest\\:\\:assertDetailsPage\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Controller/ActivityControllerTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Controller\\\\ActivityControllerTest\\:\\:getValidationTestData\\(\\) has no return type specified\\.$#"
             count: 1
             path: Controller/ActivityControllerTest.php
@@ -552,11 +547,6 @@ parameters:
         -
             message: "#^Cannot call method getValue\\(\\) on array\\<array\\<Symfony\\\\Component\\\\DomCrawler\\\\Field\\\\FormField\\>\\|Symfony\\\\Component\\\\DomCrawler\\\\Field\\\\FormField\\>\\|Symfony\\\\Component\\\\DomCrawler\\\\Field\\\\FormField\\.$#"
             count: 4
-            path: Controller/CustomerControllerTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Controller\\\\CustomerControllerTest\\:\\:assertDetailsPage\\(\\) has no return type specified\\.$#"
-            count: 1
             path: Controller/CustomerControllerTest.php
 
         -
@@ -716,11 +706,6 @@ parameters:
 
         -
             message: "#^Method App\\\\Tests\\\\Controller\\\\ProjectControllerTest\\:\\:assertAddRate\\(\\) has parameter \\$rate with no type specified\\.$#"
-            count: 1
-            path: Controller/ProjectControllerTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Controller\\\\ProjectControllerTest\\:\\:assertDetailsPage\\(\\) has no return type specified\\.$#"
             count: 1
             path: Controller/ProjectControllerTest.php
 
@@ -1010,11 +995,6 @@ parameters:
             path: Entity/InvoiceTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Entity\\\\InvoiceTest\\:\\:getNumberGeneratorSut\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Entity/InvoiceTest.php
-
-        -
             message: "#^Parameter \\#1 \\$name of method App\\\\Entity\\\\Invoice\\:\\:getMetaField\\(\\) expects string, string\\|null given\\.$#"
             count: 1
             path: Entity/InvoiceTest.php
@@ -1180,11 +1160,6 @@ parameters:
             path: Export/Spreadsheet/CellFormatter/AbstractFormatterTestCase.php
 
         -
-            message: "#^Property App\\\\Tests\\\\Export\\\\Spreadsheet\\\\CellFormatter\\\\DateFormatterTest\\:\\:\\$date has no type specified\\.$#"
-            count: 1
-            path: Export/Spreadsheet/CellFormatter/DateFormatterTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Export\\\\Spreadsheet\\\\CellFormatter\\\\DateTimeFormatterTest\\:\\:getActualValue\\(\\) has no return type specified\\.$#"
             count: 1
             path: Export/Spreadsheet/CellFormatter/DateTimeFormatterTest.php
@@ -1195,22 +1170,12 @@ parameters:
             path: Export/Spreadsheet/CellFormatter/DateTimeFormatterTest.php
 
         -
-            message: "#^Property App\\\\Tests\\\\Export\\\\Spreadsheet\\\\CellFormatter\\\\DateTimeFormatterTest\\:\\:\\$date has no type specified\\.$#"
-            count: 1
-            path: Export/Spreadsheet/CellFormatter/DateTimeFormatterTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Export\\\\Spreadsheet\\\\CellFormatter\\\\TimeFormatterTest\\:\\:getActualValue\\(\\) has no return type specified\\.$#"
             count: 1
             path: Export/Spreadsheet/CellFormatter/TimeFormatterTest.php
 
         -
             message: "#^Method App\\\\Tests\\\\Export\\\\Spreadsheet\\\\CellFormatter\\\\TimeFormatterTest\\:\\:getExpectedValue\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Export/Spreadsheet/CellFormatter/TimeFormatterTest.php
-
-        -
-            message: "#^Property App\\\\Tests\\\\Export\\\\Spreadsheet\\\\CellFormatter\\\\TimeFormatterTest\\:\\:\\$date has no type specified\\.$#"
             count: 1
             path: Export/Spreadsheet/CellFormatter/TimeFormatterTest.php
 
@@ -1345,11 +1310,6 @@ parameters:
             path: Invoice/Hydrator/InvoiceModelUserHydratorTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\NumberGenerator\\\\DateNumberGeneratorTest\\:\\:getSut\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Invoice/NumberGenerator/DateNumberGeneratorTest.php
-
-        -
             message: "#^Property App\\\\Tests\\\\Invoice\\\\NumberGenerator\\\\IncrementingNumberGenerator\\:\\:\\$counter has no type specified\\.$#"
             count: 1
             path: Invoice/NumberGenerator/IncrementingNumberGenerator.php
@@ -1400,49 +1360,9 @@ parameters:
             path: Invoice/Renderer/DebugRendererTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\DebugRendererTest\\:\\:getTestModel\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/DebugRendererTest.php
-
-        -
             message: "#^Parameter \\#1 \\$json of function json_decode expects string, string\\|false given\\.$#"
             count: 1
             path: Invoice/Renderer/DebugRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\OdsRendererTest\\:\\:getTestModel\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/OdsRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\OdsRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedDescriptions with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/OdsRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\OdsRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedRate with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/OdsRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\OdsRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedRows with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/OdsRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\OdsRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedUser1 with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/OdsRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\OdsRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedUser2 with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/OdsRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\OdsRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedUser3 with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/OdsRendererTest.php
 
         -
             message: "#^Parameter \\#2 \\$cacheDirectory of class App\\\\Pdf\\\\MPdfConverter constructor expects string, array\\|bool\\|float\\|int\\|string\\|null given\\.$#"
@@ -1463,41 +1383,6 @@ parameters:
             message: "#^Parameter \\#2 \\$haystack of static method PHPUnit\\\\Framework\\\\Assert\\:\\:assertStringContainsString\\(\\) expects string, string\\|false given\\.$#"
             count: 3
             path: Invoice/Renderer/TwigRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\XlsxRendererTest\\:\\:getTestModel\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/XlsxRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\XlsxRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedDescriptions with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/XlsxRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\XlsxRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedRate with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/XlsxRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\XlsxRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedRows with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/XlsxRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\XlsxRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedUser1 with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/XlsxRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\XlsxRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedUser2 with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/XlsxRendererTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Invoice\\\\Renderer\\\\XlsxRendererTest\\:\\:testRender\\(\\) has parameter \\$expectedUser3 with no type specified\\.$#"
-            count: 1
-            path: Invoice/Renderer/XlsxRendererTest.php
 
         -
             message: "#^Cannot call method getTotal\\(\\) on App\\\\Invoice\\\\CalculatorInterface\\|null\\.$#"
@@ -1578,16 +1463,6 @@ parameters:
             message: "#^Cannot call method format\\(\\) on DateTime\\|null\\.$#"
             count: 2
             path: Model/QuickEntryModelTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Model\\\\Statistic\\\\MonthTest\\:\\:getInvalidTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Model/Statistic/MonthTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Model\\\\Statistic\\\\MonthTest\\:\\:getTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Model/Statistic/MonthTest.php
 
         -
             message: "#^Method App\\\\Tests\\\\Model\\\\Statistic\\\\MonthTest\\:\\:testAllowedMonths\\(\\) has parameter \\$init with no type specified\\.$#"
@@ -1690,54 +1565,9 @@ parameters:
             path: Timesheet/Calculator/DurationCalculatorTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Calculator\\\\DurationCalculatorTest\\:\\:testCalculate\\(\\) has parameter \\$expectedDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Calculator/DurationCalculatorTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Calculator\\\\DurationCalculatorTest\\:\\:testCalculate\\(\\) has parameter \\$rules with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Calculator/DurationCalculatorTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Timesheet\\\\Calculator\\\\DurationCalculatorTest\\:\\:testCalculate\\(\\) has parameter \\$start with no type specified\\.$#"
             count: 1
             path: Timesheet/Calculator/DurationCalculatorTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Calculator\\\\RateCalculatorTest\\:\\:getRateTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Timesheet/Calculator/RateCalculatorTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Calculator\\\\RateCalculatorTest\\:\\:testRates\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Timesheet/Calculator/RateCalculatorTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\DateTimeFactoryTest\\:\\:getEndOfWeekData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Timesheet/DateTimeFactoryTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\DateTimeFactoryTest\\:\\:getStartOfWeekData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Timesheet/DateTimeFactoryTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\LockdownServiceTest\\:\\:getConfigTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Timesheet/LockdownServiceTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\LockdownServiceTest\\:\\:getTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Timesheet/LockdownServiceTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\RateServiceTest\\:\\:getRateTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Timesheet/RateServiceTest.php
 
         -
             message: "#^Cannot call method getTimestamp\\(\\) on DateTime\\|null\\.$#"
@@ -1746,26 +1576,6 @@ parameters:
 
         -
             message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\CeilRoundingTest\\:\\:getTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/CeilRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\CeilRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$expectedDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/CeilRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\CeilRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundBegin with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/CeilRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\CeilRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/CeilRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\CeilRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundEnd with no type specified\\.$#"
             count: 1
             path: Timesheet/Rounding/CeilRoundingTest.php
 
@@ -1780,26 +1590,6 @@ parameters:
             path: Timesheet/Rounding/ClosestRoundingTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\ClosestRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$expectedDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/ClosestRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\ClosestRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundBegin with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/ClosestRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\ClosestRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/ClosestRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\ClosestRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundEnd with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/ClosestRoundingTest.php
-
-        -
             message: "#^Cannot call method getTimestamp\\(\\) on DateTime\\|null\\.$#"
             count: 6
             path: Timesheet/Rounding/DefaultRoundingTest.php
@@ -1810,52 +1600,12 @@ parameters:
             path: Timesheet/Rounding/DefaultRoundingTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\DefaultRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$expectedDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/DefaultRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\DefaultRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundBegin with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/DefaultRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\DefaultRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/DefaultRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\DefaultRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundEnd with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/DefaultRoundingTest.php
-
-        -
             message: "#^Cannot call method getTimestamp\\(\\) on DateTime\\|null\\.$#"
             count: 6
             path: Timesheet/Rounding/FloorRoundingTest.php
 
         -
             message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\FloorRoundingTest\\:\\:getTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/FloorRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\FloorRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$expectedDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/FloorRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\FloorRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundBegin with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/FloorRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\FloorRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/Rounding/FloorRoundingTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\Rounding\\\\FloorRoundingTest\\:\\:testCalculate\\(\\) has parameter \\$roundEnd with no type specified\\.$#"
             count: 1
             path: Timesheet/Rounding/FloorRoundingTest.php
 
@@ -1875,22 +1625,12 @@ parameters:
             path: Timesheet/RoundingServiceTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\RoundingServiceTest\\:\\:testCalculate\\(\\) has parameter \\$expectedDuration with no type specified\\.$#"
-            count: 1
-            path: Timesheet/RoundingServiceTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Timesheet\\\\RoundingServiceTest\\:\\:testCalculate\\(\\) has parameter \\$expectedEnd with no type specified\\.$#"
             count: 1
             path: Timesheet/RoundingServiceTest.php
 
         -
             message: "#^Method App\\\\Tests\\\\Timesheet\\\\RoundingServiceTest\\:\\:testCalculate\\(\\) has parameter \\$expectedStart with no type specified\\.$#"
-            count: 1
-            path: Timesheet/RoundingServiceTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Timesheet\\\\RoundingServiceTest\\:\\:testCalculate\\(\\) has parameter \\$rules with no type specified\\.$#"
             count: 1
             path: Timesheet/RoundingServiceTest.php
 
@@ -1935,37 +1675,12 @@ parameters:
             path: Twig/ContextTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\ExtensionsTest\\:\\:assertIsValidColor\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Twig/ExtensionsTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Twig\\\\ExtensionsTest\\:\\:getMultilineTestData\\(\\) has no return type specified\\.$#"
             count: 1
             path: Twig/ExtensionsTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\ExtensionsTest\\:\\:getTestDataReplaceNewline\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Twig/ExtensionsTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\ExtensionsTest\\:\\:testMultilineIndent\\(\\) has parameter \\$expected with no type specified\\.$#"
-            count: 1
-            path: Twig/ExtensionsTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\ExtensionsTest\\:\\:testMultilineIndent\\(\\) has parameter \\$indent with no type specified\\.$#"
-            count: 1
-            path: Twig/ExtensionsTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Twig\\\\ExtensionsTest\\:\\:testMultilineIndent\\(\\) has parameter \\$string with no type specified\\.$#"
-            count: 1
-            path: Twig/ExtensionsTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\ExtensionsTest\\:\\:testReplaceNewline\\(\\) has parameter \\$expected with no type specified\\.$#"
             count: 1
             path: Twig/ExtensionsTest.php
 
@@ -1981,26 +1696,6 @@ parameters:
 
         -
             message: "#^Method App\\\\Tests\\\\Twig\\\\LocaleFormatExtensionsTest\\:\\:getTimesheet\\(\\) has parameter \\$seconds with no type specified\\.$#"
-            count: 1
-            path: Twig/LocaleFormatExtensionsTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\LocaleFormatExtensionsTest\\:\\:testMoneyNoCurrency\\(\\) has parameter \\$amount with no type specified\\.$#"
-            count: 1
-            path: Twig/LocaleFormatExtensionsTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\LocaleFormatExtensionsTest\\:\\:testMoneyNoCurrency\\(\\) has parameter \\$currency with no type specified\\.$#"
-            count: 1
-            path: Twig/LocaleFormatExtensionsTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\LocaleFormatExtensionsTest\\:\\:testMoneyNoCurrency\\(\\) has parameter \\$locale with no type specified\\.$#"
-            count: 1
-            path: Twig/LocaleFormatExtensionsTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\LocaleFormatExtensionsTest\\:\\:testMoneyNoCurrency\\(\\) has parameter \\$result with no type specified\\.$#"
             count: 1
             path: Twig/LocaleFormatExtensionsTest.php
 
@@ -2040,11 +1735,6 @@ parameters:
             path: Twig/Runtime/ThemeEventExtensionTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Twig\\\\Runtime\\\\ThemeEventExtensionTest\\:\\:getProgressbarColors\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Twig/Runtime/ThemeEventExtensionTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Twig\\\\Runtime\\\\WidgetExtensionTest\\:\\:getSut\\(\\) has parameter \\$getWidget with no type specified\\.$#"
             count: 1
             path: Twig/Runtime/WidgetExtensionTest.php
@@ -2053,11 +1743,6 @@ parameters:
             message: "#^Method App\\\\Tests\\\\Twig\\\\Runtime\\\\WidgetExtensionTest\\:\\:getSut\\(\\) has parameter \\$hasWidget with no type specified\\.$#"
             count: 1
             path: Twig/Runtime/WidgetExtensionTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Utils\\\\ColorTest\\:\\:assertIsValidColor\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Utils/ColorTest.php
 
         -
             message: "#^Method App\\\\Tests\\\\Utils\\\\DurationTest\\:\\:getParseDurationInvalidData\\(\\) has no return type specified\\.$#"
@@ -2130,21 +1815,6 @@ parameters:
             path: Utils/FormFormatConverterTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Utils\\\\FormFormatConverterTest\\:\\:getProblemPattern\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Utils/FormFormatConverterTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Utils\\\\FormFormatConverterTest\\:\\:testProblemPattern\\(\\) has parameter \\$example with no type specified\\.$#"
-            count: 1
-            path: Utils/FormFormatConverterTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Utils\\\\FormFormatConverterTest\\:\\:testProblemPattern\\(\\) has parameter \\$format with no type specified\\.$#"
-            count: 1
-            path: Utils/FormFormatConverterTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Utils\\\\StringHelperTest\\:\\:getDdeAttackStrings\\(\\) has no return type specified\\.$#"
             count: 1
             path: Utils/StringHelperTest.php
@@ -2205,11 +1875,6 @@ parameters:
             path: Voter/ActivityVoterTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Voter\\\\ActivityVoterTest\\:\\:getTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Voter/ActivityVoterTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Voter\\\\ActivityVoterTest\\:\\:testVote\\(\\) has parameter \\$attribute with no type specified\\.$#"
             count: 1
             path: Voter/ActivityVoterTest.php
@@ -2238,11 +1903,6 @@ parameters:
             message: "#^Method App\\\\Tests\\\\Voter\\\\CustomerVoterTest\\:\\:assertVote\\(\\) has parameter \\$subject with no type specified\\.$#"
             count: 1
             path: Voter/CustomerVoterTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Voter\\\\EntityMultiRoleVoterTest\\:\\:getTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Voter/EntityMultiRoleVoterTest.php
 
         -
             message: "#^Method App\\\\Tests\\\\Voter\\\\EntityMultiRoleVoterTest\\:\\:testVote\\(\\) has parameter \\$attribute with no type specified\\.$#"
@@ -2275,11 +1935,6 @@ parameters:
             path: Voter/ProjectVoterTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Voter\\\\RolePermissionVoterTest\\:\\:getTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Voter/RolePermissionVoterTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Voter\\\\RolePermissionVoterTest\\:\\:testVote\\(\\) has parameter \\$attribute with no type specified\\.$#"
             count: 1
             path: Voter/RolePermissionVoterTest.php
@@ -2295,24 +1950,9 @@ parameters:
             path: Voter/RolePermissionVoterTest.php
 
         -
-            message: "#^Method App\\\\Tests\\\\Voter\\\\TimesheetVoterTest\\:\\:getLockDownTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Voter/TimesheetVoterTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Voter\\\\TimesheetVoterTest\\:\\:getTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Voter/TimesheetVoterTest.php
-
-        -
             message: "#^Method App\\\\Tests\\\\Voter\\\\TimesheetVoterTest\\:\\:getTimesheet\\(\\) has parameter \\$user with no type specified\\.$#"
             count: 1
             path: Voter/TimesheetVoterTest.php
-
-        -
-            message: "#^Method App\\\\Tests\\\\Voter\\\\UserVoterTest\\:\\:getTestData\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: Voter/UserVoterTest.php
 
         -
             message: "#^Method App\\\\Tests\\\\Voter\\\\UserVoterTest\\:\\:getTestDataForAuthType\\(\\) has no return type specified\\.$#"

@@ -105,7 +105,7 @@ class RateServiceTest extends TestCase
         self::assertEquals(10, $rate->getRate());
     }
 
-    public static function getRateTestData()
+    public static function getRateTestData(): \Iterator
     {   //             expected, expInt, durat, userH,  userIn, timeH,  timeF,  actH,   actIn,  actF,    proH,   proIn,  proFi,   custH,  custIn, custF
         yield 'a0' => [0.0,     0.0,    0,      0,      0,      null,   null,   null,   null,   false,   null,   null,   false,   null,   null,   false];
         yield 'a2' => [0.0,     0.0,    0,      0,      null,   null,   null,   null,   null,   false,   null,   null,   false,   null,   null,   false];

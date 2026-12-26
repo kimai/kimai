@@ -258,7 +258,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         }
     }
 
-    private function assertDetailsPage(HttpKernelBrowser $client)
+    private function assertDetailsPage(HttpKernelBrowser $client): void
     {
         self::assertHasProgressbar($client);
 
