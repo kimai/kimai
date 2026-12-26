@@ -23,7 +23,7 @@ class ColumnTest extends TestCase
 {
     public function testDefaults(): void
     {
-        $formatter = $this->createMock(CellFormatterInterface::class);
+        $formatter = $this->createStub(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
         self::assertEquals('testName', $column->getName());
         self::assertNull($column->getFormat());
@@ -39,7 +39,7 @@ class ColumnTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Missing extractor on column: testName');
 
-        $formatter = $this->createMock(CellFormatterInterface::class);
+        $formatter = $this->createStub(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
         self::assertEquals('testName', $column->getValue(new Timesheet()));
     }
@@ -70,9 +70,9 @@ class ColumnTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Missing extractor on column: testName');
 
-        $formatter = $this->createMock(CellFormatterInterface::class);
+        $formatter = $this->createStub(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
-        $exportableItem = $this->createMock(ExportableItem::class);
+        $exportableItem = $this->createStub(ExportableItem::class);
         $column->extract($exportableItem);
     }
 
@@ -85,13 +85,13 @@ class ColumnTest extends TestCase
             return 'rawValue';
         };
         $column->withExtractor($extractor);
-        $exportableItem = $this->createMock(ExportableItem::class);
+        $exportableItem = $this->createStub(ExportableItem::class);
         self::assertEquals('formattedValue', $column->getValue($exportableItem));
     }
 
     public function testGetHeaderReturnsHeaderWhenSet(): void
     {
-        $formatter = $this->createMock(CellFormatterInterface::class);
+        $formatter = $this->createStub(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
         $column->withHeader('testHeader');
         self::assertEquals('testHeader', $column->getHeader());
@@ -99,7 +99,7 @@ class ColumnTest extends TestCase
 
     public function testGetHeaderReturnsNameWhenHeaderIsNull(): void
     {
-        $formatter = $this->createMock(CellFormatterInterface::class);
+        $formatter = $this->createStub(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
         self::assertEquals('testName', $column->getHeader());
     }

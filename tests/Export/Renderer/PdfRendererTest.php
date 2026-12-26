@@ -36,8 +36,8 @@ class PdfRendererTest extends AbstractRendererTestCase
     {
         $sut = new PDFRenderer(
             $this->createEmptyTemplateSandbox(),
-            $this->createMock(HtmlToPdfConverter::class),
-            $this->createMock(ProjectStatisticService::class)
+            $this->createStub(HtmlToPdfConverter::class),
+            $this->createStub(ProjectStatisticService::class)
         );
 
         self::assertEquals('pdf', $sut->getId());
@@ -60,7 +60,7 @@ class PdfRendererTest extends AbstractRendererTestCase
 
         $this->prepareTwigAppVariable();
 
-        $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class));
+        $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createStub(ProjectStatisticService::class));
 
         $prefix = date('Ymd');
 
@@ -81,7 +81,7 @@ class PdfRendererTest extends AbstractRendererTestCase
 
         $this->prepareTwigAppVariable();
 
-        $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class));
+        $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createStub(ProjectStatisticService::class));
 
         $prefix = date('Ymd');
 
@@ -106,7 +106,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         self::assertGreaterThanOrEqual(1, \count($templates));
 
         foreach ($templates as $template => $filename) {
-            $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class), 'pdf', 'pdf', $template);
+            $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createStub(ProjectStatisticService::class), 'pdf', 'pdf', $template);
 
             try {
                 $response = $this->render($sut);

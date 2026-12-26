@@ -361,7 +361,7 @@ class SecurityControllerTest extends AbstractControllerBaseTestCase
         $this->expectExceptionMessage('You must configure the check path to be handled by the firewall using form_login in your security firewall configuration.');
 
         self::createClient(); // just to bootstrap the container
-        $csrf = $this->createMock(CsrfTokenManagerInterface::class);
+        $csrf = $this->createStub(CsrfTokenManagerInterface::class);
         $systemConfig = new SystemConfiguration(new TestConfigLoader([]), ['saml' => ['activate' => true]]);
         $samlConfig = new SamlConfiguration($systemConfig);
         $sut = new SecurityController($csrf, $samlConfig, $systemConfig);
@@ -374,7 +374,7 @@ class SecurityControllerTest extends AbstractControllerBaseTestCase
         $this->expectExceptionMessage('You must activate the logout in your security firewall configuration.');
 
         self::createClient(); // just to bootstrap the container
-        $csrf = $this->createMock(CsrfTokenManagerInterface::class);
+        $csrf = $this->createStub(CsrfTokenManagerInterface::class);
         $systemConfig = new SystemConfiguration(new TestConfigLoader([]), ['saml' => ['activate' => true]]);
         $samlConfig = new SamlConfiguration($systemConfig);
         $sut = new SecurityController($csrf, $samlConfig, $systemConfig);

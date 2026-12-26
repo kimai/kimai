@@ -48,7 +48,7 @@ class DefaultRendererTest extends AbstractRendererTestCase
         $logger = $this->createMock(LoggerInterface::class);
 
         return new ServiceExport(
-            $this->createMock(EventDispatcherInterface::class),
+            $this->createStub(EventDispatcherInterface::class),
             (new HtmlRendererFactoryMock($this))->create($sandbox),
             (new PdfRendererFactoryMock($this))->create($environment, $sandbox),
             (new CsvRendererFactoryMock($this))->create(),

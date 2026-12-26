@@ -35,8 +35,8 @@ class PdfRendererTest extends AbstractRendererTestCase
     {
         $sut = new PDFRenderer(
             $this->createEmptyTemplateSandbox(),
-            $this->createMock(HtmlToPdfConverter::class),
-            $this->createMock(ProjectStatisticService::class)
+            $this->createStub(HtmlToPdfConverter::class),
+            $this->createStub(ProjectStatisticService::class)
         );
 
         self::assertEquals('pdf', $sut->getId());
@@ -57,7 +57,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         $request->setLocale('en');
         $stack->push($request);
 
-        $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class));
+        $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createStub(ProjectStatisticService::class));
 
         $response = $this->render($sut);
 

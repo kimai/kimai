@@ -48,7 +48,7 @@ class ActivityTypePatternTypeTest extends TypeTestCase
 
     public function testGetParent(): void
     {
-        $sut = new ActivityTypePatternType($this->createMock(TranslatorInterface::class));
+        $sut = new ActivityTypePatternType($this->createStub(TranslatorInterface::class));
         self::assertEquals(ChoiceOrderedType::class, $sut->getParent());
     }
 

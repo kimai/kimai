@@ -161,7 +161,7 @@ class BudgetExclusionStrategyTest extends TestCase
         self::assertTrue($sut->shouldSkipProperty(new PropertyMetadata(Project::class, 'budget'), $this->createContext(null)));
 
         // not a serialization context
-        $deserialization = $this->createMock(DeserializationContext::class);
+        $deserialization = $this->createStub(DeserializationContext::class);
         self::assertTrue($sut->shouldSkipProperty(new PropertyMetadata(Project::class, 'budget'), $deserialization));
     }
 }

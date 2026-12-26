@@ -26,8 +26,8 @@ class ResetTestCommandTest extends KernelTestCase
         $kernel = self::bootKernel();
         $application = new Application($kernel);
         $application->add(new ResetTestCommand(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(UserPasswordHasherInterface::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(UserPasswordHasherInterface::class),
             'test'
         ));
 
@@ -39,8 +39,8 @@ class ResetTestCommandTest extends KernelTestCase
     public function testCommandNameIsNotEnabledInProd(): void
     {
         $sut = new ResetTestCommand(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(UserPasswordHasherInterface::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(UserPasswordHasherInterface::class),
             'prod'
         );
         self::assertFalse($sut->isEnabled());

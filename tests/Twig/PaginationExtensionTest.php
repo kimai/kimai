@@ -22,7 +22,7 @@ class PaginationExtensionTest extends TestCase
 {
     private function getUrlGenerator(): UrlGeneratorInterface
     {
-        $urlGenerator = $this->getMockBuilder(UrlGeneratorInterface::class)->getMock();
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
         $urlGenerator
             ->expects($this->any())
             ->method('generate')

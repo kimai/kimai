@@ -55,7 +55,7 @@ class UserPreferenceExtractorTest extends TestCase
 
     public function testCheckType(): void
     {
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher = $this->createStub(EventDispatcherInterface::class);
         $sut = new UserPreferenceExtractor($dispatcher);
 
         $this->expectException(ExtractorException::class);

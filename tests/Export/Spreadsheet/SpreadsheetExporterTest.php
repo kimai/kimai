@@ -24,7 +24,7 @@ class SpreadsheetExporterTest extends TestCase
 {
     public function testExport(): void
     {
-        $sut = new SpreadsheetExporter($this->createMock(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
+        $sut = new SpreadsheetExporter($this->createStub(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
         $sut->registerCellFormatter('foo', new class() implements CellFormatterInterface {
             public function setFormattedValue(Worksheet $sheet, int $column, int $row, $value): void
             {

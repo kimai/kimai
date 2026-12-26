@@ -49,7 +49,7 @@ class ProfileSubscriberTest extends TestCase
         self::assertNull($session->get(ProfileManager::SESSION_PROFILE));
 
         $user = new User();
-        $authenticator = $this->createMock(AuthenticatorInterface::class);
+        $authenticator = $this->createStub(AuthenticatorInterface::class);
         $passport = $this->createMock(Passport::class);
         $passport->method('getUser')->willReturn($user);
         $event = new LoginSuccessEvent($authenticator, $passport, new UsernamePasswordToken($user, 'sdf'), $request, null, 'xyz');
@@ -74,7 +74,7 @@ class ProfileSubscriberTest extends TestCase
 
         $user = new User();
         self::assertNull($user->getLastLogin());
-        $authenticator = $this->createMock(AuthenticatorInterface::class);
+        $authenticator = $this->createStub(AuthenticatorInterface::class);
         $passport = $this->createMock(Passport::class);
         $passport->method('getUser')->willReturn($user);
         $event = new LoginSuccessEvent($authenticator, $passport, new UsernamePasswordToken($user, 'sdf'), $request, null, 'xyz');
@@ -118,7 +118,7 @@ class ProfileSubscriberTest extends TestCase
 
         $user = new User();
         self::assertNull($user->getLastLogin());
-        $authenticator = $this->createMock(AuthenticatorInterface::class);
+        $authenticator = $this->createStub(AuthenticatorInterface::class);
         $passport = $this->createMock(Passport::class);
         $passport->method('getUser')->willReturn($user);
         $event = new LoginSuccessEvent($authenticator, $passport, new UsernamePasswordToken($user, 'sdf'), $request, null, 'xyz');

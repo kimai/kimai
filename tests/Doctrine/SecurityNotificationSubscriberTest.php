@@ -59,13 +59,13 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
     public function testGetSubscribedEvents(): void
     {
         $mailer = new SecurityNotificationMailer(
-            $this->createMock(EventDispatcherInterface::class),
-            $this->createMock(TranslatorInterface::class),
-            $this->createMock(UrlGeneratorInterface::class),
+            $this->createStub(EventDispatcherInterface::class),
+            $this->createStub(TranslatorInterface::class),
+            $this->createStub(UrlGeneratorInterface::class),
             new RequestStack(),
             []
         );
-        $sut = new SecurityNotificationSubscriber($mailer, $this->createMock(LoggerInterface::class));
+        $sut = new SecurityNotificationSubscriber($mailer, $this->createStub(LoggerInterface::class));
         $events = $sut->getSubscribedEvents();
         self::assertTrue(\in_array(Events::onFlush, $events));
         self::assertTrue(\in_array(Events::postFlush, $events));
@@ -274,8 +274,8 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         });
 
         $sut = new SecurityNotificationSubscriber(
-            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
-            $this->createMock(LoggerInterface::class)
+            new SecurityNotificationMailer($dispatcher, $this->createStub(TranslatorInterface::class), $this->createStub(UrlGeneratorInterface::class), new RequestStack(), []),
+            $this->createStub(LoggerInterface::class)
         );
         $sut->onPasswordChanged(new UserPasswordChangedEvent($user));
     }
@@ -292,7 +292,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $logger->expects($this->once())->method('error')->with('Failed sending security notification: Missing email "from" address');
 
         $sut = new SecurityNotificationSubscriber(
-            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
+            new SecurityNotificationMailer($dispatcher, $this->createStub(TranslatorInterface::class), $this->createStub(UrlGeneratorInterface::class), new RequestStack(), []),
             $logger
         );
         $sut->onPasswordChanged(new UserPasswordChangedEvent($user));
@@ -379,7 +379,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $logger->expects($this->once())->method('error')->with('Failed sending security notification: Missing email "from" address');
 
         $sut = new SecurityNotificationSubscriber(
-            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
+            new SecurityNotificationMailer($dispatcher, $this->createStub(TranslatorInterface::class), $this->createStub(UrlGeneratorInterface::class), new RequestStack(), []),
             $logger
         );
         $sut->onFlush(new OnFlushEventArgs($em));
@@ -419,7 +419,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $logger->expects($this->once())->method('error')->with('Failed sending security notification: Recipient address rejected');
 
         $sut = new SecurityNotificationSubscriber(
-            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
+            new SecurityNotificationMailer($dispatcher, $this->createStub(TranslatorInterface::class), $this->createStub(UrlGeneratorInterface::class), new RequestStack(), []),
             $logger
         );
         $sut->onFlush(new OnFlushEventArgs($em));

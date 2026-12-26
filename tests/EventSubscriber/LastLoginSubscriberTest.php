@@ -72,7 +72,7 @@ class LastLoginSubscriberTest extends TestCase
         $sut = new LastLoginSubscriber($repository);
 
         self::assertNull($user->getLastLogin());
-        $authenticator = $this->createMock(AuthenticatorInterface::class);
+        $authenticator = $this->createStub(AuthenticatorInterface::class);
         $passport = $this->createMock(Passport::class);
         $passport->method('getUser')->willReturn($user);
         $event = new LoginSuccessEvent($authenticator, $passport, new UsernamePasswordToken($user, 'sdf'), new Request(), null, 'xyz');
@@ -90,7 +90,7 @@ class LastLoginSubscriberTest extends TestCase
         $sut = new LastLoginSubscriber($repository);
 
         $nonUser = $this->createMock(\Symfony\Component\Security\Core\User\UserInterface::class);
-        $authenticator = $this->createMock(AuthenticatorInterface::class);
+        $authenticator = $this->createStub(AuthenticatorInterface::class);
         $passport = $this->createMock(Passport::class);
         $passport->method('getUser')->willReturn($nonUser);
         $event = new LoginSuccessEvent($authenticator, $passport, new UsernamePasswordToken($nonUser, 'sdf'), new Request(), null, 'xyz');
