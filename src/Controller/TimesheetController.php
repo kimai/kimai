@@ -31,7 +31,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class TimesheetController extends TimesheetAbstractController
 {
     #[Route(path: '/', defaults: ['page' => 1], name: 'timesheet', methods: ['GET'])]
-    #[Route(path: '/page/{page}', requirements: ['page' => '[1-9]\d*'], name: 'timesheet_paginated', methods: ['GET'])]
+    #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'timesheet_paginated', methods: ['GET'])]
     #[IsGranted('view_own_timesheet')]
     public function indexAction(int $page, Request $request): Response
     {
@@ -70,6 +70,7 @@ final class TimesheetController extends TimesheetAbstractController
     }
 
     #[Route(path: '/multi-delete', name: 'timesheet_multi_delete', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete_own_timesheet')]
     public function multiDeleteAction(Request $request): Response
     {

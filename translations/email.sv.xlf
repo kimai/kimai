@@ -90,6 +90,62 @@ Vänligen granska dem på: %url%</target>
         <source>approval_approved_subject</source>
         <target state="translated">Din begäran har godkänts</target>
       </trans-unit>
+      <trans-unit id="8RFVOLC" resname="email_changed.subject">
+        <source>email_changed.subject</source>
+        <target state="translated">E-postadressen har ändrats</target>
+      </trans-unit>
+      <trans-unit id="8AMIVCc" resname="email_changed.title">
+        <source>email_changed.title</source>
+        <target state="translated">E-postadressen har ändrats</target>
+      </trans-unit>
+      <trans-unit id="FHBZ4g4" resname="email_changed.message">
+        <source>email_changed.message</source>
+        <target state="translated">E-postadressen för Kimai-kontot ”%username%” ändrades från ”%previous_email%” till ”%new_email%”.</target>
+      </trans-unit>
+      <trans-unit id="18miQpC" resname="email_changed.button">
+        <source>email_changed.button</source>
+        <target state="translated">Redigera profil</target>
+      </trans-unit>
+      <trans-unit id="krbDJl0" resname="access_token_created.subject">
+        <source>access_token_created.subject</source>
+        <target state="translated">En ny API-token har skapats</target>
+      </trans-unit>
+      <trans-unit id="DWVhstU" resname="access_token_created.title">
+        <source>access_token_created.title</source>
+        <target state="translated">En ny API-token har skapats</target>
+      </trans-unit>
+      <trans-unit id="aIUHkik" resname="access_token_created.message">
+        <source>access_token_created.message</source>
+        <target state="translated">API-tokenen ”%name%” skapades för ditt Kimai-konto ”%username%”.</target>
+      </trans-unit>
+      <trans-unit id="PSZtobc" resname="access_token_created.button">
+        <source>access_token_created.button</source>
+        <target state="translated">Hantera API-token</target>
+      </trans-unit>
+      <trans-unit id="gAoy7HM" resname="access_token_deleted.subject">
+        <source>access_token_deleted.subject</source>
+        <target state="translated">En API-token har tagits bort</target>
+      </trans-unit>
+      <trans-unit id="Mld0MF7" resname="access_token_deleted.title">
+        <source>access_token_deleted.title</source>
+        <target state="translated">En API-token har tagits bort</target>
+      </trans-unit>
+      <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
+        <source>access_token_deleted.message</source>
+        <target state="translated">API-tokenen ”%name%” för ditt Kimai-konto ”%username%” har tagits bort.</target>
+      </trans-unit>
+      <trans-unit id="1dzKITv" resname="access_token_deleted.button">
+        <source>access_token_deleted.button</source>
+        <target state="translated">Hantera API-token</target>
+      </trans-unit>
+      <trans-unit id="7aL_uQj" resname="security_change.not_you">
+        <source>security_change.not_you</source>
+        <target state="translated">Kontakta genast administratören om du inte gjorde ändringen.</target>
+      </trans-unit>
+      <trans-unit id="7vdQcYz" resname="footer.registered_user">
+        <source>footer.registered_user</source>
+        <target state="translated">Du får det här meddelandet eftersom du är registrerad användare av tidrapporteringsprogrammet Kimai.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

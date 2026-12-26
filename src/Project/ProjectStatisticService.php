@@ -463,7 +463,7 @@ class ProjectStatisticService
         $userMonths = $qb1->getQuery()->getResult();
         $userIds = array_unique(array_column($userMonths, 'user'));
 
-        if (!empty($userIds)) {
+        if ($userIds !== []) {
             $qb2 = $this->userRepository->createQueryBuilder('u');
             $qb2->select('u')->where($qb2->expr()->in('u.id', $userIds));
             /** @var array<int, UserStatistic> $users */

@@ -24,7 +24,7 @@ final class ShortInvoiceCalculator extends AbstractMergedCalculator implements C
     protected function calculateEntries(): array
     {
         $entries = $this->model->getEntries();
-        if (empty($entries)) {
+        if ($entries === []) {
             return [];
         }
 

@@ -139,6 +139,27 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         $this->assertDataTableRowCount($client, 'datatable_timesheet', 5);
     }
 
+    #[DataProvider('getPaginatedUrls')]
+    public function testRemoveFilterLinkOnPaginatedRoute(string $url, string $expectedUrl): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $this->assertAccessIsGranted($client, $url . '?size=100');
+
+        $link = $client->getCrawler()->filter('form.searchform a.text-orange');
+        self::assertCount(1, $link);
+        self::assertEquals($this->createUrl($expectedUrl), $link->attr('href'));
+    }
+
+    /**
+     * @return iterable<array{string, string}>
+     */
+    public static function getPaginatedUrls(): iterable
+    {
+        yield ['/timesheet/', '/timesheet/'];
+        yield ['/timesheet/page/2', '/timesheet/page/1'];
+        yield ['/admin/customer/page/2', '/admin/customer/page/1'];
+    }
+
     public function testExportAction(): void
     {
         $client = $this->getClientForAuthenticatedUser();

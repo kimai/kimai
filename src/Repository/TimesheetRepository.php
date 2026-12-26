@@ -468,7 +468,7 @@ class TimesheetRepository extends EntityRepository
     private function addPermissionCriteria(QueryBuilder $qb, ?User $user = null, array $teams = [], string $prefix = ''): array
     {
         // make sure that all queries without a user see all projects
-        if (null === $user && empty($teams)) {
+        if (null === $user && $teams === []) {
             return [];
         }
 
@@ -495,7 +495,7 @@ class TimesheetRepository extends EntityRepository
 
         $aliases = [];
 
-        if (empty($teams)) {
+        if ($teams === []) {
             if ($checkCustomer) {
                 $qb->andWhere('SIZE(' . $prefix . 'c.teams) = 0');
                 $aliases[] = 'c';

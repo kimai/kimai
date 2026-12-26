@@ -192,7 +192,7 @@ final class SamlProvider
             }
         }
 
-        if (!empty($results)) {
+        if ($results !== []) {
             return implode(' ', $results); // @phpstan-ignore argument.type
         }
 

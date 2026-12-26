@@ -38,7 +38,7 @@ final class MonthlyStatistic implements DateStatisticInterface
 
     private function setupYears(): void
     {
-        if (!empty($this->years)) {
+        if ($this->years !== []) {
             return;
         }
 

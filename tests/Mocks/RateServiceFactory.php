@@ -19,7 +19,7 @@ class RateServiceFactory extends AbstractMockFactory
     public function create(array $rules = [], array $rates = [], ?RateCalculatorMode $rateCalculatorMode = null): RateService
     {
         $mock = $this->createMock(TimesheetRepository::class);
-        if (!empty($rates)) {
+        if ($rates !== []) {
             $mock->method('findMatchingRates')->willReturn($rates);
         }
 

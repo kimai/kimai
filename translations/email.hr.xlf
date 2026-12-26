@@ -90,6 +90,62 @@ Pregledaj tvoje zahtjeve na: %url%</target>
 
 Sve tvoje upite možeš pronaći na: %url%</target>
       </trans-unit>
+      <trans-unit id="18miQpC" resname="email_changed.button">
+        <source>email_changed.button</source>
+        <target state="translated">Uredi profil</target>
+      </trans-unit>
+      <trans-unit id="krbDJl0" resname="access_token_created.subject">
+        <source>access_token_created.subject</source>
+        <target state="translated">Stvoren je novi API token</target>
+      </trans-unit>
+      <trans-unit id="DWVhstU" resname="access_token_created.title">
+        <source>access_token_created.title</source>
+        <target state="translated">Stvoren je novi API token</target>
+      </trans-unit>
+      <trans-unit id="PSZtobc" resname="access_token_created.button">
+        <source>access_token_created.button</source>
+        <target state="translated">Upravljaj API tokenima</target>
+      </trans-unit>
+      <trans-unit id="gAoy7HM" resname="access_token_deleted.subject">
+        <source>access_token_deleted.subject</source>
+        <target state="translated">Izbrisan je jedan API token</target>
+      </trans-unit>
+      <trans-unit id="Mld0MF7" resname="access_token_deleted.title">
+        <source>access_token_deleted.title</source>
+        <target state="translated">Izbrisan je jedan API token</target>
+      </trans-unit>
+      <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
+        <source>access_token_deleted.message</source>
+        <target state="translated">API token „%name%” tvog Kimai računa „%username%” je izbrisan.</target>
+      </trans-unit>
+      <trans-unit id="1dzKITv" resname="access_token_deleted.button">
+        <source>access_token_deleted.button</source>
+        <target state="translated">Upravljaj API tokenima</target>
+      </trans-unit>
+      <trans-unit id="8RFVOLC" resname="email_changed.subject">
+        <source>email_changed.subject</source>
+        <target state="translated">E-mail adresa je promijenjena</target>
+      </trans-unit>
+      <trans-unit id="8AMIVCc" resname="email_changed.title">
+        <source>email_changed.title</source>
+        <target state="translated">E-mail adresa je promijenjena</target>
+      </trans-unit>
+      <trans-unit id="FHBZ4g4" resname="email_changed.message">
+        <source>email_changed.message</source>
+        <target state="translated">E-mail adresa Kimai računa „%username%” je promijenjena iz „%previous_email%” u „%new_email%”.</target>
+      </trans-unit>
+      <trans-unit id="aIUHkik" resname="access_token_created.message">
+        <source>access_token_created.message</source>
+        <target state="translated">API token „%name%” je stvoren za tvoj Kimai račun „%username%”.</target>
+      </trans-unit>
+      <trans-unit id="7aL_uQj" resname="security_change.not_you">
+        <source>security_change.not_you</source>
+        <target state="translated">Ako ti nisi napravio/la ovu promjenu odmah se obrati svom administratoru.</target>
+      </trans-unit>
+      <trans-unit id="7vdQcYz" resname="footer.registered_user">
+        <source>footer.registered_user</source>
+        <target state="translated">Primaš ovu e-poštu jer si registrirani korisnik Kimai programa za evidentiranje vremena.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

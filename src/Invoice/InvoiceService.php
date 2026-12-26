@@ -518,7 +518,7 @@ class InvoiceService
             $customerEntries[$id]['entries'][] = $entry;
         }
 
-        if (empty($customerEntries)) {
+        if ($customerEntries === []) {
             return [];
         }
 

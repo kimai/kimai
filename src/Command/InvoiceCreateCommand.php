@@ -385,7 +385,7 @@ final class InvoiceCreateCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        if (empty($invoices)) {
+        if ($invoices === []) {
             $io->warning('No invoice was generated');
 
             return Command::SUCCESS;

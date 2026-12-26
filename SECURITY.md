@@ -37,6 +37,19 @@ the issue you found may already be fixed.
 Credit goes to the first valid report. 
 Duplicates received before publication are closed and notified, but not credited, unless they add significant new information.
 
+### What does not qualify as a security issue
+
+We have a list of issues in our [Bughunter documentation](https://www.kimai.org/documentation/bughunter.html#not-security-issues) that we do not accept as security advisories. 
+However, this list is often overlooked, so here is a brief summary.
+If you find your topic on this list, please read the full documentation before posting:
+
+- CSV formula injection
+  SAML and linking existing local accounts
+- Host header poisoning in the "password reset" flow
+- Logout works without a CSRF token
+
+Opening one of these issues will result in it being closed without further comment.
+
 ## AI-assisted reports
 
 Using AI tools to find or write up a vulnerability is fine. Submitting their raw output is not.

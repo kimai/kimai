@@ -180,7 +180,7 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
 
     public function hasActivities(): bool
     {
-        return !empty($this->activities);
+        return $this->activities !== [];
     }
 
     public function getState(): int

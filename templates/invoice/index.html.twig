@@ -197,7 +197,7 @@
                                         {% endfor %}
                                         {% if limit_preview and itemsAmount > 100 %}
                                             <tr class="warning">
-                                                <td colspan="8">&raquo; {{ 'preview.skipped_rows'|trans({'%rows%': (itemsAmount - 100)}) }}</td>
+                                                <td colspan="8">&raquo; {{ 'preview.skipped_rows'|trans({'%count%': (itemsAmount - 100), '%rows%': (itemsAmount - 100)}) }}</td>
                                             </tr>
                                         {% endif %}
                                         {{ tables.data_table_footer(entries) }}

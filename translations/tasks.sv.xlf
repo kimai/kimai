@@ -24,11 +24,11 @@
       </trans-unit>
       <trans-unit id="XjAwhoV" resname="task.start" xml:space="preserve" approved="no">
         <source>task.start</source>
-        <target state="needs-translation">Starta bearbetningen</target>
+        <target state="translated">Börja arbeta</target>
       </trans-unit>
       <trans-unit id="XD7TZh7" resname="task.stop" xml:space="preserve" approved="no">
         <source>task.stop</source>
-        <target state="needs-translation">Pausa bearbetningen</target>
+        <target state="translated">Pausa arbetet</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign" xml:space="preserve" approved="no">
         <source>task.assign</source>
@@ -36,11 +36,11 @@
       </trans-unit>
       <trans-unit id="F1_rg1R" resname="task.reopen" xml:space="preserve" approved="no">
         <source>task.reopen</source>
-        <target state="needs-translation">Öppna uppgiften igen</target>
+        <target state="translated">Öppna uppgiften igen</target>
       </trans-unit>
       <trans-unit id="duBK63z" resname="task.close" xml:space="preserve" approved="no">
         <source>task.close</source>
-        <target state="needs-translation">Slutför uppgiften</target>
+        <target state="translated">Slutför uppgiften</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create" xml:space="preserve" approved="no">
         <source>task.create</source>
@@ -109,6 +109,82 @@
       <trans-unit id="1ltxm9V" resname="task_todo" xml:space="preserve" approved="no">
         <source>task_todo</source>
         <target state="translated">Uppgift</target>
+      </trans-unit>
+      <trans-unit id="hZFps4G" resname="board" approved="no">
+        <source>board</source>
+        <target state="translated">Tavla</target>
+      </trans-unit>
+      <trans-unit id="aF2ajw." resname="boards" approved="no">
+        <source>boards</source>
+        <target state="translated">Tavlor</target>
+      </trans-unit>
+      <trans-unit id="TRpwk3n" resname="board.private" approved="no">
+        <source>board.private</source>
+        <target state="translated">Privat tavla</target>
+      </trans-unit>
+      <trans-unit id="Wq09TUJ" resname="board.empty_state" approved="no">
+        <source>board.empty_state</source>
+        <target state="translated">Du har inga tavlor ännu. Skapa en för att komma igång.</target>
+      </trans-unit>
+      <trans-unit id="7lJ6pzI" resname="board.limit_reached" approved="no">
+        <source>board.limit_reached</source>
+        <target state="translated">Du har nått gränsen på %limit% privata tavlor.</target>
+      </trans-unit>
+      <trans-unit id="K.9A2XH" resname="board.close_task" approved="no">
+        <source>board.close_task</source>
+        <target state="translated">Slutför uppgiften?</target>
+      </trans-unit>
+      <trans-unit id="Hj3qdDA" resname="board.delete_confirm" approved="no">
+        <source>board.delete_confirm</source>
+        <target state="translated">Ta bort den här tavlan?</target>
+      </trans-unit>
+      <trans-unit id="_H1KEu_" resname="board.unassign_user" approved="no">
+        <source>board.unassign_user</source>
+        <target state="translated">Ta bort den tilldelade användaren från uppgiften?</target>
+      </trans-unit>
+      <trans-unit id="TuoG.8m" resname="board.remove_task" approved="no">
+        <source>board.remove_task</source>
+        <target state="translated">Ta bort från tavlan</target>
+      </trans-unit>
+      <trans-unit id="e3APxiK" resname="board.remove_task_confirm" approved="no">
+        <source>board.remove_task_confirm</source>
+        <target state="translated">Ta bort uppgiften från tavlan?</target>
+      </trans-unit>
+      <trans-unit id="wkzeXtZ" resname="board.move_to" approved="no">
+        <source>board.move_to</source>
+        <target state="translated">Flytta till</target>
+      </trans-unit>
+      <trans-unit id="hhrw1nb" resname="board.columns" approved="no">
+        <source>board.columns</source>
+        <target state="translated">Kolumner</target>
+      </trans-unit>
+      <trans-unit id="9.F1FZS" resname="board.add_column" approved="no">
+        <source>board.add_column</source>
+        <target state="translated">Lägg till kolumn</target>
+      </trans-unit>
+      <trans-unit id="SPiQMlQ" resname="board.column.limit" approved="no">
+        <source>board.column.limit</source>
+        <target state="translated">Gräns för pågående arbete</target>
+      </trans-unit>
+      <trans-unit id="ad2nQdr" resname="board.columns_invalid" approved="no">
+        <source>board.columns_invalid</source>
+        <target state="translated">Kolumnkonfigurationen är ogiltig.</target>
+      </trans-unit>
+      <trans-unit id="lu5uNlv" resname="board.filter" approved="no">
+        <source>board.filter</source>
+        <target state="translated">Filtrera uppgifter</target>
+      </trans-unit>
+      <trans-unit id="9rA4ixj" resname="board.only_mine" approved="no">
+        <source>board.only_mine</source>
+        <target state="translated">Bara mina uppgifter</target>
+      </trans-unit>
+      <trans-unit id="bhxY_gb" resname="board.my_boards" approved="no">
+        <source>board.my_boards</source>
+        <target state="translated">Mina tavlor</target>
+      </trans-unit>
+      <trans-unit id="CDvqk17" resname="board.reopen_task" approved="no">
+        <source>board.reopen_task</source>
+        <target state="translated">Öppna uppgiften igen?</target>
       </trans-unit>
     </body>
   </file>

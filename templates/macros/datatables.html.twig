@@ -75,7 +75,11 @@
                 {% endif %}
 
                 {% if filterCount > 0 and not form.vars.data.isBookmarkSearch() %}
-                    <a class="{{ searchBtnClass }} text-orange" href="{{ path(app.request.attributes.get('_route')) }}" data-toggle="tooltip" title="{{ 'remove_filter'|trans }}">
+                    {% set removeFilterParams = app.request.attributes.get('_route_params') %}
+                    {% if removeFilterParams.page is defined %}
+                        {% set removeFilterParams = removeFilterParams|merge({'page': 1}) %}
+                    {% endif %}
+                    <a class="{{ searchBtnClass }} text-orange" href="{{ path(app.request.attributes.get('_route'), removeFilterParams) }}" data-toggle="tooltip" title="{{ 'remove_filter'|trans }}">
                         {{ icon('cancel') }}
                     </a>
                 {% endif %}

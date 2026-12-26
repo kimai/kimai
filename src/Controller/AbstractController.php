@@ -82,7 +82,7 @@ abstract class AbstractController extends BaseAbstractController implements Serv
      */
     protected function createFormWithName(string $name, string $type, mixed $data, array $options = []): FormInterface
     {
-        return $this->container->get('form.factory')->createNamed($name, $type, $data, $options); // @phpstan-ignore return.type
+        return $this->container->get('form.factory')->createNamed($name, $type, $data, $options);
     }
 
     /**
@@ -162,7 +162,7 @@ abstract class AbstractController extends BaseAbstractController implements Serv
      */
     private function addFlashTranslated(string $type, string $message, array $parameter = [], string $domain = 'flashmessages'): void
     {
-        if (!empty($parameter)) {
+        if ($parameter !== []) {
             foreach ($parameter as $key => $value) {
                 $parameter[$key] = $this->getTranslator()->trans($value, [], $domain);
             }

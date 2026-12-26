@@ -143,7 +143,7 @@ class ActivityQuery extends BaseQuery implements VisibilityInterface
 
     public function hasProjects(): bool
     {
-        return !empty($this->projects);
+        return $this->projects !== [];
     }
 
     /**

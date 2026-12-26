@@ -102,7 +102,7 @@ final class PluginCommand extends Command
      */
     private function listComposerPackages(SymfonyStyle $io, array $packages): int
     {
-        if (empty($packages)) {
+        if ($packages === []) {
             return Command::SUCCESS;
         }
 
@@ -120,7 +120,7 @@ final class PluginCommand extends Command
      */
     private function listPackages(SymfonyStyle $io, array $packages): int
     {
-        if (empty($packages)) {
+        if ($packages === []) {
             $io->warning('No packages to install found');
 
             return Command::SUCCESS;
@@ -147,7 +147,7 @@ final class PluginCommand extends Command
      */
     private function listInstalledPlugins(SymfonyStyle $io, array $plugins): int
     {
-        if (empty($plugins)) {
+        if ($plugins === []) {
             $io->warning('No plugins installed');
 
             return Command::SUCCESS;

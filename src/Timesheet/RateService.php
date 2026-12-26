@@ -113,7 +113,7 @@ final class RateService implements RateServiceInterface
             $sorted[$score] = $rate;
         }
 
-        if (!empty($sorted)) {
+        if ($sorted !== []) {
             ksort($sorted);
 
             return end($sorted);

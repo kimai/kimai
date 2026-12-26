@@ -181,12 +181,12 @@ final class TimesheetFixtures implements TestFixture
         $created = [];
 
         $activities = $this->activities;
-        if (empty($activities)) {
+        if ($activities === []) {
             $activities = $this->getAllActivities($manager);
         }
 
         $projects = $this->projects;
-        if (empty($projects)) {
+        if ($projects === []) {
             $projects = $this->getAllProjects($manager);
         }
 

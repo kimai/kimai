@@ -110,14 +110,14 @@ final class ReportUsersMonthController extends AbstractController
         $dayStats = [];
         $hasData = true;
 
-        if (!empty($allUsers)) {
+        if ($allUsers !== []) {
             $statsQuery = new TimesheetStatisticQuery($start, $end, $allUsers);
             $statsQuery->setProject($values->getProject());
             $statsQuery->setCurrentUser($currentUser);
             $dayStats = $statisticService->getDailyStatistics($statsQuery);
         }
 
-        if (empty($dayStats)) {
+        if ($dayStats === []) {
             $dayStats = [new DailyStatistic($start, $end, $currentUser)];
             $hasData = false;
         }

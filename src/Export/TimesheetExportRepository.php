@@ -38,7 +38,7 @@ final class TimesheetExportRepository implements ExportRepositoryInterface, Expo
             }
         }
 
-        if (empty($timesheets)) {
+        if ($timesheets === []) {
             return;
         }
 

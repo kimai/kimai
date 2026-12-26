@@ -297,7 +297,7 @@ final class TimesheetService
         $hardLimit = $this->configuration->getTimesheetActiveEntriesHardLimit();
         $activeEntries = $this->repository->getActiveEntries($timesheet->getUser());
 
-        if (empty($activeEntries)) {
+        if ($activeEntries === []) {
             return 0;
         }
 

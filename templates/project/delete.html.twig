@@ -2,6 +2,7 @@
 
 {% block main %}
     {% set params = {
+        '%count%': stats.counter,
         '%records%': stats.counter,
         '%duration%': stats.duration|duration
     } %}

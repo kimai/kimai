@@ -54,6 +54,7 @@ final class DoctorController extends AbstractController
     }
 
     #[Route(path: '/flush-log', name: 'doctor_flush_log', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('system_configuration')]
     public function deleteLogfileAction(Request $request): Response
     {

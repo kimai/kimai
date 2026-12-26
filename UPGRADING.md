@@ -8,6 +8,16 @@ you can upgrade your Kimai installation to the latest stable release.
 Check below if there are more version specific steps required, which need to be executed after the normal update process.
 Perform EACH version specific task between your version and the new one, otherwise you risk data inconsistency or a broken installation.
 
+## [2.78.0](https://github.com/kimai/kimai/releases/tag/2.78.0)
+
+The required minimum PHP version is now 8.3, read <https://www.php.net/supported-versions.php>. 
+If you are still using an older PHP version, please be aware it is EOL and does not receive any security updates.
+Do yourself the favor and upgrade directly to PHP 8.5.
+
+The API method `PATCH /api/users/{id}` does not allow to change the email address of your own account anymore, if you
+authenticate with an API token. The field `email` is not available in that case: requests that contain it are rejected with `400`,
+even if the email address is unchanged. Changing the email address of other users still works (permission `edit_other_profile`).
+
 ## [2.77.0](https://github.com/kimai/kimai/releases/tag/2.77.0)
 
 State-changing API requests (`POST`, `PATCH`, `PUT`, `DELETE`) that are authenticated by the

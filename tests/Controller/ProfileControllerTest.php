@@ -220,6 +220,57 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($user->isEnabled());
     }
 
+    /**
+     * A stolen remember-me cookie must not be usable to change the email address, which would allow
+     * to take over the account with the password reset function.
+     */
+    #[DataProvider('getEditActionRequiresFullAuthenticationData')]
+    public function testEditActionRequiresFullAuthentication(string $loginUsername, string $profileUsername): void
+    {
+        $email = $this->loadUserFromDatabase($profileUsername)->getEmail();
+        self::ensureKernelShutdown();
+
+        $client = $this->getClientWithRememberedSession($loginUsername);
+
+        $this->assertPageRequiresFullAuthentication($client, '/profile/' . $profileUsername . '/edit', ['user_edit' => ['email' => 'attacker@example.com']]);
+
+        $this->getEntityManager()->clear();
+        self::assertSame($email, $this->loadUserFromDatabase($profileUsername)->getEmail());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function getEditActionRequiresFullAuthenticationData(): iterable
+    {
+        yield 'own profile' => [UserFixtures::USERNAME_USER, UserFixtures::USERNAME_USER];
+        yield 'own profile as super-admin' => [UserFixtures::USERNAME_SUPER_ADMIN, UserFixtures::USERNAME_SUPER_ADMIN];
+        yield 'other profile as super-admin' => [UserFixtures::USERNAME_SUPER_ADMIN, UserFixtures::USERNAME_USER];
+    }
+
+    /**
+     * The remembered user can edit the profile after entering the password on the unlock page.
+     */
+    public function testEditActionIsAccessibleAfterUnlockingRememberedSession(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_USER);
+        $url = '/profile/' . UserFixtures::USERNAME_USER . '/edit';
+
+        $this->request($client, $url);
+        $this->assertIsRedirect($client, '/login');
+        $client->followRedirect();
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $client->submit($client->getCrawler()->filter('body form')->form(), [
+            '_password' => UserFixtures::DEFAULT_PASSWORD,
+        ]);
+        self::assertResponseRedirects();
+
+        $this->request($client, $url);
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertCount(1, $client->getCrawler()->filter('form[name=user_edit]'));
+    }
+
     public function testEditActionCannotChangeSystemAccountAndPasswordResetOnOwnProfile(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);

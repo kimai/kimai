@@ -89,7 +89,7 @@ final class ProjectFixtures implements TestFixture
     {
         $created = [];
         $customers = $this->customers;
-        if (empty($customers)) {
+        if ($customers === []) {
             $customers = $this->getAllCustomers($manager);
         }
         $faker = Factory::create();

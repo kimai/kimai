@@ -5,7 +5,7 @@ Use this file when working in the Kimai core repository.
 ## Stack
 
 - Kimai is a professional open source time-tracking application
-- PHP versions: 8.2, 8.3, 8.4, 8.5
+- PHP versions: 8.3, 8.4, 8.5
 - Main framework: Symfony 6.4
 - Core libraries: Doctrine, Twig
 - API libraries: FOSRestBundle, NelmioApiDocBundle
