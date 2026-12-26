@@ -227,7 +227,7 @@ class PasswordResetSubscriberTest extends TestCase
         $security
             ->expects($this->once())
             ->method('isGranted')
-            ->willReturnCallback(fn (string $attribute) => $attribute === 'IS_AUTHENTICATED_REMEMBERED');
+            ->willReturnCallback(fn (string $attribute): bool => $attribute === 'IS_AUTHENTICATED_REMEMBERED');
 
         $storage = $this->createMock(TokenStorageInterface::class);
         $storage->expects($this->once())->method('getToken')->willReturn($token);

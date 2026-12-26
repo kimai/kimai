@@ -201,7 +201,7 @@ final class DateRangeType extends AbstractType
 
                 return $display;
             },
-            function ($dates) use ($formatDate, $pattern, $separator, $allowEmpty, $timezone) {
+            function ($dates) use ($formatDate, $pattern, $separator, $allowEmpty, $timezone): DateRange {
                 $transformer = new DateTimeToLocalizedStringTransformer(
                     $timezone,
                     $timezone,

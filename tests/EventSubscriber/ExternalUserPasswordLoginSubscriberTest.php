@@ -37,7 +37,7 @@ class ExternalUserPasswordLoginSubscriberTest extends TestCase
     private function createEvent(User $user, ?LdapBadge $ldapBadge = null): CheckPassportEvent
     {
         $badges = $ldapBadge !== null ? [$ldapBadge] : [];
-        $passport = new Passport(new UserBadge($user->getUserIdentifier(), fn () => $user), new PasswordCredentials('foo-secret'), $badges);
+        $passport = new Passport(new UserBadge($user->getUserIdentifier(), fn (): User => $user), new PasswordCredentials('foo-secret'), $badges);
 
         return new CheckPassportEvent($this->createMock(AuthenticatorInterface::class), $passport);
     }

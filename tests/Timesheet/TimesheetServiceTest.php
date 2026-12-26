@@ -189,7 +189,7 @@ class TimesheetServiceTest extends TestCase
         $timesheet->expects($this->once())->method('getId')->willReturn(1);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->method('dispatch')->willReturnCallback(function ($event): TimesheetRestartPreEvent {
             self::assertInstanceOf(TimesheetRestartPreEvent::class, $event);
 
             return $event;
@@ -280,7 +280,7 @@ class TimesheetServiceTest extends TestCase
         $timesheet = new Timesheet();
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->method('dispatch')->willReturnCallback(function ($event) use ($timesheet) {
+        $dispatcher->method('dispatch')->willReturnCallback(function ($event) use ($timesheet): TimesheetDeletePreEvent {
             self::assertInstanceOf(TimesheetDeletePreEvent::class, $event);
             /* @var TimesheetDeletePreEvent $event */
             self::assertSame($timesheet, $event->getTimesheet());
@@ -298,7 +298,7 @@ class TimesheetServiceTest extends TestCase
         $timesheets = [new Timesheet(), new Timesheet()];
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->method('dispatch')->willReturnCallback(function ($event) use ($timesheets) {
+        $dispatcher->method('dispatch')->willReturnCallback(function ($event) use ($timesheets): TimesheetDeleteMultiplePreEvent {
             self::assertInstanceOf(TimesheetDeleteMultiplePreEvent::class, $event);
             /* @var TimesheetDeleteMultiplePreEvent $event */
             self::assertSame($timesheets, $event->getTimesheets());

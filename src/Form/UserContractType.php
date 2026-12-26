@@ -37,7 +37,7 @@ final class UserContractType extends AbstractType
     {
         $sorted = $this->contractModeService->getAll();
 
-        usort($sorted, function (WorkingTimeMode $a, WorkingTimeMode $b) {
+        usort($sorted, function (WorkingTimeMode $a, WorkingTimeMode $b): int {
             return $a->getOrder() <=> $b->getOrder();
         });
 

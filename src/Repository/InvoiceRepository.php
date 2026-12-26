@@ -171,7 +171,7 @@ class InvoiceRepository extends EntityRepository
         );
         $qb->andWhere($orCustomer);
 
-        $ids = array_values(array_unique(array_map(function (Team $team) {
+        $ids = array_values(array_unique(array_map(function (Team $team): ?int {
             return $team->getId();
         }, $teams)));
 

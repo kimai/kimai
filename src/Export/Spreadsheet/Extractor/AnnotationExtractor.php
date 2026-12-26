@@ -173,7 +173,7 @@ final class AnnotationExtractor implements ExtractorInterface
             }
         }
 
-        $columns = array_filter($columns, function ($value) { return $value !== null; });
+        $columns = array_filter($columns, function ($value): bool { return $value !== null; });
 
         return array_values($columns);
     }

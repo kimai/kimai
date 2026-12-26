@@ -30,7 +30,7 @@ class EntityWithMetaFieldsExporterTest extends TestCase
     public function testExport(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (ProjectMetaDisplayEvent $event) {
+        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (ProjectMetaDisplayEvent $event): ProjectMetaDisplayEvent {
             $event->addField((new ProjectMeta())->setName('foo meta')->setIsVisible(true));
             $event->addField((new ProjectMeta())->setName('hidden meta')->setIsVisible(false));
             $event->addField((new ProjectMeta())->setName('bar meta')->setIsVisible(true));

@@ -424,7 +424,7 @@ class TimesheetEditForm extends AbstractType
         }
 
         $builder->addModelTransformer(new CallbackTransformer(
-            function (Timesheet $record) {
+            function (Timesheet $record): Timesheet {
                 if ($record->getBillableMode() === Timesheet::BILLABLE_DEFAULT) {
                     if ($record->isBillable()) {
                         $record->setBillableMode(Timesheet::BILLABLE_YES);
@@ -435,7 +435,7 @@ class TimesheetEditForm extends AbstractType
 
                 return $record;
             },
-            function (Timesheet $record) {
+            function (Timesheet $record): Timesheet {
                 $billable = new BillableCalculator();
                 $billable->calculate($record, []);
 

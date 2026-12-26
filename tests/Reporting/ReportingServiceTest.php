@@ -23,7 +23,7 @@ class ReportingServiceTest extends TestCase
     protected function getSut(bool $isGranted = false): ReportingService
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly($isGranted ? 1 : 0))->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->expects($this->exactly($isGranted ? 1 : 0))->method('dispatch')->willReturnCallback(function ($event): ReportingEvent {
             self::assertInstanceOf(ReportingEvent::class, $event);
 
             return $event;

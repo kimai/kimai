@@ -26,7 +26,7 @@ class VersionedTest extends TypeTestCase
     {
         $reflection = new \ReflectionClass(Versioned::class);
         /** @var array<\ReflectionAttribute<\Attribute>> $attributes */
-        $attributes = array_filter($reflection->getAttributes(), fn ($attr) => $attr->getName() === \Attribute::class);
+        $attributes = array_filter($reflection->getAttributes(), fn ($attr): bool => $attr->getName() === \Attribute::class);
         self::assertCount(1, $attributes, 'Versioned class should have the Attribute attribute');
         $attribute = $attributes[0];
         self::assertEquals(\Attribute::TARGET_PROPERTY, $attribute->getArguments()[0]);

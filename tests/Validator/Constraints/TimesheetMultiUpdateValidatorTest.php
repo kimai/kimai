@@ -44,7 +44,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
     protected function createValidator(): TimesheetMultiUpdateValidator
     {
         $security = $this->createMock(Security::class);
-        $security->method('getUser')->willReturnCallback(fn () => $this->user);
+        $security->method('getUser')->willReturnCallback(fn (): User => $this->user);
 
         $permissionService = $this->createMock(PermissionService::class);
         $permissionService->method('getPermissions')->willReturn([]);

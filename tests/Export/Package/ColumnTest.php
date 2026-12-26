@@ -56,7 +56,7 @@ class ColumnTest extends TestCase
     {
         $formatter = $this->createMock(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
-        $extractor = function (ExportableItem $item) {
+        $extractor = function (ExportableItem $item): ?int {
             return $item->getId();
         };
         $column->withExtractor($extractor);
@@ -81,7 +81,7 @@ class ColumnTest extends TestCase
         $formatter = $this->createMock(CellFormatterInterface::class);
         $formatter->method('formatValue')->willReturn('formattedValue');
         $column = new Column('testName', $formatter);
-        $extractor = function (ExportableItem $item) {
+        $extractor = function (ExportableItem $item): string {
             return 'rawValue';
         };
         $column->withExtractor($extractor);

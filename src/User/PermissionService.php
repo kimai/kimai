@@ -50,7 +50,7 @@ class PermissionService
     public function getPermissions(): array
     {
         if ($this->cacheAll === null) {
-            $this->cacheAll = $this->cache->get('permissions', function (ItemInterface $item) {
+            $this->cacheAll = $this->cache->get('permissions', function (ItemInterface $item): array {
                 $item->expiresAfter(86400); // one day
 
                 return $this->repository->getAllAsArray();

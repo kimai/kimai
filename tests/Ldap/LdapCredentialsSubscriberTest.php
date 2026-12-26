@@ -48,7 +48,7 @@ class LdapCredentialsSubscriberTest extends TestCase
             $badges[] = new LdapBadge();
         }
 
-        $passport = new Passport(new UserBadge($user->getUserIdentifier(), fn () => $user), $badges[0], \array_slice($badges, 1));
+        $passport = new Passport(new UserBadge($user->getUserIdentifier(), fn (): User => $user), $badges[0], \array_slice($badges, 1));
 
         return new CheckPassportEvent($this->createMock(AuthenticatorInterface::class), $passport);
     }
@@ -114,17 +114,17 @@ class LdapCredentialsSubscriberTest extends TestCase
 
         $manager = $this->getMockBuilder(LdapManager::class)->disableOriginalConstructor()->onlyMethods(['bind', 'updateUser'])->getMock();
         $manager->method('bind')->willReturn(true);
-        $manager->method('updateUser')->willReturnCallback(function () use (&$calls) {
+        $manager->method('updateUser')->willReturnCallback(function () use (&$calls): void {
             $calls[] = 'updateUser';
         });
 
         $userService = $this->createUserService();
-        $userService->method('prepareNewUser')->willReturnCallback(function (User $user) use (&$calls) {
+        $userService->method('prepareNewUser')->willReturnCallback(function (User $user) use (&$calls): User {
             $calls[] = 'prepareNewUser';
 
             return $user;
         });
-        $userService->method('saveUser')->willReturnCallback(function (User $user) use (&$calls) {
+        $userService->method('saveUser')->willReturnCallback(function (User $user) use (&$calls): User {
             $calls[] = 'saveUser';
 
             return $user;

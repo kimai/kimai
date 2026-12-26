@@ -135,7 +135,7 @@ class WorkingTimeService
             $yearDate,
             $until,
             $this->workingTimeRepository->findForYear($user, $yearDate),
-            fn () => $this->getYearStatistics($yearDate, $user)
+            fn (): array => $this->getYearStatistics($yearDate, $user)
         );
 
         $event = new WorkingTimeYearEvent($year, $until);
@@ -155,7 +155,7 @@ class WorkingTimeService
      */
     public function getYears(array $users, \DateTimeInterface $yearDate, \DateTimeInterface $until): array
     {
-        $users = array_filter($users, fn (User $user) => $user->getId() !== null);
+        $users = array_filter($users, fn (User $user): bool => $user->getId() !== null);
         if (\count($users) === 0) {
             return [];
         }
@@ -361,7 +361,7 @@ class WorkingTimeService
             ->andWhere($qb->expr()->in('t.user', ':users'))
             ->setParameter('begin', $begin->format('Y-m-d'))
             ->setParameter('end', $end->format('Y-m-d'))
-            ->setParameter('users', array_values(array_map(fn (User $user) => $user->getId(), $users)))
+            ->setParameter('users', array_values(array_map(fn (User $user): ?int => $user->getId(), $users)))
             ->addGroupBy('userId')
             ->addGroupBy('day')
         ;

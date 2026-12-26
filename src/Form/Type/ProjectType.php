@@ -15,6 +15,7 @@ use App\Form\Helper\ProjectHelper;
 use App\Repository\ProjectRepository;
 use App\Repository\Query\ActivityQuery;
 use App\Repository\Query\ProjectFormTypeQuery;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormInterface;
@@ -66,7 +67,7 @@ final class ProjectType extends AbstractType
             'class' => Project::class,
             'choice_label' => [$this, 'getChoiceLabel'],
             'choice_attr' => [$this, 'getChoiceAttributes'],
-            'group_by' => function (Project $project, $key, $index) {
+            'group_by' => function (Project $project, $key, $index): ?string {
                 if ($project->getCustomer() === null) {
                     return null;
                 }
@@ -91,8 +92,8 @@ final class ProjectType extends AbstractType
             'project_date_end' => null,
         ]);
 
-        $resolver->setDefault('query_builder', function (Options $options) {
-            return function (ProjectRepository $repo) use ($options) {
+        $resolver->setDefault('query_builder', function (Options $options): \Closure {
+            return function (ProjectRepository $repo) use ($options): QueryBuilder {
                 $query = new ProjectFormTypeQuery($options['projects'], $options['customers']);
                 $query->setUser($options['user']);
 
@@ -119,7 +120,7 @@ final class ProjectType extends AbstractType
             };
         });
 
-        $resolver->setDefault('api_data', function (Options $options) {
+        $resolver->setDefault('api_data', function (Options $options): array {
             if (false !== $options['activity_enabled']) {
                 $name = \is_string($options['activity_enabled']) ? $options['activity_enabled'] : 'project';
 
