@@ -936,7 +936,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="translated">%count%행 이상의 미리보기를 건너뛰었습니다…</target>
+        <target state="needs-translation">%count%행 이상의 미리보기를 건너뛰었습니다…</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -1024,7 +1024,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target>현재 %count%의 시간 기록이 존재하며, %duration%의 전체 총합입니다.</target>
+        <target state="needs-translation">현재 %count%의 시간 기록이 존재하며, %duration%의 전체 총합입니다.</target>
       </trans-unit>
       <trans-unit id="HPhRbtc" resname="stats.workingTimeWeekShort">
         <source>stats.workingTimeWeekShort</source>
@@ -1792,11 +1792,11 @@
       </trans-unit>
       <trans-unit id="8MwThZv" resname="export.too_many_entries">
         <source>export.too_many_entries</source>
-        <target state="translated">요청하신 검색이 결과 %count%건을 반환합니다. 항목을 한 번에 최대 %limit%개만 보낼 수 있으므로, 좀 더 구체적으로 검색해야 합니다.</target>
+        <target state="needs-translation">요청하신 검색이 결과 %count%건을 반환합니다. 항목을 한 번에 최대 %limit%개만 보낼 수 있으므로, 좀 더 구체적으로 검색해야 합니다.</target>
       </trans-unit>
       <trans-unit id="5olf1Sl" resname="too_many_users_filter">
         <source>The filter returns %count% users, only the first %limit% are shown and included in the totals. Please select a team or narrow down the search.</source>
-        <target state="translated">필터가 사용자 %count%명을 반환했으며, 첫 %limit%명만 표시되고 총합에 포함됩니다. 팀을 선택하거나 더 구체적으로 검색하세요.</target>
+        <target state="needs-translation">필터가 사용자 %count%명을 반환했으며, 첫 %limit%명만 표시되고 총합에 포함됩니다. 팀을 선택하거나 더 구체적으로 검색하세요.</target>
       </trans-unit>
       <trans-unit id="LDsHBXd" resname="modal.columns.label">
         <source>modal.columns.label</source>

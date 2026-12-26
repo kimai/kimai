@@ -951,8 +951,8 @@
         <target state="translated">%percent%% felhasználva (%left% még felhasználható ebben a hónapban)</target>
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
-        <source>preview.skipped_rows</source>
-        <target>Előnézetből kihagyva %count% további sor…</target>
+        <source>Skipped preview of %rows% more rows …</source>
+        <target state="needs-translation">Előnézetből kihagyva %count% további sor…</target>
       </trans-unit>
       <trans-unit id="qX_CKtU" resname="tax_rate" xml:space="preserve">
         <source>tax_rate</source>
@@ -1568,7 +1568,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats" xml:space="preserve">
         <source>delete_warning.short_stats</source>
-        <target state="translated">Jelenleg %count% bejegyzés létezik, aminek az összes időtartama %duration%.</target>
+        <target state="needs-translation">Jelenleg %count% bejegyzés létezik, aminek az összes időtartama %duration%.</target>
       </trans-unit>
       <trans-unit id="aGk9Aqt" resname="desktop" xml:space="preserve">
         <source>desktop</source>
@@ -1976,7 +1976,7 @@
       </trans-unit>
       <trans-unit id="8MwThZv" resname="export.too_many_entries">
         <source>export.too_many_entries</source>
-        <target state="translated">A kért keresés %count% bejegyzéssel tért vissza. Mivel a maximum %limit% bejegyzést lehet exportálni, a keresést szűkíteni kell még.</target>
+        <target state="needs-translation">A kért keresés %count% bejegyzéssel tért vissza. Mivel a maximum %limit% bejegyzést lehet exportálni, a keresést szűkíteni kell még.</target>
       </trans-unit>
     </body>
   </file>

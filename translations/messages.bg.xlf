@@ -1900,7 +1900,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows" xml:space="preserve">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="translated">Пропуснат е преглед на още %count% редове …</target>
+        <target state="needs-translation">Пропуснат е преглед на още %count% редове …</target>
       </trans-unit>
       <trans-unit id="ElDyzrx" resname="export.page_of" xml:space="preserve">
         <source>export.page_of</source>
@@ -1916,7 +1916,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats" xml:space="preserve">
         <source>delete_warning.short_stats</source>
-        <target state="translated">В момента съществуват %count% времеви записи, които са с обща продължителност %duration%.</target>
+        <target state="needs-translation">В момента съществуват %count% времеви записи, които са с обща продължителност %duration%.</target>
       </trans-unit>
       <trans-unit id="nlwMf5w" resname="invoice_document.max_reached" xml:space="preserve">
         <source>invoice_document.max_reached</source>

@@ -819,8 +819,8 @@
         <target>Samandráttur</target>
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
-        <source>preview.skipped_rows</source>
-        <target>Leyp undansýning av %count% fleiri rekkjum um …</target>
+        <source>Skipped preview of %rows% more rows …</source>
+        <target state="needs-translation">Leyp undansýning av %count% fleiri rekkjum um …</target>
       </trans-unit>
       <trans-unit id="_DDecAV" resname="entryState.exported">
         <source>entryState.exported</source>

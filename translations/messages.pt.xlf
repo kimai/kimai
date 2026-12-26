@@ -943,8 +943,8 @@
         <target>Mostrar entradas sem reservas</target>
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
-        <source>preview.skipped_rows</source>
-        <target>Saltou a pré-visualização de mais %count% filas…</target>
+        <source>Skipped preview of %rows% more rows …</source>
+        <target state="needs-translation">Saltou a pré-visualização de mais %count% filas…</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -1032,7 +1032,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target>Atualmente existem %count% de registos de tempo, que somam até uma duração total de %duration%.</target>
+        <target state="needs-translation">Atualmente existem %count% de registos de tempo, que somam até uma duração total de %duration%.</target>
       </trans-unit>
       <trans-unit id="wYqyL6A" resname="budgetType_month">
         <source>budgetType_month</source>
@@ -2112,7 +2112,7 @@
       </trans-unit>
       <trans-unit id="8MwThZv" resname="export.too_many_entries">
         <source>export.too_many_entries</source>
-        <target state="translated">A pesquisa solicitada retorna %count% resultados. Uma vez que um máximo de entradas %limit% pode ser exportado num momento, a pesquisa deve ser mais estreitada.</target>
+        <target state="needs-translation">A pesquisa solicitada retorna %count% resultados. Uma vez que um máximo de entradas %limit% pode ser exportado num momento, a pesquisa deve ser mais estreitada.</target>
       </trans-unit>
       <trans-unit id="k8F51oP" resname="project_locked_until">
         <source>project_locked_until</source>
@@ -2232,7 +2232,7 @@
       </trans-unit>
       <trans-unit id="5olf1Sl" resname="too_many_users_filter">
         <source>The filter returns %count% users, only the first %limit% are shown and included in the totals. Please select a team or narrow down the search.</source>
-        <target state="translated">O filtro retorna %count% utilizadores, apenas os primeiros %limit% são mostrados e incluídos nos totais. Por favor, selecione uma equipa ou reduza a pesquisa.</target>
+        <target state="needs-translation">O filtro retorna %count% utilizadores, apenas os primeiros %limit% são mostrados e incluídos nos totais. Por favor, selecione uma equipa ou reduza a pesquisa.</target>
       </trans-unit>
       <trans-unit id="TTL.5NF" resname="status.todo">
         <source>status.todo</source>
