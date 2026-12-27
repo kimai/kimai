@@ -192,6 +192,9 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     #[Assert\Length(min: 8, max: 60, groups: ['PasswordUpdate', 'UserCreate', 'ResetPassword', 'ChangePassword'])]
     #[SensitiveProperty]
     private ?string $plainPassword = null;
+    /**
+     * See LastLoginSubscriber - updates the field immediately in the database
+     */
     #[ORM\Column(name: 'last_login', type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?DateTime $lastLogin = null;
     #[ORM\Column(name: 'password_requested_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
@@ -982,17 +985,6 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     public function setPlainPassword(#[\SensitiveParameter] ?string $password): User
     {
         $this->plainPassword = $password;
-
-        return $this;
-    }
-
-    /**
-     * @internal
-     * @deprecated since 2.63 - internal field - method will be remove in 3.0
-     */
-    public function setLastLogin(?\DateTime $time = null): User
-    {
-        $this->lastLogin = $time;
 
         return $this;
     }

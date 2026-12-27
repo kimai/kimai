@@ -762,24 +762,6 @@ class UserTest extends TestCase
         self::assertSame($supervisor, $user->getSupervisor());
     }
 
-    #[Group('legacy')]
-    public function testLastLogin(): void
-    {
-        $dateTime = new \DateTime('now', new \DateTimeZone('UTC'));
-
-        $user = new User();
-        $user->setTimezone('Europe/Berlin');
-
-        $lastLogin = $user->getLastLogin();
-        self::assertNull($lastLogin);
-        $user->setLastLogin($dateTime); // @phpstan-ignore method.deprecated
-
-        $lastLogin = $user->getLastLogin();
-        self::assertNotNull($lastLogin);
-        self::assertInstanceOf(\DateTime::class, $lastLogin);
-        self::assertEquals('Europe/Berlin', $lastLogin->getTimezone()->getName());
-    }
-
     public function testIsPasswordRequestNonExpiredIsTimezoneIndependent(): void
     {
         $user = new User();
