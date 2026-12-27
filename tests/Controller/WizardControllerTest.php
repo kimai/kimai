@@ -43,6 +43,9 @@ class WizardControllerTest extends AbstractControllerBaseTestCase
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
 
         $this->assertAccessIsGranted($client, '/wizard/profile');
+
+        // the frontend only activates form plugins (e.g. TomSelect) for forms inside this container
+        self::assertCount(4, $client->getCrawler()->filter('div.page-wrapper form select.selectpicker'));
     }
 
     public function testPasswordWizard(): void
