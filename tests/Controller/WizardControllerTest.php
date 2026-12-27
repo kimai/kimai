@@ -286,6 +286,51 @@ class WizardControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($user->hasSeenWizard('profile'));
     }
 
+    private function prepareTimezoneDetection(string $userTimezone, string $defaultTimezone, bool $profileSeen): KernelBrowser
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        self::assertInstanceOf(KernelBrowser::class, $client);
+
+        $this->setSystemConfiguration('defaults.user.timezone', $defaultTimezone);
+
+        $user = $this->loadUserFromDatabase(UserFixtures::USERNAME_USER);
+        $user->setPreferenceValue('__wizards__', null);
+        $user->setWizardAsSeen('intro');
+        if ($profileSeen) {
+            $user->setWizardAsSeen('profile');
+        }
+        $user->setTimezone($userTimezone);
+        $user->setRequiresPasswordReset(false);
+        $this->getEntityManager()->persist($user);
+        $this->getEntityManager()->flush();
+
+        return $client;
+    }
+
+    public function testProfileWizardDetectsBrowserTimezoneForSystemDefault(): void
+    {
+        $client = $this->prepareTimezoneDetection('Europe/Vienna', 'Europe/Vienna', false);
+
+        $this->assertAccessIsGranted($client, '/wizard/profile');
+        self::assertStringContainsString('resolvedOptions().timeZone', (string) $client->getResponse()->getContent());
+    }
+
+    public function testProfileWizardKeepsCustomTimezone(): void
+    {
+        $client = $this->prepareTimezoneDetection('America/New_York', 'Europe/Vienna', false);
+
+        $this->assertAccessIsGranted($client, '/wizard/profile');
+        self::assertStringNotContainsString('resolvedOptions().timeZone', (string) $client->getResponse()->getContent());
+    }
+
+    public function testProfileWizardKeepsTimezoneAfterProfileWasSeen(): void
+    {
+        $client = $this->prepareTimezoneDetection('Europe/Vienna', 'Europe/Vienna', true);
+
+        $this->assertAccessIsGranted($client, '/wizard/profile');
+        self::assertStringNotContainsString('resolvedOptions().timeZone', (string) $client->getResponse()->getContent());
+    }
+
     public function testProfileWizardSubmitReloadsProfileWhenRequested(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
