@@ -18,7 +18,6 @@ use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Twig\Environment;
 use Twig\Sandbox\SecurityError;
 
 #[CoversClass(RendererTrait::class)]
@@ -44,9 +43,6 @@ class HtmlRendererTest extends AbstractRendererTestCase
 
     public function testRender(): void
     {
-        /** @var Environment $twig */
-        $twig = self::getContainer()->get('twig');
-
         $this->prepareTwigAppVariable();
 
         $sut = new HtmlRenderer(

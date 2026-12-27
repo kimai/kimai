@@ -20,7 +20,6 @@ use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
-use Twig\Environment;
 use Twig\Sandbox\SecurityError;
 
 #[CoversClass(PDFRendererTrait::class)]
@@ -52,8 +51,6 @@ class PdfRendererTest extends AbstractRendererTestCase
     public function testRenderAttachment(): void
     {
         $kernel = self::bootKernel();
-        /** @var Environment $twig */
-        $twig = self::getContainer()->get('twig');
         /** @var string $cacheDir */
         $cacheDir = $kernel->getContainer()->getParameter('kernel.cache_dir');
         $converter = new MPdfConverter((new FileHelperFactory($this))->create(), $cacheDir);
@@ -73,8 +70,6 @@ class PdfRendererTest extends AbstractRendererTestCase
     public function testRenderInline(): void
     {
         $kernel = self::bootKernel();
-        /** @var Environment $twig */
-        $twig = self::getContainer()->get('twig');
         /** @var string $cacheDir */
         $cacheDir = $kernel->getContainer()->getParameter('kernel.cache_dir');
         $converter = new MPdfConverter((new FileHelperFactory($this))->create(), $cacheDir);
