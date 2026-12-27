@@ -26,7 +26,7 @@
                 if (option !== undefined && timezoneChooser.value !== browserTimezone) {
                     timezoneChooser.value = browserTimezone;
                     if (timezoneChooser.tomselect !== undefined) {
-                        timezoneChooser.tomselect.sync();
+                        timezoneChooser.tomselect.setValue(browserTimezone, true);
                     }
                 }
             }
