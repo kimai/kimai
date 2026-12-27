@@ -35,9 +35,13 @@
             const skinChooser = document.getElementById('form_skin');
             if (skinChooser !== null) {
                 skinChooser.addEventListener('change', () => {
+                    let isDark = skinChooser.value === 'dark';
+                    if (skinChooser.value === 'auto') {
+                        isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    }
                     document.querySelectorAll('[data-bs-theme]').forEach(
                         element => {
-                            element.dataset['bsTheme'] = (skinChooser.value === 'default' ? 'light' : 'dark');
+                            element.dataset['bsTheme'] = (isDark ? 'dark' : 'light');
                         }
                     );
                 });
