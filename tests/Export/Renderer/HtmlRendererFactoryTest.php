@@ -13,10 +13,12 @@ use App\Activity\ActivityStatisticService;
 use App\Export\Base\HtmlRenderer;
 use App\Export\Renderer\HtmlRendererFactory;
 use App\Project\ProjectStatisticService;
+use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 #[CoversClass(HtmlRendererFactory::class)]
 class HtmlRendererFactoryTest extends TestCase
@@ -24,7 +26,7 @@ class HtmlRendererFactoryTest extends TestCase
     public function testCreate(): void
     {
         $sut = new HtmlRendererFactory(
-            $this->createMock(Environment::class),
+            new TemplateSandbox(new Environment(new ArrayLoader())),
             $this->createMock(EventDispatcherInterface::class),
             $this->createMock(ProjectStatisticService::class),
             $this->createMock(ActivityStatisticService::class)

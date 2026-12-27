@@ -10,7 +10,10 @@
 namespace App\Tests\Controller;
 
 use App\Entity\Activity;
+use App\Entity\Customer;
+use App\Entity\Project;
 use App\Entity\Tag;
+use App\Entity\Team;
 use App\Entity\Timesheet;
 use App\Entity\TimesheetMeta;
 use App\Entity\User;
@@ -23,6 +26,7 @@ use App\Timesheet\DateTimeFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpKernel\HttpKernelBrowser;
 
 #[Group('integration')]
 class TimesheetControllerTest extends AbstractControllerBaseTestCase
@@ -133,6 +137,27 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
         $this->assertHasDataTable($client);
         $this->assertDataTableRowCount($client, 'datatable_timesheet', 5);
+    }
+
+    #[DataProvider('getPaginatedUrls')]
+    public function testRemoveFilterLinkOnPaginatedRoute(string $url, string $expectedUrl): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $this->assertAccessIsGranted($client, $url . '?size=100');
+
+        $link = $client->getCrawler()->filter('form.searchform a.text-orange');
+        self::assertCount(1, $link);
+        self::assertEquals($this->createUrl($expectedUrl), $link->attr('href'));
+    }
+
+    /**
+     * @return iterable<array{string, string}>
+     */
+    public static function getPaginatedUrls(): iterable
+    {
+        yield ['/timesheet/', '/timesheet/'];
+        yield ['/timesheet/page/2', '/timesheet/page/1'];
+        yield ['/admin/customer/page/2', '/admin/customer/page/1'];
     }
 
     public function testExportAction(): void
@@ -803,6 +828,118 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         }
     }
 
+    /**
+     * Creates 5 stopped timesheets with a duration of 4 hours and opens the multi-update form for them.
+     */
+    private function openMultiUpdateWithFourHourTimesheets(HttpKernelBrowser $client): void
+    {
+        $user = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
+        $fixture = new TimesheetFixtures();
+        $fixture->setAmount(5);
+        $fixture->setAmountRunning(0);
+        $fixture->setUser($user);
+        $fixture->setCallback(function (Timesheet $timesheet): void {
+            $begin = $timesheet->getBegin();
+            self::assertNotNull($begin);
+            $begin = clone $begin;
+            $begin->setTime(8, 0, 0);
+            $timesheet->setBegin($begin);
+            $end = clone $begin;
+            $end->modify('+ 4 hours');
+            $timesheet->setEnd($end);
+            $timesheet->setBreak(0);
+            $timesheet->setDuration(14400);
+        });
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/timesheet/');
+
+        $form = $client->getCrawler()->filter('form[name=multi_update_table]')->form();
+        $node = $form->getFormNode();
+        $node->setAttribute('action', $this->createUrl('/timesheet/multi-update'));
+
+        $ids = [];
+        foreach ($this->getEntityManager()->getRepository(Timesheet::class)->findAll() as $timesheet) {
+            $ids[] = $timesheet->getId();
+        }
+        self::assertCount(5, $ids);
+
+        $client->submit($form, [
+            'multi_update_table' => [
+                'entities' => implode(',', $ids)
+            ]
+        ]);
+        self::assertTrue($client->getResponse()->isSuccessful());
+    }
+
+    public function testMultiUpdateWithoutBreakTime(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $this->setSystemConfiguration('timesheet.rules.break_time_active', false);
+
+        $this->openMultiUpdateWithFourHourTimesheets($client);
+
+        $form = $client->getCrawler()->filter('form[name=timesheet_multi_update]');
+        self::assertEquals(0, $form->filter('input[name="timesheet_multi_update[break]"]')->count());
+    }
+
+    public function testMultiUpdateWithBreakTime(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $this->setSystemConfiguration('timesheet.rules.break_time_active', true);
+
+        $this->openMultiUpdateWithFourHourTimesheets($client);
+
+        $form = $client->getCrawler()->filter('form[name=timesheet_multi_update]')->form();
+        $client->submit($form, [
+            'timesheet_multi_update' => [
+                'break' => '0:30',
+            ]
+        ]);
+        $this->assertIsRedirect($client, $this->createUrl('/timesheet/'));
+        $client->followRedirect();
+        $this->assertHasFlashSaveSuccess($client);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+
+        /** @var Timesheet[] $timesheets */
+        $timesheets = $em->getRepository(Timesheet::class)->findAll();
+        self::assertCount(5, $timesheets);
+        foreach ($timesheets as $timesheet) {
+            self::assertEquals(1800, $timesheet->getBreak());
+            self::assertEquals(12600, $timesheet->getDuration());
+        }
+    }
+
+    public function testMultiUpdateWithBreakTimeLongerThanDuration(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $this->setSystemConfiguration('timesheet.rules.break_time_active', true);
+
+        $this->openMultiUpdateWithFourHourTimesheets($client);
+
+        $form = $client->getCrawler()->filter('form[name=timesheet_multi_update]')->form();
+        $client->submit($form, [
+            'timesheet_multi_update' => [
+                'break' => '5:00',
+            ]
+        ]);
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertStringContainsString('Duration cannot be negative.', (string) $client->getResponse()->getContent());
+
+        $em = $this->getEntityManager();
+        $em->clear();
+
+        /** @var Timesheet[] $timesheets */
+        $timesheets = $em->getRepository(Timesheet::class)->findAll();
+        self::assertCount(5, $timesheets);
+        foreach ($timesheets as $timesheet) {
+            self::assertEquals(0, $timesheet->getBreak());
+            self::assertEquals(14400, $timesheet->getDuration());
+        }
+    }
+
     public function testDuplicateAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
@@ -850,5 +987,411 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(127, $timesheet->getHourlyRate());
         self::assertEquals(2016, $timesheet->getFixedRate());
         self::assertEquals(2016, $timesheet->getRate());
+    }
+
+    /**
+     * @return array{0: Project, 1: Activity, 2: Timesheet}
+     */
+    private function createLockedProjectWithTimesheet(User $user, ?string $lockedUntil, string $begin, ?string $end, string $suffix = ''): array
+    {
+        $em = $this->getEntityManager();
+
+        $customer = new Customer('locked customer' . $suffix);
+        $customer->setCountry('DE');
+        $customer->setCurrency('EUR');
+        $customer->setTimezone('Europe/London');
+        $em->persist($customer);
+
+        $project = new Project();
+        $project->setName('locked project' . $suffix);
+        $project->setCustomer($customer);
+        if ($lockedUntil !== null) {
+            $project->setLockedUntil(new \DateTimeImmutable($lockedUntil));
+        }
+        $em->persist($project);
+
+        $activity = new Activity();
+        $activity->setName('locked activity' . $suffix);
+        $activity->setProject($project);
+        $em->persist($activity);
+        $em->flush();
+
+        $timesheet = new Timesheet();
+        $timesheet->setUser($user);
+        $timesheet->setProject($project);
+        $timesheet->setActivity($activity);
+        $timesheet->setBegin(new \DateTime($begin));
+        $timesheet->setDescription('LOCKED_RECORD');
+        if ($end !== null) {
+            $timesheet->setEnd(new \DateTime($end));
+        }
+        $em->persist($timesheet);
+        $em->flush();
+
+        return [$project, $activity, $timesheet];
+    }
+
+    public function testEditActionIsDeniedForLockedProjectPeriod(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
+
+        [, , $timesheet] = $this->createLockedProjectWithTimesheet($user, '-1 month', '-2 months', '-2 months +1 hour');
+
+        $this->request($client, '/timesheet/' . $timesheet->getId() . '/edit');
+        $this->assertAccessDenied($client);
+    }
+
+    public function testDuplicateActionIsDeniedForLockedProjectPeriod(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
+
+        [, , $timesheet] = $this->createLockedProjectWithTimesheet($user, '-1 month', '-2 months', '-2 months +1 hour');
+
+        $this->request($client, '/timesheet/' . $timesheet->getId() . '/duplicate');
+        $this->assertAccessDenied($client);
+    }
+
+    public function testEditActionIsAllowedAfterLockedProjectPeriod(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
+
+        // the record starts after the lock date and is therefore not affected
+        [, , $timesheet] = $this->createLockedProjectWithTimesheet($user, '-1 month', '-2 hours', '-1 hour');
+
+        $this->request($client, '/timesheet/' . $timesheet->getId() . '/edit');
+        self::assertTrue($client->getResponse()->isSuccessful());
+    }
+
+    public function testMultiDeleteSkipsLockedProjectPeriod(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
+
+        [, , $locked] = $this->createLockedProjectWithTimesheet($user, '-1 month', '-2 months', '-2 months +1 hour', ' locked');
+        [, , $unlocked] = $this->createLockedProjectWithTimesheet($user, null, '-2 months', '-2 months +1 hour', ' open');
+
+        $this->assertAccessIsGranted($client, '/timesheet/');
+
+        $form = $client->getCrawler()->filter('form[name=multi_update_table]')->form();
+        $node = $form->getFormNode();
+        $node->setAttribute('action', $this->createUrl('/timesheet/multi-delete'));
+
+        $em = $this->getEntityManager();
+        $ids = [];
+        foreach ($em->getRepository(Timesheet::class)->findAll() as $timesheet) {
+            $ids[] = $timesheet->getId();
+        }
+        self::assertCount(2, $ids);
+
+        $client->submit($form, [
+            'multi_update_table' => [
+                'entities' => implode(',', $ids)
+            ]
+        ]);
+        $this->assertIsRedirect($client, $this->createUrl('/timesheet/'));
+
+        $em->clear();
+        // the locked record survived, the other one was deleted
+        self::assertEquals(1, $em->getRepository(Timesheet::class)->count([]));
+        self::assertInstanceOf(Timesheet::class, $em->getRepository(Timesheet::class)->find($locked->getId()));
+        self::assertNull($em->getRepository(Timesheet::class)->find($unlocked->getId()));
+    }
+
+    public function testMultiUpdateCannotMoveRecordsIntoLockedProjectPeriod(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
+
+        // the record itself is not locked, but the project it should be moved to is
+        [, , $open] = $this->createLockedProjectWithTimesheet($user, null, '-2 months', '-2 months +1 hour', ' open');
+        [$locked, $lockedActivity] = $this->createLockedProjectWithTimesheet($user, '-1 month', '-2 hours', '-1 hour', ' locked');
+
+        $this->assertAccessIsGranted($client, '/timesheet/');
+
+        $form = $client->getCrawler()->filter('form[name=multi_update_table]')->form();
+        $form->getFormNode()->setAttribute('action', $this->createUrl('/timesheet/multi-update'));
+        $client->submit($form, [
+            'multi_update_table' => [
+                'entities' => (string) $open->getId()
+            ]
+        ]);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        // the project and activity choices are rendered dynamically, so the values are posted directly
+        $form = $client->getCrawler()->filter('form[name=timesheet_multi_update]')->form();
+        $values = $form->getPhpValues();
+        $values['timesheet_multi_update']['project'] = $locked->getId();
+        $values['timesheet_multi_update']['activity'] = $lockedActivity->getId();
+        $this->request($client, '/timesheet/multi-update', 'POST', $values);
+
+        // the batch update is rejected as a whole and the form is shown again with the error
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertStringContainsString('The project is locked for the selected times.', (string) $client->getResponse()->getContent());
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $reloaded = $em->getRepository(Timesheet::class)->find($open->getId());
+        self::assertInstanceOf(Timesheet::class, $reloaded);
+        self::assertNotEquals($locked->getId(), $reloaded->getProject()?->getId(), 'A record was bulk-moved into a locked project period.');
+    }
+
+    public function testMultiUpdateStillMovesRecordsToUnlockedProjects(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
+
+        [, , $record] = $this->createLockedProjectWithTimesheet($user, null, '-2 hours', '-1 hour', ' source');
+        // the target project has a lock, but it ends before the date of the record
+        [$target, $targetActivity] = $this->createLockedProjectWithTimesheet($user, '-1 month', '-2 hours', '-1 hour', ' target');
+
+        $this->assertAccessIsGranted($client, '/timesheet/');
+
+        $form = $client->getCrawler()->filter('form[name=multi_update_table]')->form();
+        $form->getFormNode()->setAttribute('action', $this->createUrl('/timesheet/multi-update'));
+        $client->submit($form, [
+            'multi_update_table' => [
+                'entities' => (string) $record->getId()
+            ]
+        ]);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $form = $client->getCrawler()->filter('form[name=timesheet_multi_update]')->form();
+        $values = $form->getPhpValues();
+        $values['timesheet_multi_update']['project'] = $target->getId();
+        $values['timesheet_multi_update']['activity'] = $targetActivity->getId();
+        $this->request($client, '/timesheet/multi-update', 'POST', $values);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $reloaded = $em->getRepository(Timesheet::class)->find($record->getId());
+        self::assertInstanceOf(Timesheet::class, $reloaded);
+        self::assertEquals($target->getId(), $reloaded->getProject()?->getId());
+    }
+
+    public function testMultiUpdateCannotMoveRecordsIntoForeignTeamProject(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $em = $this->getEntityManager();
+
+        // the attacker is member of team A, which owns the source project
+        [$own, , $timesheet] = $this->createLockedProjectWithTimesheet($user, null, '-2 hours', '-1 hour', ' own');
+        $teamA = new Team('team A');
+        $teamA->addUser($user);
+        $teamA->addProject($own);
+        $em->persist($teamA);
+
+        // the target project belongs to team B, the attacker is not a member
+        [$foreign] = $this->createLockedProjectWithTimesheet($this->getUserByRole(User::ROLE_ADMIN), null, '-2 hours', '-1 hour', ' foreign');
+        $teamB = new Team('team B');
+        $teamB->addProject($foreign);
+        $em->persist($teamB);
+
+        // a global activity, which is allowed on every project
+        $global = new Activity();
+        $global->setName('global activity');
+        $em->persist($global);
+        $em->flush();
+
+        $this->assertAccessIsGranted($client, '/timesheet/');
+
+        $form = $client->getCrawler()->filter('form[name=multi_update_table]')->form();
+        $form->getFormNode()->setAttribute('action', $this->createUrl('/timesheet/multi-update'));
+        $client->submit($form, [
+            'multi_update_table' => [
+                'entities' => (string) $timesheet->getId()
+            ]
+        ]);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        // the foreign project is not rendered in the choice list, so the id is posted directly
+        $form = $client->getCrawler()->filter('form[name=timesheet_multi_update]')->form();
+        $values = $form->getPhpValues();
+        $values['timesheet_multi_update']['project'] = $foreign->getId();
+        $values['timesheet_multi_update']['activity'] = $global->getId();
+        $this->request($client, '/timesheet/multi-update', 'POST', $values);
+
+        $em->clear();
+        $reloaded = $em->getRepository(Timesheet::class)->find($timesheet->getId());
+        self::assertInstanceOf(Timesheet::class, $reloaded);
+        self::assertEquals($own->getId(), $reloaded->getProject()?->getId(), 'A record was bulk-moved into a project of a foreign team.');
+    }
+
+    public function testTimesheetActionsAreHiddenForLockedProjectPeriod(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
+        $user = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
+
+        [, , $timesheet] = $this->createLockedProjectWithTimesheet($user, '-1 month', '-2 months', '-2 months +1 hour');
+
+        $this->assertAccessIsGranted($client, '/timesheet/');
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+
+        self::assertStringNotContainsString('/timesheet/' . $timesheet->getId() . '/edit', $content);
+        self::assertStringNotContainsString('/timesheet/' . $timesheet->getId() . '/duplicate', $content);
+        self::assertStringNotContainsString('/timesheet/' . $timesheet->getId() . '/delete', $content);
+    }
+
+    /**
+     * Creates a customer, project and activity which are restricted to a team the given user is not a member of,
+     * plus a global activity which is restricted to that foreign team.
+     *
+     * @return array{customer: Customer, project: Project, activity: Activity, global: Activity}
+     */
+    private function createForeignTeamEntities(User $user): array
+    {
+        $em = $this->getEntityManager();
+
+        $ownTeam = new Team('toolbar own team');
+        $ownTeam->addUser($user);
+        $em->persist($ownTeam);
+
+        $foreignTeam = new Team('toolbar foreign team');
+        $em->persist($foreignTeam);
+
+        $customer = new Customer('GHSA toolbar secret customer');
+        $customer->setCountry('DE');
+        $customer->setCurrency('EUR');
+        $customer->setTimezone('Europe/Berlin');
+        $foreignTeam->addCustomer($customer);
+        $em->persist($customer);
+
+        $project = new Project();
+        $project->setName('GHSA toolbar secret project');
+        $project->setCustomer($customer);
+        $foreignTeam->addProject($project);
+        $em->persist($project);
+
+        $activity = new Activity();
+        $activity->setName('GHSA toolbar secret activity');
+        $activity->setProject($project);
+        $foreignTeam->addActivity($activity);
+        $em->persist($activity);
+
+        $global = new Activity();
+        $global->setName('GHSA toolbar secret global activity');
+        $foreignTeam->addActivity($global);
+        $em->persist($global);
+
+        $em->flush();
+
+        return ['customer' => $customer, 'project' => $project, 'activity' => $activity, 'global' => $global];
+    }
+
+    /**
+     * Submitted filter IDs were OR-ed with the team permission criteria of the toolbar selects,
+     * which rendered the names of team-restricted projects, customers and activities as selected options.
+     */
+    public function testToolbarDoesNotDiscloseForeignTeamProjectAndActivity(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $entities = $this->createForeignTeamEntities($this->getUserByRole(User::ROLE_USER));
+
+        $this->assertAccessIsGranted($client, '/timesheet/?projects[]=' . $entities['project']->getId() . '&activities[]=' . $entities['activity']->getId());
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+
+        self::assertStringNotContainsString('GHSA toolbar secret customer', $content, 'Name of a foreign team customer was disclosed');
+        self::assertStringNotContainsString('GHSA toolbar secret project', $content, 'Name of a foreign team project was disclosed');
+        self::assertStringNotContainsString('GHSA toolbar secret activity', $content, 'Name of a foreign team activity was disclosed');
+    }
+
+    public function testToolbarDoesNotDiscloseForeignTeamCustomer(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $entities = $this->createForeignTeamEntities($this->getUserByRole(User::ROLE_USER));
+
+        $this->assertAccessIsGranted($client, '/timesheet/?customers[]=' . $entities['customer']->getId());
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+
+        self::assertStringNotContainsString('GHSA toolbar secret customer', $content, 'Name of a foreign team customer was disclosed');
+    }
+
+    /**
+     * The activity select of the toolbar never received the current user, so no team criteria were applied at all.
+     */
+    public function testToolbarDoesNotOfferGlobalActivityOfForeignTeam(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->createForeignTeamEntities($this->getUserByRole(User::ROLE_USER));
+
+        $this->assertAccessIsGranted($client, '/timesheet/');
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+
+        self::assertStringNotContainsString('GHSA toolbar secret global activity', $content, 'A global activity of a foreign team is offered');
+    }
+
+    /**
+     * Hidden entities are not a security barrier: records using an ended and hidden project
+     * of the users own team must stay editable after limiting the "include" option by permissions.
+     */
+    public function testEditActionWithHiddenProjectAndActivityOfOwnTeam(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $user = $this->getUserByRole(User::ROLE_USER);
+        $em = $this->getEntityManager();
+
+        $ownTeam = new Team('hidden entities own team');
+        $ownTeam->addUser($user);
+        $em->persist($ownTeam);
+
+        $customer = new Customer('hidden entities customer');
+        $customer->setCountry('DE');
+        $customer->setCurrency('EUR');
+        $customer->setTimezone('Europe/Berlin');
+        $customer->setVisible(false);
+        $ownTeam->addCustomer($customer);
+        $em->persist($customer);
+
+        $project = new Project();
+        $project->setName('hidden entities project');
+        $project->setCustomer($customer);
+        $project->setStart(new \DateTime('2025-01-01 00:00:00'));
+        $project->setEnd(new \DateTime('2025-01-31 23:59:59'));
+        $project->setVisible(false);
+        $ownTeam->addProject($project);
+        $em->persist($project);
+
+        $activity = new Activity();
+        $activity->setName('hidden entities activity');
+        $activity->setProject($project);
+        $activity->setVisible(false);
+        $ownTeam->addActivity($activity);
+        $em->persist($activity);
+
+        $timesheet = new Timesheet();
+        $timesheet->setUser($user);
+        $timesheet->setProject($project);
+        $timesheet->setActivity($activity);
+        $timesheet->setBegin(new \DateTime('2025-01-10 10:00:00'));
+        $timesheet->setEnd(new \DateTime('2025-01-10 12:00:00'));
+        $em->persist($timesheet);
+        $em->flush();
+
+        $this->assertAccessIsGranted($client, '/timesheet/' . $timesheet->getId() . '/edit');
+        $crawler = $client->getCrawler();
+        self::assertCount(1, $crawler->filter('#timesheet_edit_form_project option[value="' . $project->getId() . '"][selected]'), 'Hidden project is not selectable');
+        self::assertCount(1, $crawler->filter('#timesheet_edit_form_activity option[value="' . $activity->getId() . '"][selected]'), 'Hidden activity is not selectable');
+
+        $form = $crawler->filter('form[name=timesheet_edit_form]')->form();
+        $client->submit($form, [
+            'timesheet_edit_form' => [
+                'description' => 'edited hidden entities',
+            ]
+        ]);
+        $this->assertIsRedirect($client, $this->createUrl('/timesheet/'));
+
+        $em->clear();
+        $reloaded = $em->getRepository(Timesheet::class)->find($timesheet->getId());
+        self::assertInstanceOf(Timesheet::class, $reloaded);
+        self::assertEquals('edited hidden entities', $reloaded->getDescription());
+        self::assertEquals($project->getId(), $reloaded->getProject()?->getId());
+        self::assertEquals($activity->getId(), $reloaded->getActivity()?->getId());
     }
 }

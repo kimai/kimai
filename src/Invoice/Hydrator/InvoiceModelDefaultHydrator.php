@@ -17,6 +17,9 @@ final class InvoiceModelDefaultHydrator implements InvoiceModelHydrator
 {
     private const DATE_PROCESS_FORMAT = 'Y-m-d H:i:s';
 
+    /**
+     * @return non-empty-array<string, bool|float|int|list<array{counter: int<1, max>, type: string, name: string, rate: float, note: string|null, show: bool, currency: string, amount: float, base: float}>|string|null>
+     */
     public function hydrate(InvoiceModel $model): array
     {
         $template = $model->getTemplate();

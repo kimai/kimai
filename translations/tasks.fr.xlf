@@ -10,13 +10,13 @@
         <source>report_tasks_teams</source>
         <target>Tâches de l'équipe</target>
       </trans-unit>
-      <trans-unit id="XjAwhoV" resname="task.start">
+      <trans-unit id="XjAwhoV" resname="task.start" approved="no">
         <source>task.start</source>
-        <target>Commencer le travail</target>
+        <target state="translated">Commencer le travail</target>
       </trans-unit>
-      <trans-unit id="XD7TZh7" resname="task.stop">
+      <trans-unit id="XD7TZh7" resname="task.stop" approved="no">
         <source>task.stop</source>
-        <target>Mettre le travail en pause</target>
+        <target state="translated">Mettre le travail en pause</target>
       </trans-unit>
       <trans-unit id="sG_9DvK" resname="task.assign">
         <source>task.assign</source>
@@ -26,13 +26,13 @@
         <source>task.unassign</source>
         <target>Libérer la tâche</target>
       </trans-unit>
-      <trans-unit id="F1_rg1R" resname="task.reopen">
+      <trans-unit id="F1_rg1R" resname="task.reopen" approved="no">
         <source>task.reopen</source>
-        <target>Réouvrir la tâche</target>
+        <target state="translated">Réouvrir</target>
       </trans-unit>
-      <trans-unit id="duBK63z" resname="task.close">
+      <trans-unit id="duBK63z" resname="task.close" approved="no">
         <source>task.close</source>
-        <target>Clore la tâche</target>
+        <target state="translated">Terminer</target>
       </trans-unit>
       <trans-unit id="t.y642H" resname="task.create">
         <source>task.create</source>
@@ -90,9 +90,9 @@
         <source>task_with_estimation</source>
         <target>Avec estimation de temps</target>
       </trans-unit>
-      <trans-unit id="H.zMNfb" resname="task_started">
+      <trans-unit id="H.zMNfb" resname="task_started" approved="no">
         <source>task_started</source>
-        <target>Commencer le travail</target>
+        <target state="translated">Travail commencé</target>
       </trans-unit>
       <trans-unit id="cu1.2JS" resname="task_not_started">
         <source>task_not_started</source>
@@ -101,6 +101,86 @@
       <trans-unit id="ZwdUYYa" resname="task_overdue">
         <source>task_overdue</source>
         <target>Périmée</target>
+      </trans-unit>
+      <trans-unit id="1ltxm9V" resname="task_todo" xml:space="preserve" approved="no">
+        <source>task_todo</source>
+        <target state="translated">Tâche</target>
+      </trans-unit>
+      <trans-unit id="TRpwk3n" resname="board.private" approved="no">
+        <source>board.private</source>
+        <target state="translated">Tableau privé</target>
+      </trans-unit>
+      <trans-unit id="K.9A2XH" resname="board.close_task" approved="no">
+        <source>board.close_task</source>
+        <target state="translated">Réaliser cette tâche ?</target>
+      </trans-unit>
+      <trans-unit id="_H1KEu_" resname="board.unassign_user" approved="no">
+        <source>board.unassign_user</source>
+        <target state="translated">Souhaitez-vous supprimer l'utilisateur affecté à cette tâche ?</target>
+      </trans-unit>
+      <trans-unit id="wkzeXtZ" resname="board.move_to" approved="no">
+        <source>board.move_to</source>
+        <target state="translated">Aller à</target>
+      </trans-unit>
+      <trans-unit id="hhrw1nb" resname="board.columns" approved="no">
+        <source>board.columns</source>
+        <target state="translated">Colonnes</target>
+      </trans-unit>
+      <trans-unit id="9.F1FZS" resname="board.add_column" approved="no">
+        <source>board.add_column</source>
+        <target state="translated">Ajouter une colonne</target>
+      </trans-unit>
+      <trans-unit id="SPiQMlQ" resname="board.column.limit" approved="no">
+        <source>board.column.limit</source>
+        <target state="translated">Limite des travaux en cours</target>
+      </trans-unit>
+      <trans-unit id="ad2nQdr" resname="board.columns_invalid" approved="no">
+        <source>board.columns_invalid</source>
+        <target state="translated">La configuration de la colonne n'est pas valide.</target>
+      </trans-unit>
+      <trans-unit id="lu5uNlv" resname="board.filter" approved="no">
+        <source>board.filter</source>
+        <target state="translated">Filtrer les tâches</target>
+      </trans-unit>
+      <trans-unit id="9rA4ixj" resname="board.only_mine" approved="no">
+        <source>board.only_mine</source>
+        <target state="translated">Mes tâches uniquement</target>
+      </trans-unit>
+      <trans-unit id="hZFps4G" resname="board" approved="no">
+        <source>board</source>
+        <target state="translated">Tableau</target>
+      </trans-unit>
+      <trans-unit id="aF2ajw." resname="boards" approved="no">
+        <source>boards</source>
+        <target state="translated">Tableaux</target>
+      </trans-unit>
+      <trans-unit id="Wq09TUJ" resname="board.empty_state" approved="no">
+        <source>board.empty_state</source>
+        <target state="translated">Vous n'avez encore aucun tableau. Créez-en un pour commencer.</target>
+      </trans-unit>
+      <trans-unit id="7lJ6pzI" resname="board.limit_reached" approved="no">
+        <source>board.limit_reached</source>
+        <target state="translated">Vous avez atteint la limite de %limit% tableaux privés.</target>
+      </trans-unit>
+      <trans-unit id="Hj3qdDA" resname="board.delete_confirm" approved="no">
+        <source>board.delete_confirm</source>
+        <target state="translated">Supprimer ce tableau ?</target>
+      </trans-unit>
+      <trans-unit id="TuoG.8m" resname="board.remove_task" approved="no">
+        <source>board.remove_task</source>
+        <target state="translated">Supprimer du tableau</target>
+      </trans-unit>
+      <trans-unit id="e3APxiK" resname="board.remove_task_confirm" approved="no">
+        <source>board.remove_task_confirm</source>
+        <target state="translated">Souhaitez-vous supprimer cette tâche du tableau ?</target>
+      </trans-unit>
+      <trans-unit id="bhxY_gb" resname="board.my_boards" approved="no">
+        <source>board.my_boards</source>
+        <target state="translated">Mes tableaux</target>
+      </trans-unit>
+      <trans-unit id="CDvqk17" resname="board.reopen_task" approved="no">
+        <source>board.reopen_task</source>
+        <target state="translated">Rouvrir cette tâche ?</target>
       </trans-unit>
     </body>
   </file>

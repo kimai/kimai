@@ -9,6 +9,7 @@
 
 namespace App\Tests\API;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\Tag;
 use App\Entity\User;
 use App\Tests\DataFixtures\TagFixtures;
@@ -184,5 +185,19 @@ class TagControllerTest extends APIControllerBaseTestCase
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
         $this->assertNotFoundForDelete($client, '/api/tags/' . PHP_INT_MAX);
+    }
+
+    public function testDeleteActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $tags = $this->importTagFixtures();
+        $id = $tags[0]->getId();
+        self::assertNotNull($id);
+
+        $this->assertRequiresFullAuthentication($client, '/api/tags/' . $id, 'DELETE');
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertNotNull($em->getRepository(Tag::class)->find($id), 'the tag must not be deleted');
     }
 }

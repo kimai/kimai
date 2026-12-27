@@ -9,6 +9,7 @@
 
 namespace App\Tests\Controller;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\Customer;
 use App\Entity\CustomerMeta;
 use App\Entity\CustomerRate;
@@ -20,6 +21,7 @@ use App\Tests\DataFixtures\ProjectFixtures;
 use App\Tests\DataFixtures\TeamFixtures;
 use App\Tests\DataFixtures\TimesheetFixtures;
 use App\Tests\Mocks\CustomerTestMetaFieldSubscriberMock;
+use App\Tests\Mocks\CustomerTestUrlMetaFieldSubscriberMock;
 use Doctrine\ORM\EntityManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -184,6 +186,49 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $this->assertDetailsPage($client);
     }
 
+    /**
+     * @return array<int, array<string>>
+     */
+    public static function getUrlMetaFieldValues(): array
+    {
+        return [
+            ['javascript:alert(1)', 'href="javascript:alert(1)"'],
+            ['JavaScript://%0Aalert(1)', 'href="JavaScript://%0Aalert(1)"'],
+            ['data:text/html,test', 'href="data:text/html,test"'],
+            ['https://www.kimai.org', '<a href="https://www.kimai.org" target="_blank" rel="noopener noreferrer">https://www.kimai.org</a>'],
+        ];
+    }
+
+    /**
+     * Values might have been stored before validation was in place (or by plugins without URL constraint).
+     */
+    #[DataProvider('getUrlMetaFieldValues')]
+    public function testDetailsActionRendersOnlySafeUrlMetaFieldsAsLink(string $value, string $html): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        /** @var EventDispatcher $dispatcher */
+        $dispatcher = static::getContainer()->get('event_dispatcher');
+        $dispatcher->addSubscriber(new CustomerTestUrlMetaFieldSubscriberMock());
+
+        $em = $this->getEntityManager();
+        /** @var Customer $customer */
+        $customer = $em->getRepository(Customer::class)->find(1);
+        $customer->setMetaField((new CustomerMeta())->setName('homepage')->setValue($value)->setIsVisible(true));
+        $em->persist($customer);
+        $em->flush();
+
+        $this->assertAccessIsGranted($client, '/admin/customer/1/details');
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertStringContainsString($value, $content);
+
+        if (str_starts_with($value, 'https://')) {
+            self::assertStringContainsString($html, $content);
+        } else {
+            self::assertStringNotContainsString($html, $content);
+        }
+    }
+
     private function assertDetailsPage(HttpKernelBrowser $client)
     {
         self::assertHasProgressbar($client);
@@ -204,6 +249,21 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(2, $node->count());
         $node = $client->getCrawler()->filter('div.card#customer_rates_box');
         self::assertEquals(1, $node->count());
+    }
+
+    public function testAddRateWithEmptyRateHasValidationError(): void
+    {
+        $this->assertFormHasValidationError(
+            User::ROLE_ADMIN,
+            '/admin/customer/1/rate',
+            'form[name=customer_rate_form]',
+            [
+                'customer_rate_form' => [
+                    'rate' => '',
+                ]
+            ],
+            ['#customer_rate_form_rate']
+        );
     }
 
     public function testAddRateAction(): void
@@ -630,5 +690,29 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
                 ]
             ],
         ];
+    }
+
+    /**
+     * Creating teams and changing team permissions requires a full login.
+     */
+    public function testTeamActionsRequireFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $em = $this->getEntityManager();
+
+        $fixture = new TeamFixtures();
+        $fixture->setAmount(1);
+        $fixture->setAddCustomer(false);
+        $teams = $this->importFixture($fixture);
+        $teamCount = $em->getRepository(Team::class)->count([]);
+
+        $this->assertPageRequiresFullAuthentication($client, '/admin/customer/1/team-create', ['team_edit_form' => ['name' => 'remembered']]);
+        $this->assertPageRequiresFullAuthentication($client, '/admin/customer/1/permissions', ['customer_team_permission_form' => ['teams' => [$teams[0]->getId()]]]);
+
+        $em->clear();
+        self::assertSame($teamCount, $em->getRepository(Team::class)->count([]));
+        /** @var Customer $customer */
+        $customer = $em->getRepository(Customer::class)->find(1);
+        self::assertEquals(0, $customer->getTeams()->count());
     }
 }

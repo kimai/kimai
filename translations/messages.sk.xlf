@@ -946,10 +946,6 @@
         <source>tax_rate</source>
         <target state="translated">Daňová sadzba</target>
       </trans-unit>
-      <trans-unit id="HWB4OGJ" resname="stats.workingTimeFinancialYear">
-        <source>stats.workingTimeFinancialYear</source>
-        <target state="translated">Finančný rok</target>
-      </trans-unit>
       <trans-unit id="BXBFJP8" resname="stats.workingTime" xml:space="preserve">
         <source>Working hours</source>
         <target>Pracovná doba</target>
@@ -982,18 +978,6 @@
         <source>revenue</source>
         <target state="translated">Tržby</target>
       </trans-unit>
-      <trans-unit id="xkugSAA" resname="stats.durationFinancialYear" xml:space="preserve">
-        <source>stats.durationFinancialYear</source>
-        <target state="needs-translation">Pracovné hodiny tento finančný rok</target>
-      </trans-unit>
-      <trans-unit id="wuUWovn" resname="stats.amountFinancialYear">
-        <source>stats.amountFinancialYear</source>
-        <target state="translated">Obrat tento finančný rok</target>
-      </trans-unit>
-      <trans-unit id="_Pym9RO" resname="stats.activeUsersFinancialYear">
-        <source>stats.activeUsersFinancialYear</source>
-        <target state="translated">Aktívny užívatelia tento finančny rok</target>
-      </trans-unit>
       <trans-unit id="Uvo1CbP" resname="status.pending">
         <source>status.pending</source>
         <target state="translated">Prebieh</target>
@@ -1003,8 +987,8 @@
         <target state="translated">Zrušené</target>
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
-        <source>preview.skipped_rows</source>
-        <target state="translated">Preskočený náhľad %rows% ďalších riadkov …</target>
+        <source>Skipped preview of %rows% more rows …</source>
+        <target state="needs-translation">Preskočený náhľad %count% ďalších riadkov …</target>
       </trans-unit>
       <trans-unit id="U_D.NIy" resname="automatic">
         <source>automatic</source>
@@ -1040,7 +1024,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target state="translated">V súčasnosti existuje %records% časových záznamov, ktorých súčet predstavuje celkovú dobu %duration%.</target>
+        <target state="needs-translation">V súčasnosti existuje %count% časových záznamov, ktorých súčet predstavuje celkovú dobu %duration%.</target>
       </trans-unit>
       <trans-unit id="IPHM4iP" resname="updated_at">
         <source>Updated at</source>

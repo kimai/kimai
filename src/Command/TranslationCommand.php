@@ -320,7 +320,6 @@ final class TranslationCommand extends Command
                 return Command::FAILURE;
             }
 
-            $allKeys = 0;
             $enFiles = glob($bases['core'] . '/*.en.xlf');
 
             $baseUrl = 'https://api-free.deepl.com/v2/translate';
@@ -339,7 +338,6 @@ final class TranslationCommand extends Command
                         'source' => (string) $unit->source,
                         'target' => (string) $unit->target
                     ];
-                    $allKeys++;
                 }
 
                 $localeFile = $bases['core'] . '/' . $domain . '.' . $locale . '.xlf';
@@ -382,7 +380,6 @@ final class TranslationCommand extends Command
                         'target_lang' => $deeplySupportedLanguages[$locale],
                     ];
 
-                    $rawResponseData = null;
                     try {
                         $rawResponseData = $client->request('POST', $baseUrl, ['body' => $params]);
                     } catch (\Exception $exception) {
@@ -407,6 +404,9 @@ final class TranslationCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function getTranslations(string $file): array
     {
         $translations = [];
@@ -516,7 +516,7 @@ final class TranslationCommand extends Command
                     \sprintf('Missing english translation for key: %s in file %s', $key, $file)
                 );
             }
-            $unit->target[0] = $translations[$key]; // @phpstan-ignore-line
+            $unit->target[0] = $translations[$key];
             $unit->target['state'] = 'needs-translation';
             $foundEmpty = true;
         }

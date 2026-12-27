@@ -890,10 +890,6 @@
         <source>stats.workingTimeYear</source>
         <target state="final">Tot l'any %year%</target>
       </trans-unit>
-      <trans-unit id="HWB4OGJ" resname="stats.workingTimeFinancialYear" xml:space="preserve">
-        <source>stats.workingTimeFinancialYear</source>
-        <target state="translated">Any fiscal</target>
-      </trans-unit>
       <trans-unit id="BXBFJP8" resname="stats.workingTime" xml:space="preserve" approved="no">
         <source>Working hours</source>
         <target state="translated">Hores laborables</target>
@@ -917,10 +913,6 @@
       <trans-unit id="WqF84KR" resname="stats.durationYear" xml:space="preserve">
         <source>stats.durationYear</source>
         <target state="translated">Aquest any</target>
-      </trans-unit>
-      <trans-unit id="xkugSAA" resname="stats.durationFinancialYear" xml:space="preserve">
-        <source>stats.durationFinancialYear</source>
-        <target state="translated">Any fiscal</target>
       </trans-unit>
       <trans-unit id="YtvPnl1" resname="stats.durationTotal" xml:space="preserve">
         <source>stats.durationTotal</source>
@@ -966,10 +958,6 @@
         <source>stats.amountYear</source>
         <target state="translated">Ingressos aquest any</target>
       </trans-unit>
-      <trans-unit id="wuUWovn" resname="stats.amountFinancialYear" xml:space="preserve">
-        <source>stats.amountFinancialYear</source>
-        <target state="translated">Ingressos aquest any fiscal</target>
-      </trans-unit>
       <trans-unit id="Z0fz23v" resname="stats.amountTotal" xml:space="preserve">
         <source>stats.amountTotal</source>
         <target state="translated">Ingressos totals</target>
@@ -1009,10 +997,6 @@
       <trans-unit id="lGuZo7g" resname="stats.activeUsersYear" xml:space="preserve">
         <source>stats.activeUsersYear</source>
         <target state="translated">Usuaris actius aquest any</target>
-      </trans-unit>
-      <trans-unit id="_Pym9RO" resname="stats.activeUsersFinancialYear" xml:space="preserve">
-        <source>stats.activeUsersFinancialYear</source>
-        <target state="translated">Usuaris actius aquest any fiscal</target>
       </trans-unit>
       <trans-unit id="8FFVmiv" resname="stats.activeUsersTotal" xml:space="preserve">
         <source>stats.activeUsersTotal</source>
@@ -1270,9 +1254,9 @@
         <source>reject</source>
         <target state="translated">Refusar</target>
       </trans-unit>
-      <trans-unit id="crrlEUA" resname="preview.skipped_rows" xml:space="preserve" approved="yes">
+      <trans-unit id="crrlEUA" resname="preview.skipped_rows" xml:space="preserve" approved="no">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="final">S'ha omès la previsualització de %rows% files més …</target>
+        <target state="needs-translation">S'ha omès la previsualització de %count% files més …</target>
       </trans-unit>
       <trans-unit id="1GruCMx" resname="export" xml:space="preserve">
         <source>export</source>
@@ -1454,9 +1438,9 @@
         <source>budgetType_full</source>
         <target state="translated">Cicle de vida</target>
       </trans-unit>
-      <trans-unit id="tvV0NhL" resname="delete_warning.short_stats" xml:space="preserve" approved="yes">
+      <trans-unit id="tvV0NhL" resname="delete_warning.short_stats" xml:space="preserve" approved="no">
         <source>delete_warning.short_stats</source>
-        <target state="final">Actualment existeixen %records% registres de temps, que sumen una durada total de %duration%.</target>
+        <target state="needs-translation">Actualment existeixen %count% registres de temps, que sumen una durada total de %duration%.</target>
       </trans-unit>
       <trans-unit id="Zif614Q" resname="add_user.label" xml:space="preserve">
         <source>add_user.label</source>
@@ -1628,7 +1612,7 @@
       </trans-unit>
       <trans-unit id="YPO294a" resname="absence_other.intro" xml:space="preserve">
         <source>absence_other.intro</source>
-        <target state="translated">Esdeveniments familiars, mudança, caos meteorològic, etc.</target>
+        <target state="needs-translation">Esdeveniments familiars, mudança, caos meteorològic, etc.</target>
       </trans-unit>
       <trans-unit id="TTnaBm4" resname="day_full" xml:space="preserve">
         <source>day_full</source>

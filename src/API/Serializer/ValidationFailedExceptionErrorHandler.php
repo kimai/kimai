@@ -31,20 +31,31 @@ final class ValidationFailedExceptionErrorHandler implements SubscribingHandlerI
     {
     }
 
-    public static function getSubscribingMethods(): array
+    /**
+     * Even though the field "priority" is not mentioned in the interface, it is used.
+     *
+     * @return iterable<array{
+     *     type: string,
+     *     format: string,
+     *     direction?: GraphNavigatorInterface::DIRECTION_*,
+     *     method?: string,
+     *     priority: int,
+     * }>
+     */
+    public static function getSubscribingMethods(): iterable // @phpstan-ignore method.childReturnType
     {
         return [[
             'direction' => GraphNavigatorInterface::DIRECTION_SERIALIZATION,
             'type' => FlattenException::class,
             'format' => 'json',
             'method' => 'serializeExceptionToJson',
-            'priority' => -1
+            'priority' => -1,
         ], [
             'direction' => GraphNavigatorInterface::DIRECTION_SERIALIZATION,
             'type' => ValidationFailedException::class,
             'format' => 'json',
             'method' => 'serializeValidationExceptionToJson',
-            'priority' => -1
+            'priority' => -1,
         ]];
     }
 
@@ -62,7 +73,10 @@ final class ValidationFailedExceptionErrorHandler implements SubscribingHandlerI
         return $this->exceptionHandler->serializeToJson($visitor, $exception, $type, $context); // @phpstan-ignore method.internalClass
     }
 
-    public function serializeValidationExceptionToJson(JsonSerializationVisitor $visitor, ValidationFailedException $exception, array $type, Context $context)
+    /**
+     * @return array{code: string, message: string, errors: array{children: array<string, array{errors: non-empty-list<string>}>}}
+     */
+    public function serializeValidationExceptionToJson(JsonSerializationVisitor $visitor, ValidationFailedException $exception, array $type, Context $context): array
     {
         $locale = \Locale::getDefault();
         /** @var User $user */

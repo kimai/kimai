@@ -22,15 +22,16 @@ use Traversable;
 final class DataTable implements \Countable, \IteratorAggregate
 {
     private ?FormInterface $searchForm = null;
-    /**
-     * @var FormInterface<MultiUpdateTableDTO>|null
-     */
+    /** @var FormInterface<MultiUpdateTableDTO>|null */
     private ?FormInterface $batchForm = null;
     private array $columns = [];
     private array $reloadEvents = [];
+    /** @var array<string, mixed> */
+    private array $options = [];
     private bool $configuration = true;
     private bool $sticky = true;
     private ?string $paginationRoute = null;
+    private ?string $title = null;
 
     /**
      * @param Pagination<T> $pagination
@@ -48,6 +49,9 @@ final class DataTable implements \Countable, \IteratorAggregate
         return $this->pagination->count() > 0;
     }
 
+    /**
+     * @return Pagination<T>
+     */
     public function getResults(): iterable
     {
         return $this->pagination;
@@ -164,6 +168,9 @@ final class DataTable implements \Countable, \IteratorAggregate
         $this->paginationRoute = $paginationRoute;
     }
 
+    /**
+     * @return array{columnConfig: bool, sticky: bool, ...<string, mixed>}
+     */
     public function getOptions(): array
     {
         $options = [
@@ -171,11 +178,26 @@ final class DataTable implements \Countable, \IteratorAggregate
             'sticky' => $this->sticky,
         ];
 
+        if ($this->title !== null) {
+            $options['title'] = $this->title;
+        }
+
         if (\count($this->reloadEvents) > 0) {
             $options['reload'] = $this->getReloadEvents();
         }
 
-        return $options;
+        return array_merge($this->options, $options);
+    }
+
+    /**
+     * Supported options:
+     * - marginTop: int
+     * - sticky: bool
+     * - title: string
+     */
+    public function setOption(string $name, mixed $value): void
+    {
+        $this->options[$name] = $value;
     }
 
     public function getReloadEvents(): string
@@ -199,6 +221,16 @@ final class DataTable implements \Countable, \IteratorAggregate
     public function setSticky(bool $sticky = true): void
     {
         $this->sticky = $sticky;
+    }
+
+    public function getTitle(): ?string
+    {
+        return $this->title;
+    }
+
+    public function setTitle(?string $title): void
+    {
+        $this->title = $title;
     }
 
     /**

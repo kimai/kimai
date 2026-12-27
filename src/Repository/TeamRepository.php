@@ -117,6 +117,16 @@ class TeamRepository extends EntityRepository
     }
 
     /**
+     * Returns a Team loader, that can be used to hydrate the full dependency tree.
+     *
+     * Use this when you e.g. have a Team entity, which was fetched via #[MapEntity] parameter.
+     */
+    public function createTeamLoader(bool $withCustomer = false, bool $withUserPreferences = false): TeamLoader
+    {
+        return new TeamLoader($this->getEntityManager(), $withCustomer, $withUserPreferences);
+    }
+
+    /**
      * @return Team[]
      */
     public function getTeamsForQuery(TeamQuery $query): iterable
@@ -206,7 +216,7 @@ class TeamRepository extends EntityRepository
     private function addPermissionCriteria(QueryBuilder $qb, ?User $user = null, array $teams = []): void
     {
         // make sure that all queries without a user see all user
-        if (null === $user && empty($teams)) {
+        if (null === $user && $teams === []) {
             return;
         }
 
@@ -233,7 +243,7 @@ class TeamRepository extends EntityRepository
 
         // this is primarily used, if we want to query for teams of the current user
         // and not 'teamlead_only' as used in the teams form type
-        if (!empty($teams)) {
+        if ($teams !== []) {
             $ids = [];
             foreach ($teams as $team) {
                 $ids[] = $team->getId();

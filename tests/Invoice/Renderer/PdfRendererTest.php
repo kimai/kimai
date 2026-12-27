@@ -15,13 +15,13 @@ use App\Model\InvoiceDocument;
 use App\Pdf\HtmlToPdfConverter;
 use App\Pdf\MPdfConverter;
 use App\Tests\Mocks\FileHelperFactory;
+use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Finder\Finder;
 use Twig\Environment;
-use Twig\Loader\ArrayLoader;
 use Twig\Loader\FilesystemLoader;
 
 #[CoversClass(AbstractTwigRenderer::class)]
@@ -29,13 +29,13 @@ use Twig\Loader\FilesystemLoader;
 #[Group('integration')]
 class PdfRendererTest extends KernelTestCase
 {
+    use TemplateSandboxTrait;
     use RendererTestTrait;
     use TwigAppVariableTrait;
 
     public function testSupports(): void
     {
-        $env = new Environment(new ArrayLoader([]));
-        $sut = new PdfRenderer($env, $this->createMock(HtmlToPdfConverter::class));
+        $sut = new PdfRenderer($this->createEmptyTemplateSandbox(), $this->createMock(HtmlToPdfConverter::class));
         self::assertTrue($sut->supports($this->getInvoiceDocument('default.pdf.twig', true)));
         self::assertTrue($sut->supports($this->getInvoiceDocument('service-date.pdf.twig')));
         self::assertFalse($sut->supports($this->getInvoiceDocument('timesheet.html.twig')));
@@ -57,7 +57,7 @@ class PdfRendererTest extends KernelTestCase
         $loader = $twig->getLoader();
         $loader->addPath($this->getInvoiceTemplatePath(), 'invoice');
 
-        $sut = new PdfRenderer($twig, new MPdfConverter((new FileHelperFactory($this))->create(), $cacheDir));
+        $sut = new PdfRenderer($this->getTemplateSandbox(), new MPdfConverter((new FileHelperFactory($this))->create(), $cacheDir));
         $model = $this->getInvoiceModel();
         $document = $this->getInvoiceDocument('default.pdf.twig', true);
 
@@ -81,7 +81,7 @@ class PdfRendererTest extends KernelTestCase
         $loader = $twig->getLoader();
         $loader->addPath(__DIR__ . '/../templates/', 'invoice');
 
-        $sut = new PdfRenderer($twig, new MPdfConverter((new FileHelperFactory($this))->create(), $cacheDir));
+        $sut = new PdfRenderer($this->getTemplateSandbox(), new MPdfConverter((new FileHelperFactory($this))->create(), $cacheDir));
         $model = $this->getInvoiceModel();
         $document = $this->getInvoiceDocument('default.pdf.twig', true);
 
@@ -168,7 +168,7 @@ class PdfRendererTest extends KernelTestCase
             }
         }
 
-        $sut = new PdfRenderer($twig, new MPdfConverter((new FileHelperFactory($this))->create(), $cacheDir));
+        $sut = new PdfRenderer($this->getTemplateSandbox(), new MPdfConverter((new FileHelperFactory($this))->create(), $cacheDir));
         $model = $this->getInvoiceModel();
 
         $allFiles = [];

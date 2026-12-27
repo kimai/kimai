@@ -11,7 +11,9 @@ namespace App\Saml;
 
 use App\Configuration\SamlConfigurationInterface;
 use App\Entity\User;
+use App\User\ExternalUserSanitizer;
 use App\User\UserService;
+use App\Validator\ValidationFailedException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
@@ -26,6 +28,7 @@ final class SamlProvider
         private readonly UserService $userService,
         private readonly UserProviderInterface $userProvider,
         private readonly SamlConfigurationInterface $configuration,
+        private readonly ExternalUserSanitizer $userSanitizer,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -47,6 +50,17 @@ final class SamlProvider
             $this->logger->debug('User is not existing: ' . $identifier);
         }
 
+        if (null !== $user && !$this->isSameIdentity($user, (string) $token->getUserIdentifier())) {
+            // the database collation (e.g. utf8mb4_unicode_ci) treats different strings as equal,
+            // e.g. "admín@example.com" and "admin@example.com": such an account must not be taken over
+            $this->logger->warning(
+                \sprintf('Rejected SAML login "%s", it does not exactly match the existing user "%s"', $token->getUserIdentifier(), $user->getUserIdentifier())
+            );
+            throw new AuthenticationException(
+                \sprintf('SAML identifier "%s" does not exactly match an existing user', $token->getUserIdentifier())
+            );
+        }
+
         try {
             if (null === $user) {
                 $user = $this->userService->createNewUser();
@@ -55,17 +69,38 @@ final class SamlProvider
             $this->hydrateUser($user, $token);
             $this->userService->saveUser($user);
         } catch (\Exception $ex) {
-            $this->logger->error($ex->getMessage());
+            $reason = $ex instanceof ValidationFailedException ? $ex->getViolationsAsString() : $ex->getMessage();
+            $this->logger->error(
+                \sprintf('Failed creating or hydrating SAML user "%s": %s', $token->getUserIdentifier() ?? '*unknown*', $reason)
+            );
             throw new AuthenticationException(
-                \sprintf('Failed creating or hydrating user "%s": %s', $identifier, $ex->getMessage())
+                \sprintf('Failed creating or hydrating user "%s": %s', $identifier ?? '*unknown*', $reason)
             );
         }
 
         return $user;
     }
 
+    /**
+     * The user was found by username or email. The database comparison depends on the collation,
+     * which ignores accents and handles compatibility forms. Only differences in ASCII case are accepted
+     * (strcasecmp() is locale-independent since PHP 8.2), any other difference is a different identity.
+     */
+    private function isSameIdentity(User $user, string $identifier): bool
+    {
+        foreach ([$user->getUserIdentifier(), $user->getEmail()] as $value) {
+            if ($value !== null && $value !== '' && strcasecmp($value, $identifier) === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function hydrateUser(User $user, SamlLoginAttributes $token): void
     {
+        $previousEmail = $user->getId() !== null ? $user->getEmail() : null;
+
         $groupAttribute = $this->configuration->getRolesAttribute();
         $groupMapping = $this->configuration->getRolesMapping();
 
@@ -104,23 +139,31 @@ final class SamlProvider
                 continue;
             }
             $setter = 'set' . ucfirst($field);
-            if (method_exists($user, $setter)) {
-                $user->$setter($value);
-            } else {
-                // this should never happen, because it is validated when the container is built
+            if (!method_exists($user, $setter)) {
                 throw new \RuntimeException('Invalid SAML mapping field: ' . $field);
+            }
+
+            if (!$user->isExternalMappingAllowed($setter)) {
+                // the identity provider must never define e.g. local credentials or the authentication type
+                $this->logger->warning('Ignoring forbidden SAML mapping field: ' . $field);
+            } else {
+                $user->$setter($value);
             }
         }
 
-        // change after hydrating account, so it can't be overwritten by mapping attributes
         if ($user->getId() === null) {
-            // set a plain password to satisfy the validator
-            $user->setPlainPassword(substr(bin2hex(random_bytes(100)), 0, 50));
-            $user->setPassword('');
+            $user->setUnusablePassword();
         }
 
         $user->setUserIdentifier($token->getUserIdentifier());
+        // switching from another authentication invalidates the local password (see User::setAuth())
         $user->setAuth(User::AUTH_SAML);
+
+        // a broken attribute mapping must not prevent the login
+        $this->userSanitizer->sanitize($user);
+        if ($previousEmail !== null) {
+            $this->userSanitizer->sanitizeEmail($user, $previousEmail);
+        }
     }
 
     private function getPropertyValue(SamlLoginAttributes $token, $attribute): ?string
@@ -152,7 +195,7 @@ final class SamlProvider
             }
         }
 
-        if (!empty($results)) {
+        if ($results !== []) {
             return implode(' ', $results); // @phpstan-ignore argument.type
         }
 

@@ -12,10 +12,15 @@ namespace App\API;
 use App\Doctrine\Identifier;
 use App\Entity\Invoice;
 use App\Entity\InvoiceMeta;
+use App\Entity\InvoiceTemplate;
+use App\Form\API\InvoiceApiEditForm;
 use App\Invoice\InvoiceService;
 use App\Repository\CustomerRepository;
+use App\Repository\InvoiceDocumentRepository;
 use App\Repository\InvoiceRepository;
+use App\Repository\InvoiceTemplateRepository;
 use App\Repository\Query\InvoiceArchiveQuery;
+use App\Validator\MetaFieldValidator;
 use FOS\RestBundle\Controller\Annotations as Rest;
 use FOS\RestBundle\Request\ParamFetcherInterface;
 use FOS\RestBundle\View\View;
@@ -31,6 +36,7 @@ use Symfony\Component\Validator\Constraints;
 
 #[Route(path: '/invoices')]
 #[IsGranted('API')]
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
 #[OA\Tag(name: 'Invoice')]
 final class InvoiceController extends BaseApiController
 {
@@ -40,6 +46,7 @@ final class InvoiceController extends BaseApiController
     public function __construct(
         private readonly ViewHandlerInterface $viewHandler,
         private readonly InvoiceRepository $repository,
+        private readonly MetaFieldValidator $metaFieldValidator,
     ) {
     }
 
@@ -132,6 +139,10 @@ final class InvoiceController extends BaseApiController
                 throw new BadRequestHttpException('Missing required parameter "name" or "value"');
             }
 
+            if (!\is_string($preference['name'])) {
+                throw new BadRequestHttpException('Invalid parameter "name", string expected');
+            }
+
             $name = $preference['name'];
             $value = $preference['value'];
 
@@ -139,6 +150,7 @@ final class InvoiceController extends BaseApiController
                 throw $this->createNotFoundException(\sprintf('Unknown custom-field "%s" requested', $name));
             }
 
+            $this->metaFieldValidator->validate($invoice, $meta, $value);
             $meta->setValue($value);
             $dirty = true;
         }
@@ -146,6 +158,37 @@ final class InvoiceController extends BaseApiController
         if ($dirty) {
             $invoiceService->saveInvoice($invoice);
         }
+
+        $view = new View($invoice, 200);
+        $view->getContext()->setGroups(self::GROUPS_ENTITY);
+
+        return $this->viewHandler->handle($view);
+    }
+
+    /**
+     * Update invoice
+     */
+    #[IsGranted('edit_invoice', 'invoice')]
+    #[OA\Patch(description: 'Update an existing invoice, you can pass all or just a subset of all attributes', responses: [new OA\Response(response: 200, description: 'Returns the updated invoice', content: new OA\JsonContent(ref: '#/components/schemas/Invoice'))])]
+    #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/InvoiceEditForm'))]
+    #[OA\Parameter(name: 'id', description: 'Invoice ID to update', in: 'path', required: true)]
+    #[Route(path: '/{id}', name: 'patch_invoice', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    public function patchAction(Invoice $invoice, Request $request, InvoiceService $invoiceService): Response
+    {
+        $statusBefore = $invoice->getStatus();
+
+        $form = $this->createForm(InvoiceApiEditForm::class, $invoice, [
+            'timezone' => $this->getDateTimeFactory()->getTimezone()->getName(),
+        ]);
+
+        $form->setData($invoice);
+        $form->submit($request->request->all(), false);
+
+        if (false === $form->isValid()) {
+            return $this->viewHandler->handle(new View($form, Response::HTTP_BAD_REQUEST));
+        }
+
+        $invoiceService->saveInvoice($invoice, $statusBefore);
 
         $view = new View($invoice, 200);
         $view->getContext()->setGroups(self::GROUPS_ENTITY);
@@ -175,9 +218,9 @@ final class InvoiceController extends BaseApiController
         ]
     )]
     #[Route(path: '/{id}/download', name: 'download_invoice', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['GET'])]
-    public function downloadAction(Invoice $invoice, InvoiceService $service): Response
+    public function downloadAction(Invoice $invoice, InvoiceService $invoiceService): Response
     {
-        $file = $service->getInvoiceFile($invoice);
+        $file = $invoiceService->getInvoiceFile($invoice);
 
         if (null === $file) {
             throw $this->createNotFoundException(
@@ -186,5 +229,69 @@ final class InvoiceController extends BaseApiController
         }
 
         return $this->file($file->getRealPath(), $file->getBasename());
+    }
+
+    /**
+     * Delete invoice
+     */
+    #[IsGranted('delete_invoice', 'invoice')]
+    #[OA\Delete(description: 'Deletes the invoice and its generated document.', responses: [new OA\Response(response: 204, description: 'Empty')])]
+    #[OA\Parameter(name: 'id', description: 'Invoice ID to delete', in: 'path', required: true)]
+    #[Route(path: '/{id}', name: 'delete_invoice', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    public function deleteInvoice(Invoice $invoice, InvoiceService $invoiceService): Response
+    {
+        $invoiceService->deleteInvoice($invoice);
+
+        $view = new View(null, Response::HTTP_NO_CONTENT);
+
+        return $this->viewHandler->handle($view);
+    }
+
+    /**
+     * Delete an invoice document
+     *
+     * Invoice documents are the files used to render an invoice, they cannot be created
+     * through the API. This endpoint is used by the invoice document screen.
+     */
+    #[IsGranted('manage_invoice_template')]
+    #[OA\Delete(description: 'Deletes an uploaded invoice document. Built-in documents and documents which are used by a template cannot be deleted.', responses: [new OA\Response(response: 204, description: 'Empty')], x: ['internal' => true])]
+    #[OA\Parameter(name: 'id', description: 'Invoice document ID to delete', in: 'path', required: true)]
+    #[Route(path: '/documents/{id}', name: 'delete_invoice_document', methods: ['DELETE'])]
+    public function deleteDocument(string $id, InvoiceDocumentRepository $documentRepository, InvoiceTemplateRepository $templateRepository): Response
+    {
+        $document = $documentRepository->findByName($id);
+        if ($document === null) {
+            throw $this->createNotFoundException('Unknown invoice document: ' . $id);
+        }
+
+        foreach ($documentRepository->findBuiltIn() as $doc) {
+            if ($doc->getId() === $id) {
+                throw new BadRequestHttpException('Document is built-in and cannot be deleted.');
+            }
+        }
+
+        foreach ($templateRepository->findAll() as $template) {
+            if ($template->getRenderer() === $id) {
+                throw new BadRequestHttpException('Document is used and cannot be deleted.');
+            }
+        }
+
+        $documentRepository->remove($document);
+
+        return $this->viewHandler->handle(new View(null, Response::HTTP_NO_CONTENT));
+    }
+
+    /**
+     * Delete an invoice template
+     */
+    #[IsGranted('manage_invoice_template')]
+    #[OA\Delete(description: 'Deletes an invoice template.', responses: [new OA\Response(response: 204, description: 'Empty')], x: ['internal' => true])]
+    #[OA\Parameter(name: 'id', description: 'Invoice template ID to delete', in: 'path', required: true)]
+    #[Route(path: '/templates/{id}', name: 'delete_invoice_template', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    public function deleteTemplate(InvoiceTemplate $template, InvoiceTemplateRepository $templateRepository): Response
+    {
+        $templateRepository->removeTemplate($template);
+
+        return $this->viewHandler->handle(new View(null, Response::HTTP_NO_CONTENT));
     }
 }

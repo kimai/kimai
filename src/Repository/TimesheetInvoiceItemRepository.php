@@ -47,7 +47,7 @@ final class TimesheetInvoiceItemRepository implements InvoiceItemRepositoryInter
             }
         }
 
-        if (empty($timesheets)) {
+        if ($timesheets === []) {
             return;
         }
 

@@ -23,6 +23,7 @@ use App\Repository\Query\TimesheetQuery;
 use App\Tests\Export\Renderer\AbstractRendererTestCase;
 use App\Tests\Mocks\MetaFieldColumnSubscriberMock;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -36,7 +37,7 @@ use Twig\Environment;
 #[Group('integration')]
 class PdfTemplateRendererTest extends AbstractRendererTestCase
 {
-    protected function getAbstractRenderer(Environment $twig, ?TemplateInterface $template = null): PdfTemplateRenderer
+    protected function getAbstractRenderer(Environment $twig, ?TemplateInterface $template = null, ?LocaleSwitcher $localeSwitcher = null): PdfTemplateRenderer
     {
         $htmlConverter = $this->createMock(HtmlToPdfConverter::class);
         $projectStatisticService = $this->createMock(ProjectStatisticService::class);
@@ -59,7 +60,7 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
             $htmlConverter,
             $projectStatisticService,
             $converter,
-            $this->createMock(LocaleSwitcher::class),
+            $localeSwitcher ?? $this->createMock(LocaleSwitcher::class),
             $template
         );
     }
@@ -189,5 +190,48 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
 
         $content = $response->getContent();
         self::assertIsString($content);
+    }
+
+    public static function getRestoreLocaleData(): array
+    {
+        return [
+            'success' => [false],
+            'exception' => [true],
+        ];
+    }
+
+    #[DataProvider('getRestoreLocaleData')]
+    public function testRenderRestoresPreviousLocale(bool $failing): void
+    {
+        $template = new Template('test_id', 'My title');
+        $template->setLocale('de');
+
+        $calls = [];
+        $localeSwitcher = $this->createMock(LocaleSwitcher::class);
+        $localeSwitcher->method('getLocale')->willReturn('fr');
+        $localeSwitcher->method('setLocale')->willReturnCallback(function (string $locale) use (&$calls): void {
+            $calls[] = $locale;
+        });
+
+        $twig = $this->createMock(Environment::class);
+        $twig->expects(self::once())->method('render')->willReturnCallback(function () use ($failing): string {
+            if ($failing) {
+                throw new \RuntimeException('Rendering failed');
+            }
+
+            return '';
+        });
+
+        $sut = $this->getAbstractRenderer($twig, $template, $localeSwitcher);
+
+        try {
+            $this->render($sut);
+            self::assertFalse($failing);
+        } catch (\RuntimeException $ex) {
+            self::assertTrue($failing);
+            self::assertSame('Rendering failed', $ex->getMessage());
+        }
+
+        self::assertSame(['de', 'fr'], $calls);
     }
 }

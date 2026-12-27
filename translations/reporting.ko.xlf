@@ -46,6 +46,10 @@
         <source>report_customer_monthly_projects</source>
         <target state="translated">월별 프로젝트, 활동, 사용자</target>
       </trans-unit>
+      <trans-unit id="Yz_lySk" resname="report_customer_view">
+        <source>report_customer_view</source>
+        <target state="translated">고객 개요</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

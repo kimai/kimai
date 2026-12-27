@@ -26,6 +26,18 @@
         <source>wizard.password.title</source>
         <target state="translated">당신의 비밀번호</target>
       </trans-unit>
+      <trans-unit id="zlNbbUg" resname="wizard.password.description">
+        <source>wizard.password.description</source>
+        <target state="translated">지금부터 로그인할 때 쓸 새 비밀번호를 입력해 주십시오.</target>
+      </trans-unit>
+      <trans-unit id="8p.2pXa" resname="wizard.done.title">
+        <source>wizard.done.title</source>
+        <target state="translated">축하합니다</target>
+      </trans-unit>
+      <trans-unit id="k1SzMuI" resname="wizard.done.description">
+        <source>wizard.done.description</source>
+        <target state="translated">가장 중요한 설정은 이제 끝났습니다. 나중에 사용자 프로필에서 더 많은 설정을 나에게 맞출 수 있습니다.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

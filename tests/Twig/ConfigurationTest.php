@@ -185,7 +185,7 @@ class ConfigurationTest extends TestCase
         });
 
         try {
-            self::assertNull($sut->__call('legacyAccess', []));
+            self::assertNull($sut->__call('legacyAccess', [])); // @phpstan-ignore staticMethod.alreadyNarrowedType
         } finally {
             restore_error_handler();
         }

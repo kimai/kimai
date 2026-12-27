@@ -30,7 +30,7 @@ class ApiDocControllerTest extends AbstractControllerBaseTestCase
         self::assertStringContainsString('<title>Kimai', $content);
         self::assertStringContainsString('{"openapi":"3.0.0"', $content);
 
-        $expectedKeys = ['Actions', 'Activity', 'Default', 'Customer', 'Project', 'Tag', 'Team', 'Timesheet', 'User', 'Invoice', 'Export'];
+        $expectedKeys = ['Actions', 'Activity', 'Dashboard', 'Default', 'Customer', 'Project', 'Tag', 'Team', 'Timesheet', 'User', 'Invoice', 'Export'];
         foreach ($expectedKeys as $expectedKey) {
             self::assertStringContainsString('"tags":["' . $expectedKey . '"]', $content, 'Missing API endpoint: ' . $expectedKey);
         }
@@ -55,11 +55,18 @@ class ApiDocControllerTest extends AbstractControllerBaseTestCase
             '/api/customers/{id}/comments',
             '/api/customers/{id}/comments/{comment}/pin',
             '/api/customers/{id}/comments/{comment}',
+            '/api/dashboard/widgets/{widget}',
+            '/api/dashboard/widgets',
             '/api/export/{id}',
+            '/api/favorites/timesheets',
+            '/api/favorites/timesheets/{id}',
             '/api/invoices',
             '/api/invoices/{id}',
             '/api/invoices/{id}/custom-fields',
             '/api/invoices/{id}/download',
+            '/api/invoices/documents/{id}',
+            '/api/invoices/templates/{id}',
+            '/api/projects/{id}/duplicate',
             '/api/projects',
             '/api/projects/{id}',
             '/api/projects/{id}/meta',
@@ -92,6 +99,7 @@ class ApiDocControllerTest extends AbstractControllerBaseTestCase
             '/api/users',
             '/api/users/{id}',
             '/api/users/me',
+            '/api/users/roles/{id}',
             '/api/users/api-token/{id}',
             '/api/users/{id}/preferences',
         ];

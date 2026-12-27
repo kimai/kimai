@@ -170,6 +170,30 @@
         <source>These characters are not allowed: {{ chars }}</source>
         <target state="translated">Följande tecken är inte tillåtna: {{ chars }}</target>
       </trans-unit>
+      <trans-unit id="Dp2KT8W" resname="The field {{ field }} is required, please select a value" xml:space="preserve" approved="no">
+        <source>Please select a value for {{ field }}</source>
+        <target state="translated">Välj ett värde för {{ field }}</target>
+      </trans-unit>
+      <trans-unit id="7hNS8l3" resname="A maximum duration of {{ value }} is allowed.">
+        <source>A maximum duration of {{ value }} is allowed.</source>
+        <target state="translated">En varaktighet på högst {{ value }} är tillåten.</target>
+      </trans-unit>
+      <trans-unit id="5vkuQs2" resname="The project is locked until %date%, please choose a later date.">
+        <source>The project is locked until %date%, please choose a later date.</source>
+        <target state="translated">Projektet är låst till %date%. Välj ett senare datum.</target>
+      </trans-unit>
+      <trans-unit id="vgsD_Cw" resname="The project is locked for the selected times.">
+        <source>The project is locked for the selected times.</source>
+        <target state="translated">Projektet är låst för de valda tiderna.</target>
+      </trans-unit>
+      <trans-unit id="5Yso.63" resname="The new password must be different from the current password.">
+        <source>The new password must be different from the current password.</source>
+        <target state="translated">Det nya lösenordet måste skilja sig från det nuvarande.</target>
+      </trans-unit>
+      <trans-unit id="Y38WSIo" resname="Half days cannot be combined with filling up to the expected working time.">
+        <source>Half days cannot be combined with filling up to the expected working time.</source>
+        <target state="translated">Halvdagar kan inte kombineras med att fylla upp till förväntad arbetstid.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -59,6 +59,8 @@ export default class KimaiActiveRecords extends KimaiPlugin {
         this._updatesHandler = setInterval(handle, 10000);
         document.addEventListener('kimai.timesheetUpdate', handle);
         document.addEventListener('kimai.reloadedContent', handle);
+
+        handle();
     }
 
     // TODO we could unregister all handler and listener

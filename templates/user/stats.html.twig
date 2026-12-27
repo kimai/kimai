@@ -88,7 +88,7 @@
                     {% set monthDate = create_date(year ~ '-' ~ month.date.format('m') ~ '-01') %}
                     {% set dataset = dataset|merge([{'value': month.duration|chart_duration, 'tooltip': month.duration|duration, 'footer': ('billable'|trans ~ ': ' ~ month.billableDuration|duration), 'month': monthDate|report_date}]) %}
                 {% endfor %}
-                {{ charts.bar_chart('userProfileChart'~year, month_names(), [dataset]) }}
+                {{ charts.bar_chart('userProfileChart'~year, month_names(), [dataset], {}) }}
             {% endblock %}
         {% endembed %}
     {% endfor %}

@@ -84,6 +84,14 @@
                         </td>
                     </tr>
                     {% endif %}
+                    {% if project.lockedUntil is not empty %}
+                    <tr>
+                        <th>{{ 'project_locked_until'|trans }}</th>
+                        <td colspan="3">
+                            {{ project.lockedUntil|date_short }}
+                        </td>
+                    </tr>
+                    {% endif %}
                     {% if project.number is not empty %}
                     <tr>
                         <th>{{ 'project_number'|trans }}</th>
@@ -130,7 +138,7 @@
                 {% for metaField in project.visibleMetaFields|filter(field => field.defined)|sort((a, b) => a.order <=> b.order) %}
                     <tr>
                         <th>{{ metaField.label|trans }}</th>
-                        <td colspan="3">{{ widgets.form_type_value(metaField.type, metaField.value, project) }}</td>
+                        <td colspan="3">{{ widgets.meta_field_value(project, metaField, 'details') }}</td>
                     </tr>
                 {% endfor %}
             </table>
@@ -182,4 +190,5 @@
             KimaiReloadPageWidget.create('kimai.commentUpdate kimai.customerTeamUpdate kimai.projectTeamUpdate kimai.activityTeamUpdate kimai.projectUpdate kimai.teamUpdate kimai.customerUpdate kimai.rateUpdate');
         });
     </script>
+    {{ include('project/duplicate-redirect.html.twig') }}
 {% endblock %}

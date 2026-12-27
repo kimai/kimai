@@ -41,7 +41,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class TimesheetTeamController extends TimesheetAbstractController
 {
     #[Route(path: '/', defaults: ['page' => 1], name: 'admin_timesheet', methods: ['GET'])]
-    #[Route(path: '/page/{page}', requirements: ['page' => '[1-9]\d*'], name: 'admin_timesheet_paginated', methods: ['GET'])]
+    #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'admin_timesheet_paginated', methods: ['GET'])]
     #[IsGranted('view_other_timesheet')]
     public function indexAction(int $page, Request $request): Response
     {
@@ -59,14 +59,27 @@ final class TimesheetTeamController extends TimesheetAbstractController
         return $this->export($exporter, $request, $serviceExport);
     }
 
+    /**
+     * This form shows all fields, so we cannot only check if the user can edit the timesheet.
+     * This would allow regular users to edit their own timesheets with "edit_own_timesheet" and
+     * give them the start/end/duration fields, even if those were hidden in "punch-in / punch-out" mode.
+     *
+     * Includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
+     */
     #[Route(path: '/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_timesheet_edit', methods: ['GET', 'POST'])]
+    #[IsGranted('edit_other_timesheet')]
     #[IsGranted('edit', 'entry')]
     public function editAction(Timesheet $entry, Request $request): Response
     {
         return $this->edit($entry, $request);
     }
 
+    /**
+     * Uses the same form as createAction(), which always shows the start/end/duration fields.
+     * Therefore, the "duplicate" check is not enough: it is granted for own timesheets with "create_own_timesheet".
+     */
     #[Route(path: '/{id}/duplicate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_timesheet_duplicate', methods: ['GET', 'POST'])]
+    #[IsGranted('create_other_timesheet')]
     #[IsGranted('duplicate', 'entry')]
     public function duplicateAction(Timesheet $entry, Request $request): Response
     {
@@ -93,9 +106,9 @@ final class TimesheetTeamController extends TimesheetAbstractController
 
         if ($createForm->isSubmitted() && $createForm->isValid()) {
             try {
-                /** @var ArrayCollection<User> $users */
+                /** @var ArrayCollection<int, User> $users */
                 $users = $createForm->get('users')->getData();
-                /** @var ArrayCollection<Team> $teams */
+                /** @var ArrayCollection<int, Team> $teams */
                 $teams = $createForm->get('teams')->getData();
 
                 /** @var array<User> $allUsers */
@@ -174,6 +187,7 @@ final class TimesheetTeamController extends TimesheetAbstractController
     }
 
     #[Route(path: '/multi-delete', name: 'admin_timesheet_multi_delete', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete_other_timesheet')]
     public function multiDeleteAction(Request $request): Response
     {
@@ -236,7 +250,8 @@ final class TimesheetTeamController extends TimesheetAbstractController
 
     protected function getEditRoute(): string
     {
-        return 'admin_timesheet_edit';
+        // users who can only edit their own records have no access to the team form
+        return $this->isGranted('edit_other_timesheet') ? 'admin_timesheet_edit' : 'timesheet_edit';
     }
 
     protected function getMultiUpdateRoute(): string
@@ -289,6 +304,9 @@ final class TimesheetTeamController extends TimesheetAbstractController
         return 'timesheet_team';
     }
 
+    /**
+     * @return PageSetup<Timesheet>
+     */
     protected function createPageSetup(): PageSetup
     {
         $page = new PageSetup('all_times');

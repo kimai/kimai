@@ -98,7 +98,7 @@ final class ActivityFixtures implements TestFixture
         $created = [];
 
         $projects = $this->projects;
-        if (empty($projects)) {
+        if ($projects === []) {
             $projects = $this->getAllProjects($manager);
         }
         $faker = Factory::create();

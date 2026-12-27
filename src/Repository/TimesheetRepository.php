@@ -154,9 +154,10 @@ class TimesheetRepository extends EntityRepository
     }
 
     /**
+     * @param User|null $currentUser if given, only records visible to this user are included
      * @return array<Revenue>
      */
-    public function getRevenue(?\DateTimeInterface $begin, ?\DateTimeInterface $end, ?User $user): array
+    public function getRevenue(?\DateTimeInterface $begin, ?\DateTimeInterface $end, ?User $user, ?User $currentUser = null): array
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
 
@@ -181,6 +182,10 @@ class TimesheetRepository extends EntityRepository
                 ->setParameter('user', $user);
         }
 
+        if ($currentUser !== null) {
+            $this->addPermissionCriteriaForUser($qb, $currentUser);
+        }
+
         $all = [];
         foreach ($qb->getQuery()->getArrayResult() as $item) {
             $all[] = new Revenue($item['currency'], $item['revenue']);
@@ -193,7 +198,7 @@ class TimesheetRepository extends EntityRepository
      * @param string|string[] $select
      * @return int|mixed
      */
-    private function queryTimeRange(string|array $select, ?\DateTimeInterface $begin, ?\DateTimeInterface $end, ?User $user, ?bool $billable = null): mixed
+    private function queryTimeRange(string|array $select, ?\DateTimeInterface $begin, ?\DateTimeInterface $end, ?User $user, ?bool $billable = null, ?User $currentUser = null): mixed
     {
         $selects = $select;
         if (!\is_array($select)) {
@@ -229,6 +234,10 @@ class TimesheetRepository extends EntityRepository
                 ->setParameter('billable', $billable);
         }
 
+        if (null !== $currentUser) {
+            $this->addPermissionCriteriaForUser($qb, $currentUser);
+        }
+
         if (\is_array($select)) {
             /* @phpstan-ignore-next-line */
             return $qb->getQuery()->getOneOrNullResult();
@@ -240,7 +249,10 @@ class TimesheetRepository extends EntityRepository
         return empty($result) ? 0 : $result;
     }
 
-    public function getUserStatistics(User $user): TimesheetStatistic
+    /**
+     * @param User|null $currentUser if given, only records visible to this user are included
+     */
+    public function getUserStatistics(User $user, ?User $currentUser = null): TimesheetStatistic
     {
         $stats = new TimesheetStatistic();
 
@@ -248,13 +260,13 @@ class TimesheetRepository extends EntityRepository
             'COALESCE(SUM(t.duration), 0) as duration',
             'COALESCE(SUM(t.rate), 0) as rate',
             'COUNT(t.id) as amount'
-        ], null, null, $user);
+        ], null, null, $user, null, $currentUser);
 
         $stats->setAmountTotal($allTimeData['rate']);
         $stats->setDurationTotal($allTimeData['duration']);
         $stats->setRecordsTotal($allTimeData['amount']);
 
-        $data = $this->getRevenue(null, null, $user);
+        $data = $this->getRevenue(null, null, $user, $currentUser);
         foreach ($data as $row) {
             $stats->setRateTotalBillable($stats->getRateTotalBillable() + $row->getAmount());
         }
@@ -270,13 +282,15 @@ class TimesheetRepository extends EntityRepository
             ],
             $begin,
             $end,
-            $user
+            $user,
+            null,
+            $currentUser
         );
 
         $stats->setAmountThisMonth($monthData['rate']);
         $stats->setDurationThisMonth($monthData['duration']);
 
-        $data = $this->getRevenue($begin, $end, $user);
+        $data = $this->getRevenue($begin, $end, $user, $currentUser);
         foreach ($data as $row) {
             $stats->setRateThisMonthBillable($stats->getRateThisMonthBillable() + $row->getAmount());
         }
@@ -392,7 +406,8 @@ class TimesheetRepository extends EntityRepository
      * This method causes me some headaches ...
      *
      * Returns the aliases the caller has to join for the added criteria: "p" (project),
-     * * "c" (customer) and "a" (activity). An empty list means no criteria were added.
+     * "c" (customer) and "a" (activity). An empty list means no criteria were added.
+     * If a prefix is given, the caller has to prepend it to the returned aliases when joining.
      *
      * Especially the following question is still un-answered!
      *
@@ -403,10 +418,10 @@ class TimesheetRepository extends EntityRepository
      * @param array<Team> $teams
      * @return array<string>
      */
-    private function addPermissionCriteria(QueryBuilder $qb, ?User $user = null, array $teams = []): array
+    private function addPermissionCriteria(QueryBuilder $qb, ?User $user = null, array $teams = [], string $prefix = ''): array
     {
         // make sure that all queries without a user see all projects
-        if (null === $user && empty($teams)) {
+        if (null === $user && $teams === []) {
             return [];
         }
 
@@ -433,17 +448,17 @@ class TimesheetRepository extends EntityRepository
 
         $aliases = [];
 
-        if (empty($teams)) {
+        if ($teams === []) {
             if ($checkCustomer) {
-                $qb->andWhere('SIZE(c.teams) = 0');
+                $qb->andWhere('SIZE(' . $prefix . 'c.teams) = 0');
                 $aliases[] = 'c';
             }
             if ($checkProject) {
-                $qb->andWhere('SIZE(p.teams) = 0');
+                $qb->andWhere('SIZE(' . $prefix . 'p.teams) = 0');
                 $aliases[] = 'p';
             }
             if ($checkActivity) {
-                $qb->andWhere('SIZE(a.teams) = 0');
+                $qb->andWhere('SIZE(' . $prefix . 'a.teams) = 0');
                 $aliases[] = 'a';
             }
 
@@ -452,24 +467,24 @@ class TimesheetRepository extends EntityRepository
 
         if ($checkProject) {
             $qb->andWhere($qb->expr()->orX(
-                'SIZE(p.teams) = 0',
-                $qb->expr()->isMemberOf(':teams', 'p.teams')
+                'SIZE(' . $prefix . 'p.teams) = 0',
+                $qb->expr()->isMemberOf(':' . $prefix . 'teams', $prefix . 'p.teams')
             ));
             $aliases[] = 'p';
         }
 
         if ($checkCustomer) {
             $qb->andWhere($qb->expr()->orX(
-                'SIZE(c.teams) = 0',
-                $qb->expr()->isMemberOf(':teams', 'c.teams')
+                'SIZE(' . $prefix . 'c.teams) = 0',
+                $qb->expr()->isMemberOf(':' . $prefix . 'teams', $prefix . 'c.teams')
             ));
             $aliases[] = 'c';
         }
 
         if ($checkActivity) {
             $qb->andWhere($qb->expr()->orX(
-                'SIZE(a.teams) = 0',
-                $qb->expr()->isMemberOf(':teams', 'a.teams')
+                'SIZE(' . $prefix . 'a.teams) = 0',
+                $qb->expr()->isMemberOf(':' . $prefix . 'teams', $prefix . 'a.teams')
             ));
             $aliases[] = 'a';
         }
@@ -478,9 +493,53 @@ class TimesheetRepository extends EntityRepository
             return $team->getId();
         }, $teams)));
 
-        $qb->setParameter('teams', $ids);
+        $qb->setParameter($prefix . 'teams', $ids);
 
         return $aliases;
+    }
+
+    /**
+     * Limits a query on timesheets (root alias "t") to the records the given user is allowed to see:
+     * all of his own ones (like in his own timesheet listing) and the ones of other users, if he
+     * has access to their customer, project and activity (like in the team timesheet listing).
+     *
+     * For reports, which build their own statistic queries instead of using a TimesheetQuery.
+     *
+     * All joins and parameters are prefixed with "permission_", so they cannot collide with the ones
+     * from the caller or from plugins, which extend the query later on (TimesheetStatisticsQueryEvent).
+     *
+     * @internal
+     */
+    public function addPermissionCriteriaForUser(QueryBuilder $qb, User $user): void
+    {
+        $permissions = $this->getEntityManager()->createQueryBuilder();
+        $aliases = $this->addPermissionCriteria($permissions, $user, [], 'permission_');
+
+        if (\count($aliases) === 0) {
+            return;
+        }
+
+        $qb->andWhere($qb->expr()->orX(
+            $qb->expr()->eq('t.user', ':permission_user'),
+            $permissions->getDQLPart('where')
+        ));
+        $qb->setParameter('permission_user', $user);
+
+        foreach ($permissions->getParameters() as $parameter) {
+            $qb->setParameter($parameter->getName(), $parameter->getValue());
+        }
+
+        if (\in_array('p', $aliases, true) || \in_array('c', $aliases, true)) {
+            $qb->leftJoin('t.project', 'permission_p');
+        }
+
+        if (\in_array('c', $aliases, true)) {
+            $qb->leftJoin('permission_p.customer', 'permission_c');
+        }
+
+        if (\in_array('a', $aliases, true)) {
+            $qb->leftJoin('t.activity', 'permission_a');
+        }
     }
 
     /**
@@ -545,7 +604,7 @@ class TimesheetRepository extends EntityRepository
         return $timesheets;
     }
 
-    private function getQueryBuilderForQuery(TimesheetQuery $query): QueryBuilder
+    public function getQueryBuilderForQuery(TimesheetQuery $query): QueryBuilder
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
 
@@ -590,6 +649,9 @@ class TimesheetRepository extends EntityRepository
 
         $user = array_merge($user, $query->getUsers());
 
+        // this pre-selects the users for listings and is intentionally narrower than the access check for a single
+        // record: timesheets of users without team are not listed for teamleads, but they are allowed to access
+        // them, see RolePermissionManager::checkTeamAccessTimesheet()
         if (\count($user) === 0 && null !== ($currentUser = $query->getCurrentUser()) && !$currentUser->canSeeAllData()) {
             // make sure that the user himself is in the list of users, if he is part of a team
             // if teams are used and the user is not a teamlead, the list of users would be empty and then leading to NOT limit the select by user IDs
@@ -708,38 +770,30 @@ class TimesheetRepository extends EntityRepository
     }
 
     /**
+     * @param User $user the user whose recent activities are fetched
+     * @param User|null $currentUser the user who requests the data and whose permissions apply (defaults to $user)
      * @return Timesheet[]
      */
-    public function getRecentActivities(User $user, ?\DateTimeInterface $startFrom = null, int $limit = 10): array
+    public function getRecentActivities(User $user, ?\DateTimeInterface $startFrom = null, int $limit = 10, ?User $currentUser = null): array
     {
         return $this->findTimesheetsById(
-            $user,
-            $this->getRecentActivityIds($user, $startFrom, $limit)
+            $currentUser ?? $user,
+            $this->getRecentActivityIds($user, $startFrom, $limit, $currentUser)
         );
     }
 
     /**
+     * @param User $user the user whose recent activities are fetched
+     * @param User|null $currentUser the user who requests the data and whose permissions apply (defaults to $user)
      * @return array<int>
      */
-    public function getRecentActivityIds(User $user, ?\DateTimeInterface $startFrom = null, int $limit = 10): array
+    public function getRecentActivityIds(User $user, ?\DateTimeInterface $startFrom = null, int $limit = 10, ?User $currentUser = null): array
     {
+        // find the highest timesheet ID per project/activity combination used by the user,
+        // then return the $limit most recently used combinations (highest ID = most recent).
         $qb = $this->getEntityManager()->createQueryBuilder();
-
-        // do NOT join the customer and do NOT check the customer visibility, as this
-        // will dramatically increase the speed of this (otherwise slow) query
-        // ->andWhere($qb->expr()->eq('c.visible', ':visible'))
-
-        // you might want to join activity and project to check their visibility
-        // but for now this is way slower than simply fetching more items
-        //
-        // ->andWhere($qb->expr()->eq('p.visible', ':visible'))
-        // ->join('t.activity', 'a')
-        // ->andWhere($qb->expr()->eq('a.visible', ':visible'))
-        // ->setParameter('visible', true, Types::BOOLEAN)
-
         $qb->select($qb->expr()->max('t.id') . ' AS maxid')
             ->from(Timesheet::class, 't')
-            ->indexBy('t', 't.id')
             ->andWhere($qb->expr()->eq('t.user', ':user'))
             ->groupBy('t.project', 't.activity')
             ->orderBy('maxid', 'DESC')
@@ -752,20 +806,29 @@ class TimesheetRepository extends EntityRepository
                 ->setParameter('begin', \DateTimeImmutable::createFromInterface($startFrom), Types::DATETIME_IMMUTABLE);
         }
 
-        $results = $qb->getQuery()->getScalarResult();
+        $permissionAliases = $this->addPermissionCriteria($qb, $currentUser ?? $user);
 
-        if (empty($results)) {
-            return [];
+        if (\in_array('p', $permissionAliases, true) || \in_array('c', $permissionAliases, true)) {
+            $qb->join('t.project', 'p');
         }
 
-        return array_column($results, 'maxid');
+        if (\in_array('c', $permissionAliases, true)) {
+            $qb->join('p.customer', 'c');
+        }
+
+        if (\in_array('a', $permissionAliases, true)) {
+            $qb->join('t.activity', 'a');
+        }
+
+        return array_column($qb->getQuery()->getScalarResult(), 'maxid');
     }
 
     /**
+     * @param User $currentUser the user who requests the data and whose permissions apply
      * @param array<int> $ids
      * @return array<Timesheet>
      */
-    public function findTimesheetsById(User $user, array $ids): array
+    public function findTimesheetsById(User $currentUser, array $ids): array
     {
         if (\count($ids) === 0) {
             return [];
@@ -784,7 +847,7 @@ class TimesheetRepository extends EntityRepository
             $qb->leftJoin('t.activity', 'a');
         }
 
-        $this->addPermissionCriteria($qb, $user);
+        $this->addPermissionCriteria($qb, $currentUser);
 
         return $this->getHydratedResultsByQuery($qb);
     }
@@ -815,72 +878,76 @@ class TimesheetRepository extends EntityRepository
     }
 
     /**
-     * @param Timesheet $timesheet
      * @return RateInterface[]
      */
     public function findMatchingRates(Timesheet $timesheet): array
     {
-        $qb = $this->getEntityManager()->createQueryBuilder();
-        $qb->select('r, u, a')
-            ->from(ActivityRate::class, 'r')
-            ->leftJoin('r.user', 'u')
-            ->leftJoin('r.activity', 'a')
-            ->andWhere(
-                $qb->expr()->orX(
-                    $qb->expr()->eq('r.user', ':user'),
-                    $qb->expr()->isNull('r.user')
-                ),
-                $qb->expr()->orX(
-                    $qb->expr()->eq('r.activity', ':activity'),
-                    $qb->expr()->isNull('r.activity')
-                )
-            )
-            ->setParameter('user', $timesheet->getUser())
-            ->setParameter('activity', $timesheet->getActivity())
-        ;
-        $results = $qb->getQuery()->getResult();
+        $user = $timesheet->getUser();
+        $activity = $timesheet->getActivity();
+        $project = $timesheet->getProject();
+        $customer = $project?->getCustomer();
 
-        $qb = $this->getEntityManager()->createQueryBuilder();
-        $qb->select('r, u, p')
-            ->from(ProjectRate::class, 'r')
-            ->leftJoin('r.user', 'u')
-            ->leftJoin('r.project', 'p')
-            ->andWhere(
-                $qb->expr()->orX(
-                    $qb->expr()->eq('r.user', ':user'),
-                    $qb->expr()->isNull('r.user')
-                ),
-                $qb->expr()->orX(
-                    $qb->expr()->eq('r.project', ':project'),
-                    $qb->expr()->isNull('r.project')
-                )
-            )
-            ->setParameter('user', $timesheet->getUser())
-            ->setParameter('project', $timesheet->getProject())
-        ;
-        $results = array_merge($results, $qb->getQuery()->getResult());
+        $results = [];
 
-        $qb = $this->getEntityManager()->createQueryBuilder();
-        $qb->select('r, u, c')
-            ->from(CustomerRate::class, 'r')
-            ->leftJoin('r.user', 'u')
-            ->leftJoin('r.customer', 'c')
-            ->andWhere(
-                $qb->expr()->orX(
-                    $qb->expr()->eq('r.user', ':user'),
-                    $qb->expr()->isNull('r.user')
-                ),
-                $qb->expr()->orX(
-                    $qb->expr()->eq('r.customer', ':customer'),
-                    $qb->expr()->isNull('r.customer')
-                )
-            )
-            ->setParameter('user', $timesheet->getUser())
-            ->setParameter('customer', $timesheet->getProject()->getCustomer())
-        ;
-        $results = array_merge($results, $qb->getQuery()->getResult());
+        if ($activity?->getId() !== null) {
+            $qb = $this->getEntityManager()->createQueryBuilder();
+            $qb->select('r, u, a')
+                ->from(ActivityRate::class, 'r')
+                ->leftJoin('r.user', 'u')
+                ->leftJoin('r.activity', 'a')
+                ->andWhere($qb->expr()->eq('r.activity', ':activity'))
+                ->setParameter('activity', $activity)
+            ;
+            $this->addRateUserCriteria($qb, $user);
+            $results = array_merge($results, $qb->getQuery()->getResult());
+        }
+
+        if ($project?->getId() !== null) {
+            $qb = $this->getEntityManager()->createQueryBuilder();
+            $qb->select('r, u, p')
+                ->from(ProjectRate::class, 'r')
+                ->leftJoin('r.user', 'u')
+                ->leftJoin('r.project', 'p')
+                ->andWhere($qb->expr()->eq('r.project', ':project'))
+                ->setParameter('project', $project)
+            ;
+            $this->addRateUserCriteria($qb, $user);
+            $results = array_merge($results, $qb->getQuery()->getResult());
+        }
+
+        if ($customer?->getId() !== null) {
+            $qb = $this->getEntityManager()->createQueryBuilder();
+            $qb->select('r, u, c')
+                ->from(CustomerRate::class, 'r')
+                ->leftJoin('r.user', 'u')
+                ->leftJoin('r.customer', 'c')
+                ->andWhere($qb->expr()->eq('r.customer', ':customer'))
+                ->setParameter('customer', $customer)
+            ;
+            $this->addRateUserCriteria($qb, $user);
+            $results = array_merge($results, $qb->getQuery()->getResult());
+        }
 
         return $results;
+    }
+
+    private function addRateUserCriteria(QueryBuilder $qb, ?User $user): void
+    {
+        if ($user?->getId() === null) {
+            $qb->andWhere($qb->expr()->isNull('r.user'));
+
+            return;
+        }
+
+        $qb
+            ->andWhere(
+                $qb->expr()->orX(
+                    $qb->expr()->eq('r.user', ':user'),
+                    $qb->expr()->isNull('r.user')
+                )
+            )
+            ->setParameter('user', $user)
+        ;
     }
 
     public function hasRecordForTime(Timesheet $timesheet): bool

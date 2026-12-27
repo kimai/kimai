@@ -50,7 +50,7 @@ final class PluginCommand extends Command
         } elseif ($input->getOption('composer')) {
             return $this->listComposerPackages($io, $this->packageManager->getAvailablePackages());
         } elseif ($input->getOption('install')) {
-            return $this->installPlugins($io, $output, $this->pluginManager->getPlugins());
+            return $this->installPlugins($io, $this->pluginManager->getPlugins());
         }
 
         return $this->listInstalledPlugins($io, $this->pluginManager->getPlugins());
@@ -59,7 +59,7 @@ final class PluginCommand extends Command
     /**
      * @param Plugin[] $plugins
      */
-    private function installPlugins(SymfonyStyle $io, OutputInterface $output, array $plugins): int
+    private function installPlugins(SymfonyStyle $io, array $plugins): int
     {
         foreach ($plugins as $plugin) {
             $config = $plugin->getPath() . '/migrations/doctrine_migrations.yaml';
@@ -102,7 +102,7 @@ final class PluginCommand extends Command
      */
     private function listComposerPackages(SymfonyStyle $io, array $packages): int
     {
-        if (empty($packages)) {
+        if ($packages === []) {
             return Command::SUCCESS;
         }
 
@@ -120,7 +120,7 @@ final class PluginCommand extends Command
      */
     private function listPackages(SymfonyStyle $io, array $packages): int
     {
-        if (empty($packages)) {
+        if ($packages === []) {
             $io->warning('No packages to install found');
 
             return Command::SUCCESS;
@@ -147,7 +147,7 @@ final class PluginCommand extends Command
      */
     private function listInstalledPlugins(SymfonyStyle $io, array $plugins): int
     {
-        if (empty($plugins)) {
+        if ($plugins === []) {
             $io->warning('No plugins installed');
 
             return Command::SUCCESS;

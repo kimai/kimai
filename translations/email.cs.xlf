@@ -4,7 +4,7 @@
     <body>
       <trans-unit id="8jDJmrK" resname="automated_email_dont_answer">
         <source>automated_email_dont_answer</source>
-        <target>Toto je automaticky generovaný e-mail. Prosím neodpovídejte, e-mail příjemce není sledován.</target>
+        <target state="translated">Toto je automaticky generovaný e-mail. Prosím neodpovídejte, zprávy zaslané na tuto adresu se nečtou.</target>
       </trans-unit>
       <trans-unit id="1ZLD_Y0" resname="reset.subject" xml:space="preserve">
         <source>reset.subject</source>
@@ -52,7 +52,7 @@ Všechny žádosti naleznete zde: %url%</target>
       </trans-unit>
       <trans-unit id="Z172mQ8" resname="approval_requested_message" xml:space="preserve">
         <source>approval_requested_message</source>
-        <target state="translated">Žádost o schválení pro %user% bylo zadáno.
+        <target state="translated">Žádost o schválení pro %user% byla zadána.
 
 %list%
 

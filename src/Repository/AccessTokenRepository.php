@@ -20,7 +20,7 @@ class AccessTokenRepository extends EntityRepository
 {
     public function findByToken(string $token): ?AccessToken
     {
-        return $this->findOneBy(['token' => $token]);
+        return $this->findOneBy(['token' => AccessToken::hashToken($token)]);
     }
 
     /**

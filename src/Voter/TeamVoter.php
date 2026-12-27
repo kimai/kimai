@@ -25,6 +25,7 @@ final class TeamVoter extends Voter
      * support rules based on the given $subject (here: Team)
      */
     private const array ALLOWED_ATTRIBUTES = [
+        'view',
         'edit',
         'delete',
     ];

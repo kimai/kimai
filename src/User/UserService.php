@@ -17,6 +17,7 @@ use App\Event\UserCreatePostEvent;
 use App\Event\UserCreatePreEvent;
 use App\Event\UserDeletePostEvent;
 use App\Event\UserDeletePreEvent;
+use App\Event\UserPasswordChangedEvent;
 use App\Event\UserUpdatePostEvent;
 use App\Event\UserUpdatePreEvent;
 use App\Repository\UserRepository;
@@ -75,6 +76,7 @@ class UserService
         $user->setRoles([User::DEFAULT_ROLE]);
         $user->setTimezone($this->configuration->getUserDefaultTimezone());
         $user->setLanguage($this->configuration->getUserDefaultLanguage());
+        $user->setLocale($this->configuration->getUserDefaultLocale());
         $user->setPreferenceValue(UserPreference::SKIN, $this->configuration->getUserDefaultTheme());
 
         // Attention: PrepareUserEvent cannot be dispatched on console, as it calls isGranted()
@@ -131,12 +133,17 @@ class UserService
     {
         $this->validateUser($user, $groups);
 
-        $this->hashPassword($user);
+        $passwordChanged = $this->hashPassword($user);
         $user->setPlainPassword(null);
 
         $this->dispatcher->dispatch(new UserUpdatePreEvent($user));
         $this->repository->saveUser($user);
         $this->dispatcher->dispatch(new UserUpdatePostEvent($user));
+
+        // switching to an external authentication sets a random password, which is not a password change
+        if ($passwordChanged && $user->isInternalUser()) {
+            $this->dispatcher->dispatch(new UserPasswordChangedEvent($user));
+        }
 
         return $user;
     }
@@ -172,16 +179,21 @@ class UserService
         return $this->repository->findOneBy(['alias' => $name]);
     }
 
+    /**
+     * @return bool whether a new password was set
+     */
     private function hashPassword(User $user): void
     {
         $plain = $user->getPlainPassword();
 
         if ($plain === null || 0 === \strlen($plain)) {
-            return;
+            return false;
         }
 
         $password = $this->passwordHasher->hashPassword($user, $plain);
         $user->setPassword($password);
+
+        return true;
     }
 
     public function deleteUser(User $delete, ?User $replace = null): void

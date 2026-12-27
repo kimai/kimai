@@ -17,6 +17,7 @@ use OneLogin\Saml2\Auth;
 use OneLogin\Saml2\Error;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
@@ -37,7 +38,31 @@ class SamlLogoutSubscriberTest extends TestCase
         $factory->expects($this->once())->method('create')->willReturn($auth);
 
         $sut = new SamlLogoutSubscriber($factory);
-        $sut->logout(new LogoutEvent($request, $token));
+        $event = new LogoutEvent($request, $token);
+        $sut->logout($event);
+
+        self::assertNull($event->getResponse());
+    }
+
+    public function testLogoutWithProcessedLogoutRequestRedirectsViaResponse(): void
+    {
+        $auth = $this->getMockBuilder(Auth::class)->disableOriginalConstructor()->getMock();
+        $auth->expects($this->once())->method('processSLO')->with(false, null, false, null, true)->willReturn('https://idp.example.com/slo?SAMLResponse=foo');
+        $auth->expects($this->never())->method('getSLOurl');
+        $auth->expects($this->never())->method('logout');
+
+        $token = new SamlToken(new User(), 'secured_area', []);
+
+        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory->expects($this->once())->method('create')->willReturn($auth);
+
+        $sut = new SamlLogoutSubscriber($factory);
+        $event = new LogoutEvent(new Request(), $token);
+        $sut->logout($event);
+
+        $response = $event->getResponse();
+        self::assertInstanceOf(RedirectResponse::class, $response);
+        self::assertSame('https://idp.example.com/slo?SAMLResponse=foo', $response->getTargetUrl());
     }
 
     public function testLogoutWithWrongTokenWillNotCallMethods(): void
@@ -61,12 +86,16 @@ class SamlLogoutSubscriberTest extends TestCase
         $auth = $this->getMockBuilder(Auth::class)->disableOriginalConstructor()->getMock();
         $auth->expects($this->once())->method('processSLO')->willThrowException(new Error('blub'));
         $auth->expects($this->once())->method('getSLOurl')->willReturn('/logout');
-        $auth->expects($this->once())->method('logout')->willReturnCallback(function (): void {
+        $auth->expects($this->once())->method('logout')->willReturnCallback(function (): string {
             $args = \func_get_args();
             self::assertNull($args[0]);
             self::assertEquals([], $args[1]);
             self::assertEquals('tony', $args[2]);
             self::assertEquals('foo-bar', $args[3]);
+            // php-saml must not redirect and exit() on its own
+            self::assertTrue($args[4]);
+
+            return 'https://idp.example.com/slo?SAMLRequest=foo';
         });
 
         $request = new Request();
@@ -79,6 +108,11 @@ class SamlLogoutSubscriberTest extends TestCase
         $factory->expects($this->once())->method('create')->willReturn($auth);
 
         $sut = new SamlLogoutSubscriber($factory);
-        $sut->logout(new LogoutEvent($request, $token));
+        $event = new LogoutEvent($request, $token);
+        $sut->logout($event);
+
+        $response = $event->getResponse();
+        self::assertInstanceOf(RedirectResponse::class, $response);
+        self::assertSame('https://idp.example.com/slo?SAMLRequest=foo', $response->getTargetUrl());
     }
 }

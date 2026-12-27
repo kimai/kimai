@@ -95,7 +95,7 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
     /**
      * Meta fields registered with the activity
      *
-     * @var Collection<ActivityMeta>
+     * @var Collection<int, ActivityMeta>
      */
     #[ORM\OneToMany(mappedBy: 'activity', targetEntity: ActivityMeta::class, cascade: ['persist'])]
     #[Serializer\Expose]
@@ -107,7 +107,7 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
     /**
      * Teams with access to the activity
      *
-     * @var Collection<Team>
+     * @var Collection<int, Team>
      */
     #[ORM\JoinTable(name: 'kimai2_activities_teams')]
     #[ORM\JoinColumn(name: 'activity_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
@@ -244,6 +244,11 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
     public function setMetaField(MetaTableTypeInterface $meta): EntityWithMetaFields
     {
         if (null === ($current = $this->getMetaField($meta->getName()))) {
+            if (!($meta instanceof ActivityMeta)) {
+                throw new \InvalidArgumentException(
+                    \sprintf('Expected instanceof ActivityMeta, received "%s"', \get_class($meta))
+                );
+            }
             $meta->setEntity($this);
             $this->meta->add($meta);
 
@@ -275,7 +280,7 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
     }
 
     /**
-     * @return Collection<Team>
+     * @return Collection<int, Team>
      */
     public function getTeams(): Collection
     {

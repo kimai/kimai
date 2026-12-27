@@ -14,15 +14,17 @@ use App\Export\Renderer\PdfRendererFactory;
 use App\Pdf\HtmlToPdfConverter;
 use App\Project\ProjectStatisticService;
 use App\Tests\Mocks\AbstractMockFactory;
+use App\Twig\TemplateSandbox;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 class PdfRendererFactoryMock extends AbstractMockFactory
 {
-    public function create(?Environment $environment = null): PdfRendererFactory
+    public function create(?Environment $environment = null, ?TemplateSandbox $sandbox = null): PdfRendererFactory
     {
         $converter = new ColumnConverter(
             $this->createMock(EventDispatcherInterface::class),
@@ -35,7 +37,8 @@ class PdfRendererFactoryMock extends AbstractMockFactory
             $this->createMock(HtmlToPdfConverter::class),
             $this->createMock(ProjectStatisticService::class),
             $this->createMock(LocaleSwitcher::class),
-            $converter
+            $converter,
+            $sandbox ?? new TemplateSandbox(new Environment(new ArrayLoader())),
         );
     }
 }

@@ -1,0 +1,15 @@
+{% extends 'emails/layout.html.twig' %}
+
+{% block title %}
+    {{ 'email_changed.title'|trans({}, 'email') }}
+{% endblock %}
+
+{% block body %}
+    <p>{{ 'email_changed.message'|trans({'%username%': user.displayName, '%previous_email%': previous_email, '%new_email%': new_email}, 'email') }}</p>
+
+    {% if button_url is defined and button_url is not empty %}
+        <button class="radius" href="{{ button_url }}">{{ 'email_changed.button'|trans({}, 'email') }}</button>
+    {% endif %}
+
+    <p>{{ 'security_change.not_you'|trans({}, 'email') }}</p>
+{% endblock %}

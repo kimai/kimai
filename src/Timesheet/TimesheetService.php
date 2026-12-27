@@ -256,7 +256,7 @@ final class TimesheetService
      *
      * @param Timesheet $timesheet
      */
-    private function fixTimezone(Timesheet $timesheet)
+    private function fixTimezone(Timesheet $timesheet): void
     {
         if (null !== ($timezone = $timesheet->getTimezone()) && $timezone !== $timesheet->getUser()->getTimezone()) {
             $timesheet->setTimezone($timesheet->getUser()->getTimezone());
@@ -278,7 +278,7 @@ final class TimesheetService
         $hardLimit = $this->configuration->getTimesheetActiveEntriesHardLimit();
         $activeEntries = $this->repository->getActiveEntries($timesheet->getUser());
 
-        if (empty($activeEntries)) {
+        if ($activeEntries === []) {
             return 0;
         }
 

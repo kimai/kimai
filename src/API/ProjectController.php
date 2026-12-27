@@ -9,20 +9,22 @@
 
 namespace App\API;
 
+use App\API\Serializer\BudgetExclusionStrategy;
 use App\Doctrine\Identifier;
 use App\Entity\Project;
 use App\Entity\ProjectComment;
 use App\Entity\ProjectRate;
-use App\Entity\User;
 use App\Form\API\CommentApiForm;
 use App\Form\API\ProjectApiEditForm;
 use App\Form\API\ProjectRateApiForm;
+use App\Project\ProjectDuplicationService;
 use App\Project\ProjectService;
 use App\Repository\CustomerRepository;
 use App\Repository\ProjectRateRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\Query\ProjectQuery;
 use App\Utils\SearchTerm;
+use App\Validator\MetaFieldValidator;
 use FOS\RestBundle\Controller\Annotations as Rest;
 use FOS\RestBundle\Request\ParamFetcherInterface;
 use FOS\RestBundle\View\View;
@@ -32,6 +34,7 @@ use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints;
 
@@ -49,34 +52,45 @@ final class ProjectController extends BaseApiController
         private readonly ViewHandlerInterface $viewHandler,
         private readonly ProjectRepository $repository,
         private readonly ProjectRateRepository $projectRateRepository,
-        private readonly ProjectService $projectService
+        private readonly ProjectService $projectService,
+        private readonly AuthorizationCheckerInterface $security
     ) {
     }
 
     /**
-     * @return array<string>
+     * The budget groups are always requested, the per-record permission filtering
+     * is applied by the BudgetExclusionStrategy.
+     *
+     * @param array<string> $groups
      */
-    private function getEntitySerializationGroups(Project $project): array
+    private function renderBudgetAwareView(View $view, array $groups): Response
     {
-        $groups = self::GROUPS_ENTITY;
+        $context = $view->getContext();
+        $context->setGroups(array_merge($groups, ['Budget_Money', 'Budget_Time']));
+        $context->addExclusionStrategy(new BudgetExclusionStrategy($this->security));
 
-        if ($this->isGranted('budget', $project)) {
-            $groups = array_merge($groups, ['Budget_Money']);
-        }
-
-        if ($this->isGranted('time', $project)) {
-            $groups = array_merge($groups, ['Budget_Time']);
-        }
-
-        return $groups;
+        return $this->viewHandler->handle($view);
     }
 
     private function renderEntity(Project $project): Response
     {
-        $view = new View($project, Response::HTTP_OK);
-        $view->getContext()->setGroups($this->getEntitySerializationGroups($project));
+        return $this->renderBudgetAwareView(new View($project, Response::HTTP_OK), self::GROUPS_ENTITY);
+    }
 
-        return $this->viewHandler->handle($view);
+    /**
+     * Duplicate a project and all of it's activities
+     */
+    #[IsGranted('edit', 'project')]
+    #[IsGranted('create_project')]
+    #[IsGranted('create_activity')]
+    #[OA\Post(description: 'Creates a copy of the project, including its teams, rates, meta fields and activities.', responses: [new OA\Response(response: 201, description: 'Returns the new project', content: new OA\JsonContent(ref: '#/components/schemas/ProjectEntity'))], x: ['internal' => true])]
+    #[OA\Parameter(name: 'id', description: 'Project ID to duplicate', in: 'path', required: true)]
+    #[Route(path: '/{id}/duplicate', name: 'post_project_duplicate', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function duplicateAction(Project $project, ProjectDuplicationService $projectDuplicationService): Response
+    {
+        $newProject = $projectDuplicationService->duplicate($project, $project->getName() . ' [COPY]');
+
+        return $this->renderBudgetAwareView(new View($newProject, Response::HTTP_CREATED), self::GROUPS_ENTITY);
     }
 
     /**
@@ -94,24 +108,13 @@ final class ProjectController extends BaseApiController
     #[Rest\QueryParam(name: 'order', requirements: 'ASC|DESC', strict: true, nullable: true, description: 'The result order. Allowed values: ASC, DESC (default: ASC)')]
     #[Rest\QueryParam(name: 'orderBy', requirements: 'id|name|customer', strict: true, nullable: true, description: 'The field by which results will be ordered. Allowed values: id, name, customer (default: name)')]
     #[Rest\QueryParam(name: 'term', description: 'Free search term', nullable: true)]
+    #[Rest\QueryParam(name: 'page', requirements: '\d+', strict: true, nullable: true, description: 'The page to display (default: 1). Renders a 404 if not found. Without "page" or "size", all items are returned.')]
+    #[Rest\QueryParam(name: 'size', requirements: '\d+', strict: true, nullable: true, description: 'The amount of items for each page (default: 50, max: 500). Without "page" or "size", all items are returned.')]
     public function cgetAction(ParamFetcherInterface $paramFetcher, CustomerRepository $customerRepository): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
-
         $query = new ProjectQuery();
         $query->loadTeams();
-        $query->setCurrentUser($user);
-
-        $order = $paramFetcher->get('order');
-        if (\is_string($order) && $order !== '') {
-            $query->setOrder($order);
-        }
-
-        $orderBy = $paramFetcher->get('orderBy');
-        if (\is_string($orderBy) && $orderBy !== '') {
-            $query->setOrderBy($orderBy);
-        }
+        $this->prepareQuery($query, $paramFetcher);
 
         /** @var array<int> $customers */
         $customers = $paramFetcher->get('customers');
@@ -167,12 +170,13 @@ final class ProjectController extends BaseApiController
             $query->setSearchTerm(new SearchTerm($term));
         }
 
-        $query->setIsApiCall(true);
-        $data = $this->repository->getProjectsForQuery($query);
-        $view = new View($data, 200);
-        $view->getContext()->setGroups(self::GROUPS_COLLECTION);
+        if ($this->isPaginatedRequest($paramFetcher)) {
+            $data = $this->repository->getPagerfantaForQuery($query);
+        } else {
+            $data = $this->repository->getProjectsForQuery($query);
+        }
 
-        return $this->viewHandler->handle($view);
+        return $this->renderBudgetAwareView(new View($data, Response::HTTP_OK), self::GROUPS_COLLECTION);
     }
 
     /**
@@ -255,6 +259,7 @@ final class ProjectController extends BaseApiController
      * [DANGER] This will also delete ALL linked activities and timesheets.
      * Do you want to use `PATCH` instead and mark it as inactive with `{visible: false}`?
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'project')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one project')])]
     #[OA\Parameter(name: 'id', description: 'Project ID to delete', in: 'path', required: true)]
@@ -275,19 +280,24 @@ final class ProjectController extends BaseApiController
     #[OA\Response(response: 200, description: 'Sets the value of an existing/configured meta-field. You cannot create unknown meta-fields, if the given name is not a configured meta-field, this will return an exception.', content: new OA\JsonContent(ref: '#/components/schemas/ProjectEntity'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Project record ID to set the meta-field value for', required: true)]
     #[Route(methods: ['PATCH'], path: '/{id}/meta', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
-    #[Rest\RequestParam(name: 'name', strict: true, nullable: false, description: 'The meta-field name')]
+    #[Rest\RequestParam(name: 'name', requirements: [new Constraints\Type('string')], strict: true, nullable: false, description: 'The meta-field name')]
     #[Rest\RequestParam(name: 'value', strict: true, nullable: false, description: 'The meta-field value')]
-    public function metaAction(Project $project, ParamFetcherInterface $paramFetcher): Response
+    public function metaAction(Project $project, ParamFetcherInterface $paramFetcher, MetaFieldValidator $metaFieldValidator): Response
     {
         $this->projectService->loadMetaFields($project);
 
         $name = $paramFetcher->get('name');
         $value = $paramFetcher->get('value');
 
+        if (\is_string($name) && str_starts_with($name, '_')) {
+            throw $this->createAccessDeniedException('Cannot modify internal field: ' . $name);
+        }
+
         if (null === ($meta = $project->getMetaField($name))) {
             throw $this->createNotFoundException('Unknown meta-field requested');
         }
 
+        $metaFieldValidator->validate($project, $meta, $value);
         $meta->setValue($value);
 
         $this->projectService->saveProject($project);
@@ -315,6 +325,7 @@ final class ProjectController extends BaseApiController
     /**
      * Delete rate for project
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'project')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Returns no content: 204 on successful delete')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The project whose rate will be removed', required: true)]

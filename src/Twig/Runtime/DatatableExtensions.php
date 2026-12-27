@@ -43,12 +43,16 @@ final class DatatableExtensions implements RuntimeExtensionInterface
         return $this->tableNames[$dataTable];
     }
 
+    /**
+     * @return array<array<string, bool|string>>
+     */
     public function initializeDatatable(User $user, string $dataTable, array $defaultColumns): array
     {
         if ($this->prefix === null) {
             $this->prefix = $this->profileManager->getProfileFromSession($this->requestStack->getSession());
-            $dataTable = $this->getDatatableName($dataTable);
         }
+
+        $dataTable = $this->getDatatableName($dataTable);
 
         if (!\array_key_exists($dataTable, $this->dataTables)) {
             $columns = [];
@@ -97,6 +101,9 @@ final class DatatableExtensions implements RuntimeExtensionInterface
             'columns' => $this->dataTables[$dataTable],
             'profile' => $this->prefix,
         ];
+
+        // FIXME is still the correct behavior?
+        //return $this->dataTables[$dataTable];
     }
 
     public function getDatatableColumnClass(string $dataTable, string $column): string

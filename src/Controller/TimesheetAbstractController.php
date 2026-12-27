@@ -299,23 +299,18 @@ abstract class TimesheetAbstractController extends AbstractController
         $form = $this->getMultiUpdateForm($dto);
         $form->handleRequest($request);
 
-        // remove all, which are not allowed to be edited
+        // deny the entire batch if it contains a single timesheet that is not allowed to be edited
+        /** @var Timesheet[] $timesheets */
         $timesheets = [];
-        $disallowed = 0;
-        /** @var Timesheet $timesheet */
         foreach ($dto->getEntities() as $timesheet) {
-            if (!$this->isGranted('edit', $timesheet)) {
-                $disallowed++;
+            if (!$timesheet instanceof Timesheet) {
                 continue;
+            }
+            if (!$this->isGranted('edit', $timesheet)) {
+                throw $this->createAccessDeniedException('Not allowed to edit timesheet ' . $timesheet->getId());
             }
             $timesheets[] = $timesheet;
         }
-
-        if ($disallowed > 0) {
-            $this->flashWarning(\sprintf('You are missing the permission to edit %s timesheets', $disallowed));
-        }
-
-        $dto->setEntities($timesheets);
 
         if (\count($timesheets) === 0) {
             return $this->redirectToRoute($this->getTimesheetRoute());
@@ -323,7 +318,6 @@ abstract class TimesheetAbstractController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $execute = false;
-            /** @var Timesheet $timesheet */
             foreach ($timesheets as $timesheet) {
                 if ($dto->isReplaceDescription()) {
                     $timesheet->setDescription($dto->getDescription());
@@ -362,6 +356,10 @@ abstract class TimesheetAbstractController extends AbstractController
                     $timesheet->setBillable($dto->isBillable());
                     $execute = true;
                 }
+                if (null !== $dto->getBreak()) {
+                    $timesheet->setBreak($dto->getBreak());
+                    $execute = true;
+                }
 
                 if ($dto->isRecalculateRates()) {
                     $timesheet->resetRates();
@@ -392,12 +390,16 @@ abstract class TimesheetAbstractController extends AbstractController
 
             if ($execute) {
                 try {
+                    foreach ($timesheets as $timesheet) {
+                        $this->service->validateTimesheet($timesheet);
+                    }
+
                     $this->service->updateMultipleTimesheets($timesheets);
                     $this->flashSuccess('action.update.success');
 
                     return $this->redirectToRoute($this->getTimesheetRoute());
                 } catch (\Exception $ex) {
-                    $this->flashUpdateException($ex);
+                    $this->handleFormUpdateException($ex, $form);
                 }
             } else {
                 $this->flashSuccess(\sprintf('No changes for %s entries detected.', \count($timesheets)));
@@ -630,6 +632,9 @@ abstract class TimesheetAbstractController extends AbstractController
         return 'timesheet';
     }
 
+    /**
+     * @return PageSetup<Timesheet>
+     */
     protected function createPageSetup(): PageSetup
     {
         $page = new PageSetup('timesheet.title');

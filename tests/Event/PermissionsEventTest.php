@@ -39,18 +39,29 @@ class PermissionsEventTest extends TestCase
         self::assertEquals(['bar' => ['foo', 'hello', 'world', 'test']], $sut->getPermissions());
 
         self::assertInstanceOf(PermissionsEvent::class, $sut->removePermission('bar', 'xxx'));
-        self::assertEquals(['foo', 'hello', 'world', 'test'], array_values($sut->getSection('bar')));
+        self::assertEquals(['foo', 'hello', 'world', 'test'], $this->getSectionValues($sut, 'bar'));
 
         self::assertInstanceOf(PermissionsEvent::class, $sut->removePermission('bar', 'foo'));
-        self::assertEquals(['hello', 'world', 'test'], array_values($sut->getSection('bar')));
+        self::assertEquals(['hello', 'world', 'test'], $this->getSectionValues($sut, 'bar'));
 
         self::assertInstanceOf(PermissionsEvent::class, $sut->removePermission('bar', 'test'));
-        self::assertEquals(['hello', 'world'], array_values($sut->getSection('bar')));
+        self::assertEquals(['hello', 'world'], $this->getSectionValues($sut, 'bar'));
 
         self::assertInstanceOf(PermissionsEvent::class, $sut->removePermission('bar', 'hello'));
-        self::assertEquals(['world'], array_values($sut->getSection('bar')));
+        self::assertEquals(['world'], $this->getSectionValues($sut, 'bar'));
 
         self::assertInstanceOf(PermissionsEvent::class, $sut->removePermission('bar', 'world'));
-        self::assertEquals([], array_values($sut->getSection('bar')));
+        self::assertEquals([], $this->getSectionValues($sut, 'bar'));
+    }
+
+    /**
+     * @return array<string>
+     */
+    private function getSectionValues(PermissionsEvent $sut, string $section): array
+    {
+        $values = $sut->getSection($section);
+        self::assertNotNull($values);
+
+        return array_values($values);
     }
 }

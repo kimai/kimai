@@ -20,6 +20,11 @@ final class TimesheetTeamSubscriber extends AbstractTimesheetSubscriber
 
     public function onActions(PageActionsEvent $event): void
     {
-        $this->timesheetActions($event, 'admin_timesheet_edit', 'admin_timesheet_duplicate');
+        // the team forms are only accessible with the "other" permissions, use the regular forms for own records
+        $this->timesheetActions(
+            $event,
+            $this->isGranted('edit_other_timesheet') ? 'admin_timesheet_edit' : 'timesheet_edit',
+            $this->isGranted('create_other_timesheet') ? 'admin_timesheet_duplicate' : 'timesheet_duplicate'
+        );
     }
 }

@@ -32,7 +32,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class TimesheetController extends TimesheetAbstractController
 {
     #[Route(path: '/', defaults: ['page' => 1], name: 'timesheet', methods: ['GET'])]
-    #[Route(path: '/page/{page}', requirements: ['page' => '[1-9]\d*'], name: 'timesheet_paginated', methods: ['GET'])]
+    #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'timesheet_paginated', methods: ['GET'])]
     #[IsGranted('view_own_timesheet')]
     public function indexAction(int $page, Request $request): Response
     {
@@ -49,6 +49,9 @@ final class TimesheetController extends TimesheetAbstractController
         return $this->export($exporter, $request, $serviceExport);
     }
 
+    /**
+     * includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
+     */
     #[Route(path: '/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'timesheet_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'entry')]
     public function editAction(Timesheet $entry, Request $request): Response
@@ -71,6 +74,7 @@ final class TimesheetController extends TimesheetAbstractController
     }
 
     #[Route(path: '/multi-delete', name: 'timesheet_multi_delete', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete_own_timesheet')]
     public function multiDeleteAction(Request $request): Response
     {

@@ -18,10 +18,13 @@ use App\Entity\ProjectRate;
 use App\Entity\RateInterface;
 use App\Entity\Team;
 use App\Entity\User;
+use App\Entity\UserPreference;
 use App\Repository\ProjectRateRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\Query\VisibilityInterface;
+use App\Tests\DataFixtures\ProjectFixtures;
 use App\Tests\Mocks\ProjectTestMetaFieldSubscriberMock;
+use App\Tests\Mocks\ProjectTestUrlMetaFieldSubscriberMock;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -31,6 +34,11 @@ use Symfony\Component\HttpFoundation\Response;
 #[Group('integration')]
 class ProjectControllerTest extends APIControllerBaseTestCase
 {
+    /**
+     * Budget fields are only visible for users with the "budget" / "time" permission
+     */
+    private const BUDGET_FIELDS = ['budget', 'timeBudget', 'budgetType'];
+
     use RateControllerTestTrait;
 
     protected function getRateUrlByRate(RateInterface $rate, bool $isCollection): string
@@ -95,6 +103,49 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         $this->assertUrlIsSecured('/api/projects');
     }
 
+    /**
+     * Budget fields are part of the collection for users with the "budget" and
+     * "time" permission, they were missing completely before 2.66.
+     */
+    public function testGetCollectionIncludesBudgetsWithPermission(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $em = $this->getEntityManager();
+
+        $customer = new Customer('budget customer');
+        $customer->setCountry('DE');
+        $customer->setTimezone('Europe/Berlin');
+        $em->persist($customer);
+
+        $project = new Project();
+        $project->setName('with budgets');
+        $project->setCustomer($customer);
+        $project->setBudget(1234.56);
+        $project->setTimeBudget(3600);
+        $project->setBudgetType('month');
+        $em->persist($project);
+        $em->flush();
+
+        $this->assertAccessIsGranted($client, '/api/projects');
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+
+        self::assertIsArray($result);
+        $found = false;
+        foreach ($result as $row) {
+            self::assertIsArray($row);
+            self::assertApiResponseTypeStructure('ProjectCollection', $row);
+            if ($row['id'] === $project->getId()) {
+                $found = true;
+                self::assertEquals(1234.56, $row['budget']);
+                self::assertEquals(3600, $row['timeBudget']);
+                self::assertEquals('month', $row['budgetType']);
+            }
+        }
+        self::assertTrue($found);
+    }
+
     public function testGetCollection(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
@@ -108,7 +159,98 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         self::assertNotEmpty($result);
         self::assertEquals(1, \count($result));
         self::assertIsArray($result[0]);
-        self::assertApiResponseTypeStructure('ProjectCollection', $result[0]);
+        self::assertApiResponseTypeStructure('ProjectCollection', $result[0], self::BUDGET_FIELDS);
+    }
+
+    public function testGetCollectionWithoutPaginationReturnsAll(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $fixture = new ProjectFixtures(60);
+        $fixture->setIsVisible(true);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/projects');
+        $response = $client->getResponse();
+        self::assertFalse($response->headers->has('X-Page'));
+
+        $content = $response->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertCount(61, $result);
+    }
+
+    public function testGetCollectionWithPagination(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $fixture = new ProjectFixtures(11);
+        $fixture->setIsVisible(true);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/projects', 'GET', ['orderBy' => 'id']);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $all = json_decode($content, true);
+        self::assertIsArray($all);
+        self::assertCount(12, $all);
+
+        $this->assertAccessIsGranted($client, '/api/projects', 'GET', ['orderBy' => 'id', 'page' => 2, 'size' => 5]);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        $this->assertPagination($client->getResponse(), 2, 5, 3, 12);
+        self::assertEquals(array_column(\array_slice($all, 5, 5), 'id'), array_column($result, 'id'));
+        self::assertIsArray($result[0]);
+        self::assertApiResponseTypeStructure('ProjectCollection', $result[0], self::BUDGET_FIELDS);
+    }
+
+    public function testGetCollectionWithSizeOnly(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $fixture = new ProjectFixtures(11);
+        $fixture->setIsVisible(true);
+        $this->importFixture($fixture);
+
+        $this->assertAccessIsGranted($client, '/api/projects', 'GET', ['size' => 5]);
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertCount(5, $result);
+        $this->assertPagination($client->getResponse(), 1, 5, 3, 12);
+    }
+
+    public function testGetCollectionFailsWith404OnOutOfRangePage(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        // the last page exists, the one after it does not
+        $this->assertAccessIsGranted($client, '/api/projects', 'GET', ['size' => 2]);
+        $lastPage = (int) $client->getResponse()->headers->get('X-Total-Pages');
+        self::assertGreaterThan(0, $lastPage);
+        $this->assertAccessIsGranted($client, '/api/projects', 'GET', ['page' => $lastPage, 'size' => 2]);
+        $this->request($client, '/api/projects', 'GET', ['page' => $lastPage + 1, 'size' => 2]);
+        $this->assertApiException($client->getResponse(), ['code' => Response::HTTP_NOT_FOUND, 'message' => 'Not Found']);
+    }
+
+    /**
+     * @param array<string, int|string> $parameters
+     */
+    #[DataProvider('getInvalidPaginationParameters')]
+    public function testGetCollectionWithInvalidPagination(array $parameters): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->assertInvalidPaginationIsRejected($client, '/api/projects', $parameters);
+    }
+
+    /**
+     * @param array<string, int> $parameters
+     */
+    #[DataProvider('getFallbackPaginationParameters')]
+    public function testGetCollectionWithFallbackPagination(array $parameters, int $page, int $pageSize): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->assertPaginationFallback($client, '/api/projects', $parameters, $page, $pageSize);
     }
 
     /**
@@ -228,10 +370,16 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         self::assertIsArray($result);
         self::assertEquals(\count($expected), \count($result), 'Found wrong amount of projects');
 
+        // the fixture team of the current user covers this customer, so the
+        // "time_team_project" permission of a ROLE_USER reveals the time budget
+        // fields of its projects - but never the monetary budget
+        $teamCustomerId = $imports[4]->getCustomer()?->getId();
+
         for ($i = 0; $i < \count($expected); $i++) {
             $project = $result[$i];
             self::assertIsArray($project);
-            self::assertApiResponseTypeStructure('ProjectCollection', $project);
+            $removeFields = $project['customer'] === $teamCustomerId ? ['budget'] : self::BUDGET_FIELDS;
+            self::assertApiResponseTypeStructure('ProjectCollection', $project, $removeFields);
             if ($customerId !== null) {
                 self::assertEquals($customerId, $project['customer']);
             }
@@ -300,6 +448,7 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         $project->setOrderDate($orderDate);
         $project->setStart($startDate);
         $project->setEnd($endDate);
+        $project->setLockedUntil(new \DateTimeImmutable('2021-01-31 23:59:59', new \DateTimeZone('Pacific/Tongatapu')));
         $em->persist($project);
         $em->flush();
 
@@ -323,6 +472,7 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         self::assertEquals('2019-11-29', $result['orderDate']);
         self::assertEquals('2020-01-07', $result['start']);
         self::assertEquals('2021-03-23', $result['end']);
+        self::assertEquals('2021-01-31', $result['lockedUntil']);
         self::assertEquals(0.0, $result['budget']);
         self::assertEquals(0, $result['timeBudget']);
         self::assertNull($result['budgetType']);
@@ -597,6 +747,14 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         ]);
     }
 
+    public function testMetaActionThrowsExceptionOnNonScalarName(): void
+    {
+        $this->assertExceptionForPatchAction(User::ROLE_ADMIN, '/api/projects/1/meta', ['name' => ['X'], 'value' => 'X'], [
+            'code' => Response::HTTP_BAD_REQUEST,
+            'message' => 'Bad Request'
+        ]);
+    }
+
     public function testMetaActionThrowsExceptionOnMissingValue(): void
     {
         $this->assertExceptionForPatchAction(User::ROLE_ADMIN, '/api/projects/1/meta', ['name' => 'X'], [
@@ -610,6 +768,38 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         $this->assertExceptionForPatchAction(User::ROLE_ADMIN, '/api/projects/1/meta', ['name' => 'X', 'value' => 'Y'], [
             'code' => Response::HTTP_NOT_FOUND,
             'message' => 'Not Found'
+        ]);
+    }
+
+    #[DataProvider('getInternalMetaFieldNames')]
+    public function testMetaActionCannotChangeInternalField(string $name): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $em = $this->getEntityManager();
+        $project = $em->getRepository(Project::class)->find(1);
+        self::assertInstanceOf(Project::class, $project);
+        $project->setMetaField((new ProjectMeta())->setName($name)->setValue('original'));
+        $em->persist($project);
+        $em->flush();
+        $em->clear();
+
+        $this->assertExceptionForPatchAction($client, '/api/projects/1/meta', ['name' => $name, 'value' => 'changed'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
+        ]);
+
+        $em->clear();
+        $project = $em->getRepository(Project::class)->find(1);
+        self::assertInstanceOf(Project::class, $project);
+        self::assertSame('original', $project->getMetaField($name)?->getValue());
+    }
+
+    public function testMetaActionThrowsAccessDeniedOnUnknownInternalField(): void
+    {
+        $this->assertExceptionForPatchAction(User::ROLE_ADMIN, '/api/projects/1/meta', ['name' => '_unknown', 'value' => 'Y'], [
+            'code' => Response::HTTP_FORBIDDEN,
+            'message' => 'Forbidden'
         ]);
     }
 
@@ -632,6 +822,93 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         /** @var Project $project */
         $project = $em->getRepository(Project::class)->find(1);
         self::assertEquals('another,testing,bar', $project->getMetaField('metatestmock')->getValue());
+    }
+
+    public function testMetaActionValidatesConfiguredConstraints(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        /** @var EventDispatcher $dispatcher */
+        $dispatcher = static::getContainer()->get('event_dispatcher');
+        $dispatcher->addSubscriber(new ProjectTestMetaFieldSubscriberMock());
+
+        $data = [
+            'name' => 'metatestmock',
+            'value' => str_repeat('x', 201)
+        ];
+        $json = json_encode($data);
+        self::assertIsString($json);
+        $this->request($client, '/api/projects/1/meta', 'PATCH', [], $json);
+
+        $response = $client->getResponse();
+        self::assertEquals(400, $response->getStatusCode());
+        $this->assertApiCallValidationError($response, ['metatestmock']);
+    }
+
+    public function testMetaActionRejectsUnsafeUrl(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        /** @var EventDispatcher $dispatcher */
+        $dispatcher = static::getContainer()->get('event_dispatcher');
+        $dispatcher->addSubscriber(new ProjectTestUrlMetaFieldSubscriberMock());
+
+        $data = [
+            'name' => 'homepage',
+            'value' => 'javascript:alert(1)'
+        ];
+        $json = json_encode($data);
+        self::assertIsString($json);
+        $this->request($client, '/api/projects/1/meta', 'PATCH', [], $json);
+
+        $response = $client->getResponse();
+        self::assertEquals(400, $response->getStatusCode());
+        $this->assertApiCallValidationError($response, ['homepage']);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        /** @var Project $project */
+        $project = $em->getRepository(Project::class)->find(1);
+        self::assertNull($project->getMetaField('homepage'));
+    }
+
+    public function testMetaActionRejectsNonScalarValue(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        /** @var EventDispatcher $dispatcher */
+        $dispatcher = static::getContainer()->get('event_dispatcher');
+        $dispatcher->addSubscriber(new ProjectTestUrlMetaFieldSubscriberMock());
+
+        $json = json_encode(['name' => 'homepage', 'value' => ['https://www.kimai.org']]);
+        self::assertIsString($json);
+        $this->request($client, '/api/projects/1/meta', 'PATCH', [], $json);
+
+        $response = $client->getResponse();
+        self::assertEquals(400, $response->getStatusCode());
+        $this->assertApiCallValidationError($response, ['homepage']);
+    }
+
+    public function testMetaActionAcceptsValidUrl(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        /** @var EventDispatcher $dispatcher */
+        $dispatcher = static::getContainer()->get('event_dispatcher');
+        $dispatcher->addSubscriber(new ProjectTestUrlMetaFieldSubscriberMock());
+
+        $data = [
+            'name' => 'homepage',
+            'value' => 'https://www.kimai.org'
+        ];
+        $json = json_encode($data);
+        self::assertIsString($json);
+        $this->request($client, '/api/projects/1/meta', 'PATCH', [], $json);
+
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $em = $this->getEntityManager();
+        /** @var Project $project */
+        $project = $em->getRepository(Project::class)->find(1);
+        $meta = $project->getMetaField('homepage');
+        self::assertNotNull($meta);
+        self::assertEquals('https://www.kimai.org', $meta->getValue());
     }
 
     // ------------------------------- [DELETE] -------------------------------
@@ -985,5 +1262,184 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         self::assertEmpty($client->getResponse()->getContent());
 
         self::assertNull($this->getEntityManager()->getRepository(ProjectComment::class)->find($commentId));
+    }
+
+    public function testDuplicateIsSecure(): void
+    {
+        $this->assertRequestIsSecured(self::createClient(), '/api/projects/1/duplicate', 'POST');
+    }
+
+    public function testDuplicateIsSecureForRole(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->request($client, '/api/projects/1/duplicate', 'POST');
+
+        $this->assertApiResponseAccessDenied($client->getResponse());
+    }
+
+    public function testDuplicateNotFound(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $this->assertEntityNotFoundForPost($client, '/api/projects/' . PHP_INT_MAX . '/duplicate');
+    }
+
+    public function testDuplicate(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $before = $this->getEntityManager()->getRepository(Project::class)->count([]);
+
+        $this->request($client, '/api/projects/1/duplicate', 'POST');
+
+        self::assertEquals(Response::HTTP_CREATED, $client->getResponse()->getStatusCode());
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertApiResponseTypeStructure('ProjectEntity', $result);
+        self::assertIsString($result['name']);
+        self::assertStringEndsWith(' [COPY]', $result['name']);
+        self::assertIsInt($result['id']);
+        self::assertNotEquals(1, $result['id'], 'the copy has to be a new project');
+
+        $this->getEntityManager()->clear();
+        self::assertEquals($before + 1, $this->getEntityManager()->getRepository(Project::class)->count([]));
+    }
+
+    public function testPostActionWithLockedUntil(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $data = [
+            'name' => 'locked project',
+            'customer' => 1,
+            'lockedUntil' => '2020-06-30',
+            'visible' => true,
+            'billable' => true,
+        ];
+        $json = json_encode($data);
+        self::assertIsString($json);
+        $this->request($client, '/api/projects', 'POST', [], $json);
+        self::assertTrue($client->getResponse()->isSuccessful(), (string) $client->getResponse()->getContent());
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+
+        self::assertIsArray($result);
+        self::assertApiResponseTypeStructure('ProjectEntity', $result);
+        self::assertEquals('2020-06-30', $result['lockedUntil']);
+
+        // the entire lock day must be locked, the API stores the end of the day
+        $em = $this->getEntityManager();
+        $project = $em->getRepository(Project::class)->find($result['id']);
+        self::assertInstanceOf(Project::class, $project);
+        self::assertTrue($project->isLockedAtDate(new \DateTime('2020-06-30 23:00:00', new \DateTimeZone($project->getLockedUntil()?->getTimezone()->getName() ?? 'UTC'))));
+        self::assertFalse($project->isLockedAtDate(new \DateTime('2020-07-01 00:00:00', new \DateTimeZone($project->getLockedUntil()?->getTimezone()->getName() ?? 'UTC'))));
+    }
+
+    public function testPatchActionSetsAndRemovesLockedUntil(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        // PATCH uses the HTML5 date-time format, just like "start" and "end"
+        $json = json_encode(['lockedUntil' => '2020-06-30T00:00:00']);
+        self::assertIsString($json);
+        $this->request($client, '/api/projects/1', 'PATCH', [], $json);
+        self::assertTrue($client->getResponse()->isSuccessful(), (string) $client->getResponse()->getContent());
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertEquals('2020-06-30', $result['lockedUntil']);
+
+        // re-opening the period by removing the date
+        $json = json_encode(['lockedUntil' => null]);
+        self::assertIsString($json);
+        $this->request($client, '/api/projects/1', 'PATCH', [], $json);
+        self::assertTrue($client->getResponse()->isSuccessful(), (string) $client->getResponse()->getContent());
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertNull($result['lockedUntil']);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $project = $em->getRepository(Project::class)->find(1);
+        self::assertInstanceOf(Project::class, $project);
+        self::assertNull($project->getLockedUntil());
+        self::assertFalse($project->isLockedAtDate(new \DateTime('2020-06-30 12:00:00')));
+    }
+
+    /**
+     * @return \Generator<array{0: string, 1: string}>
+     */
+    public static function getLockedUntilTimezones(): \Generator
+    {
+        // [timezone of the acting user, value submitted in the HTML5 date-time format]
+        yield ['Pacific/Kiritimati', '2026-08-06T00:00:00'];
+        yield ['Pacific/Kiritimati', '2026-08-06T23:59:59'];
+        yield ['Pacific/Kiritimati', '2026-08-06T12:34:56'];
+        yield ['Pacific/Midway', '2026-08-06T00:00:00'];
+        yield ['Pacific/Midway', '2026-08-06T23:59:59'];
+        yield ['Europe/Vienna', '2026-08-06T23:59:59'];
+        yield ['Asia/Tokyo', '2026-08-06T23:59:59'];
+        yield ['UTC', '2026-08-06T23:59:59'];
+    }
+
+    /**
+     * The lock date is a calendar day. Handing over a time of day - from any timezone -
+     * must never move it to another day, neither in the database nor in the response.
+     */
+    #[DataProvider('getLockedUntilTimezones')]
+    public function testLockedUntilKeepsTheDayWhenATimeIsSubmitted(string $timezone, string $value): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $em = $this->getEntityManager();
+        $user = $em->getRepository(User::class)->findOneBy(['username' => UserFixtures::USERNAME_ADMIN]);
+        self::assertInstanceOf(User::class, $user);
+        $user->setPreferenceValue(UserPreference::TIMEZONE, $timezone);
+        $em->persist($user);
+        $em->flush();
+
+        $json = json_encode(['lockedUntil' => $value]);
+        self::assertIsString($json);
+        $this->request($client, '/api/projects/1', 'PATCH', [], $json);
+        self::assertTrue($client->getResponse()->isSuccessful(), (string) $client->getResponse()->getContent());
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+        self::assertIsArray($result);
+        self::assertEquals('2026-08-06', $result['lockedUntil'], 'The API response shifted the day in ' . $timezone);
+
+        $stored = $em->getConnection()->fetchOne('SELECT locked_until FROM kimai2_projects WHERE id = 1');
+        self::assertEquals('2026-08-06', $stored, 'The stored day shifted in ' . $timezone);
+
+        $em->clear();
+        $project = $em->getRepository(Project::class)->find(1);
+        self::assertInstanceOf(Project::class, $project);
+        $zone = new \DateTimeZone($timezone);
+        self::assertTrue($project->isLockedAtDate(new \DateTime('2026-08-06 00:00:00', $zone)), $timezone);
+        self::assertTrue($project->isLockedAtDate(new \DateTime('2026-08-06 23:59:59', $zone)), $timezone);
+        self::assertFalse($project->isLockedAtDate(new \DateTime('2026-08-07 00:00:00', $zone)), $timezone);
+    }
+
+    public function testProjectWithoutLockedUntilIsNull(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+        $this->assertAccessIsGranted($client, '/api/projects/1');
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        $result = json_decode($content, true);
+
+        self::assertIsArray($result);
+        self::assertArrayHasKey('lockedUntil', $result);
+        self::assertNull($result['lockedUntil']);
     }
 }

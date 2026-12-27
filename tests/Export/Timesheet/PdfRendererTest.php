@@ -16,6 +16,7 @@ use App\Pdf\MPdfConverter;
 use App\Pdf\PdfRendererTrait;
 use App\Project\ProjectStatisticService;
 use App\Tests\Mocks\FileHelperFactory;
+use App\Tests\TemplateSandboxTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,10 +29,12 @@ use Twig\Environment;
 #[Group('integration')]
 class PdfRendererTest extends AbstractRendererTestCase
 {
+    use TemplateSandboxTrait;
+
     public function testConfiguration(): void
     {
         $sut = new PDFRenderer(
-            $this->createMock(Environment::class),
+            $this->createEmptyTemplateSandbox(),
             $this->createMock(HtmlToPdfConverter::class),
             $this->createMock(ProjectStatisticService::class),
             'pdf',
@@ -58,7 +61,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         $stack->push($request);
 
         $sut = new PDFRenderer(
-            $twig,
+            $this->getTemplateSandbox(),
             $converter,
             $this->createMock(ProjectStatisticService::class),
             'pdf',

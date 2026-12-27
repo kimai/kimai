@@ -46,7 +46,13 @@ export default class KimaiFormTomselectPlugin extends KimaiFormPlugin {
                     if (data.color !== undefined) {
                         item += '<span style="background-color:' + data.color + '" class="color-choice-item me-2">&nbsp;</span>';
                     }
-                    item += escape(data.text) + '</div>';
+                    let text = data.text;
+                    if (text === null || text.trim() === '') {
+                        text = '&nbsp;';
+                    } else {
+                        text = escape(text);
+                    }
+                    item += text + '</div>';
                     return item;
                 },
                 item: function(data, escape) {

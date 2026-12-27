@@ -16,16 +16,16 @@ use App\Model\InvoiceDocument;
 use App\Pdf\HtmlToPdfConverter;
 use App\Pdf\PdfContext;
 use App\Pdf\PdfRendererTrait;
+use App\Twig\TemplateSandbox;
 use Symfony\Component\HttpFoundation\Response;
-use Twig\Environment;
 
 final class PdfRenderer extends AbstractTwigRenderer implements DispositionInlineInterface
 {
-    use PDFRendererTrait;
+    use PdfRendererTrait;
 
-    public function __construct(Environment $twig, private readonly HtmlToPdfConverter $converter)
+    public function __construct(TemplateSandbox $sandbox, private readonly HtmlToPdfConverter $converter)
     {
-        parent::__construct($twig);
+        parent::__construct($sandbox);
     }
 
     public function supports(InvoiceDocument $document): bool

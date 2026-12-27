@@ -9,6 +9,7 @@
 
 namespace App\Tests\API;
 
+use App\DataFixtures\UserFixtures;
 use App\Entity\ExportTemplate;
 use App\Entity\User;
 use App\Repository\ExportTemplateRepository;
@@ -75,5 +76,18 @@ class ExportControllerTest extends APIControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
         self::assertEquals(Response::HTTP_NO_CONTENT, $client->getResponse()->getStatusCode());
         self::assertEmpty($client->getResponse()->getContent());
+    }
+
+    public function testDeleteActionRequiresFullAuthentication(): void
+    {
+        $client = $this->getClientWithRememberedSession(UserFixtures::USERNAME_ADMIN);
+        $id = $this->importExportTemplate()->getId();
+        self::assertNotNull($id);
+
+        $this->assertRequiresFullAuthentication($client, '/api/export/' . $id, Request::METHOD_DELETE);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        self::assertNotNull($em->getRepository(ExportTemplate::class)->find($id), 'the template must not be deleted');
     }
 }

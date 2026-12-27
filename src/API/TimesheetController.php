@@ -9,6 +9,7 @@
 
 namespace App\API;
 
+use App\API\Serializer\RateExclusionStrategy;
 use App\Doctrine\Identifier;
 use App\Entity\Timesheet;
 use App\Entity\User;
@@ -27,6 +28,7 @@ use App\Repository\UserRepository;
 use App\Timesheet\TimesheetService;
 use App\Timesheet\TrackingMode\TrackingModeInterface;
 use App\Utils\SearchTerm;
+use App\Validator\MetaFieldValidator;
 use App\Validator\ValidationFailedException;
 use FOS\RestBundle\Controller\Annotations as Rest;
 use FOS\RestBundle\Request\ParamFetcherInterface;
@@ -40,6 +42,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints;
 
@@ -53,19 +56,54 @@ final class TimesheetController extends BaseApiController
     private const array GROUPS_FORM = ['Default', 'Entity', 'Timesheet', 'Not_Expanded'];
     private const array GROUPS_COLLECTION = ['Default', 'Collection', 'Timesheet', 'Not_Expanded'];
     private const array GROUPS_COLLECTION_FULL = ['Default', 'Collection', 'Timesheet', 'Expanded'];
+    public const int RECENT_ACTIVITIES_MAX_SIZE = 100;
 
     public function __construct(
         private readonly ViewHandlerInterface $viewHandler,
         private readonly TimesheetRepository $repository,
         private readonly TagRepository $tagRepository,
         private readonly EventDispatcherInterface $dispatcher,
-        private readonly TimesheetService $service
+        private readonly TimesheetService $service,
+        private readonly AuthorizationCheckerInterface $security
     ) {
     }
 
     protected function getTrackingMode(): TrackingModeInterface
     {
         return $this->service->getActiveTrackingMode();
+    }
+
+    /**
+     * The rate groups are always requested, the per-record permission filtering
+     * is applied by the RateExclusionStrategy.
+     *
+     * @param array<string> $groups
+     * @param array<string> $rateGroups
+     */
+    private function renderRateAwareView(View $view, array $groups, array $rateGroups): Response
+    {
+        $context = $view->getContext();
+        $context->setGroups(array_merge($groups, $rateGroups));
+        $context->addExclusionStrategy(new RateExclusionStrategy($this->security));
+
+        return $this->viewHandler->handle($view);
+    }
+
+    /**
+     * @param iterable<Timesheet> $timesheets
+     * @param array<string> $groups
+     */
+    private function renderCollection(iterable $timesheets, array $groups): Response
+    {
+        return $this->renderRateAwareView(new View($timesheets, Response::HTTP_OK), $groups, ['Timesheet_Rate']);
+    }
+
+    /**
+     * @param array<string> $groups
+     */
+    private function renderEntity(Timesheet $timesheet, array $groups): Response
+    {
+        return $this->renderRateAwareView(new View($timesheet, Response::HTTP_OK), $groups, ['Timesheet_Rate', 'Timesheet_Entity_Rate']);
     }
 
     /**
@@ -114,6 +152,8 @@ final class TimesheetController extends BaseApiController
 
             if (!$seeAll) {
                 foreach ($userRepository->findByIds($users) as $user) {
+                    // filtering by user requires access to the user account, which is stricter than the access to a
+                    // single timesheet by design, see RolePermissionManager::checkTeamAccessTimesheet()
                     if (!$this->isGranted('access_user', $user)) {
                         throw $this->createAccessDeniedException('Cannot access user: ' . $user->getId());
                     }
@@ -235,31 +275,28 @@ final class TimesheetController extends BaseApiController
         }
 
         $data = $this->repository->getPagerfantaForQuery($query);
-        $view = new View($data, 200);
+
+        $groups = self::GROUPS_COLLECTION;
 
         $full = $paramFetcher->get('full');
         if ($full === '1' || $full === 'true') {
-            $view->getContext()->setGroups(self::GROUPS_COLLECTION_FULL);
-        } else {
-            $view->getContext()->setGroups(self::GROUPS_COLLECTION);
+            $groups = self::GROUPS_COLLECTION_FULL;
         }
 
-        return $this->viewHandler->handle($view);
+        return $this->renderCollection($data, $groups);
     }
 
     /**
      * Fetch timesheet
      */
+    // includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
     #[IsGranted('view', 'timesheet')]
     #[OA\Response(response: 200, description: 'Returns one timesheet. Be aware that the datetime fields are given in the users local time including the timezone offset via ISO 8601.', content: new OA\JsonContent(ref: '#/components/schemas/TimesheetEntity'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Timesheet ID to fetch', required: true)]
     #[Route(methods: ['GET'], path: '/{id}', name: 'get_timesheet', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function getAction(Timesheet $timesheet): Response
     {
-        $view = new View($timesheet, 200);
-        $view->getContext()->setGroups(self::GROUPS_ENTITY);
-
-        return $this->viewHandler->handle($view);
+        return $this->renderEntity($timesheet, self::GROUPS_ENTITY);
     }
 
     /**
@@ -295,15 +332,11 @@ final class TimesheetController extends BaseApiController
             try {
                 $this->service->saveTimesheet($timesheet);
 
-                $view = new View($timesheet, 200);
-
                 if (null !== $paramFetcher->get('full')) {
-                    $view->getContext()->setGroups(self::GROUPS_ENTITY_FULL);
-                } else {
-                    $view->getContext()->setGroups(self::GROUPS_ENTITY);
+                    return $this->renderEntity($timesheet, self::GROUPS_ENTITY_FULL);
                 }
 
-                return $this->viewHandler->handle($view);
+                return $this->renderEntity($timesheet, self::GROUPS_ENTITY);
             } catch (ValidationFailedException $ex) {
                 $form->addError(new FormError($ex->getMessage()));
             }
@@ -318,6 +351,7 @@ final class TimesheetController extends BaseApiController
     /**
      * Update timesheet
      */
+    // includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
     #[IsGranted('edit', 'timesheet')]
     #[OA\Patch(description: 'Update timesheet, you can pass all or just a subset of the attributes.', responses: [new OA\Response(response: 200, description: 'Returns the updated timesheet', content: new OA\JsonContent(ref: '#/components/schemas/TimesheetEntity'))])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Timesheet ID to update', required: true)]
@@ -334,7 +368,7 @@ final class TimesheetController extends BaseApiController
             'include_rate' => $this->isGranted('edit_rate', $timesheet),
             'include_exported' => $this->isGranted('edit_export', $timesheet),
             'include_billable' => $this->isGranted('edit_billable', $timesheet),
-            'include_user' => $this->isGranted('edit', $timesheet),
+            'include_user' => $this->isGranted('edit_other_timesheet'),
             'allow_begin_datetime' => $mode->canUpdateTimesWithAPI(),
             'allow_end_datetime' => $mode->canUpdateTimesWithAPI(),
             'date_format' => self::DATE_FORMAT,
@@ -352,15 +386,14 @@ final class TimesheetController extends BaseApiController
 
         $this->service->saveTimesheet($timesheet);
 
-        $view = new View($timesheet, Response::HTTP_OK);
-        $view->getContext()->setGroups(self::GROUPS_ENTITY);
-
-        return $this->viewHandler->handle($view);
+        return $this->renderEntity($timesheet, self::GROUPS_ENTITY);
     }
 
     /**
      * Delete timesheet
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    // includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
     #[IsGranted('delete', 'timesheet')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one timesheet')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Timesheet ID to delete', required: true)]
@@ -380,8 +413,8 @@ final class TimesheetController extends BaseApiController
     #[IsGranted('view_own_timesheet')]
     #[OA\Response(response: 200, description: 'Returns a collection of recent user activities (always the latest entry of a unique working set grouped by customer, project and activity)', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/TimesheetCollectionExpanded')))]
     #[Route(methods: ['GET'], path: '/recent', name: 'recent_timesheet')]
-    #[Rest\QueryParam(name: 'begin', requirements: [new Constraints\DateTime(format: 'Y-m-d\TH:i:s')], strict: true, nullable: true, description: 'Only records started at or after this date will be included. Default: today - 1 year (format: HTML5 datetime-local, e.g. YYYY-MM-DDThh:mm:ss)')]
-    #[Rest\QueryParam(name: 'size', requirements: '\d+', strict: true, nullable: true, description: 'The amount of entries (default: 10)')]
+    #[Rest\QueryParam(name: 'begin', requirements: [new Constraints\DateTime(format: 'Y-m-d\TH:i:s')], strict: true, nullable: true, description: 'Only records started at or after this date-time will be included (format: HTML5 datetime-local, e.g. YYYY-MM-DDThh:mm:ss)')]
+    #[Rest\QueryParam(name: 'size', requirements: '\d+', strict: true, nullable: true, description: 'The amount of entries (default: 10, maximum: ' . self::RECENT_ACTIVITIES_MAX_SIZE . ')')]
     public function recentAction(ParamFetcherInterface $paramFetcher): Response
     {
         $user = $this->getUser();
@@ -390,7 +423,7 @@ final class TimesheetController extends BaseApiController
 
         $reqLimit = $paramFetcher->get('size');
         if (\is_string($reqLimit) && $reqLimit !== '') {
-            $limit = (int) $reqLimit;
+            $limit = min((int) $reqLimit, self::RECENT_ACTIVITIES_MAX_SIZE);
         }
 
         $reqBegin = $paramFetcher->get('begin');
@@ -403,10 +436,9 @@ final class TimesheetController extends BaseApiController
         $recentActivity = new RecentActivityEvent($user, $data);
         $this->dispatcher->dispatch($recentActivity);
 
-        $view = new View($recentActivity->getRecentActivities(), 200);
-        $view->getContext()->setGroups(self::GROUPS_COLLECTION_FULL);
+        $recent = $recentActivity->getRecentActivities();
 
-        return $this->viewHandler->handle($view);
+        return $this->renderCollection($recent, self::GROUPS_COLLECTION_FULL);
     }
 
     /**
@@ -422,10 +454,7 @@ final class TimesheetController extends BaseApiController
 
         $data = $this->repository->getActiveEntries($user);
 
-        $view = new View($data, 200);
-        $view->getContext()->setGroups(self::GROUPS_COLLECTION_FULL);
-
-        return $this->viewHandler->handle($view);
+        return $this->renderCollection($data, self::GROUPS_COLLECTION_FULL);
     }
 
     /**
@@ -439,10 +468,7 @@ final class TimesheetController extends BaseApiController
     {
         $this->service->stopTimesheet($timesheet);
 
-        $view = new View($timesheet, 200);
-        $view->getContext()->setGroups(self::GROUPS_ENTITY);
-
-        return $this->viewHandler->handle($view);
+        return $this->renderEntity($timesheet, self::GROUPS_ENTITY);
     }
 
     /**
@@ -468,6 +494,9 @@ final class TimesheetController extends BaseApiController
         $begin = $factory->createDateTime();
         $beginTmp = $paramFetcher->get('begin');
         if (\is_string($beginTmp)) {
+            if (!$this->getTrackingMode()->canUpdateTimesWithAPI()) {
+                throw $this->createAccessDeniedException('Cannot set begin in the current tracking mode');
+            }
             $begin = $factory->createDateTime($beginTmp);
         }
 
@@ -501,10 +530,7 @@ final class TimesheetController extends BaseApiController
 
         $this->service->restartTimesheet($copyTimesheet, $timesheet);
 
-        $view = new View($copyTimesheet, 200);
-        $view->getContext()->setGroups(self::GROUPS_ENTITY);
-
-        return $this->viewHandler->handle($view);
+        return $this->renderEntity($copyTimesheet, self::GROUPS_ENTITY);
     }
 
     /**
@@ -522,10 +548,7 @@ final class TimesheetController extends BaseApiController
         $this->service->saveTimesheet($copyTimesheet);
         $this->dispatcher->dispatch(new TimesheetDuplicatePostEvent($copyTimesheet, $timesheet));
 
-        $view = new View($copyTimesheet, 200);
-        $view->getContext()->setGroups(self::GROUPS_ENTITY);
-
-        return $this->viewHandler->handle($view);
+        return $this->renderEntity($copyTimesheet, self::GROUPS_ENTITY);
     }
 
     /**
@@ -545,10 +568,7 @@ final class TimesheetController extends BaseApiController
 
         $this->service->saveTimesheet($timesheet);
 
-        $view = new View($timesheet, 200);
-        $view->getContext()->setGroups(self::GROUPS_ENTITY);
-
-        return $this->viewHandler->handle($view);
+        return $this->renderEntity($timesheet, self::GROUPS_ENTITY);
     }
 
     /**
@@ -558,26 +578,29 @@ final class TimesheetController extends BaseApiController
     #[OA\Response(response: 200, description: 'Sets the value of an existing/configured meta-field. You cannot create unknown meta-fields, if the given name is not a configured meta-field, this will return an exception.', content: new OA\JsonContent(ref: '#/components/schemas/TimesheetEntity'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Timesheet ID to set the meta-field value for', required: true)]
     #[Route(methods: ['PATCH'], path: '/{id}/meta', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
-    #[Rest\RequestParam(name: 'name', strict: true, nullable: false, description: 'The meta-field name')]
+    #[Rest\RequestParam(name: 'name', requirements: [new Constraints\Type('string')], strict: true, nullable: false, description: 'The meta-field name')]
     #[Rest\RequestParam(name: 'value', strict: true, nullable: false, description: 'The meta-field value')]
-    public function metaAction(Timesheet $timesheet, ParamFetcherInterface $paramFetcher): Response
+    public function metaAction(Timesheet $timesheet, ParamFetcherInterface $paramFetcher, MetaFieldValidator $metaFieldValidator): Response
     {
         $event = new TimesheetMetaDefinitionEvent($timesheet);
         $this->dispatcher->dispatch($event);
 
         $name = $paramFetcher->get('name');
+        $value = $paramFetcher->get('value');
+
+        if (\is_string($name) && str_starts_with($name, '_')) {
+            throw $this->createAccessDeniedException('Cannot modify internal field: ' . $name);
+        }
 
         if (!\is_string($name) || null === ($meta = $timesheet->getMetaField($name))) {
             throw $this->createNotFoundException('Unknown meta-field requested');
         }
 
-        $meta->setValue($paramFetcher->get('value'));
+        $metaFieldValidator->validate($timesheet, $meta, $value);
+        $meta->setValue($value);
 
         $this->service->saveTimesheet($timesheet);
 
-        $view = new View($timesheet, 200);
-        $view->getContext()->setGroups(self::GROUPS_ENTITY);
-
-        return $this->viewHandler->handle($view);
+        return $this->renderEntity($timesheet, self::GROUPS_ENTITY);
     }
 }

@@ -122,11 +122,12 @@ class TagRepository extends EntityRepository
 
         $paginator = new QueryPaginator($qb1->getQuery(), $counter);
 
+        /** @var Pagination<array{id: int, name: string, color: string, visible: bool, amount: int}> $pager */
         $pager = new Pagination($paginator);
         $pager->setMaxPerPage($query->getPageSize());
         $pager->setCurrentPage($query->getPage());
 
-        return $pager; // @phpstan-ignore return.type
+        return $pager;
     }
 
     private function getQueryBuilderForQuery(TagQuery $query): QueryBuilder

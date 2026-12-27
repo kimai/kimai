@@ -27,7 +27,6 @@ use App\Form\ProjectTeamPermissionForm;
 use App\Form\TeamEditForm;
 use App\Form\Toolbar\ProjectToolbarForm;
 use App\Form\Type\ProjectType;
-use App\Project\ProjectDuplicationService;
 use App\Project\ProjectService;
 use App\Project\ProjectStatisticService;
 use App\Repository\ActivityRepository;
@@ -49,8 +48,6 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Csrf\CsrfToken;
-use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
@@ -64,7 +61,7 @@ final class ProjectController extends AbstractController
     }
 
     #[Route(path: '/', defaults: ['page' => 1], name: 'admin_project', methods: ['GET'])]
-    #[Route(path: '/page/{page}', requirements: ['page' => '[1-9]\d*'], name: 'admin_project_paginated', methods: ['GET'])]
+    #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'admin_project_paginated', methods: ['GET'])]
     #[IsGranted(new Expression("is_granted('listing', 'project')"))]
     public function indexAction(int $page, Request $request, EventDispatcherInterface $dispatcher): Response
     {
@@ -96,6 +93,7 @@ final class ProjectController extends AbstractController
         $table->addColumn('orderDate', ['class' => 'd-none']);
         $table->addColumn('project_start', ['class' => 'd-none']);
         $table->addColumn('project_end', ['class' => 'd-none']);
+        $table->addColumn('lockedUntil', ['class' => 'd-none', 'title' => 'project_locked_until']);
 
         foreach ($metaColumns as $metaColumn) {
             $table->addColumn('mf_' . $metaColumn->getName(), ['title' => $metaColumn->getLabel(), 'class' => 'd-none', 'orderBy' => false, 'data' => $metaColumn]);
@@ -127,6 +125,7 @@ final class ProjectController extends AbstractController
     }
 
     #[Route(path: '/{id}/permissions', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_permissions', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('permissions', 'project')]
     public function teamPermissions(Project $project, Request $request, ProjectService $projectService): Response
     {
@@ -160,6 +159,7 @@ final class ProjectController extends AbstractController
     }
 
     #[Route(path: '/{id}/team-create', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'project_team_create', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     #[IsGranted('permissions', 'project')]
     public function createTeam(Project $project, Request $request, TeamService $teamService): Response
@@ -279,7 +279,7 @@ final class ProjectController extends AbstractController
 
     #[Route(path: '/{id}/details', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'project_details', methods: ['GET', 'POST'])]
     #[IsGranted('view', 'project')]
-    public function detailsAction(Project $project, TeamRepository $teamRepository, ProjectRateRepository $rateRepository, ProjectStatisticService $statisticService, ProjectService $projectService, CsrfTokenManagerInterface $csrfTokenManager, EventDispatcherInterface $dispatcher): Response
+    public function detailsAction(Project $project, TeamRepository $teamRepository, ProjectRateRepository $rateRepository, ProjectStatisticService $statisticService, ProjectService $projectService, EventDispatcherInterface $dispatcher): Response
     {
         $projectService->loadMetaFields($project);
 
@@ -327,7 +327,7 @@ final class ProjectController extends AbstractController
         $page = $this->createPageSetup();
         $page->setActionName('project');
         $page->setActionView('project_details');
-        $page->setActionPayload(['project' => $project, 'token' => $csrfTokenManager->getToken('project.duplicate')]);
+        $page->setActionPayload(['project' => $project]);
 
         return $this->render('project/details.html.twig', [
             'page_setup' => $page,
@@ -424,32 +424,8 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/duplicate/{token}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_duplicate', methods: ['GET', 'POST'])]
-    #[IsGranted('edit', 'project')]
-    public function duplicateAction(Project $project, string $token, ProjectDuplicationService $projectDuplicationService, CsrfTokenManagerInterface $csrfTokenManager): Response
-    {
-        if (!$csrfTokenManager->isTokenValid(new CsrfToken('project.duplicate', $token))) {
-            $this->flashError('action.csrf.error');
-
-            return $this->redirectToRoute('project_details', ['id' => $project->getId()]);
-        }
-
-        $csrfTokenManager->refreshToken('project.duplicate');
-
-        try {
-            $newProject = $projectDuplicationService->duplicate($project, $project->getName() . ' [COPY]');
-            $this->flashSuccess('action.update.success');
-
-            return $this->redirectToRoute('project_details', ['id' => $newProject->getId()]);
-        } catch (\Exception $ex) {
-            $this->logException($ex);
-            $this->flashError('action.update.error', 'Failed to copy project: ' . $ex->getMessage());
-        }
-
-        return $this->redirectToRoute('admin_project');
-    }
-
     #[Route(path: '/{id}/delete', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_delete', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'project')]
     public function deleteAction(Project $project, Request $request, ProjectStatisticService $statisticService, ProjectService $projectService): Response
     {
@@ -465,7 +441,6 @@ final class ProjectController extends AbstractController
             ->add('project', ProjectType::class, [
                 'ignore_project' => $project,
                 'customers' => $project->getCustomer(),
-                'query_builder_for_user' => true,
                 'required' => false,
             ])
             ->setAction($this->generateUrl('admin_project_delete', ['id' => $project->getId()]))
@@ -562,6 +537,9 @@ final class ProjectController extends AbstractController
         ]);
     }
 
+    /**
+     * @return PageSetup<Project>
+     */
     private function createPageSetup(): PageSetup
     {
         $page = new PageSetup('projects');

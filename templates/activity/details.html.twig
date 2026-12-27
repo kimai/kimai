@@ -81,7 +81,7 @@
                 {% for metaField in activity.visibleMetaFields|filter(field => field.defined)|sort((a, b) => a.order <=> b.order) %}
                     <tr>
                         <th>{{ metaField.label|trans }}</th>
-                        <td colspan="3">{{ widgets.form_type_value(metaField.type, metaField.value, activity) }}</td>
+                        <td colspan="3">{{ widgets.meta_field_value(activity, metaField, 'details') }}</td>
                     </tr>
                 {% endfor %}
             </table>

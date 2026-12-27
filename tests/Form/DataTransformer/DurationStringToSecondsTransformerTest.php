@@ -103,4 +103,33 @@ class DurationStringToSecondsTransformerTest extends TestCase
 
         $this->sut->reverseTransform($transform);
     }
+
+    /**
+     * @return array<int, array{0: string, 1: int}>
+     */
+    public static function getNegativeTestDataReverseTransform(): array
+    {
+        return [
+            ['-1', -3600],
+            ['-1.5', -5400],
+            ['-1:30', -5400],
+            ['-0:30:15', -1815],
+        ];
+    }
+
+    #[DataProvider('getNegativeTestDataReverseTransform')]
+    public function testNegativeReverseTransformThrowsExceptionByDefault(string $transform): void
+    {
+        $this->expectException(TransformationFailedException::class);
+
+        $this->sut->reverseTransform($transform);
+    }
+
+    #[DataProvider('getNegativeTestDataReverseTransform')]
+    public function testNegativeReverseTransformWithAllowNegative(string $transform, int $expected): void
+    {
+        $sut = new DurationStringToSecondsTransformer(true);
+
+        self::assertEquals($expected, $sut->reverseTransform($transform));
+    }
 }

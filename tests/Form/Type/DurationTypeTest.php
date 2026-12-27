@@ -10,10 +10,12 @@
 namespace App\Tests\Form\Type;
 
 use App\Form\Type\DurationType;
+use App\Validator\Constraints\Duration as DurationConstraint;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Test\TypeTestCase;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 
 #[CoversClass(DurationType::class)]
 class DurationTypeTest extends TypeTestCase
@@ -105,5 +107,126 @@ class DurationTypeTest extends TypeTestCase
 
         self::assertArrayHasKey('class', $view->vars['attr']);
         self::assertStringContainsString('duration-input testing', $view->vars['attr']['class']);
+    }
+
+    public function testDefaultParseMode(): void
+    {
+        $view = $this->factory->create(DurationType::class, 3600)->createView();
+
+        self::assertArrayHasKey('data-duration-mode', $view->vars['attr']);
+        self::assertEquals(DurationType::PARSE_MODE_DEFAULT, $view->vars['attr']['data-duration-mode']);
+    }
+
+    public function testIntegerMinutesParseMode(): void
+    {
+        $view = $this->factory->create(DurationType::class, 3600, [
+            'parse_mode' => DurationType::PARSE_MODE_INTEGER_MINUTES,
+        ])->createView();
+
+        self::assertEquals(DurationType::PARSE_MODE_INTEGER_MINUTES, $view->vars['attr']['data-duration-mode']);
+    }
+
+    public function testHasValidationPattern(): void
+    {
+        $view = $this->factory->create(DurationType::class, 3600)->createView();
+
+        self::assertArrayHasKey('pattern', $view->vars['attr']);
+        self::assertEquals((new DurationConstraint())->getHtmlPattern(), $view->vars['attr']['pattern']);
+    }
+
+    public function testValidationPatternCanBeOverwritten(): void
+    {
+        $view = $this->factory->create(DurationType::class, 3600, [
+            'attr' => ['pattern' => '[0-9]+']
+        ])->createView();
+
+        self::assertEquals('[0-9]+', $view->vars['attr']['pattern']);
+    }
+
+    public function testNegativeValuesAreNotAllowedByDefault(): void
+    {
+        $view = $this->factory->create(DurationType::class, 3600)->createView();
+
+        self::assertArrayNotHasKey('data-duration-negative', $view->vars['attr']);
+    }
+
+    public function testAllowNegativeValues(): void
+    {
+        $view = $this->factory->create(DurationType::class, 3600, [
+            'allow_negative' => true,
+        ])->createView();
+
+        self::assertEquals('1', $view->vars['attr']['data-duration-negative']);
+    }
+
+    public function testSubmitNegativeValue(): void
+    {
+        $model = new TypeTestModel(['duration' => 3600]);
+
+        $form = $this->factory->createBuilder(FormType::class, $model);
+        $form->add('duration', DurationType::class, ['allow_negative' => true]);
+        $form = $form->getForm();
+
+        $form->submit(['duration' => '-1:30']);
+
+        self::assertTrue($form->isSynchronized());
+        self::assertEquals(new TypeTestModel(['duration' => -5400]), $model);
+    }
+
+    public function testSubmitNegativeValueIsRejectedByDefault(): void
+    {
+        $model = new TypeTestModel(['duration' => 3600]);
+
+        $form = $this->factory->createBuilder(FormType::class, $model);
+        $form->add('duration', DurationType::class);
+        $form = $form->getForm();
+
+        $form->submit(['duration' => '-1:30']);
+
+        self::assertFalse($form->get('duration')->isSynchronized());
+        self::assertEquals(new TypeTestModel(['duration' => 3600]), $model);
+    }
+
+    public function testConstraintRejectsNegativeValuesByDefault(): void
+    {
+        $form = $this->factory->create(DurationType::class);
+
+        $constraints = $form->getConfig()->getOption('constraints');
+        self::assertIsArray($constraints);
+        self::assertCount(1, $constraints);
+        self::assertInstanceOf(DurationConstraint::class, $constraints[0]);
+        self::assertFalse($constraints[0]->allowNegative);
+    }
+
+    public function testConstraintAllowsNegativeValuesWithOption(): void
+    {
+        $form = $this->factory->create(DurationType::class, null, [
+            'allow_negative' => true,
+        ]);
+
+        $constraints = $form->getConfig()->getOption('constraints');
+        self::assertIsArray($constraints);
+        self::assertCount(1, $constraints);
+        self::assertInstanceOf(DurationConstraint::class, $constraints[0]);
+        self::assertTrue($constraints[0]->allowNegative);
+    }
+
+    public function testValidationPatternWithAllowNegative(): void
+    {
+        $view = $this->factory->create(DurationType::class, 3600, [
+            'allow_negative' => true,
+        ])->createView();
+
+        self::assertEquals((new DurationConstraint(['allowNegative' => true]))->getHtmlPattern(), $view->vars['attr']['pattern']);
+        self::assertNotEquals((new DurationConstraint())->getHtmlPattern(), $view->vars['attr']['pattern']);
+    }
+
+    public function testInvalidParseModeThrowsException(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        $this->factory->create(DurationType::class, 3600, [
+            'parse_mode' => 'foo',
+        ]);
     }
 }

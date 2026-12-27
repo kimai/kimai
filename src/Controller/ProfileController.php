@@ -56,12 +56,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(new Expression("is_granted('view_own_profile') or is_granted('view_other_profile')"))]
 final class ProfileController extends AbstractController
 {
+    private const SESSION_TOTP_SECRET = '_totp_pending_secret';
+
     #[Route(path: '/', name: 'my_profile', methods: ['GET'])]
     public function profileAction(): Response
     {
         return $this->redirectToRoute('user_profile', ['username' => $this->getUser()->getUserIdentifier()]);
     }
 
+    /**
+     * @return PageSetup<User>
+     */
     private function getPageSetup(User $profile, string $view): PageSetup
     {
         $page = new PageSetup('users');
@@ -83,7 +88,7 @@ final class ProfileController extends AbstractController
     ): Response
     {
         $dateFactory = $this->getDateTimeFactory();
-        $userStats = $repository->getUserStatistics($profile);
+        $userStats = $repository->getUserStatistics($profile, $this->getUser());
         $workStartingDay = $profile->getWorkStartingDay();
         if ($workStartingDay === null) {
             $workStartingDay = $statisticService->findFirstRecordDate($profile);
@@ -97,6 +102,7 @@ final class ProfileController extends AbstractController
         $begin = $dateFactory->createStartOfYear($begin);
 
         $query = new TimesheetStatisticQuery($begin, $end, [$profile]);
+        $query->setCurrentUser($this->getUser());
 
         $viewVars = [
             'tab' => 'charts',
@@ -111,6 +117,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route(path: '/{username}/edit', name: 'user_profile_edit', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'profile')]
     public function editAction(
         #[MapEntity(mapping: ['username' => 'username'])]
@@ -182,7 +189,7 @@ final class ProfileController extends AbstractController
         AccessTokenRepository $accessTokenRepository
     ): Response
     {
-        $accessToken = new AccessToken($profile, substr(bin2hex(random_bytes(100)), 0, 25));
+        $accessToken = new AccessToken($profile, AccessToken::generateToken());
 
         $form = $this->createForm(AccessTokenForm::class, $accessToken, [
             'action' => $this->generateUrl('user_profile_access_token', ['username' => $profile->getUserIdentifier()]),
@@ -194,7 +201,8 @@ final class ProfileController extends AbstractController
             $accessTokenRepository->saveAccessToken($accessToken);
 
             $this->flashSuccess('action.update.success');
-            $request->getSession()->set('_show_access_token', $accessToken->getId());
+            // the plain token is not stored in the database, so it is kept in the session for the one-time display
+            $request->getSession()->set('_show_access_token', ['id' => $accessToken->getId(), 'token' => $accessToken->getPlainToken()]);
 
             return $this->redirectToRoute('user_profile_api_token', ['username' => $profile->getUserIdentifier(), 'hide-token' => '1']);
         }
@@ -220,14 +228,16 @@ final class ProfileController extends AbstractController
         $accessTokens = $accessTokenRepository->findForUser($profile);
 
         $createdToken = null;
+        $createdPlainToken = null;
 
         if (!$request->query->has('hide-token')) {
-            $createdId = $request->getSession()->get('_show_access_token');
+            $created = $request->getSession()->get('_show_access_token');
             $request->getSession()->remove('_show_access_token');
-            if ($createdId !== null) {
+            if (\is_array($created) && \is_string($created['token'] ?? null)) {
                 foreach ($accessTokens as $accessToken) {
-                    if ($accessToken->getId() === $createdId) {
+                    if ($accessToken->getId() === ($created['id'] ?? null)) {
                         $createdToken = $accessToken;
+                        $createdPlainToken = $created['token'];
                     }
                 }
             }
@@ -236,8 +246,8 @@ final class ProfileController extends AbstractController
         $baseUrl = rtrim($this->generateUrl('home', [], UrlGeneratorInterface::ABSOLUTE_URL), '/');
         $qrCodePayload = null;
 
-        if ($createdToken !== null) {
-            $qrCodePayload = (new AppConnectPayload($baseUrl, $createdToken->getToken()))->toJson();
+        if ($createdPlainToken !== null) {
+            $qrCodePayload = (new AppConnectPayload($baseUrl, $createdPlainToken))->toJson();
         }
 
         $pageSetup = $this->getPageSetup($profile, 'api-token');
@@ -246,6 +256,7 @@ final class ProfileController extends AbstractController
         return $this->render('user/api-token.html.twig', [
             'tab' => 'api-token',
             'created_token' => $createdToken,
+            'created_plain_token' => $createdPlainToken,
             'access_tokens' => $accessTokens,
             'page_setup' => $pageSetup,
             'user' => $profile,
@@ -324,6 +335,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route(path: '/{username}/teams', name: 'user_profile_teams', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('teams', 'profile')]
     public function teamsAction(
         #[MapEntity(mapping: ['username' => 'username'])]
@@ -450,7 +462,8 @@ final class ProfileController extends AbstractController
                 'include_preferences' => true,
                 'include_supervisor' => $this->isGranted('supervisor', $user),
                 'include_username' => $currentUser->isSuperAdmin() && $currentUser !== $user,
-                'include_password_reset' => $this->isGranted('password', $user),
+                'include_password_reset' => $this->isGranted('roles', $user),
+                'include_auth' => $currentUser->isSuperAdmin(),
             ]
         );
     }
@@ -481,12 +494,18 @@ final class ProfileController extends AbstractController
 
     private function createPasswordForm(User $user): FormInterface
     {
+        // users changing their own password must know the current one and are not allowed to re-use it,
+        // these checks are skipped for admins changing the password of other users
+        $isOwnProfile = $user->getId() === $this->getUser()->getId();
+
         return $this->createForm(
             UserPasswordType::class,
             $user,
             [
                 'action' => $this->generateUrl('user_profile_password', ['username' => $user->getUserIdentifier()]),
-                'method' => 'POST'
+                'method' => 'POST',
+                'require_current_password' => $isOwnProfile,
+                'deny_current_password' => $isOwnProfile,
             ]
         );
     }
@@ -502,30 +521,41 @@ final class ProfileController extends AbstractController
         TotpAuthenticatorInterface $totpAuthenticator
     ): Response
     {
-        if (!$profile->hasTotpSecret()) {
-            $profile->setTotpSecret($totpAuthenticator->generateSecret());
-            $userService->saveUser($profile);
-        }
+        $form = null;
+        $qrCode = null;
+        $secret = null;
 
-        $data = new TotpActivation($profile);
+        // the secret must only be visible to the user while activating 2FA, never afterwards and never to other users (super-admins)
+        if ($profile->getId() === $this->getUser()->getId() && !$profile->isTotpAuthenticationEnabled()) {
+            // the pending secret is only stored in the user after the code was confirmed
+            $session = $request->getSession();
+            $pendingSecret = $session->get(self::SESSION_TOTP_SECRET);
+            if (!\is_string($pendingSecret) || $pendingSecret === '') {
+                $pendingSecret = $totpAuthenticator->generateSecret();
+                $session->set(self::SESSION_TOTP_SECRET, $pendingSecret);
+            }
 
-        $form = $this->createForm(UserTwoFactorType::class, $data, [
-            'action' => $this->generateUrl('user_profile_2fa', ['username' => $profile->getUserIdentifier()]),
-            'method' => 'POST'
-        ]);
+            $data = new TotpActivation($profile, $pendingSecret);
 
-        $form->handleRequest($request);
+            $form = $this->createForm(UserTwoFactorType::class, $data, [
+                'action' => $this->generateUrl('user_profile_2fa', ['username' => $profile->getUserIdentifier()]),
+                'method' => 'POST'
+            ]);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $profile->enableTotpAuthentication();
-            $userService->saveUser($profile);
+            $form->handleRequest($request);
 
-            $this->flashSuccess('action.update.success');
+            if ($form->isSubmitted() && $form->isValid()) {
+                $profile->setTotpSecret($data->getSecret());
+                $profile->enableTotpAuthentication();
+                $userService->saveUser($profile);
+                $session->remove(self::SESSION_TOTP_SECRET);
 
-            return $this->redirectToRoute('user_profile_2fa', ['username' => $profile->getUserIdentifier()]);
-        }
+                $this->flashSuccess('action.update.success');
 
-        $qrCodeContent = $totpAuthenticator->getQRContent($profile);
+                return $this->redirectToRoute('user_profile_2fa', ['username' => $profile->getUserIdentifier()]);
+            }
+
+        $qrCodeContent = $totpAuthenticator->getQRContent($data);
 
         $builder = new Builder(
             new PngWriter(),
@@ -539,11 +569,14 @@ final class ProfileController extends AbstractController
             RoundBlockSizeMode::Margin
         );
 
+            $secret = $data->getSecret();
+        }
+
         return $this->render('user/2fa.html.twig', [
             'tab' => '2fa',
             'page_setup' => $this->getPageSetup($profile, '2fa'),
             'user' => $profile,
-            'form' => $form->createView(),
+            'form' => $form?->createView(),
             'deactivate' => $this->getTwoFactorDeactivationForm($profile)->createView(),
             'qr_code' => $builder->build(),
             'secret' => $profile->getTotpSecret(),

@@ -56,7 +56,7 @@ final class ActivityController extends AbstractController
     }
 
     #[Route(path: '/', defaults: ['page' => 1], name: 'admin_activity', methods: ['GET'])]
-    #[Route(path: '/page/{page}', requirements: ['page' => '[1-9]\d*'], name: 'admin_activity_paginated', methods: ['GET'])]
+    #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'admin_activity_paginated', methods: ['GET'])]
     #[IsGranted(new Expression("is_granted('listing', 'activity')"))]
     public function indexAction(int $page, Request $request, EventDispatcherInterface $dispatcher, SystemConfiguration $configuration): Response
     {
@@ -230,7 +230,7 @@ final class ActivityController extends AbstractController
 
     #[Route(path: '/create/{project}', requirements: ['project' => Identifier::ROUTE_REQUIREMENT], name: 'admin_activity_create_with_project', methods: ['GET', 'POST'])]
     #[IsGranted('create_activity')]
-    #[IsGranted('edit', 'project')]
+    #[IsGranted('view', 'project')]
     public function createWithProjectAction(Project $project, Request $request, ActivityService $activityService, SystemConfiguration $configuration): Response
     {
         return $this->createActivity($request, $activityService, $configuration, $project);
@@ -269,6 +269,7 @@ final class ActivityController extends AbstractController
     }
 
     #[Route(path: '/{id}/permissions', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_activity_permissions', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('permissions', 'activity')]
     public function teamPermissionsAction(Activity $activity, Request $request, ActivityService $activityService): Response
     {
@@ -302,6 +303,7 @@ final class ActivityController extends AbstractController
     }
 
     #[Route(path: '/{id}/team-create', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'activity_team_create', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     #[IsGranted('permissions', 'activity')]
     public function createTeam(Activity $activity, Request $request, TeamService $teamService): Response
@@ -367,6 +369,7 @@ final class ActivityController extends AbstractController
     }
 
     #[Route(path: '/{id}/delete', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_activity_delete', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'activity')]
     public function deleteAction(Activity $activity, Request $request, ActivityStatisticService $statisticService, ActivityService $activityService): Response
     {
@@ -374,7 +377,6 @@ final class ActivityController extends AbstractController
 
         $options = [
             'projects' => $activity->getProject(),
-            'query_builder_for_user' => true,
             'ignore_activity' => $activity,
             'required' => false,
         ];
@@ -481,6 +483,9 @@ final class ActivityController extends AbstractController
         ]);
     }
 
+    /**
+     * @return PageSetup<Activity>
+     */
     private function createPageSetup(): PageSetup
     {
         $page = new PageSetup('activities');

@@ -12,6 +12,7 @@ namespace App\Tests\Entity;
 use App\Entity\EntityWithMetaFields;
 use App\Entity\MetaTableTypeInterface;
 use App\Form\Type\DateTimePickerType;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -39,6 +40,8 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         self::assertFalse($sut->isRequired());
         self::assertEquals(0, $sut->getOrder());
         self::assertNull($sut->getSection());
+        self::assertNull($sut->getFormTheme());
+        self::assertNull($sut->getViewTheme());
     }
 
     public function testSetterAndGetter(): void
@@ -142,5 +145,65 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         self::assertCount(2, $meta1->getConstraints());
         self::assertCount(1, $meta1->getOptions());
         self::assertEquals(['foo1' => 'bar1'], $meta1->getOptions());
+    }
+
+    public function testThemes(): void
+    {
+        $sut = $this->getMetaEntityWithThemes('form/foo.html.twig', null);
+        self::assertSame('form/foo.html.twig', $sut->getFormTheme());
+        self::assertNull($sut->getViewTheme());
+
+        $sut = $this->getMetaEntityWithThemes(null, 'view/foo.html.twig');
+        self::assertNull($sut->getFormTheme());
+        self::assertSame('view/foo.html.twig', $sut->getViewTheme());
+    }
+
+    /**
+     * @return iterable<string, array{0: string|null, 1: string|null, 2: string|null, 3: string|null, 4: string|null, 5: string|null}>
+     */
+    public static function getMergeThemesData(): iterable
+    {
+        // existing form theme, existing view theme, merged form theme, merged view theme, expected form theme, expected view theme
+        yield 'nothing set' => [null, null, null, null, null, null];
+        yield 'both are applied' => [null, null, 'form/new', 'view/new', 'form/new', 'view/new'];
+        yield 'both are replaced' => ['form/old', 'view/old', 'form/new', 'view/new', 'form/new', 'view/new'];
+        yield 'null keeps existing' => ['form/old', 'view/old', null, null, 'form/old', 'view/old'];
+        yield 'only form theme is replaced' => ['form/old', 'view/old', 'form/new', null, 'form/new', 'view/old'];
+        yield 'only view theme is replaced' => ['form/old', 'view/old', null, 'view/new', 'form/old', 'view/new'];
+    }
+
+    #[DataProvider('getMergeThemesData')]
+    public function testMergeThemes(?string $form, ?string $view, ?string $mergeForm, ?string $mergeView, ?string $expectedForm, ?string $expectedView): void
+    {
+        $sut = $this->getMetaEntityWithThemes($form, $view);
+        $meta = $this->getMetaEntityWithThemes($mergeForm, $mergeView);
+
+        $sut->merge($meta);
+
+        self::assertSame($expectedForm, $sut->getFormTheme());
+        self::assertSame($expectedView, $sut->getViewTheme());
+
+        // the merged object must not be changed
+        self::assertSame($mergeForm, $meta->getFormTheme());
+        self::assertSame($mergeView, $meta->getViewTheme());
+    }
+
+    private function getMetaEntityWithThemes(?string $formTheme, ?string $viewTheme): MetaTableTypeInterface
+    {
+        $meta = $this->getMetaEntity();
+
+        // the setters are not part of the interface, only of the trait
+        self::assertTrue(method_exists($meta, 'setFormTheme'));
+        self::assertTrue(method_exists($meta, 'setViewTheme'));
+
+        if ($formTheme !== null) {
+            $meta->setFormTheme($formTheme);
+        }
+
+        if ($viewTheme !== null) {
+            $meta->setViewTheme($viewTheme);
+        }
+
+        return $meta;
     }
 }

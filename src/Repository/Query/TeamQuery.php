@@ -48,7 +48,7 @@ class TeamQuery extends BaseQuery
 
     public function hasUsers(): bool
     {
-        return !empty($this->users);
+        return $this->users !== [];
     }
 
     public function addUser(User $user): void

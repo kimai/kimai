@@ -4,6 +4,7 @@
 - PHP versions: 8.5
 - Backend: Symfony 7.4, Doctrine, Twig (see composer.json)
 - Frontend: Bootstrap with Tabler.io theme (see package.json)
+- API: FOSRestBundle, NelmioApiDocBundle
 - Package managers: Composer and pnpm
 - Tests: PHPUnit
 - Code styles: PhpCsFixer

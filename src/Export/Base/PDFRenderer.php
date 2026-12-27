@@ -17,20 +17,20 @@ use App\Pdf\PdfContext;
 use App\Pdf\PdfRendererTrait;
 use App\Project\ProjectStatisticService;
 use App\Repository\Query\TimesheetQuery;
-use App\Twig\SecurityPolicy\StrictPolicy;
+use App\Twig\TemplateSandbox;
+use Symfony\Component\DependencyInjection\Attribute\Exclude;
 use Symfony\Component\HttpFoundation\Response;
-use Twig\Environment;
-use Twig\Extension\SandboxExtension;
 
+#[Exclude]
 final class PDFRenderer implements DispositionInlineInterface, ExportRendererInterface
 {
     use RendererTrait;
-    use PDFRendererTrait;
+    use PdfRendererTrait;
 
     private array $pdfOptions = [];
 
     public function __construct(
-        private readonly Environment $twig,
+        private readonly TemplateSandbox $sandbox,
         private readonly HtmlToPdfConverter $converter,
         private readonly ProjectStatisticService $projectStatisticService,
         private string $id,
@@ -84,15 +84,7 @@ final class PDFRenderer implements DispositionInlineInterface, ExportRendererInt
 
         $summary = $this->calculateSummary($exportItems);
 
-        // enable basic security measures
-        if (!$this->twig->hasExtension(SandboxExtension::class)) {
-            $this->twig->addExtension(new SandboxExtension(new StrictPolicy()));
-        }
-
-        $sandbox = $this->twig->getExtension(SandboxExtension::class);
-        $sandbox->enableSandbox();
-
-        $content = $this->twig->render($this->getTemplate(), [
+        $content = $this->sandbox->render($this->getTemplate(), array_merge([
             'entries' => $exportItems,
             'query' => $query,
             'summaries' => $summary,
@@ -100,8 +92,6 @@ final class PDFRenderer implements DispositionInlineInterface, ExportRendererInt
             'decimal' => false,
             'pdfContext' => $context
         ]);
-
-        $sandbox->disableSandbox();
 
         $pdfOptions = array_merge($context->getOptions(), $this->getPdfOptions());
 

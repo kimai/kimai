@@ -706,10 +706,6 @@
         <source>stats.workingTimeYear</source>
         <target state="translated">Täisaasta %year%</target>
       </trans-unit>
-      <trans-unit id="HWB4OGJ" resname="stats.workingTimeFinancialYear" xml:space="preserve">
-        <source>stats.workingTimeFinancialYear</source>
-        <target state="translated">Majandusaasta</target>
-      </trans-unit>
       <trans-unit id="BXBFJP8" resname="stats.workingTime" xml:space="preserve" approved="no">
         <source>Working hours</source>
         <target state="translated">Tööaeg</target>
@@ -733,10 +729,6 @@
       <trans-unit id="WqF84KR" resname="stats.durationYear" xml:space="preserve">
         <source>stats.durationYear</source>
         <target state="translated">See aasta</target>
-      </trans-unit>
-      <trans-unit id="xkugSAA" resname="stats.durationFinancialYear" xml:space="preserve">
-        <source>stats.durationFinancialYear</source>
-        <target state="translated">Majandusaasta</target>
       </trans-unit>
       <trans-unit id="YtvPnl1" resname="stats.durationTotal" xml:space="preserve">
         <source>stats.durationTotal</source>
@@ -782,10 +774,6 @@
         <source>stats.amountYear</source>
         <target state="translated">Tulu sel aastal</target>
       </trans-unit>
-      <trans-unit id="wuUWovn" resname="stats.amountFinancialYear" xml:space="preserve">
-        <source>stats.amountFinancialYear</source>
-        <target state="translated">Tulud sellel majandusaastal</target>
-      </trans-unit>
       <trans-unit id="Z0fz23v" resname="stats.amountTotal" xml:space="preserve">
         <source>stats.amountTotal</source>
         <target state="translated">Kogutulu</target>
@@ -825,10 +813,6 @@
       <trans-unit id="lGuZo7g" resname="stats.activeUsersYear" xml:space="preserve">
         <source>stats.activeUsersYear</source>
         <target state="translated">Aktiivsed kasutajad sel aastal</target>
-      </trans-unit>
-      <trans-unit id="_Pym9RO" resname="stats.activeUsersFinancialYear" xml:space="preserve">
-        <source>stats.activeUsersFinancialYear</source>
-        <target state="translated">Aktiivsed kasutajad sel majandusaastal</target>
       </trans-unit>
       <trans-unit id="8FFVmiv" resname="stats.activeUsersTotal" xml:space="preserve">
         <source>stats.activeUsersTotal</source>
@@ -1064,7 +1048,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows" xml:space="preserve">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="translated">Vahele jäetud %rows% rida …</target>
+        <target state="needs-translation">Vahele jäetud %count% rida …</target>
       </trans-unit>
       <trans-unit id="1GruCMx" resname="export" xml:space="preserve">
         <source>export</source>

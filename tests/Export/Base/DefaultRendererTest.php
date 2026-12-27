@@ -20,6 +20,8 @@ use App\Tests\Mocks\Export\CsvRendererFactoryMock;
 use App\Tests\Mocks\Export\HtmlRendererFactoryMock;
 use App\Tests\Mocks\Export\PdfRendererFactoryMock;
 use App\Tests\Mocks\Export\XlsxRendererFactoryMock;
+use App\Tests\TemplateSandboxTrait;
+use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\LoggerInterface;
@@ -37,7 +39,9 @@ use Twig\Loader\FilesystemLoader;
 #[Group('integration')]
 class DefaultRendererTest extends AbstractRendererTestCase
 {
-    private function createServiceExport(?Environment $environment = null): ServiceExport
+    use TemplateSandboxTrait;
+
+    private function createServiceExport(Environment $environment, TemplateSandbox $sandbox): ServiceExport
     {
         $repository = $this->createMock(ExportTemplateRepository::class);
         $repository->expects($this->once())->method('findAll')->willReturn([]);
@@ -45,8 +49,8 @@ class DefaultRendererTest extends AbstractRendererTestCase
 
         return new ServiceExport(
             $this->createMock(EventDispatcherInterface::class),
-            (new HtmlRendererFactoryMock($this))->create($environment),
-            (new PdfRendererFactoryMock($this))->create($environment),
+            (new HtmlRendererFactoryMock($this))->create($sandbox),
+            (new PdfRendererFactoryMock($this))->create($environment, $sandbox),
             (new CsvRendererFactoryMock($this))->create(),
             (new XlsxRendererFactoryMock($this))->create(),
             $repository,
@@ -59,7 +63,7 @@ class DefaultRendererTest extends AbstractRendererTestCase
         /** @var Environment $twig */
         $twig = $this->getContainer()->get(Environment::class);
 
-        $sut = $this->createServiceExport($twig);
+        $sut = $this->createServiceExport($twig, $this->getTemplateSandbox());
 
         $renderer = $sut->getRenderer();
         self::assertCount(4, $renderer);
@@ -127,7 +131,7 @@ class DefaultRendererTest extends AbstractRendererTestCase
             return;
         }
 
-        $sut = $this->createServiceExport($twig);
+        $sut = $this->createServiceExport($twig, $this->getTemplateSandbox());
         foreach ($dirs as $dir) {
             $sut->addDirectory($dir);
         }

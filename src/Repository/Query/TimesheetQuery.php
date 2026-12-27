@@ -30,6 +30,7 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
     private array $activities = [];
     private int $state = self::STATE_ALL;
     private int $exported = self::STATE_ALL;
+    /** @var int<0, max>|null */
     private ?int $maxResults = null;
     private ?\DateTimeInterface $modifiedAfter = null;
     /**
@@ -83,11 +84,17 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
         }
     }
 
+    /**
+     * @return int<0, max>|null
+     */
     public function getMaxResults(): ?int
     {
         return $this->maxResults;
     }
 
+    /**
+     * @param int<0, max>|null $maxResults
+     */
     public function setMaxResults(?int $maxResults): void
     {
         $this->maxResults = $maxResults;
@@ -168,7 +175,7 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
 
     public function hasActivities(): bool
     {
-        return !empty($this->activities);
+        return $this->activities !== [];
     }
 
     public function getState(): int

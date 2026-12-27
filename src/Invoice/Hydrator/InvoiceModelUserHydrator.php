@@ -14,6 +14,9 @@ use App\Invoice\InvoiceModelHydrator;
 
 final class InvoiceModelUserHydrator implements InvoiceModelHydrator
 {
+    /**
+     * @return array<string, bool|float|int|string|null>
+     */
     public function hydrate(InvoiceModel $model): array
     {
         $user = $model->getUser();

@@ -11,22 +11,17 @@ namespace App\Controller\Security;
 
 use App\Configuration\SystemConfiguration;
 use App\Controller\AbstractController;
-use App\Entity\User;
-use App\Event\EmailPasswordResetEvent;
-use App\Event\UserEmailEvent;
+use App\Mail\SecurityNotificationMailer;
 use App\User\UserService;
-use Psr\EventDispatcher\EventDispatcherInterface;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mime\Address;
-use Symfony\Component\Mime\Email;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * This is the anonymous "password forgotten" flow.
@@ -43,10 +38,30 @@ final class PasswordResetController extends AbstractController
     public const string CSRF_TOKEN = 'password_reset';
 
     public function __construct(
-        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly SecurityNotificationMailer $mailer,
         private readonly UserService $userService,
-        private readonly SystemConfiguration $configuration
+        private readonly SystemConfiguration $configuration,
+        /** @var array<string> */
+        #[Autowire(param: 'kernel.trusted_hosts')]
+        private readonly array $trustedHosts
     ) {
+    }
+
+    private function checkIsEnabled(): void
+    {
+        if (!$this->configuration->isPasswordResetActive()) {
+            throw $this->createNotFoundException();
+        }
+
+        // the login link is generated from the request host, which can only be trusted if TRUSTED_HOSTS is configured
+        if (\count(array_filter($this->trustedHosts, fn ($host) => $host !== '')) === 0) {
+            // the message is not shown to users, but logged by Symfony with level critical (status code >= 500)
+            throw new ServiceUnavailableHttpException(
+                null,
+                'Password reset is deactivated, because "TRUSTED_HOSTS" is not configured. ' .
+                'Set the environment variable or deactivate "Password reset" in the system configuration.'
+            );
+        }
     }
 
     /**
@@ -55,9 +70,7 @@ final class PasswordResetController extends AbstractController
     #[Route(path: '/request', name: 'resetting_request', methods: ['GET'])]
     public function requestAction(): Response
     {
-        if (!$this->configuration->isPasswordResetActive()) {
-            throw $this->createNotFoundException();
-        }
+        $this->checkIsEnabled();
 
         if ($this->isGranted('IS_AUTHENTICATED')) {
             return $this->redirectToRoute('homepage');
@@ -72,15 +85,12 @@ final class PasswordResetController extends AbstractController
     #[Route(path: '/send-email', name: 'resetting_send_email', methods: ['POST'])]
     public function sendEmailAction(
         Request $request,
-        TranslatorInterface $translator,
         CsrfTokenManagerInterface $csrfTokenManager,
         LoginLinkHandlerInterface $loginLinkHandler,
         RateLimiterFactoryInterface $resetPasswordLimiter
     ): Response
     {
-        if (!$this->configuration->isPasswordResetActive()) {
-            throw $this->createNotFoundException();
-        }
+        $this->checkIsEnabled();
 
         if ($this->isGranted('IS_AUTHENTICATED')) {
             return $this->redirectToRoute('homepage');
@@ -113,18 +123,15 @@ final class PasswordResetController extends AbstractController
             }
 
             if (!$user->isPasswordRequestNonExpired($this->configuration->getPasswordResetRetryLifetime())) {
-                $loginLinkDetails = $loginLinkHandler->createLoginLink($user, $request, $this->configuration->getPasswordResetRetryLifetime());
+                $loginLinkDetails = $loginLinkHandler->createLoginLink($user, $request, $this->configuration->getPasswordResetTokenLifetime()); // @phpstan-ignore-line
                 $loginLink = $loginLinkDetails->getUrl();
+                // only this link requires a password change when used, see LoginLinkSuccessHandler
+                $user->markPasswordResetLink($loginLink);
 
-                $mail = $this->generateResettingEmailMessage($user, $translator, $loginLink);
-                $event = new EmailPasswordResetEvent($user, $mail);
-                $this->eventDispatcher->dispatch($event);
+                $this->mailer->sendPasswordReset($user, $loginLink);
 
-                // this will send the email
-                $this->eventDispatcher->dispatch(new UserEmailEvent($user, $event->getEmail()));
-
+                // only after the email was sent, otherwise the user could not request a new one
                 $user->markPasswordRequested();
-                $user->setRequiresPasswordReset(true);
                 $this->userService->saveUser($user);
             }
         } catch (\Exception $ex) {
@@ -140,32 +147,10 @@ final class PasswordResetController extends AbstractController
     #[Route(path: '/check-email', name: 'resetting_check_email', methods: ['GET'])]
     public function checkEmailAction(): Response
     {
-        if (!$this->configuration->isPasswordResetActive()) {
-            throw $this->createNotFoundException();
-        }
+        $this->checkIsEnabled();
 
         return $this->render('security/password-reset/check_email.html.twig', [
             'tokenLifetime' => $this->configuration->getPasswordResetRetryLifetime(),
         ]);
-    }
-
-    private function generateResettingEmailMessage(User $user, TranslatorInterface $translator, string $url): Email
-    {
-        $username = $user->getDisplayName();
-        $language = $user->getLanguage();
-
-        return (new TemplatedEmail())
-            ->locale($language)
-            ->to(new Address($user->getEmail()))
-            ->subject(
-                $translator->trans('reset.subject', ['%username%' => $username], 'email', $language)
-            )
-            ->htmlTemplate('emails/password-reset.html.twig')
-            ->context([
-                'user' => $user,
-                'username' => $username,
-                'confirmationUrl' => $url,
-            ])
-        ;
     }
 }

@@ -72,7 +72,7 @@ interface ExportableItem
     public function getVisibleMetaFields(): array;
 
     /**
-     * @return Collection<MetaTableTypeInterface>
+     * @return Collection|MetaTableTypeInterface[]
      */
     public function getMetaFields(): Collection;
 

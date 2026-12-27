@@ -16,6 +16,7 @@ use App\Form\Type\TagsType;
 use App\Tests\DataFixtures\TagFixtures;
 use App\Tests\DataFixtures\TimesheetFixtures;
 use App\Timesheet\DateTimeFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('integration')]
@@ -464,5 +465,124 @@ class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(127, $timesheet->getHourlyRate());
         self::assertEquals(2016, $timesheet->getFixedRate());
         self::assertEquals(2016, $timesheet->getRate());
+    }
+
+    /**
+     * Creates a stopped record of two hours in "time-clock" mode, where users must not change their times.
+     */
+    private function importPunchModeTimesheet(string $role): Timesheet
+    {
+        $this->setSystemConfiguration('timesheet.mode', 'punch');
+
+        $fixture = new TimesheetFixtures();
+        $fixture->setAmount(1);
+        $fixture->setAmountRunning(0);
+        $fixture->setUser($this->getUserByRole($role));
+        $fixture->setCallback(function (Timesheet $timesheet): void {
+            $begin = new \DateTime('yesterday 10:00', $timesheet->getBegin()?->getTimezone());
+            $timesheet->setBegin($begin);
+            $timesheet->setEnd((clone $begin)->modify('+2 hours'));
+            $timesheet->setDuration(7200);
+        });
+
+        $timesheets = $this->importFixture($fixture);
+        self::assertCount(1, $timesheets);
+        self::assertInstanceOf(Timesheet::class, $timesheets[0]);
+
+        return $timesheets[0];
+    }
+
+    private function assertTimesheetIsUnchanged(int $id): void
+    {
+        $em = $this->getEntityManager();
+        $em->clear();
+
+        $timesheets = $em->getRepository(Timesheet::class)->findAll();
+        self::assertCount(1, $timesheets);
+        self::assertSame($id, $timesheets[0]->getId());
+        self::assertSame(7200, $timesheets[0]->getDuration());
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string}>
+     */
+    public static function getTimeFieldRoutes(): iterable
+    {
+        yield 'edit GET' => ['edit', 'GET'];
+        yield 'edit POST' => ['edit', 'POST'];
+        yield 'duplicate GET' => ['duplicate', 'GET'];
+        yield 'duplicate POST' => ['duplicate', 'POST'];
+    }
+
+    /**
+     * The team forms always contain the time fields, so regular users must not reach them for their own records.
+     *
+     * @see https://www.kimai.org/en/security/ghsa-jmp5-p3j7-29fv
+     */
+    #[DataProvider('getTimeFieldRoutes')]
+    public function testOwnRecordIsDeniedForUser(string $action, string $method): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $id = $this->importPunchModeTimesheet(User::ROLE_USER)->getId();
+        self::assertIsInt($id);
+
+        // the regular form is accessible, but does not contain the time fields
+        $this->assertAccessIsGranted($client, '/timesheet/' . $id . '/' . $action);
+        $form = $client->getCrawler()->filter('form[name=timesheet_edit_form]')->form();
+        self::assertFalse($form->has('timesheet_edit_form[begin_date]'));
+        self::assertFalse($form->has('timesheet_edit_form[begin_time]'));
+        self::assertFalse($form->has('timesheet_edit_form[end_time]'));
+        self::assertFalse($form->has('timesheet_edit_form[duration]'));
+
+        $this->request($client, '/team/timesheet/' . $id . '/' . $action, $method);
+        self::assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertAccessDenied($client);
+        $this->assertTimesheetIsUnchanged($id);
+    }
+
+    /**
+     * Seeing the records of other users is not enough to change the times of the own records.
+     *
+     * @see https://www.kimai.org/en/security/ghsa-jmp5-p3j7-29fv
+     */
+    #[DataProvider('getTimeFieldRoutes')]
+    public function testOwnRecordIsDeniedWithViewOtherPermission(string $action, string $method): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
+        $this->grantPermissions(User::ROLE_USER, 'ROLE_VIEW_OTHER', ['view_other_timesheet']);
+        $id = $this->importPunchModeTimesheet(User::ROLE_USER)->getId();
+        self::assertIsInt($id);
+
+        // the listing must link to the regular forms, as the team forms are not accessible
+        $this->assertAccessIsGranted($client, '/team/timesheet/');
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertStringContainsString($this->createUrl('/timesheet/' . $id . '/' . $action), $content);
+        self::assertStringNotContainsString($this->createUrl('/team/timesheet/' . $id . '/' . $action), $content);
+
+        $this->request($client, '/team/timesheet/' . $id . '/' . $action, $method);
+        self::assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertAccessDenied($client);
+        $this->assertTimesheetIsUnchanged($id);
+    }
+
+    /**
+     * Teamleads may change the times of other users, so the time fields are available in every tracking mode.
+     */
+    #[DataProvider('getTimeFieldRoutes')]
+    public function testTimeFieldsAreAvailableForTeamlead(string $action, string $method): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+        $id = $this->importPunchModeTimesheet(User::ROLE_TEAMLEAD)->getId();
+        self::assertIsInt($id);
+
+        $this->request($client, '/team/timesheet/' . $id . '/' . $action, $method);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $form = $client->getCrawler()->filter('form[name=timesheet_admin_edit_form]')->form();
+        self::assertTrue($form->has('timesheet_admin_edit_form[begin_date]'));
+        self::assertTrue($form->has('timesheet_admin_edit_form[begin_time]'));
+        self::assertTrue($form->has('timesheet_admin_edit_form[end_time]'));
+        self::assertTrue($form->has('timesheet_admin_edit_form[duration]'));
     }
 }

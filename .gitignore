@@ -5,11 +5,14 @@ var/templates/
 config/reference.php
 
 # custom apache rules e.g. to deactivate ioncube loader
-public/.user.ini
+/public/.user.ini
 
 # for symfony local webserver
 /php.ini
 /.php-version
+# local rules
+/config/packages/local.yaml
+/config/bundles-local.php
 
 # frontend
 /.yarnrc.yml
@@ -18,8 +21,6 @@ public/.user.ini
 /.pnpm-store
 
 # for keeping empty directories
-/config/packages/local.yaml
-/config/bundles-local.php
 /var/dev/*
 /var/data/*
 /var/cache/*
@@ -30,7 +31,6 @@ public/.user.ini
 /var/sessions/*
 /var/packages/*
 /var/plugins*
-/var/plugins/*/*.disabled
 
 ###> symfony/framework-bundle ###
 /.env.local
@@ -60,9 +60,6 @@ public/.user.ini
 npm-debug.log
 yarn-error.log
 ###< symfony/webpack-encore-bundle ###
-/nbproject/*
-
-.dockerhub.secrets
 
 check-licenses.php
 docker-compose.yml

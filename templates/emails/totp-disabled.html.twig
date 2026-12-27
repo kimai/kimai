@@ -1,0 +1,15 @@
+{% extends 'emails/layout.html.twig' %}
+
+{% block title %}
+    {{ 'totp_disabled.title'|trans({}, 'email') }}
+{% endblock %}
+
+{% block body %}
+    <p>{{ 'totp_disabled.message'|trans({'%username%': user.displayName}, 'email') }}</p>
+
+    {% if button_url is defined and button_url is not empty %}
+        <button class="radius" href="{{ button_url }}">{{ 'totp_disabled.button'|trans({}, 'email') }}</button>
+    {% endif %}
+
+    <p>{{ 'security_change.not_you'|trans({}, 'email') }}</p>
+{% endblock %}

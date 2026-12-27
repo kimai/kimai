@@ -40,5 +40,8 @@ class ConfigurationTest extends TestCase
 
         self::assertInstanceOf(Configuration::class, $sut->setValue(false));
         self::assertEquals('0', $sut->getValue());
+
+        self::assertInstanceOf(Configuration::class, $sut->setValue(1.5));
+        self::assertEquals('1.5', $sut->getValue());
     }
 }

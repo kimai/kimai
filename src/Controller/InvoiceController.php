@@ -36,6 +36,7 @@ use App\Repository\InvoiceTemplateRepository;
 use App\Repository\Query\BaseQuery;
 use App\Repository\Query\InvoiceArchiveQuery;
 use App\Repository\Query\InvoiceQuery;
+use App\Twig\TemplateSandbox;
 use App\Utils\DataTable;
 use App\Utils\PageSetup;
 use Exception;
@@ -49,7 +50,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Twig\Environment;
 
 /**
  * Controller used to create invoices and manage invoice templates.
@@ -66,7 +66,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/', name: 'invoice', methods: ['GET', 'POST'])]
     #[IsGranted('create_invoice')]
-    public function indexAction(Request $request, InvoiceService $service, InvoiceTemplateRepository $templateRepository): Response
+    public function indexAction(Request $request, InvoiceService $invoiceService, InvoiceTemplateRepository $templateRepository): Response
     {
         if (!$templateRepository->hasTemplate()) {
             if ($this->isGranted('manage_invoice_template')) {
@@ -91,7 +91,7 @@ final class InvoiceController extends AbstractController
 
         if ($form->isValid() && $query->getTemplate() !== null) {
             try {
-                $models = $service->createModels($query);
+                $models = $invoiceService->createModels($query);
                 $searched = true;
             } catch (Exception $ex) {
                 $this->flashUpdateException($ex);
@@ -135,7 +135,7 @@ final class InvoiceController extends AbstractController
     #[Route(path: '/preview/{customer}/{token}', requirements: ['customer' => Identifier::ROUTE_REQUIREMENT], name: 'invoice_preview', methods: ['GET'])]
     #[IsGranted('create_invoice')]
     #[IsGranted('access', 'customer')]
-    public function previewAction(Customer $customer, string $token, Request $request, InvoiceService $service): Response
+    public function previewAction(Customer $customer, string $token, Request $request, InvoiceService $invoiceService): Response
     {
         if (!$this->isCsrfTokenValid('invoice.preview', $token)) {
             $this->flashError('action.csrf.error');
@@ -156,10 +156,10 @@ final class InvoiceController extends AbstractController
         if ($form->isValid()) {
             try {
                 $query->setCustomers([$customer]);
-                $model = $service->createModel($query);
+                $model = $invoiceService->createModel($query);
                 $model->setPreview(true);
 
-                return $service->renderInvoice($model, $this->dispatcher, true);
+                return $invoiceService->renderInvoice($model, $this->dispatcher, true);
             } catch (Exception $ex) {
                 $this->flashUpdateException($ex);
             }
@@ -170,16 +170,19 @@ final class InvoiceController extends AbstractController
         return $this->redirectToRoute('invoice');
     }
 
-    #[Route(path: '/save-invoice/{customer}/{token}', requirements: ['customer' => Identifier::ROUTE_REQUIREMENT], name: 'invoice_create', methods: ['GET'])]
+    #[Route(path: '/save-invoice/{customer}', requirements: ['customer' => Identifier::ROUTE_REQUIREMENT], name: 'invoice_create', methods: ['POST'])]
     #[IsGranted('create_invoice')]
     #[IsGranted('access', 'customer')]
-    public function createInvoiceAction(Customer $customer, string $token, Request $request, CustomerRepository $customerRepository, InvoiceService $service): Response
+    public function createInvoiceAction(Customer $customer, Request $request, CustomerRepository $customerRepository, InvoiceService $invoiceService): Response
     {
-        if (!$this->isCsrfTokenValid('invoice.create', $token)) {
+        if (!$this->isCsrfTokenValid('invoice.create', $this->getRequestToken($request))) {
             $this->flashError('action.csrf.error');
 
             return $this->redirectToRoute('invoice');
         }
+
+        // prevent the token from becoming part of the search query
+        $request->request->remove('_token');
 
         $query = $this->getDefaultQuery();
         $query->setAllowTemplateOverwrite(false);
@@ -191,7 +194,7 @@ final class InvoiceController extends AbstractController
         if ($form->isValid()) {
             try {
                 $query->setCustomers([$customer]);
-                $model = $service->createModel($query);
+                $model = $invoiceService->createModel($query);
 
                 // save default template for customer if not yet set
                 if ($customer->getInvoiceTemplate() === null) {
@@ -199,7 +202,7 @@ final class InvoiceController extends AbstractController
                     $customerRepository->saveCustomer($customer);
                 }
 
-                $invoice = $service->createInvoice($model, $this->dispatcher);
+                $invoice = $invoiceService->createInvoice($model, $this->dispatcher);
 
                 $this->flashSuccess('action.update.success');
 
@@ -214,34 +217,40 @@ final class InvoiceController extends AbstractController
         return $this->redirectToRoute('invoice');
     }
 
-    #[Route(path: '/change-status/{id}/{status}/{token}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_status', methods: ['GET', 'POST'])]
+    /**
+     * Renders the invoice form with a pre-filled payment date, the record itself is
+     * saved by the form (see admin_invoice_edit) and not by this route.
+     */
+    #[Route(path: '/mark-paid/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_paid', methods: ['GET'])]
     #[IsGranted('edit_invoice', 'invoice')]
-    public function changeStatusAction(Invoice $invoice, string $status, string $token, Request $request, CsrfTokenManagerInterface $csrfTokenManager, InvoiceService $InvoiceService): Response
+    public function markPaidAction(Invoice $invoice, InvoiceService $invoiceService): Response
     {
-        if (!$csrfTokenManager->isTokenValid(new CsrfToken('invoice.status', $token))) {
+        if (null === $invoice->getPaymentDate()) {
+            $invoice->setPaymentDate($this->getDateTimeFactory()->createDateTime());
+            $invoice->setIsPaid();
+        }
+
+        $form = $this->createInvoiceEditForm($invoice, $invoiceService);
+
+        return $this->render('invoice/invoice_edit.html.twig', [
+            'page_setup' => $this->createPageSetup(),
+            'invoice' => $invoice,
+            'form' => $form->createView()
+        ]);
+    }
+
+    #[Route(path: '/change-status/{id}/{status}', name: 'admin_invoice_status', methods: ['POST'])]
+    #[IsGranted('edit_invoice', 'invoice')]
+    public function changeStatusAction(Invoice $invoice, string $status, Request $request, CsrfTokenManagerInterface $csrfTokenManager, InvoiceService $invoiceService): Response
+    {
+        if (!$csrfTokenManager->isTokenValid(new CsrfToken('invoice.status', $this->getRequestToken($request)))) {
             $this->flashError('action.csrf.error');
 
             return $this->redirectToRoute('admin_invoice_list');
         }
 
-        if ($status === Invoice::STATUS_PAID) {
-            if (null === $invoice->getPaymentDate()) {
-                $invoice->setPaymentDate($this->getDateTimeFactory()->createDateTime());
-                $invoice->setIsPaid();
-            }
-
-            $form = $this->createInvoiceEditForm($invoice, $InvoiceService);
-            $form->handleRequest($request);
-
-            return $this->render('invoice/invoice_edit.html.twig', [
-                'page_setup' => $this->createPageSetup(),
-                'invoice' => $invoice,
-                'form' => $form->createView()
-            ]);
-        }
-
         try {
-            $InvoiceService->changeInvoiceStatus($invoice, $status);
+            $invoiceService->changeInvoiceStatus($invoice, $status);
             $this->flashSuccess('action.update.success');
         } catch (Exception $ex) {
             $this->flashUpdateException($ex);
@@ -252,14 +261,15 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/edit/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit_invoice', 'invoice')]
-    public function editAction(Invoice $invoice, Request $request, InvoiceService $InvoiceService): Response
+    public function editAction(Invoice $invoice, Request $request, InvoiceService $invoiceService): Response
     {
-        $form = $this->createInvoiceEditForm($invoice, $InvoiceService);
+        $statusBefore = $invoice->getStatus();
+        $form = $this->createInvoiceEditForm($invoice, $invoiceService);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $InvoiceService->saveInvoice($invoice);
+                $invoiceService->saveInvoice($invoice, $statusBefore);
                 $this->flashSuccess('action.update.success');
 
                 return $this->redirectToRoute('admin_invoice_list');
@@ -275,33 +285,11 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/delete/{id}/{token}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_delete', methods: ['GET'])]
-    #[IsGranted('delete_invoice', 'invoice')]
-    public function deleteInvoiceAction(Invoice $invoice, string $token, CsrfTokenManagerInterface $csrfTokenManager, InvoiceService $service): Response
-    {
-        if (!$csrfTokenManager->isTokenValid(new CsrfToken('invoice.status', $token))) {
-            $this->flashError('action.csrf.error');
-
-            return $this->redirectToRoute('admin_invoice_list');
-        }
-
-        $csrfTokenManager->refreshToken('invoice.status');
-
-        try {
-            $service->deleteInvoice($invoice, $this->dispatcher);
-            $this->flashSuccess('action.delete.success');
-        } catch (Exception $ex) {
-            $this->flashDeleteException($ex);
-        }
-
-        return $this->redirectToRoute('admin_invoice_list');
-    }
-
     #[Route(path: '/download/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_download', methods: ['GET'])]
     #[IsGranted('view_invoice', 'invoice')]
-    public function downloadAction(Invoice $invoice, InvoiceService $service): Response
+    public function downloadAction(Invoice $invoice, InvoiceService $invoiceService): Response
     {
-        $file = $service->getInvoiceFile($invoice);
+        $file = $invoiceService->getInvoiceFile($invoice);
 
         if (null === $file) {
             throw $this->createNotFoundException(
@@ -320,6 +308,9 @@ final class InvoiceController extends AbstractController
 
         if (null !== ($id = $request->query->get('id'))) {
             $invoice = $invoiceRepository->find($id);
+            if ($invoice instanceof Invoice && !$this->isGranted('view_invoice', $invoice)) {
+                throw $this->createAccessDeniedException('User tried to download invoice: ' . $id);
+            }
         }
 
         $query = new InvoiceArchiveQuery();
@@ -419,7 +410,7 @@ final class InvoiceController extends AbstractController
         $table->addColumn('language', ['class' => 'd-none text-nowrap', 'orderBy' => false]);
         $table->addColumn('actions', ['class' => 'actions']);
 
-        $page = $this->createPageSetup('admin_invoice_template.title');
+        $page = $this->createPageSetupTemplates('admin_invoice_template.title');
         $page->setDataTable($table);
         $page->setActionName('invoice_templates');
 
@@ -438,9 +429,9 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/document_download/{document}', name: 'admin_invoice_document_download', methods: ['GET'])]
     #[IsGranted('upload_invoice_template')]
-    public function downloadDocument(string $document, InvoiceService $service): Response
+    public function downloadDocument(string $document, InvoiceService $invoiceService): Response
     {
-        $event = new InvoiceDocumentsEvent($service->getDocuments(true));
+        $event = new InvoiceDocumentsEvent($invoiceService->getDocuments(true));
         $this->dispatcher->dispatch($event);
 
         foreach ($event->getInvoiceDocuments() as $doc) {
@@ -454,7 +445,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/document_upload', name: 'admin_invoice_document_upload', methods: ['GET', 'POST'])]
     #[IsGranted('upload_invoice_template')]
-    public function uploadDocumentAction(Request $request, string $projectDirectory, InvoiceDocumentRepository $documentRepository, Environment $twig, SystemConfiguration $systemConfiguration, InvoiceService $service, InvoiceTemplateRepository $templateRepository): Response
+    public function uploadDocumentAction(Request $request, string $projectDirectory, InvoiceDocumentRepository $documentRepository, TemplateSandbox $sandbox, SystemConfiguration $systemConfiguration, InvoiceService $invoiceService, InvoiceTemplateRepository $templateRepository): Response
     {
         $dir = $documentRepository->getUploadDirectory();
         $invoiceDir = $dir;
@@ -470,7 +461,7 @@ final class InvoiceController extends AbstractController
             $used[$template->getRenderer()] = $template;
         }
 
-        $event = new InvoiceDocumentsEvent($service->getDocuments(true));
+        $event = new InvoiceDocumentsEvent($invoiceService->getDocuments(true));
         $this->dispatcher->dispatch($event);
 
         $documents = [];
@@ -551,9 +542,7 @@ final class InvoiceController extends AbstractController
                         // if this is a twig file, we directly try to compile the template
                         if (stripos($newFilename, '.twig') !== false) {
                             try {
-                                $twig->enableAutoReload();
-                                $twig->load('@invoice/' . $newFilename);
-                                $twig->disableAutoReload();
+                                $sandbox->compile('@invoice/' . $newFilename);
                             } catch (Exception $ex) {
                                 unlink($invoiceDir . $newFilename);
                                 $success = false;
@@ -573,7 +562,7 @@ final class InvoiceController extends AbstractController
             }
         }
 
-        $page = $this->createPageSetup('admin_invoice_template.title');
+        $page = $this->createPageSetupTemplates('admin_invoice_template.title');
 
         return $this->render('invoice/document_upload.html.twig', [
             'page_setup' => $page,
@@ -586,50 +575,7 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/document/{id}/delete/{token}', name: 'invoice_document_delete', methods: ['GET', 'POST'])]
-    #[IsGranted('manage_invoice_template')]
-    public function deleteDocument(string $id, string $token, CsrfTokenManagerInterface $csrfTokenManager, InvoiceDocumentRepository $documentRepository, InvoiceTemplateRepository $templateRepository): Response
-    {
-        $document = $documentRepository->findByName($id);
-        if ($document === null) {
-            throw $this->createNotFoundException();
-        }
-
-        if (!$csrfTokenManager->isTokenValid(new CsrfToken('invoice.delete_document', $token))) {
-            $this->flashError('action.csrf.error');
-
-            return $this->redirectToRoute('admin_invoice_document_upload');
-        }
-
-        $csrfTokenManager->refreshToken('invoice.delete_document');
-
-        foreach ($documentRepository->findBuiltIn() as $doc) {
-            if ($doc->getId() === $id) {
-                $this->flashError('Document is built-in and cannot be deleted.');
-
-                return $this->redirectToRoute('admin_invoice_document_upload');
-            }
-        }
-
-        foreach ($templateRepository->findAll() as $template) {
-            if ($template->getRenderer() === $id) {
-                $this->flashError('Document is used and cannot be deleted.');
-
-                return $this->redirectToRoute('admin_invoice_document_upload');
-            }
-        }
-
-        try {
-            $documentRepository->remove($document);
-            $this->flashSuccess('action.delete.success');
-        } catch (Exception $ex) {
-            $this->flashDeleteException($ex);
-        }
-
-        return $this->redirectToRoute('admin_invoice_document_upload');
-    }
-
-    #[Route(path: '/template/create/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_template_copy', methods: ['GET', 'POST'])]
+    #[Route(path: '/template/create/{id}', name: 'admin_invoice_template_copy', methods: ['GET', 'POST'])]
     #[IsGranted('manage_invoice_template')]
     public function copyTemplateAction(Request $request, InvoiceTemplate $copyFrom, InvoiceTemplateRepository $templateRepository): Response
     {
@@ -654,28 +600,6 @@ final class InvoiceController extends AbstractController
         }
 
         return $this->renderTemplateForm($template, $request, $templateRepository);
-    }
-
-    #[Route(path: '/template/{id}/delete/{csrfToken}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_template_delete', methods: ['GET', 'POST'])]
-    #[IsGranted('manage_invoice_template')]
-    public function deleteTemplate(InvoiceTemplate $template, string $csrfToken, CsrfTokenManagerInterface $csrfTokenManager, InvoiceTemplateRepository $templateRepository): Response
-    {
-        if (!$csrfTokenManager->isTokenValid(new CsrfToken('invoice.delete_template', $csrfToken))) {
-            $this->flashError('action.csrf.error');
-
-            return $this->redirectToRoute('admin_invoice_template');
-        }
-
-        $csrfTokenManager->refreshToken('invoice.delete_template');
-
-        try {
-            $templateRepository->removeTemplate($template);
-            $this->flashSuccess('action.delete.success');
-        } catch (Exception $ex) {
-            $this->flashDeleteException($ex);
-        }
-
-        return $this->redirectToRoute('admin_invoice_template');
     }
 
     private function getDefaultQuery(): InvoiceQuery
@@ -729,7 +653,7 @@ final class InvoiceController extends AbstractController
             }
         }
 
-        $page = $this->createPageSetup('admin_invoice_template.title');
+        $page = $this->createPageSetupTemplates('admin_invoice_template.title');
 
         return $this->render('invoice/template_edit.html.twig', [
             'page_setup' => $page,
@@ -787,9 +711,19 @@ final class InvoiceController extends AbstractController
         return $event->getFields();
     }
 
-    private function createInvoiceEditForm(Invoice $invoice, InvoiceService $InvoiceService): FormInterface
+    /**
+     * CSRF tokens for state-changing routes are transported in the request body.
+     */
+    private function getRequestToken(Request $request): ?string
     {
-        $InvoiceService->loadMetaFields($invoice);
+        $token = $request->request->get('_token');
+
+        return \is_string($token) ? $token : null;
+    }
+
+    private function createInvoiceEditForm(Invoice $invoice, InvoiceService $invoiceService): FormInterface
+    {
+        $invoiceService->loadMetaFields($invoice);
 
         return $this->createForm(InvoiceEditForm::class, $invoice, [
             'action' => $this->generateUrl('admin_invoice_edit', ['id' => $invoice->getId()]),
@@ -798,7 +732,21 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
+    /**
+     * @return PageSetup<Invoice>
+     */
     private function createPageSetup(string $title = 'invoices'): PageSetup
+    {
+        $page = new PageSetup($title);
+        $page->setHelp('invoices.html');
+
+        return $page;
+    }
+
+    /**
+     * @return PageSetup<InvoiceTemplate>
+     */
+    private function createPageSetupTemplates(string $title = 'invoices'): PageSetup
     {
         $page = new PageSetup($title);
         $page->setHelp('invoices.html');

@@ -118,7 +118,7 @@ final class RolePermissionManager
     /**
      * @param array<int, Team>|Collection<int, Team> $teams
      */
-    private function checkTeamAccess(Collection|array $teams, User $user): bool
+    public function checkTeamAccess(Collection|array $teams, User $user): bool
     {
         if ($user->canSeeAllData()) {
             return true;
@@ -138,6 +138,9 @@ final class RolePermissionManager
     }
 
     /**
+     * Without any team there is no restriction: this is intended and applies to every
+     * owner, see checkTeamAccessTimesheet() for the details.
+     *
      * @param array<int, Team>|Collection<int, Team> $teams
      */
     private function checkTeamLeadAccess(Collection|array $teams, User $user): bool
@@ -182,6 +185,22 @@ final class RolePermissionManager
         return $this->checkTeamAccess($activity->getTeams(), $user);
     }
 
+    /**
+     * Checks the team restrictions of a timesheet, NOT the permission to work with it:
+     * callers need to check the "*_other_timesheet" permission as well (see TimesheetVoter).
+     *
+     * Access to timesheets is limited by teams only. The role of the owner is ignored by design:
+     * if the owner is in no team (and customer, project and activity are not restricted either), then
+     * everyone with the matching "*_other_timesheet" permission (by default teamleads and above)
+     * can access the record. This includes records owned by teamleads, admins, super-admins and system accounts.
+     *
+     * This is intended behavior and not a missing role check or privilege escalation. It differs on purpose from:
+     * - checkUserAccess(), which protects the user account itself and therefore respects the role of the subject
+     * - TimesheetRepository::getQueryBuilderForQuery(), which only pre-selects the users shown in listings
+     *
+     * To protect the records of a user, add the user to a team: then only the teamleads of
+     * that team (and users who can see all data) have access.
+     */
     public function checkTeamAccessTimesheet(Timesheet $timesheet, User $user): bool
     {
         if ($user->getId() !== null && $user->getId() === $timesheet->getUser()?->getId()) {
@@ -196,9 +215,16 @@ final class RolePermissionManager
             return false;
         }
 
+        // an owner without team is not restricted, no matter which role the owner has (intended, see above)
         return $this->checkTeamLeadAccess($timesheet->getUser()?->getTeams() ?? [], $user);
     }
 
+    /**
+     * Checks the access to a user account (e.g. profile, deletion, filtering listings by user).
+     *
+     * These rules are stricter than the ones for single timesheets: the role of the subject and the
+     * system account flag are only relevant here and intentionally not used in checkTeamAccessTimesheet().
+     */
     public function checkUserAccess(User $subject, User $user, bool $onlyEnabled = true): bool
     {
         if ($subject->getId() === $user->getId()) {

@@ -1,15 +1,43 @@
-{% apply inky_to_html|inline_css(source('emails/css/emails.css')) %}
+{% apply inky_to_html|inline_css(source('emails/css/emails.css'), source('emails/css/layout.css')) %}
 
-    <spacer size="32"></spacer>
+    <wrapper class="kimai-body">
 
-    <h5>{% block title %}{% endblock %}</h5>
+        <spacer size="32"></spacer>
 
-    <spacer size="32"></spacer>
+        <container class="kimai-container">
+            <row>
+                <columns>
+                    <spacer size="16"></spacer>
 
-    {% block body %}{% endblock %}
+                    {# the icon is embedded into the email (no public URL required), the email variable only exists when sending #}
+                    {% block logo %}
+                        {% if email is defined %}
+                            <img class="kimai-logo" src="{{ email.image('emails/images/kimai.png', 'image/png') }}" width="40" height="40" alt="Kimai">
+                            <spacer size="16"></spacer>
+                        {% endif %}
+                    {% endblock %}
 
-    <spacer size="32"></spacer>
+                    <h5 class="kimai-title">{% block title %}{% endblock %}</h5>
 
-    {% block no_answer %}<p><small>{{ 'automated_email_dont_answer'|trans({}, 'email') }}</small></p>{% endblock %}
+                    {% block body %}{% endblock %}
+
+                    <spacer size="16"></spacer>
+                </columns>
+            </row>
+        </container>
+
+        <container class="kimai-footer">
+            <row>
+                <columns>
+                    <spacer size="8"></spacer>
+                    {% block footer_reason %}<p>{{ 'footer.registered_user'|trans({}, 'email') }}</p>{% endblock %}
+                    {% block no_answer %}<p>{{ 'automated_email_dont_answer'|trans({}, 'email') }}</p>{% endblock %}
+                </columns>
+            </row>
+        </container>
+
+        <spacer size="32"></spacer>
+
+    </wrapper>
 
 {% endapply %}

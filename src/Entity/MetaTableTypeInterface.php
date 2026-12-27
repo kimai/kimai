@@ -150,6 +150,11 @@ interface MetaTableTypeInterface
     public function getFormTheme(): ?string;
 
     /**
+     * An include to render the meta-field value
+     */
+    public function getViewTheme(): ?string;
+
+    /**
      * Whether true if this field is defined by a plugin, or false if it is a value stored in the database.
      */
     public function isDefined(): bool;

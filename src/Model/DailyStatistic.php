@@ -35,7 +35,7 @@ final class DailyStatistic implements DateStatisticInterface
 
     private function setupDays(): void
     {
-        if (!empty($this->days)) {
+        if ($this->days !== []) {
             return;
         }
 
@@ -112,7 +112,7 @@ final class DailyStatistic implements DateStatisticInterface
         $this->setupDays();
         $all = [];
 
-        foreach ($this->days as $id => $day) {
+        foreach ($this->days as $day) {
             $all[] = $day->getDate();
         }
 

@@ -15,15 +15,11 @@ use Doctrine\DBAL\Tools\DsnParser;
 final class DsnParserFactory
 {
     /**
-     * Copied here from Doctrine v3 DriverManager, as they are going to be removed in Doctrine 4.
-     *
      * @var array<string, string>
      */
     private static array $driverSchemeAliases = [
-        'db2' => 'ibm_db2',
-        'mssql' => 'pdo_sqlsrv',
         'mysql' => 'pdo_mysql',
-        'mysql2' => 'pdo_mysql', // Amazon RDS, for some weird reason
+        'mysql2' => 'pdo_mysql',
         'postgres' => 'pdo_pgsql',
         'postgresql' => 'pdo_pgsql',
         'pgsql' => 'pdo_pgsql',
@@ -39,17 +35,10 @@ final class DsnParserFactory
     /**
      * @return array<string, array<mixed>|bool|AbstractPlatform|int|string>
      */
-    public function parse(
-        #[\SensitiveParameter]
-        string $dsn
-    ): array
+    public function parse(#[\SensitiveParameter] string $dsn): array
     {
-        // see https://github.com/doctrine/dbal/pull/5843
-
-        $options = $this->create()->parse($dsn);
-
-        $options = array_merge(
-            $options,
+        return array_merge(
+            $this->create()->parse($dsn),
             [
                 'charset' => 'utf8mb4',
                 'defaultTableOptions' => [
@@ -58,7 +47,5 @@ final class DsnParserFactory
                 ]
             ]
         );
-
-        return $options;
     }
 }

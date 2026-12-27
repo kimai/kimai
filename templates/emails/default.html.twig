@@ -5,5 +5,8 @@
 {% endblock %}
 
 {% block body %}
-    <p>{{ body|trans({}, 'email') }}<p>
+    <p>{{ body|trans({}, 'email') }}</p>
 {% endblock %}
+
+{# sent to any address, e.g. by the export command: recipients are not necessarily registered users #}
+{% block footer_reason %}{% endblock %}

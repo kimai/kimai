@@ -4,43 +4,43 @@
     <body>
       <trans-unit id="8jDJmrK" resname="automated_email_dont_answer" xml:space="preserve">
         <source>automated_email_dont_answer</source>
-        <target state="translated">Ovo je automatski generisana e-poruka. Molimo ne odgovarajte na nju, adresa se ne prati.</target>
+        <target state="translated">Ово је аутоматски генерисана е-порука. Молимо не одговарајте на њу, адреса се не прати.</target>
       </trans-unit>
       <trans-unit id="pjr3FDv" resname="registration.subject" xml:space="preserve">
         <source>registration.subject</source>
-        <target state="translated">Aktivirajte svoj nalog</target>
+        <target state="translated">Активирајте свој налог</target>
       </trans-unit>
       <trans-unit id="QtcznHC" resname="registration.title" xml:space="preserve">
         <source>registration.title</source>
-        <target state="translated">Dobrodošli %username%</target>
+        <target state="translated">Добродошли %username%</target>
       </trans-unit>
       <trans-unit id="YMLel3P" resname="registration.button" xml:space="preserve">
         <source>registration.button</source>
-        <target state="translated">Aktiviraj svoj nalog</target>
+        <target state="translated">Активирај свој налог</target>
       </trans-unit>
       <trans-unit id="IkjnHoP" resname="registration.intro" xml:space="preserve">
         <source>You signed up at the Kimai time-tracker with the e-mail address %email%. Please activate your account in the next few hours, before the link expires.</source>
-        <target state="translated">Registrovali ste se na Kimai evidenciji vremena sa e-mail adresom %email%. Aktivirajte svoj nalog u narednih nekoliko sati, pre nego što link istekne.</target>
+        <target state="translated">Регистровали сте се на Kimai евиденцији времена са адресом е-поште %email%. Активирајте свој налог у наредних неколико сати, пре него што линк истекне.</target>
       </trans-unit>
       <trans-unit id="1ZLD_Y0" resname="reset.subject" xml:space="preserve">
         <source>reset.subject</source>
-        <target state="translated">Prijavite se na Kimai</target>
+        <target state="translated">Пријавите се на Kimai</target>
       </trans-unit>
       <trans-unit id="G2mhn_2" resname="reset.title" xml:space="preserve" approved="no">
         <source>Forgot your password?</source>
-        <target state="translated">Prijavite se na svoj nalog</target>
+        <target state="translated">Пријавите се на свој налог</target>
       </trans-unit>
       <trans-unit id="qbt.84Y" resname="reset.button" xml:space="preserve">
         <source>reset.button</source>
-        <target state="translated">Prijavi se</target>
+        <target state="translated">Пријави се</target>
       </trans-unit>
       <trans-unit id="rhkMAep" resname="reset.intro" xml:space="preserve" approved="no">
         <source>Don't worry, Kimai will help you create a new one!</source>
-        <target state="translated">Ovaj link će važiti samo narednih 15 minuta.</target>
+        <target state="translated">Овај линк ће важити само наредних 15 минута.</target>
       </trans-unit>
       <trans-unit id="yohIAA_" resname="absence_created_supervisor_subject" xml:space="preserve">
         <source>absence_created_supervisor_subject</source>
-        <target state="translated">Novo odsustvo: %user% (%type%)</target>
+        <target state="translated">Ново одсуство: %user% (%type%)</target>
       </trans-unit>
       <trans-unit id="wwLx._J" resname="absence_created_supervisor_message" xml:space="preserve">
         <source>A new absence was created for %user%.
@@ -48,47 +48,167 @@
 %list%
 
 Please review them at: %url%</source>
-        <target state="translated">Novo odsustvo je kreirano za %user%.
+        <target state="translated">Ново одсуство је креирано за %user%.
 
 %list%
 
-Pogledajte ih na: %url%</target>
+Погледајте их на: %url%</target>
       </trans-unit>
       <trans-unit id="1q.VHdU" resname="approval_requested_subject" xml:space="preserve">
         <source>approval_requested_subject</source>
-        <target state="translated">Zatraženo odobrenje: %user%</target>
+        <target state="translated">Затражено одобрење: %user%</target>
       </trans-unit>
       <trans-unit id="Z172mQ8" resname="approval_requested_message" xml:space="preserve">
         <source>approval_requested_message</source>
-        <target state="translated">Zatraženo je odobrenje za %user%.
+        <target state="translated">Затражено је одобрење за %user%.
 
 %list%
 
-Pogledajte ih na: %url%</target>
+Погледајте их на: %url%</target>
       </trans-unit>
       <trans-unit id="dvPkiia" resname="approval_rejected_subject" xml:space="preserve">
         <source>approval_rejected_subject</source>
-        <target state="translated">Vaš zahtev je odbijen</target>
+        <target state="translated">Ваш захтев је одбијен</target>
       </trans-unit>
       <trans-unit id="U.JjI9R" resname="approval_rejected_message" xml:space="preserve">
         <source>approval_rejected_message</source>
-        <target state="translated">Vaš zahtev za odobrenje je odbio %created_by%.
+        <target state="translated">Ваш захтев за одобрење је одбио %created_by%.
 
 %list%
 
-Pogledajte svoje zahteve na: %url%</target>
+Погледајте своје захтеве на: %url%</target>
       </trans-unit>
       <trans-unit id="YdGZyer" resname="approval_approved_subject" xml:space="preserve">
         <source>approval_approved_subject</source>
-        <target state="translated">Vaš zahtev je odobren</target>
+        <target state="translated">Ваш захтев је одобрен</target>
       </trans-unit>
       <trans-unit id="4nn7Vi1" resname="approval_approved_message" xml:space="preserve">
         <source>approval_approved_message</source>
-        <target state="translated">Vaš zahtev je odobrio %created_by%.
+        <target state="translated">Ваш захтев је одобрио %created_by%.
 
 %list%
 
-Sve svoje zahteve možete pronaći na: %url%</target>
+Све своје захтеве можете пронаћи на: %url%</target>
+      </trans-unit>
+      <trans-unit id="8RFVOLC" resname="email_changed.subject">
+        <source>email_changed.subject</source>
+        <target state="translated">Адреса е-поште је промењена</target>
+      </trans-unit>
+      <trans-unit id="8AMIVCc" resname="email_changed.title">
+        <source>email_changed.title</source>
+        <target state="translated">Адреса е-поште је промењена</target>
+      </trans-unit>
+      <trans-unit id="FHBZ4g4" resname="email_changed.message">
+        <source>email_changed.message</source>
+        <target state="translated">Адреса е-поште Kimai налога "%username%" промењена је са "%previous_email%" на "%new_email%".</target>
+      </trans-unit>
+      <trans-unit id="18miQpC" resname="email_changed.button">
+        <source>email_changed.button</source>
+        <target state="translated">Измени профил</target>
+      </trans-unit>
+      <trans-unit id="krbDJl0" resname="access_token_created.subject">
+        <source>access_token_created.subject</source>
+        <target state="translated">Направљен је нови API токен</target>
+      </trans-unit>
+      <trans-unit id="DWVhstU" resname="access_token_created.title">
+        <source>access_token_created.title</source>
+        <target state="translated">Направљен је нови API токен</target>
+      </trans-unit>
+      <trans-unit id="aIUHkik" resname="access_token_created.message">
+        <source>access_token_created.message</source>
+        <target state="translated">API токен "%name%" је направљен за ваш Kimai налог "%username%".</target>
+      </trans-unit>
+      <trans-unit id="PSZtobc" resname="access_token_created.button">
+        <source>access_token_created.button</source>
+        <target state="translated">Управљај API токенима</target>
+      </trans-unit>
+      <trans-unit id="gAoy7HM" resname="access_token_deleted.subject">
+        <source>access_token_deleted.subject</source>
+        <target state="translated">API токен је обрисан</target>
+      </trans-unit>
+      <trans-unit id="Mld0MF7" resname="access_token_deleted.title">
+        <source>access_token_deleted.title</source>
+        <target state="translated">API токен је обрисан</target>
+      </trans-unit>
+      <trans-unit id="cqzc0Ie" resname="access_token_deleted.message">
+        <source>access_token_deleted.message</source>
+        <target state="translated">API токен "%name%" вашег Kimai налога "%username%" је обрисан.</target>
+      </trans-unit>
+      <trans-unit id="1dzKITv" resname="access_token_deleted.button">
+        <source>access_token_deleted.button</source>
+        <target state="translated">Управљај API токенима</target>
+      </trans-unit>
+      <trans-unit id="7aL_uQj" resname="security_change.not_you">
+        <source>security_change.not_you</source>
+        <target state="translated">Ако ову промену нисте направили ви, одмах се обратите свом администратору.</target>
+      </trans-unit>
+      <trans-unit id="7vdQcYz" resname="footer.registered_user">
+        <source>footer.registered_user</source>
+        <target state="translated">Ову е-поруку примате зато што сте регистровани корисник Kimai програма за евидентирање времена.</target>
+      </trans-unit>
+      <trans-unit id="HE5U-jZ" resname="username_changed.subject">
+        <source>username_changed.subject</source>
+        <target state="translated">Корисничко име је промењено</target>
+      </trans-unit>
+      <trans-unit id="XcFbWkI" resname="username_changed.title">
+        <source>username_changed.title</source>
+        <target state="translated">Корисничко име је промењено</target>
+      </trans-unit>
+      <trans-unit id="zOq9rfD" resname="username_changed.message">
+        <source>username_changed.message</source>
+        <target state="translated">Корисничко име Kimai налога "%username%" промењено је из "%previous_username%" у "%new_username%". Приликом следеће пријаве користите ново корисничко име.</target>
+      </trans-unit>
+      <trans-unit id="JQiWI8Q" resname="username_changed.button">
+        <source>username_changed.button</source>
+        <target state="translated">Измени профил</target>
+      </trans-unit>
+      <trans-unit id="cw0X-PX" resname="password_changed.subject">
+        <source>password_changed.subject</source>
+        <target state="translated">Лозинка је промењена</target>
+      </trans-unit>
+      <trans-unit id="iNsEo-q" resname="password_changed.title">
+        <source>password_changed.title</source>
+        <target state="translated">Лозинка је промењена</target>
+      </trans-unit>
+      <trans-unit id="KWdkzVW" resname="password_changed.message">
+        <source>password_changed.message</source>
+        <target state="translated">Лозинка вашег Kimai налога "%username%" је промењена.</target>
+      </trans-unit>
+      <trans-unit id="x50kQHj" resname="password_changed.button">
+        <source>password_changed.button</source>
+        <target state="translated">Промени лозинку</target>
+      </trans-unit>
+      <trans-unit id="ZrSAdZT" resname="totp_enabled.subject">
+        <source>totp_enabled.subject</source>
+        <target state="translated">Двофакторска аутентификација је укључена</target>
+      </trans-unit>
+      <trans-unit id="yvRMAvm" resname="totp_enabled.title">
+        <source>totp_enabled.title</source>
+        <target state="translated">Двофакторска аутентификација је укључена</target>
+      </trans-unit>
+      <trans-unit id="_4Bq9zo" resname="totp_enabled.message">
+        <source>totp_enabled.message</source>
+        <target state="translated">За ваш Kimai налог "%username%" укључена је двофакторска аутентификација (2FA). Од сада вам је за сваку пријаву потребан код из апликације за аутентификацију.</target>
+      </trans-unit>
+      <trans-unit id="FyJK-J2" resname="totp_enabled.button">
+        <source>totp_enabled.button</source>
+        <target state="translated">Управљај двофакторском аутентификацијом</target>
+      </trans-unit>
+      <trans-unit id="LhJR8b8" resname="totp_disabled.subject">
+        <source>totp_disabled.subject</source>
+        <target state="translated">Двофакторска аутентификација је искључена</target>
+      </trans-unit>
+      <trans-unit id="PeMSxXA" resname="totp_disabled.title">
+        <source>totp_disabled.title</source>
+        <target state="translated">Двофакторска аутентификација је искључена</target>
+      </trans-unit>
+      <trans-unit id="_-SA1CQ" resname="totp_disabled.message">
+        <source>totp_disabled.message</source>
+        <target state="translated">За ваш Kimai налог "%username%" искључена је двофакторска аутентификација (2FA). Ваш налог је сада заштићен само лозинком.</target>
+      </trans-unit>
+      <trans-unit id="itVVjbL" resname="totp_disabled.button">
+        <source>totp_disabled.button</source>
+        <target state="translated">Управљај двофакторском аутентификацијом</target>
       </trans-unit>
     </body>
   </file>
