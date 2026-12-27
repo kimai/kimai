@@ -17,11 +17,11 @@ final class Constants
     /**
      * The current release version
      */
-    public const VERSION = '2.78.0';
+    public const VERSION = '2.79.0';
     /**
      * The current release: major * 10000 + minor * 100 + patch
      */
-    public const VERSION_ID = 27800;
+    public const VERSION_ID = 27900;
     /**
      * The software name
      */
