@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bd0b2ed55008a9e9c2e9d12560b25b80",
+    "content-hash": "c1b7d87cb925b3939cb46d2e1bd8569a",
     "packages": [
         {
             "name": "azuyalabs/yasumi",
@@ -2304,16 +2304,16 @@
         },
         {
             "name": "horstoeko/zugferd",
-            "version": "v1.0.137",
+            "version": "v1.0.138",
             "source": {
                 "type": "git",
                 "url": "https://github.com/horstoeko/zugferd.git",
-                "reference": "d7fd586ae9d41d27b732d6f5c87d8eed56565785"
+                "reference": "8628699ab8e32897a796369deaf9e2e6f820b0f0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/horstoeko/zugferd/zipball/d7fd586ae9d41d27b732d6f5c87d8eed56565785",
-                "reference": "d7fd586ae9d41d27b732d6f5c87d8eed56565785",
+                "url": "https://api.github.com/repos/horstoeko/zugferd/zipball/8628699ab8e32897a796369deaf9e2e6f820b0f0",
+                "reference": "8628699ab8e32897a796369deaf9e2e6f820b0f0",
                 "shasum": ""
             },
             "require": {
@@ -2376,7 +2376,7 @@
             ],
             "support": {
                 "issues": "https://github.com/horstoeko/zugferd/issues",
-                "source": "https://github.com/horstoeko/zugferd/tree/v1.0.137"
+                "source": "https://github.com/horstoeko/zugferd/tree/v1.0.138"
             },
             "funding": [
                 {
@@ -2384,8 +2384,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-15T04:33:48+00:00",
-            "published-time": "2026-12-15T04:39:15+00:00"
+            "time": "2026-12-26T11:17:18+00:00",
+            "published-time": "2026-12-26T11:23:11+00:00"
         },
         {
             "name": "horstoeko/zugferdublbridge",

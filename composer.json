@@ -42,7 +42,7 @@
         "mpdf/mpdf": "^8.0",
         "nelmio/api-doc-bundle": "^5.0",
         "nelmio/cors-bundle": "^2.0",
-        "onelogin/php-saml": "^4.0",
+        "onelogin/php-saml": "^4.6",
         "openspout/openspout": "^4.0",
         "pagerfanta/pagerfanta": "^4.0",
         "phpoffice/phpspreadsheet": "^5.12",
@@ -118,6 +118,13 @@
         "optimize-autoloader": true,
         "platform": {
             "php": "8.3"
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": [
+                    "PKSA-8t27-w1tz-x58n"
+                ]
+            }
         },
         "preferred-install": {
             "*": "dist"
