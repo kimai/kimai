@@ -62,6 +62,8 @@ final class TimesheetTeamController extends TimesheetAbstractController
      * This form shows all fields, so we cannot only check if the user can edit the timesheet.
      * This would allow regular users to edit their own timesheets with "edit_own_timesheet" and
      * give them the start/end/duration fields, even if those were hidden in "punch-in / punch-out" mode.
+     *
+     * Includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
      */
     #[Route(path: '/{id}/edit', name: 'admin_timesheet_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit_other_timesheet')]

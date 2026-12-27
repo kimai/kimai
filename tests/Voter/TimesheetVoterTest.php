@@ -546,6 +546,8 @@ class TimesheetVoterTest extends AbstractVoterTestCase
     public function testTeamleadGrantedWhenOwnerHasNoTeams(): void
     {
         // Owner has no teams -> teamlead gate is permissive.
+        // This is independent of the owner's role by design: it applies to teamleads, admins, super-admins
+        // and system accounts as well, see RolePermissionManager::checkTeamAccessTimesheet().
         $owner = self::getUser(1, User::ROLE_USER);
         $requester = self::getUser(2, User::ROLE_TEAMLEAD);
 
@@ -553,6 +555,57 @@ class TimesheetVoterTest extends AbstractVoterTestCase
 
         $this->assertVote($requester, $timesheet, 'view', VoterInterface::ACCESS_GRANTED);
         $this->assertVote($requester, $timesheet, 'edit', VoterInterface::ACCESS_GRANTED);
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: bool}>
+     */
+    public static function getPrivilegedOwners(): \Generator
+    {
+        yield 'teamlead' => [User::ROLE_TEAMLEAD, false];
+        yield 'admin' => [User::ROLE_ADMIN, false];
+        yield 'super admin' => [User::ROLE_SUPER_ADMIN, false];
+        yield 'system account' => [User::ROLE_USER, true];
+        yield 'super admin system account' => [User::ROLE_SUPER_ADMIN, true];
+    }
+
+    /**
+     * Intended behavior: timesheets are protected by teams, not by the role of their owner.
+     * See RolePermissionManager::checkTeamAccessTimesheet().
+     */
+    #[DataProvider('getPrivilegedOwners')]
+    public function testTeamleadGrantedWhenPrivilegedOwnerHasNoTeams(string $ownerRole, bool $systemAccount): void
+    {
+        $owner = self::getUser(1, $ownerRole);
+        $owner->setSystemAccount($systemAccount);
+        $teamlead = self::getUser(2, User::ROLE_TEAMLEAD);
+        $regularUser = self::getUser(3, User::ROLE_USER);
+
+        $timesheet = self::getTimesheetFor($owner);
+
+        foreach (['view', 'edit', 'delete', 'export', 'view_rate'] as $attribute) {
+            $this->assertVote($teamlead, $timesheet, $attribute, VoterInterface::ACCESS_GRANTED);
+            // the "*_other_timesheet" permission is still required
+            $this->assertVote($regularUser, $timesheet, $attribute, VoterInterface::ACCESS_DENIED);
+        }
+    }
+
+    #[DataProvider('getPrivilegedOwners')]
+    public function testTeamleadDeniedWhenPrivilegedOwnerIsInForeignTeam(string $ownerRole, bool $systemAccount): void
+    {
+        // adding the owner to a team is the supported way to protect the records from other teamleads
+        $owner = self::getUser(1, $ownerRole);
+        $owner->setSystemAccount($systemAccount);
+        $teamlead = self::getUser(2, User::ROLE_TEAMLEAD);
+
+        $team = new Team('owner team');
+        $team->addUser($owner);
+
+        $timesheet = self::getTimesheetFor($owner);
+
+        foreach (['view', 'edit', 'delete', 'export', 'view_rate'] as $attribute) {
+            $this->assertVote($teamlead, $timesheet, $attribute, VoterInterface::ACCESS_DENIED);
+        }
     }
 
     public function testTeamleadDeniedWhenCustomerTeamBlocks(): void

@@ -156,6 +156,9 @@ final class TimesheetVoter extends Voter
             return $this->permissionManager->hasRolePermission($user, $permission . '_own_timesheet');
         }
 
+        // records of other users are protected by teams and the "*_other_timesheet" permission, the role of
+        // the owner is not checked by design: a teamlead can access the records of an admin who is in no team,
+        // see RolePermissionManager::checkTeamAccessTimesheet()
         if (!$this->permissionManager->checkTeamAccessTimesheet($subject, $user)) {
             return false;
         }
