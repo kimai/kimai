@@ -25,9 +25,12 @@ class DataTableTest extends TestCase
     /**
      * @return DataTable<mixed>
      */
-    private function createSut(?BaseQuery $query = null): DataTable
+    private function createSut(array $items = [], ?BaseQuery $query = null): DataTable
     {
-        return new DataTable('foo_table', $query ?? new BaseQuery());
+        if ($query === null) {
+            $query = new BaseQuery();
+        }
+        return new DataTable('foo_table', $query, $this->createPagination($items, $query));
     }
 
     /**
@@ -41,14 +44,12 @@ class DataTableTest extends TestCase
 
     public function testDefaults(): void
     {
-        $query = new BaseQuery();
-        $sut = new DataTable('foo_table', $query);
+        $sut = $this->createSut();
 
         self::assertEquals('foo_table', $sut->getTableName());
-        self::assertSame($query, $sut->getQuery());
+        self::assertInstanceOf(BaseQuery::class, $sut->getQuery());
         self::assertFalse($sut->hasResults());
-        self::assertNull($sut->getResults());
-        self::assertNull($sut->getPagination());
+        self::assertEquals([], $sut->getResults()->getCurrentPageResults());
         self::assertNull($sut->getSearchForm());
         self::assertFalse($sut->hasBatchForm());
         self::assertNull($sut->getBatchForm());
@@ -64,30 +65,18 @@ class DataTableTest extends TestCase
 
     public function testPagination(): void
     {
-        $sut = $this->createSut();
-
-        $pagination = $this->createPagination(['a', 'b', 'c']);
-        $sut->setPagination($pagination);
+        $sut = $this->createSut(['a', 'b', 'c']);
 
         self::assertTrue($sut->hasResults());
-        self::assertSame($pagination, $sut->getPagination());
-        self::assertSame($pagination, $sut->getResults());
         self::assertCount(3, $sut);
         self::assertEquals(['a', 'b', 'c'], iterator_to_array($sut->getIterator()));
-
-        $sut->setPagination(null);
-        self::assertFalse($sut->hasResults());
-        self::assertNull($sut->getPagination());
-        self::assertCount(0, $sut);
     }
 
     public function testPaginationWithoutResults(): void
     {
         $sut = $this->createSut();
-        $sut->setPagination($this->createPagination([]));
 
         self::assertFalse($sut->hasResults());
-        self::assertNotNull($sut->getPagination());
         self::assertCount(0, $sut);
         self::assertEquals([], iterator_to_array($sut->getIterator()));
     }
@@ -98,19 +87,10 @@ class DataTableTest extends TestCase
         $query->setPage(2);
         $query->setPageSize(2);
 
-        $sut = $this->createSut($query);
-        $sut->setPagination($this->createPagination([1, 2, 3, 4, 5], $query));
+        $sut = $this->createSut([1, 2, 3, 4, 5], $query);
 
         self::assertCount(5, $sut);
         self::assertEquals([3, 4], array_values(iterator_to_array($sut->getIterator())));
-    }
-
-    public function testGetIteratorWithoutPaginationThrowsException(): void
-    {
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Must call setPagination() before getIterator()');
-
-        $this->createSut()->getIterator();
     }
 
     public function testSearchForm(): void

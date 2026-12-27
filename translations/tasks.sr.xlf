@@ -106,10 +106,6 @@
         <source>task_overdue</source>
         <target state="translated">Прекорачен рок задатка</target>
       </trans-unit>
-      <trans-unit id="1ltxm9V" resname="task_todo" xml:space="preserve" approved="no">
-        <source>task_todo</source>
-        <target state="translated">Задатак</target>
-      </trans-unit>
       <trans-unit id="hZFps4G" resname="board" xml:space="preserve" approved="no">
         <source>board</source>
         <target state="translated">Табла</target>

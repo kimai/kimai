@@ -15,7 +15,6 @@ use App\Entity\Project;
 use App\Entity\Timesheet;
 use App\Entity\User;
 use App\Validator\Constraints\QuickEntryTimesheet;
-use App\Validator\Constraints\Timesheet as TimesheetConstraint;
 use App\Validator\Constraints\TimesheetProjectLocked;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -90,7 +89,7 @@ class TimesheetProjectLockedIntegrationTest extends KernelTestCase
 
         self::assertContains(
             TimesheetProjectLocked::PERIOD_LOCKED,
-            $this->getViolationCodes($timesheet, new TimesheetConstraint())
+            $this->getViolationCodes($timesheet, new TimesheetProjectLocked())
         );
     }
 
@@ -111,7 +110,7 @@ class TimesheetProjectLockedIntegrationTest extends KernelTestCase
 
         self::assertNotContains(
             TimesheetProjectLocked::PERIOD_LOCKED,
-            $this->getViolationCodes($timesheet, new TimesheetConstraint())
+            $this->getViolationCodes($timesheet, new TimesheetProjectLocked())
         );
     }
 
@@ -121,7 +120,7 @@ class TimesheetProjectLockedIntegrationTest extends KernelTestCase
 
         self::assertNotContains(
             TimesheetProjectLocked::PERIOD_LOCKED,
-            $this->getViolationCodes($timesheet, new TimesheetConstraint())
+            $this->getViolationCodes($timesheet, new TimesheetProjectLocked())
         );
     }
 }

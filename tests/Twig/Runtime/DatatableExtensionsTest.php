@@ -16,16 +16,29 @@ use App\Utils\ProfileManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 #[CoversClass(DatatableExtensions::class)]
 class DatatableExtensionsTest extends TestCase
 {
-    protected function getSut(): DatatableExtensions
+    protected function getSut(?string $profile = null): DatatableExtensions
     {
         $repository = $this->createMock(BookmarkRepository::class);
 
-        return new DatatableExtensions($repository, new ProfileManager(), new RequestStack());
+        $session = new Session(new MockArraySessionStorage());
+
+        $request = new Request();
+        $request->setSession($session);
+
+        $pm = new ProfileManager();
+        if ($profile !== null) {
+            $pm->setProfile($session, $profile);
+        }
+
+        return new DatatableExtensions($repository, $pm, new RequestStack([$request]));
     }
 
     public function testGetFunctions(): void
@@ -46,7 +59,7 @@ class DatatableExtensionsTest extends TestCase
     #[DataProvider('getProfiles')]
     public function testMultipleDatatablesOnOnePage(string $profile): void
     {
-        $sut = $this->getSut('de');
+        $sut = $this->getSut($profile);
         $user = new User();
         $columns = [
             'date' => ['class' => 'alwaysVisible w-min'],

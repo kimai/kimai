@@ -168,7 +168,6 @@ class SamlProviderTest extends TestCase
                 ['saml' => '$kimai_auth', 'kimai' => 'auth'],
                 ['saml' => '$secret', 'kimai' => 'PlainPassword'],
                 ['saml' => '$secret', 'kimai' => 'password'],
-                ['saml' => '$secret', 'kimai' => 'apiToken'],
                 ['saml' => '$secret', 'kimai' => 'totpSecret'],
             ],
             'roles' => [
@@ -183,7 +182,7 @@ class SamlProviderTest extends TestCase
         $user->setUserIdentifier('foo3@example.com');
         $user->setAuth(User::AUTH_SAML);
         $user->setPassword('existing-hash');
-        $user->eraseCredentials();
+        $user->setPlainPassword(null);
 
         $token = new SamlLoginAttributes();
         $token->setUserIdentifier('foo3@example.com');
@@ -201,7 +200,6 @@ class SamlProviderTest extends TestCase
         self::assertEquals('foo@example.com', $tokenUser->getEmail());
         self::assertEquals('existing-hash', $tokenUser->getPassword());
         self::assertNull($tokenUser->getPlainPassword());
-        self::assertNull($tokenUser->getApiToken()); // @phpstan-ignore method.deprecated
         self::assertNull($tokenUser->getTotpSecret());
     }
 

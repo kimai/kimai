@@ -102,10 +102,6 @@
         <source>task.help.tags</source>
         <target state="final">Questi tag verranno copiati in ogni registrazione del foglio di presenza</target>
       </trans-unit>
-      <trans-unit id="1ltxm9V" resname="task_todo" xml:space="preserve" approved="yes">
-        <source>task_todo</source>
-        <target state="final">Compito</target>
-      </trans-unit>
       <trans-unit id="Wq09TUJ" resname="board.empty_state" xml:space="preserve" approved="yes">
         <source>board.empty_state</source>
         <target state="final">Non hai ancora nessuna bacheca. Creane una per iniziare.</target>

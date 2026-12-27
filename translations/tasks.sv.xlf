@@ -102,10 +102,6 @@
         <source>task_started</source>
         <target state="translated">Arbetet började</target>
       </trans-unit>
-      <trans-unit id="1ltxm9V" resname="task_todo" xml:space="preserve" approved="no">
-        <source>task_todo</source>
-        <target state="translated">Uppgift</target>
-      </trans-unit>
       <trans-unit id="hZFps4G" resname="board" approved="no">
         <source>board</source>
         <target state="translated">Tavla</target>

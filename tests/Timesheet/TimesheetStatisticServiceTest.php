@@ -88,14 +88,20 @@ class TimesheetStatisticServiceTest extends KernelTestCase
     {
         [$teamlead, $member] = $this->createTeamRestrictedTimesheets();
         $query = $this->createQuery([$teamlead, $member], null);
-        $expected = [$teamlead->getId() => 3600, $member->getId() => 10800];
+
+        $teamleadId = $teamlead->getId();
+        self::assertNotNull($teamleadId);
+        $memberId = $member->getId();
+        self::assertNotNull($memberId);
+
+        $expected = [$teamleadId => 3600, $memberId => 10800];
 
         $sut = $this->getSut();
 
         self::assertEquals($expected, $this->getDurationByUser($sut->getDailyStatistics($query)));
         self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 3], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 3], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 3], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 3], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
     }
 
     /**
@@ -106,14 +112,20 @@ class TimesheetStatisticServiceTest extends KernelTestCase
     {
         [$teamlead, $member] = $this->createTeamRestrictedTimesheets();
         $query = $this->createQuery([$teamlead, $member], $teamlead);
-        $expected = [$teamlead->getId() => 3600, $member->getId() => 3600];
+
+        $teamleadId = $teamlead->getId();
+        self::assertNotNull($teamleadId);
+        $memberId = $member->getId();
+        self::assertNotNull($memberId);
+
+        $expected = [$teamleadId => 3600, $memberId => 3600];
 
         $sut = $this->getSut();
 
         self::assertEquals($expected, $this->getDurationByUser($sut->getDailyStatistics($query)));
         self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 1], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 1], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
     }
 
     /**
@@ -124,7 +136,13 @@ class TimesheetStatisticServiceTest extends KernelTestCase
     {
         [$teamlead, $member] = $this->createTeamRestrictedTimesheets();
         $query = $this->createQuery([$teamlead, $member], $teamlead);
-        $expected = [$teamlead->getId() => 3600, $member->getId() => 3600];
+
+        $teamleadId = $teamlead->getId();
+        self::assertNotNull($teamleadId);
+        $memberId = $member->getId();
+        self::assertNotNull($memberId);
+
+        $expected = [$teamleadId => 3600, $memberId => 3600];
 
         $calls = 0;
         $dispatcher = self::getContainer()->get('event_dispatcher');
@@ -145,8 +163,8 @@ class TimesheetStatisticServiceTest extends KernelTestCase
 
         self::assertEquals($expected, $this->getDurationByUser($sut->getDailyStatistics($query)));
         self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 1], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 1], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
         self::assertSame(4, $calls);
     }
 
@@ -154,14 +172,20 @@ class TimesheetStatisticServiceTest extends KernelTestCase
     {
         [$teamlead, $member] = $this->createTeamRestrictedTimesheets();
         $query = $this->createQuery([$member], $member);
-        $expected = [$member->getId() => 10800];
+
+        $teamleadId = $teamlead->getId();
+        self::assertNotNull($teamleadId);
+        $memberId = $member->getId();
+        self::assertNotNull($memberId);
+
+        $expected = [$memberId => 10800];
 
         $sut = $this->getSut();
 
         self::assertEquals($expected, $this->getDurationByUser($sut->getDailyStatistics($query)));
         self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
-        self::assertEquals([$member->getId() => 3], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
-        self::assertEquals([$member->getId() => 3], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+        self::assertEquals([$memberId => 3], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
+        self::assertEquals([$memberId => 3], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
     }
 
     public function testStatisticsForUserWhoCanSeeAllDataAreNotLimited(): void
@@ -170,14 +194,20 @@ class TimesheetStatisticServiceTest extends KernelTestCase
         $admin = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
         $admin->initCanSeeAllData(true);
         $query = $this->createQuery([$teamlead, $member], $admin);
-        $expected = [$teamlead->getId() => 3600, $member->getId() => 10800];
+
+        $teamleadId = $teamlead->getId();
+        self::assertNotNull($teamleadId);
+        $memberId = $member->getId();
+        self::assertNotNull($memberId);
+
+        $expected = [$teamleadId => 3600, $memberId => 10800];
 
         $sut = $this->getSut();
 
         self::assertEquals($expected, $this->getDurationByUser($sut->getDailyStatistics($query)));
         self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 3], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 3], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 3], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 3], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
     }
 
     /**
@@ -189,28 +219,33 @@ class TimesheetStatisticServiceTest extends KernelTestCase
         $admin = $this->getUserByRole(User::ROLE_SUPER_ADMIN);
         $sut = $this->getSut();
 
+        $teamleadId = $teamlead->getId();
+        self::assertNotNull($teamleadId);
+        $memberId = $member->getId();
+        self::assertNotNull($memberId);
+
         // the teamlead sees his own record, but not the one of his team member
         $query = $this->createQuery([$teamlead, $member], $teamlead);
-        $expected = [$teamlead->getId() => 3600, $member->getId() => 3600];
+        $expected = [$teamleadId => 3600, $memberId => 3600];
         self::assertEquals($expected, $this->getDurationByUser($sut->getDailyStatistics($query)));
         self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 1], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 1], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 1], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
 
         // own records are not limited
         $query = $this->createQuery([$member], $member);
-        $expected = [$member->getId() => 7200];
+        $expected = [$memberId => 7200];
         self::assertEquals($expected, $this->getDurationByUser($sut->getDailyStatistics($query)));
         self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
-        self::assertEquals([$member->getId() => 2], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
-        self::assertEquals([$member->getId() => 2], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+        self::assertEquals([$memberId => 2], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
+        self::assertEquals([$memberId => 2], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
 
         // users with the permission to see all data are not limited
         $query = $this->createQuery([$teamlead, $member], $admin);
-        $expected = [$teamlead->getId() => 3600, $member->getId() => 7200];
+        $expected = [$teamleadId => 3600, $memberId => 7200];
         self::assertEquals($expected, $this->getDurationByUser($sut->getDailyStatistics($query)));
         self::assertEquals($expected, $this->getDurationByUser($sut->getMonthlyStats($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 2], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
-        self::assertEquals([$teamlead->getId() => 1, $member->getId() => 2], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 2], $this->countActivitiesByUser($sut->getDailyStatisticsGrouped($query)));
+        self::assertEquals([$teamleadId => 1, $memberId => 2], $this->countActivitiesByUser($sut->getMonthlyStatisticsGrouped($query)));
     }
 }

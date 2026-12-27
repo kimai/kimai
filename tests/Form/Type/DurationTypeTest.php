@@ -217,8 +217,8 @@ class DurationTypeTest extends TypeTestCase
             'allow_negative' => true,
         ])->createView();
 
-        self::assertEquals((new DurationConstraint(['allowNegative' => true]))->getHtmlPattern(), $view->vars['attr']['pattern']);
-        self::assertNotEquals((new DurationConstraint())->getHtmlPattern(), $view->vars['attr']['pattern']);
+        self::assertEquals(new DurationConstraint(allowNegative: true)->getHtmlPattern(), $view->vars['attr']['pattern']);
+        self::assertNotEquals(new DurationConstraint()->getHtmlPattern(), $view->vars['attr']['pattern']);
     }
 
     public function testInvalidParseModeThrowsException(): void

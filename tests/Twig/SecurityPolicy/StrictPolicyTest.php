@@ -106,7 +106,7 @@ class StrictPolicyTest extends TestCase
         $user = new User();
         $user->setUserIdentifier('test-foo');
         $tokenStorage = new TokenStorage();
-        $tokenStorage->setToken(new RememberMeToken($user, 'main', 'test'));
+        $tokenStorage->setToken(new RememberMeToken($user, 'main'));
         $app = new AppVariable();
         $app->setRequestStack($requestStack);
         $app->setTokenStorage($tokenStorage);
@@ -240,8 +240,6 @@ class StrictPolicyTest extends TestCase
             [new User(), 'getPlainPassword', 'Tried to access user secrets'],
             [new User(), 'getConfirmationToken', 'Tried to access user secrets'],
             [new User(), 'getTotpAuthenticationConfiguration', 'Tried to access user secrets'],
-            [new User(), 'getPlainApiToken', 'Tried to access user secrets'],
-            [new User(), 'getApiToken', 'Tried to access user secrets'],
             [new ArrayCollection([1]), 'getValues'],
             [new ClassMetadata(User::class), 'getReflectionClass', 'Tried to access runtime internals'],
             [new ClassMetadata(User::class), 'getFieldValue', 'Tried to access runtime internals'],

@@ -12,7 +12,6 @@ namespace App\Tests\Utils;
 use App\Utils\SearchTerm;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SearchTerm::class)]
@@ -194,8 +193,6 @@ class SearchTermTest extends TestCase
         $sut = new SearchTerm($search . ' foo bar:baz');
 
         self::assertTrue($sut->hasSearchTerm());
-        self::assertEquals('foo', $sut->getSearchTerm());
-        self::assertEquals(['bar' => 'baz'], $sut->getSearchFields());
         self::assertEquals($search . ' foo bar:baz', $sut->getOriginalSearch());
         self::assertCount(2, $sut->getParts());
 
@@ -210,8 +207,6 @@ class SearchTermTest extends TestCase
         $sut = new SearchTerm($search);
 
         self::assertFalse($sut->hasSearchTerm());
-        self::assertEquals('', $sut->getSearchTerm());
-        self::assertEquals([], $sut->getSearchFields());
         self::assertCount(0, $sut->getParts());
     }
 
@@ -221,8 +216,6 @@ class SearchTermTest extends TestCase
         $sut = new SearchTerm('_foo _bar: foo:_bar');
 
         self::assertTrue($sut->hasSearchTerm());
-        self::assertEquals('_foo _bar:', $sut->getSearchTerm());
-        self::assertEquals(['foo' => '_bar'], $sut->getSearchFields());
         self::assertCount(3, $sut->getParts());
     }
 
@@ -231,15 +224,29 @@ class SearchTermTest extends TestCase
         $sut = new SearchTerm('foo_bar:1 foo__bar:2 foo_:3 internal_rate:4 my-field:5 my.field:6');
 
         self::assertFalse($sut->hasSearchTerm());
-        self::assertEquals([
+        $expected = [
             'foo_bar' => '1',
             'foo__bar' => '2',
             'foo_' => '3',
             'internal_rate' => '4',
             'my-field' => '5',
             'my.field' => '6',
-        ], $sut->getSearchFields());
-        self::assertCount(6, $sut->getParts());
+        ];
+
+        $tmp = $sut->getParts();
+        self::assertCount(6, $tmp);
+
+        $parts = [];
+        foreach ($tmp as $part) {
+            $f = $part->getField();
+            self::assertNotNull($f);
+            $parts[$f] = $part;
+        }
+
+        foreach ($expected as $k => $v) {
+            self::assertArrayHasKey($k, $parts);
+            self::assertEquals($v, $parts[$k]->getTerm());
+        }
     }
 
     public function testWhitespaceOnlySearchTermCreatesNoParts(): void

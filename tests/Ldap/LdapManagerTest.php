@@ -635,7 +635,6 @@ class LdapManagerTest extends TestCase
                     ['ldap_attr' => 'kimai_auth', 'user_method' => 'setAuth'],
                     ['ldap_attr' => 'secret', 'user_method' => 'SETPLAINPASSWORD'],
                     ['ldap_attr' => 'secret', 'user_method' => 'setPassword'],
-                    ['ldap_attr' => 'secret', 'user_method' => 'setApiToken'],
                     ['ldap_attr' => 'secret', 'user_method' => 'setTotpSecret'],
                     ['ldap_attr' => 'secret', 'user_method' => 'switchToInternalAuth'],
                 ]
@@ -655,7 +654,7 @@ class LdapManagerTest extends TestCase
         $user = new User();
         $user->setAuth(User::AUTH_LDAP);
         $user->setPassword('existing-hash');
-        $user->eraseCredentials();
+        $user->setPlainPassword(null);
 
         $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $sut->hydrateUser($user, $ldapEntry);
@@ -664,7 +663,6 @@ class LdapManagerTest extends TestCase
         self::assertEquals(User::AUTH_LDAP, $user->getAuth());
         self::assertEquals('existing-hash', $user->getPassword());
         self::assertNull($user->getPlainPassword());
-        self::assertNull($user->getApiToken()); // @phpstan-ignore method.deprecated
         self::assertNull($user->getTotpSecret());
     }
 

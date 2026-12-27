@@ -6,7 +6,7 @@
         <div class="row mb-3">
             {% if user.totpAuthenticationEnabled %}
                 <strong><i class="{{ 'success'|icon(true) }} text-success"></i> {{ 'activated'|trans }}</strong>
-            {% elseif form is not null %}
+            {% elseif form is not null and qr_code is defined and qr_code is not null %}
                 <p>
                     {{ 'profile.2fa_intro'|trans }}
                 </p>

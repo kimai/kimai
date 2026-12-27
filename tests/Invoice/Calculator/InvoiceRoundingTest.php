@@ -12,7 +12,7 @@ namespace App\Tests\Invoice\Calculator;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\InvoiceTemplate;
-use App\Entity\Tax;
+use App\Invoice\Tax;
 use App\Entity\TaxType;
 use App\Entity\Timesheet;
 use App\Invoice\Calculator\AbstractCalculator;
