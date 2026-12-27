@@ -655,7 +655,7 @@ class LdapManagerTest extends TestCase
         $user = new User();
         $user->setAuth(User::AUTH_LDAP);
         $user->setPassword('existing-hash');
-        $user->eraseCredentials();
+        $user->setPlainPassword(null);
 
         $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $sut->hydrateUser($user, $ldapEntry);

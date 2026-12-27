@@ -183,7 +183,7 @@ class SamlProviderTest extends TestCase
         $user->setUserIdentifier('foo3@example.com');
         $user->setAuth(User::AUTH_SAML);
         $user->setPassword('existing-hash');
-        $user->eraseCredentials();
+        $user->setPlainPassword(null);
 
         $token = new SamlLoginAttributes();
         $token->setUserIdentifier('foo3@example.com');

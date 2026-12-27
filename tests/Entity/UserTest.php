@@ -310,7 +310,7 @@ class UserTest extends TestCase
         $user = new User();
         $user->setAuth($from);
         $user->setPassword('hash-of-a-known-password');
-        $user->eraseCredentials();
+        $user->setPlainPassword(null);
 
         $user->setAuth($to);
 
