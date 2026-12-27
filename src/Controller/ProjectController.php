@@ -10,6 +10,7 @@
 namespace App\Controller;
 
 use App\Configuration\SystemConfiguration;
+use App\Doctrine\Identifier;
 use App\Entity\Customer;
 use App\Entity\Project;
 use App\Entity\ProjectComment;
@@ -125,7 +126,7 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/permissions', name: 'admin_project_permissions', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/permissions', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_permissions', methods: ['GET', 'POST'])]
     #[IsGranted('permissions', 'project')]
     public function teamPermissions(Project $project, Request $request, ProjectService $projectService): Response
     {
@@ -158,7 +159,7 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/team-create', name: 'project_team_create', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/team-create', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'project_team_create', methods: ['GET', 'POST'])]
     #[IsGranted('create_team')]
     #[IsGranted('permissions', 'project')]
     public function createTeam(Project $project, Request $request, TeamService $teamService): Response
@@ -192,7 +193,7 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/create/{customer}', name: 'admin_project_create_with_customer', methods: ['GET', 'POST'])]
+    #[Route(path: '/create/{customer}', requirements: ['customer' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_create_with_customer', methods: ['GET', 'POST'])]
     #[IsGranted('create_project')]
     #[IsGranted('edit', 'customer')]
     public function createWithCustomerAction(Request $request, Customer $customer, ProjectService $projectService, SystemConfiguration $configuration): Response
@@ -232,7 +233,7 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/comment_add', name: 'project_comment_add', methods: ['POST'])]
+    #[Route(path: '/{id}/comment_add', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'project_comment_add', methods: ['POST'])]
     #[IsGranted('comments', 'project')]
     public function addCommentAction(Project $project, Request $request): Response
     {
@@ -252,7 +253,7 @@ final class ProjectController extends AbstractController
         return $this->redirectToRoute('project_details', ['id' => $project->getId()]);
     }
 
-    #[Route(path: '/{id}/activities/{page}', defaults: ['page' => 1], name: 'project_activities', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/activities/{page}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'page' => '[1-9]\d*'], defaults: ['page' => 1], name: 'project_activities', methods: ['GET', 'POST'])]
     #[IsGranted('view', 'project')]
     public function activitiesAction(Project $project, int $page, ActivityRepository $activityRepository): Response
     {
@@ -276,7 +277,7 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/details', name: 'project_details', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/details', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'project_details', methods: ['GET', 'POST'])]
     #[IsGranted('view', 'project')]
     public function detailsAction(Project $project, TeamRepository $teamRepository, ProjectRateRepository $rateRepository, ProjectStatisticService $statisticService, ProjectService $projectService, CsrfTokenManagerInterface $csrfTokenManager, EventDispatcherInterface $dispatcher): Response
     {
@@ -344,7 +345,7 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/rate/{rate}', name: 'admin_project_rate_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/rate/{rate}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'rate' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_rate_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'project')]
     public function editRateAction(Project $project, ProjectRate $rate, Request $request, ProjectRateRepository $repository): Response
     {
@@ -355,7 +356,7 @@ final class ProjectController extends AbstractController
         return $this->rateFormAction($project, $rate, $request, $repository, $this->generateUrl('admin_project_rate_edit', ['id' => $project->getId(), 'rate' => $rate->getId()]));
     }
 
-    #[Route(path: '/{id}/rate', name: 'admin_project_rate_add', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/rate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_rate_add', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'project')]
     public function addRateAction(Project $project, Request $request, ProjectRateRepository $repository): Response
     {
@@ -392,7 +393,7 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/edit', name: 'admin_project_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'project')]
     public function editAction(Project $project, Request $request, ProjectService $projectService, SystemConfiguration $configuration): Response
     {
@@ -423,7 +424,7 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/duplicate/{token}', name: 'admin_project_duplicate', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/duplicate/{token}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_duplicate', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'project')]
     public function duplicateAction(Project $project, string $token, ProjectDuplicationService $projectDuplicationService, CsrfTokenManagerInterface $csrfTokenManager): Response
     {
@@ -448,7 +449,7 @@ final class ProjectController extends AbstractController
         return $this->redirectToRoute('admin_project');
     }
 
-    #[Route(path: '/{id}/delete', name: 'admin_project_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/delete', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_project_delete', methods: ['GET', 'POST'])]
     #[IsGranted('delete', 'project')]
     public function deleteAction(Project $project, Request $request, ProjectStatisticService $statisticService, ProjectService $projectService): Response
     {

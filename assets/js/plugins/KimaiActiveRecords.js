@@ -171,7 +171,7 @@ export default class KimaiActiveRecords extends KimaiPlugin {
         for (let link of allReplacer) {
             const replacerName = link.dataset['replacer'];
             if (replacerName === 'url') {
-                link.dataset['href'] = node.dataset['href'].replace('000', timesheet.id);
+                link.dataset['href'] = node.dataset['href'].replace(/\/000(?=\/|$)/, '/' + timesheet.id);
             } else if (replacerName === 'activity') {
                 link.innerText = timesheet.activity.name;
             } else if (replacerName === 'project') {

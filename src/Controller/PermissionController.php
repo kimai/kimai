@@ -9,6 +9,7 @@
 
 namespace App\Controller;
 
+use App\Doctrine\Identifier;
 use App\Entity\Role;
 use App\Entity\RolePermission;
 use App\Entity\User;
@@ -201,7 +202,7 @@ final class PermissionController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/roles/{role}/delete/{csrfToken}', name: 'admin_user_role_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/roles/{role}/delete/{csrfToken}', requirements: ['role' => Identifier::ROUTE_REQUIREMENT], name: 'admin_user_role_delete', methods: ['GET', 'POST'])]
     public function deleteRole(Role $role, string $csrfToken, UserRepository $userRepository, CsrfTokenManagerInterface $csrfTokenManager): Response
     {
         if (!$this->isCsrfTokenValid(self::TOKEN_NAME, $csrfToken)) {
@@ -230,7 +231,7 @@ final class PermissionController extends AbstractController
         return $this->redirectToRoute('admin_user_permissions');
     }
 
-    #[Route(path: '/roles/{role}/{name}/{value}/{csrfToken}', name: 'admin_user_permission_save', methods: ['POST'])]
+    #[Route(path: '/roles/{role}/{name}/{value}/{csrfToken}', requirements: ['role' => Identifier::ROUTE_REQUIREMENT], name: 'admin_user_permission_save', methods: ['POST'])]
     public function savePermission(Role $role, string $name, bool $value, string $csrfToken, PermissionService $permissionService, CsrfTokenManagerInterface $csrfTokenManager): Response
     {
         if (!$this->isCsrfTokenValid(self::TOKEN_NAME, $csrfToken)) {

@@ -10,6 +10,7 @@
 namespace App\Controller;
 
 use App\Configuration\SystemConfiguration;
+use App\Doctrine\Identifier;
 use App\Entity\ExportableItem;
 use App\Entity\ExportTemplate;
 use App\Export\Base\DispositionInlineInterface;
@@ -203,7 +204,7 @@ final class ExportController extends AbstractController
         return $this->editExportForm($this->generateUrl('export_template_create'), $request, $repository, new ExportTemplate());
     }
 
-    #[Route(path: '/template-edit/{exportTemplate}', name: 'export_template_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/template-edit/{exportTemplate}', requirements: ['exportTemplate' => Identifier::ROUTE_REQUIREMENT], name: 'export_template_edit', methods: ['GET', 'POST'])]
     #[IsGranted('create_export_template')]
     public function editExportTemplate(ExportTemplate $exportTemplate, Request $request, ExportTemplateRepository $repository): Response
     {

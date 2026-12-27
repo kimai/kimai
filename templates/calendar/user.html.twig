@@ -197,7 +197,7 @@
                 ],
                 url: {
                     update: (timesheetId) => {
-                        return '{{ path('patch_timesheet', {id: 1}) }}'.replace('1', timesheetId);
+                        return '{{ path('patch_timesheet', {id: '000'}) }}'.replace(/\/000(?=\/|$)/, '/' + timesheetId);
                     },
                     create: (start, end) => {
                         let createUrl = '{{ path(createRoute) }}' + '?{{ createParams|raw }}';
@@ -209,10 +209,10 @@
                         return createUrl;
                     },
                     edit: (timesheetId) => {
-                        return '{{ path(editRoute, {id: '-XX-'}) }}'.replace('-XX-', timesheetId);
+                        return '{{ path(editRoute, {id: '000'}) }}'.replace(/\/000(?=\/|$)/, '/' + timesheetId);
                     },
                     actions: (timesheetId) => {
-                        return '{{ path('get_timesheet_actions', {id: 1, 'view': 'calendar', 'locale': (app.locale)}) }}'.replace('1', timesheetId);
+                        return '{{ path('get_timesheet_actions', {id: '000', 'view': 'calendar', 'locale': (app.locale)}) }}'.replace(/\/000(?=\/|$)/, '/' + timesheetId);
                     },
                 },
                 preparePayloadForUpdate: (data) => {

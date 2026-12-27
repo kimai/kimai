@@ -37,3 +37,6 @@ Do not use method chaining: fluent interfaces, especially in Entities, are no lo
     - Replace `app.request.attributes.get('_route')` with `app.current_route`
 - Removed deprecated `self-registration` to harden security
 - Removed container parameter `kimai.plugin_dir`
+- Route parameters that resolve an entity by ID only accept numbers in the range of the ID column (`App\Doctrine\Identifier::ROUTE_REQUIREMENT`)
+  - Generating such a URL with a text placeholder (like `{id: '__ID__'}`) throws an exception in `dev` and `test` environments (production is not affected)
+  - Use a numeric placeholder instead and replace the whole path segment, e.g. `path('get_timesheet', {id: '000'})` and `url.replace(/\/000(?=\/|$)/, '/' + id)`
