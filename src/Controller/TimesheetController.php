@@ -48,6 +48,9 @@ final class TimesheetController extends TimesheetAbstractController
         return $this->export($exporter, $request, $serviceExport);
     }
 
+    /**
+     * includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
+     */
     #[Route(path: '/{id}/edit', name: 'timesheet_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'entry')]
     public function editAction(Timesheet $entry, Request $request): Response

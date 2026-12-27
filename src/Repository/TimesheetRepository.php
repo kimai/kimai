@@ -714,6 +714,9 @@ class TimesheetRepository extends EntityRepository
 
         $user = array_merge($user, $query->getUsers());
 
+        // this pre-selects the users for listings and is intentionally narrower than the access check for a single
+        // record: timesheets of users without team are not listed for teamleads, but they are allowed to access
+        // them, see RolePermissionManager::checkTeamAccessTimesheet()
         if (\count($user) === 0 && null !== ($currentUser = $query->getCurrentUser()) && !$currentUser->canSeeAllData()) {
             // make sure that the user himself is in the list of users, if he is part of a team
             // if teams are used and the user is not a teamlead, the list of users would be empty and then leading to NOT limit the select by user IDs

@@ -465,6 +465,8 @@ class UserVoterTest extends AbstractVoterTestCase
             yield $actorRole . ' deletes team colleague' => [$actorRole, User::ROLE_USER, 'member', $denied];
 
             // the special rule for users without team does not apply to privileged accounts
+            // (only for user accounts: timesheets ignore the role of their owner by design,
+            // see RolePermissionManager::checkTeamAccessTimesheet())
             foreach ([User::ROLE_TEAMLEAD, User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN] as $subjectRole) {
                 yield $actorRole . ' deletes teamless ' . $subjectRole => [$actorRole, $subjectRole, null, $denied];
                 yield $actorRole . ' deletes foreign ' . $subjectRole => [$actorRole, $subjectRole, 'foreign', $denied];

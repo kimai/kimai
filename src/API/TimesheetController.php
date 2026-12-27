@@ -151,6 +151,8 @@ final class TimesheetController extends BaseApiController
 
             if (!$seeAll) {
                 foreach ($userRepository->findByIds($users) as $user) {
+                    // filtering by user requires access to the user account, which is stricter than the access to a
+                    // single timesheet by design, see RolePermissionManager::checkTeamAccessTimesheet()
                     if (!$this->isGranted('access_user', $user)) {
                         throw $this->createAccessDeniedException('Cannot access user: ' . $user->getId());
                     }
@@ -286,6 +288,7 @@ final class TimesheetController extends BaseApiController
     /**
      * Fetch timesheet
      */
+    // includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
     #[IsGranted('view', 'timesheet')]
     #[OA\Response(response: 200, description: 'Returns one timesheet. Be aware that the datetime fields are given in the users local time including the timezone offset via ISO 8601.', content: new OA\JsonContent(ref: '#/components/schemas/TimesheetEntity'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Timesheet ID to fetch', required: true)]
@@ -347,6 +350,7 @@ final class TimesheetController extends BaseApiController
     /**
      * Update timesheet
      */
+    // includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
     #[IsGranted('edit', 'timesheet')]
     #[OA\Patch(description: 'Update timesheet, you can pass all or just a subset of the attributes.', responses: [new OA\Response(response: 200, description: 'Returns the updated timesheet', content: new OA\JsonContent(ref: '#/components/schemas/TimesheetEntity'))])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Timesheet ID to update', required: true)]
@@ -388,6 +392,7 @@ final class TimesheetController extends BaseApiController
      * Delete timesheet
      */
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    // includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
     #[IsGranted('delete', 'timesheet')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one timesheet')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Timesheet ID to delete', required: true)]
