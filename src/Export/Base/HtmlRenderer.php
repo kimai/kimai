@@ -26,6 +26,7 @@ use App\Repository\Query\ProjectQuery;
 use App\Repository\Query\TimesheetQuery;
 use App\Twig\TemplateSandbox;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\DependencyInjection\Attribute\Exclude;
 use Symfony\Component\HttpFoundation\Response;
 
 #[Exclude]
@@ -91,7 +92,7 @@ final class HtmlRenderer implements ExportRendererInterface
             'projectMetaFields' => $projectMetaFields,
             'activityMetaFields' => $activityMetaFields,
             'userPreferences' => $userPreferences,
-        ]);
+        ]));
 
         $response = new Response();
         $response->headers->set('Content-Type', 'text/html');

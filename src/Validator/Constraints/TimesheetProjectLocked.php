@@ -9,7 +9,11 @@
 
 namespace App\Validator\Constraints;
 
-final class TimesheetProjectLocked extends TimesheetConstraint
+use App\Validator\Attribute\TimesheetConstraint;
+use Symfony\Component\Validator\Constraint;
+
+#[TimesheetConstraint]
+final class TimesheetProjectLocked extends Constraint
 {
     public const PERIOD_LOCKED = 'kimai-timesheet-project-locked-01';
 

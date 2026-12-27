@@ -70,7 +70,7 @@ final class MailTestCommand extends Command
             InputOption::VALUE_REQUIRED,
             'The language of the email template, e.g. "de" (default: "' . User::DEFAULT_LANGUAGE . '")',
             null,
-            fn (): array => $this->localeService->getTranslatedLocales()
+            $this->localeService->getTranslatedLocales()
         );
     }
 

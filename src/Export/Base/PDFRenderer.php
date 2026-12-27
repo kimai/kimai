@@ -91,7 +91,7 @@ final class PDFRenderer implements DispositionInlineInterface, ExportRendererInt
             'budgets' => $this->calculateProjectBudget($exportItems, $query, $this->projectStatisticService),
             'decimal' => false,
             'pdfContext' => $context
-        ]);
+        ]));
 
         $pdfOptions = array_merge($context->getOptions(), $this->getPdfOptions());
 

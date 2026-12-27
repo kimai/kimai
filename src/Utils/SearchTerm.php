@@ -11,8 +11,8 @@ namespace App\Utils;
 
 final class SearchTerm
 {
-    private string $originalTerm;
     private bool $hasSearchTerm = false;
+    private string $originalTerm;
     /**
      * @var SearchTermPart[]
      */
@@ -25,14 +25,11 @@ final class SearchTerm
         if (!\is_array($terms)) {
             $terms = [];
         }
-        $finalTerm = [];
 
         foreach ($terms as $term) {
             $part = new SearchTermPart($term);
             $field = $part->getField();
-            if ($field === null) {
-                $finalTerm[] = $part->getTerm();
-            } elseif (!$this->isAllowedFieldName($field)) {
+            if (\is_string($field) && !$this->isAllowedFieldName($field)) {
                 continue;
             }
             if ($part->getField() === null) {

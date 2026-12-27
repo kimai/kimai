@@ -44,7 +44,7 @@ final class DatatableExtensions implements RuntimeExtensionInterface
     }
 
     /**
-     * @return array<array<string, bool|string>>
+     * @return array{columns: array<array<string, bool|string>>, profile: string}
      */
     public function initializeDatatable(User $user, string $dataTable, array $defaultColumns): array
     {
@@ -101,9 +101,6 @@ final class DatatableExtensions implements RuntimeExtensionInterface
             'columns' => $this->dataTables[$dataTable],
             'profile' => $this->prefix,
         ];
-
-        // FIXME is still the correct behavior?
-        //return $this->dataTables[$dataTable];
     }
 
     public function getDatatableColumnClass(string $dataTable, string $column): string

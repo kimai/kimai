@@ -98,6 +98,6 @@ abstract class AbstractMigration extends BaseAbstractMigration
 
         $primaryKey->setIsClustered(true);
 
-        $table->addPrimaryKeyConstraint($primaryKey->create());
+        $table->edit()->addPrimaryKeyConstraint($primaryKey->create());
     }
 }

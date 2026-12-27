@@ -523,7 +523,6 @@ final class ProfileController extends AbstractController
     {
         $form = null;
         $qrCode = null;
-        $secret = null;
 
         // the secret must only be visible to the user while activating 2FA, never afterwards and never to other users (super-admins)
         if ($profile->getId() === $this->getUser()->getId() && !$profile->isTotpAuthenticationEnabled()) {
@@ -555,21 +554,21 @@ final class ProfileController extends AbstractController
                 return $this->redirectToRoute('user_profile_2fa', ['username' => $profile->getUserIdentifier()]);
             }
 
-        $qrCodeContent = $totpAuthenticator->getQRContent($data);
+            $qrCodeContent = $totpAuthenticator->getQRContent($data);
 
-        $builder = new Builder(
-            new PngWriter(),
-            [],
-            false,
-            $qrCodeContent,
-            new Encoding('UTF-8'),
-            ErrorCorrectionLevel::High,
-            200,
-            0,
-            RoundBlockSizeMode::Margin
-        );
+            $builder = new Builder(
+                new PngWriter(),
+                [],
+                false,
+                $qrCodeContent,
+                new Encoding('UTF-8'),
+                ErrorCorrectionLevel::High,
+                200,
+                0,
+                RoundBlockSizeMode::Margin
+            );
 
-            $secret = $data->getSecret();
+            $qrCode = $builder->build();
         }
 
         return $this->render('user/2fa.html.twig', [
@@ -578,7 +577,7 @@ final class ProfileController extends AbstractController
             'user' => $profile,
             'form' => $form?->createView(),
             'deactivate' => $this->getTwoFactorDeactivationForm($profile)->createView(),
-            'qr_code' => $builder->build(),
+            'qr_code' => $qrCode,
             'secret' => $profile->getTotpSecret(),
         ]);
     }

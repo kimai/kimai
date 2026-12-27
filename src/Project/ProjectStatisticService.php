@@ -535,7 +535,7 @@ class ProjectStatisticService
             $start->setDate((int) $start->format('Y'), (int) $start->format('m'), 1);
             $start->setTime(0, 0, 0);
 
-            while ($start !== false && $start < $end) {
+            while ($start < $end) {
                 $year = $start->format('Y');
                 if (!\array_key_exists($year, $years)) {
                     $years[$year] = new Year($year);

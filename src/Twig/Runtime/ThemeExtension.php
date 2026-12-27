@@ -158,12 +158,7 @@ final class ThemeExtension implements RuntimeExtensionInterface
         $presets = [$date];
 
         for ($minutes = $intervalMinutes; $minutes <= $maxMinutes; $minutes += $intervalMinutes) {
-            $date = $date->modify('+' . $intervalMinutes . ' minutes');
-            if ($date === false) {
-                break;
-            }
-
-            $presets[] = $date;
+            $presets[] = $date->modify('+' . $intervalMinutes . ' minutes');
         }
 
         return $presets;

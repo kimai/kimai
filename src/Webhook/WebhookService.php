@@ -53,7 +53,7 @@ final class WebhookService implements ResetInterface
         }
 
         $content = $this->serializer->toArray($payload, ['groups' => ['Default', 'Entity', 'Expanded']]);
-        $eventId = $this->generateEventId($name);
+        $eventId = $this->generateEventId();
 
         foreach ($events as $event) {
             $newPayload = [
@@ -161,7 +161,7 @@ final class WebhookService implements ResetInterface
         return $this->cachedEndpoints;
     }
 
-    private function generateEventId(string $name): string
+    private function generateEventId(): string
     {
         return $this->uuidFactory->create()->toString();
     }

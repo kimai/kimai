@@ -9,7 +9,6 @@
 
 namespace App\Invoice;
 
-use App\Entity\Tax;
 use App\Utils\MoneyRounding;
 use Symfony\Component\DependencyInjection\Attribute\Exclude;
 

@@ -182,7 +182,7 @@ class UserService
     /**
      * @return bool whether a new password was set
      */
-    private function hashPassword(User $user): void
+    private function hashPassword(User $user): bool
     {
         $plain = $user->getPlainPassword();
 

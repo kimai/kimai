@@ -29,7 +29,6 @@ final class InvoiceModelDefaultHydrator implements InvoiceModelHydrator
         }
 
         $currency = $model->getCurrency();
-        $totalTax = $calculator->getTax();
         $total = $calculator->getTotal();
         $subtotal = $calculator->getSubtotal();
         $formatter = $model->getFormatter();
