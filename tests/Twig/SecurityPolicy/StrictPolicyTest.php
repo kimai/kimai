@@ -35,12 +35,12 @@ use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityError;
 use Twig\Sandbox\SecurityNotAllowedMethodError;
 use Twig\Sandbox\SecurityNotAllowedPropertyError;
-use Twig\Sandbox\SecurityPolicyInterface;
+use Twig\Sandbox\SecurityNotAllowedTestError;
 
 #[CoversClass(StrictPolicy::class)]
 class StrictPolicyTest extends TestCase
 {
-    private function createPolicy(): SecurityPolicyInterface
+    private function createPolicy(): StrictPolicy
     {
         return new StrictPolicy();
     }
@@ -49,7 +49,29 @@ class StrictPolicyTest extends TestCase
     {
         $sut = $this->createPolicy();
         $sut->checkSecurity([], [], []);
+        $sut->checkSecurity([], [], [], []);
+        $sut->checkSecurity([], [], [], ['constant', 'number', 'weekend', 'today', 'work_day', 'working_day']);
         $this->expectNotToPerformAssertions();
+    }
+
+    #[DataProvider('getCheckTestNotAllowedData')]
+    public function testCheckTestNotAllowed(string $test): void
+    {
+        $sut = $this->createPolicy();
+
+        $this->expectException(SecurityNotAllowedTestError::class);
+        $this->expectExceptionMessage(\sprintf('Test "%s" is not allowed.', $test));
+
+        $sut->checkSecurity([], [], [], ['number', $test]);
+    }
+
+    public static function getCheckTestNotAllowedData(): array
+    {
+        return [
+            ['rootform'],
+            ['selectedchoice'],
+            ['unknown'],
+        ];
     }
 
     public function testCheckPropertyAllowed(): void

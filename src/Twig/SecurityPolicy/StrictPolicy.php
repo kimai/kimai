@@ -25,6 +25,7 @@ use Twig\Sandbox\SecurityNotAllowedFunctionError;
 use Twig\Sandbox\SecurityNotAllowedMethodError;
 use Twig\Sandbox\SecurityNotAllowedPropertyError;
 use Twig\Sandbox\SecurityNotAllowedTagError;
+use Twig\Sandbox\SecurityNotAllowedTestError;
 use Twig\Sandbox\SecurityPolicyInterface;
 
 /**
@@ -93,8 +94,30 @@ final class StrictPolicy implements SecurityPolicyInterface
         // src/Twig/Extensions.php
         'multiline_indent', 'color', 'nl2str'
     ];
+    /**
+     * Harmless core tests (e.g. "defined", "empty", "null", "same as") are not listed here:
+     * Twig flags them as "always_allowed_in_sandbox" and does not pass them to the policy.
+     *
+     * @var string[]
+     */
+    private array $allowedTests = [
+        // vendor/twig/twig/src/Extension/CoreExtension.php
+        'constant',
+        // src/Twig/Extensions.php
+        'number',
+        // src/Twig/LocaleFormatExtensions.php
+        'weekend', 'today',
+        // src/Twig/ContractExtensions.php
+        'work_day', 'working_day',
+    ];
 
-    public function checkSecurity($tags, $filters, $functions): void
+    /**
+     * @param string[] $tags
+     * @param string[] $filters
+     * @param string[] $functions
+     * @param string[] $tests
+     */
+    public function checkSecurity($tags, $filters, $functions, array $tests = []): void
     {
         foreach ($tags as $tag) {
             if (!\in_array($tag, $this->allowedTags, true)) {
@@ -111,6 +134,12 @@ final class StrictPolicy implements SecurityPolicyInterface
         foreach ($functions as $function) {
             if (!\in_array($function, $this->allowedFunctions, true)) {
                 throw new SecurityNotAllowedFunctionError(\sprintf('Function "%s" is not allowed.', $function), $function);
+            }
+        }
+
+        foreach ($tests as $test) {
+            if (!\in_array($test, $this->allowedTests, true)) {
+                throw new SecurityNotAllowedTestError(\sprintf('Test "%s" is not allowed.', $test), $test);
             }
         }
     }
