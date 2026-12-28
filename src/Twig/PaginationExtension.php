@@ -11,7 +11,12 @@ namespace App\Twig;
 
 use App\Utils\Pagination;
 use App\Utils\PaginationView;
+use Pagerfanta\Exception\InvalidArgumentException;
 use Pagerfanta\Pagerfanta;
+use Pagerfanta\Position\PagePosition;
+use Pagerfanta\Position\Position;
+use Pagerfanta\RouteGenerator\PositionRouteGeneratorDecorator;
+use Pagerfanta\RouteGenerator\PositionRouteGeneratorInterface;
 use Pagerfanta\View\ViewInterface;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\PropertyAccess\PropertyPath;
@@ -54,7 +59,7 @@ final class PaginationExtension extends AbstractExtension
         return $this->getView()->render($pager, $routeGenerator, $options);
     }
 
-    private function createRouteGenerator(array $options = []): \Closure
+    private function createRouteGenerator(array $options = []): PositionRouteGeneratorInterface
     {
         $options = array_replace([
             'routeName' => null,
@@ -72,11 +77,15 @@ final class PaginationExtension extends AbstractExtension
         $routeParams = $options['routeParams'];
         $pagePropertyPath = new PropertyPath($options['pageParameter']);
 
-        return function ($page) use ($router, $routeName, $routeParams, $pagePropertyPath) {
+        return new PositionRouteGeneratorDecorator(function (Position $position) use ($router, $routeName, $routeParams, $pagePropertyPath): string {
+            if (!$position instanceof PagePosition) {
+                throw new InvalidArgumentException(\sprintf('Pagination only supports "%s", "%s" given.', PagePosition::class, get_debug_type($position)));
+            }
+
             $propertyAccessor = PropertyAccess::createPropertyAccessor();
-            $propertyAccessor->setValue($routeParams, $pagePropertyPath, $page);
+            $propertyAccessor->setValue($routeParams, $pagePropertyPath, $position->page);
 
             return $router->generate($routeName, $routeParams); // @phpstan-ignore-line
-        };
+        });
     }
 }
