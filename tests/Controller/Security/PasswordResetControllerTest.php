@@ -268,7 +268,7 @@ class PasswordResetControllerTest extends AbstractControllerBaseTestCase
         $client->submit($client->getCrawler()->filter('form')->form(), ['username' => $username]);
         $this->assertIsRedirect($client, $this->createUrl('/resetting/check-email'));
 
-        self::assertEmailCount(1);
+        self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage();
         self::assertInstanceOf(TemplatedEmail::class, $email);
         // the context is removed after rendering the email

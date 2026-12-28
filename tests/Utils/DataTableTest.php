@@ -30,6 +30,7 @@ class DataTableTest extends TestCase
         if ($query === null) {
             $query = new BaseQuery();
         }
+
         return new DataTable('foo_table', $query, $this->createPagination($items, $query));
     }
 

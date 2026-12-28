@@ -113,7 +113,7 @@ final class MailTestCommand extends Command
         }
 
         $this->sendTemplate($template, $to, $language);
-        $io->success(\sprintf('Sent template "%s" in language "%s" to %s', $template, $language, $to));
+        $io->success(\sprintf('Queued template "%s" in language "%s" to %s', $template, $language, $to));
 
         return Command::SUCCESS;
     }

@@ -19,6 +19,9 @@ use Symfony\Component\DependencyInjection\EnvVarProcessorInterface;
  * are converted into an anchored pattern with escaped dots. Host names without start anchor also accept
  * their subdomains. Every other value is treated as a deliberately written regular expression and returned unchanged.
  *
+ * Always returns a list, so the parameter "kernel.trusted_hosts" is an array: Symfony >= 7.4 replaces a list with
+ * one entry by the entry itself, which would otherwise be a string.
+ *
  * Usage: %env(trusted_hosts:TRUSTED_HOSTS)%
  */
 final class TrustedHostsEnvVarProcessor implements EnvVarProcessorInterface
@@ -28,13 +31,21 @@ final class TrustedHostsEnvVarProcessor implements EnvVarProcessorInterface
      */
     private const ENTRY = '/^(\^|(?-i:\\\\A))?([a-z0-9_.-]+|\[[0-9a-f:.]+\])(?:\$|\\\\z)?$/iD';
 
-    public function getEnv(string $prefix, string $name, \Closure $getEnv): string
+    /**
+     * @return list<string> empty if no trusted host is configured
+     */
+    public function getEnv(string $prefix, string $name, \Closure $getEnv): array
     {
         $value = $getEnv($name);
+        $pattern = $this->normalize(\is_scalar($value) ? (string) $value : '');
 
-        return $this->normalize(\is_scalar($value) ? (string) $value : '');
+        return $pattern === '' ? [] : [$pattern];
     }
 
+    /**
+     * getEnv() returns an array, but the type must be "string": it is only used to validate the bundle configuration
+     * and "framework.trusted_hosts" rejects environment variables of the type "array" when the container is compiled.
+     */
     public static function getProvidedTypes(): array
     {
         return ['trusted_hosts' => 'string'];

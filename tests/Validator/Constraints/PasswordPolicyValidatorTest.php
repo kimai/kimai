@@ -105,8 +105,11 @@ class PasswordPolicyValidatorTest extends ConstraintValidatorTestCase
         $this->setStrength($strength);
         $this->validator->validate($password, new PasswordPolicy());
 
-        $this->buildViolation('The password strength is too low. Please use a stronger password.')
-            ->setCode(PasswordStrength::PASSWORD_STRENGTH_ERROR)
-            ->assertRaised();
+        $v = $this->buildViolation('The password strength is too low. Please use a stronger password.')
+            ->setCode(PasswordStrength::PASSWORD_STRENGTH_ERROR);
+
+        $v->setParameter('{{ strength }}', (string) --$strength);
+
+        $v->assertRaised();
     }
 }

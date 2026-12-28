@@ -83,7 +83,7 @@ class MailTestCommandTest extends KernelTestCase
         $commandTester = $this->execute();
         $commandTester->assertCommandIsSuccessful();
 
-        self::assertEmailCount(1);
+        self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
         self::assertEquals([new Address('test@example.com')], $email->getTo());
@@ -97,7 +97,7 @@ class MailTestCommandTest extends KernelTestCase
         self::assertEquals(Command::FAILURE, $commandTester->getStatusCode());
         self::assertStringContainsString('Unknown template "foo"', $commandTester->getDisplay());
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     /**
@@ -120,9 +120,9 @@ class MailTestCommandTest extends KernelTestCase
     {
         $commandTester = $this->execute(['--template' => $template]);
         $commandTester->assertCommandIsSuccessful();
-        self::assertStringContainsString(\sprintf('Sent template "%s" in language "en"', $template), $commandTester->getDisplay());
+        self::assertStringContainsString(\sprintf('Queued template "%s" in language "en"', $template), $commandTester->getDisplay());
 
-        self::assertEmailCount($count);
+        self::assertQueuedEmailCount($count);
         foreach (self::getMailerMessages() as $email) {
             self::assertInstanceOf(Email::class, $email);
             $this->assertEmail($email, $subject, $contains);
@@ -149,7 +149,7 @@ class MailTestCommandTest extends KernelTestCase
     {
         $commandTester = $this->execute(['--template' => $template, '--language' => 'de']);
         $commandTester->assertCommandIsSuccessful();
-        self::assertStringContainsString(\sprintf('Sent template "%s" in language "de"', $template), $commandTester->getDisplay());
+        self::assertStringContainsString(\sprintf('Queued template "%s" in language "de"', $template), $commandTester->getDisplay());
 
         self::assertNotEmpty(self::getMailerMessages());
         foreach (self::getMailerMessages() as $email) {
@@ -202,7 +202,7 @@ class MailTestCommandTest extends KernelTestCase
         self::assertEquals(Command::FAILURE, $commandTester->getStatusCode());
         self::assertStringContainsString('Unknown language "xx"', $commandTester->getDisplay());
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testLanguageRequiresTemplate(): void
@@ -211,7 +211,7 @@ class MailTestCommandTest extends KernelTestCase
         self::assertEquals(Command::FAILURE, $commandTester->getStatusCode());
         self::assertStringContainsString('The "--language" option can only be used together with', $commandTester->getDisplay());
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testAllTemplatesAreTested(): void

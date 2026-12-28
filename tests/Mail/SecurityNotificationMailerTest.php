@@ -357,7 +357,7 @@ class SecurityNotificationMailerTest extends TestCase
         $requestStack->push(new Request());
 
         // the host of the request could be manipulated
-        $this->getSut(null, $this->createUrlGenerator('kimai.example.com'), $requestStack, [''])->sendAccessTokenDeleted(new AccessToken($this->createUser(), 'secret-token'));
+        $this->getSut(null, $this->createUrlGenerator('kimai.example.com'), $requestStack, [])->sendAccessTokenDeleted(new AccessToken($this->createUser(), 'secret-token'));
 
         self::assertNull($this->getButtonUrl());
     }

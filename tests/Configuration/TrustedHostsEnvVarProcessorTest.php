@@ -24,7 +24,10 @@ class TrustedHostsEnvVarProcessorTest extends TestCase
         Request::setTrustedHosts([]);
     }
 
-    private function process(mixed $value): string
+    /**
+     * @return list<string>
+     */
+    private function process(mixed $value): array
     {
         $sut = new TrustedHostsEnvVarProcessor();
 
@@ -39,7 +42,21 @@ class TrustedHostsEnvVarProcessorTest extends TestCase
     #[DataProvider('getEnvData')]
     public function testGetEnv(mixed $value, string $expected): void
     {
-        self::assertSame($expected, $this->process($value));
+        self::assertSame([$expected], $this->process($value));
+    }
+
+    #[DataProvider('getEmptyEnvData')]
+    public function testGetEnvWithoutTrustedHosts(mixed $value): void
+    {
+        self::assertSame([], $this->process($value));
+    }
+
+    /**
+     * @return array<int, array<int, mixed>>
+     */
+    public static function getEmptyEnvData(): array
+    {
+        return [[null], [''], ['  '], [[]]];
     }
 
     /**
@@ -48,10 +65,6 @@ class TrustedHostsEnvVarProcessorTest extends TestCase
     public static function getEnvData(): array
     {
         return [
-            // empty values
-            [null, ''],
-            ['', ''],
-            ['  ', ''],
             // plain host names: anchored, escaped and subdomains allowed
             ['kimai.example.com', '^(?:.+\.)?(?:kimai\.example\.com)\.?$'],
             [' kimai.example.com ', '^(?:.+\.)?(?:kimai\.example\.com)\.?$'],
@@ -92,7 +105,7 @@ class TrustedHostsEnvVarProcessorTest extends TestCase
     #[DataProvider('getHostData')]
     public function testHostIsTrusted(string $value, string $host, bool $trusted): void
     {
-        Request::setTrustedHosts([$this->process($value)]);
+        Request::setTrustedHosts($this->process($value));
 
         $request = Request::create('http://localhost/');
         $request->headers->set('HOST', $host);

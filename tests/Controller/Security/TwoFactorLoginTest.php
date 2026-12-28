@@ -529,7 +529,7 @@ class TwoFactorLoginTest extends AbstractControllerBaseTestCase
             ]);
             $this->assertIsRedirect($client, '/resetting/check-email');
 
-            self::assertEmailCount(1);
+            self::assertQueuedEmailCount(1);
             $email = self::getMailerMessage();
             self::assertInstanceOf(Email::class, $email);
             preg_match('#href="([^"]+/auth/link/check\?[^"]+)"#', (string) $email->getHtmlBody(), $matches);

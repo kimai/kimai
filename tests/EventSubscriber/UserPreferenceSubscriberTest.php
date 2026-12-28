@@ -59,7 +59,7 @@ class UserPreferenceSubscriberTest extends TestCase
         }
 
         // the value of these is normalized in UserPreference::setValue()
-        self::assertEquals(['update_browser_title', 'daily_stats', 'export_decimal'], $withoutConstraints);
+        self::assertEquals(['update_browser_title', 'daily_stats'], $withoutConstraints);
     }
 
     public function testWithHourlyRateAllowed(): void

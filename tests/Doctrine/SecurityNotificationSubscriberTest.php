@@ -49,7 +49,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
     private function getSentEmail(): Email
     {
-        self::assertEmailCount(1);
+        self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
 
@@ -81,7 +81,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEmail('changed@example.com');
         $this->save($user);
 
-        self::assertEmailCount(2);
+        self::assertQueuedEmailCount(2);
         $recipients = [];
         foreach (self::getMailerMessages() as $email) {
             self::assertInstanceOf(Email::class, $email);
@@ -102,7 +102,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEmail(strtoupper((string) $user->getEmail()));
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testOtherUserChangesAreIgnored(): void
@@ -112,7 +112,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setAlias('Foo Bar');
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testChangedEmailOfDisabledUserIsIgnored(): void
@@ -123,7 +123,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEmail('changed@example.com');
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testChangedUsername(): void
@@ -150,7 +150,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setUserIdentifier(strtoupper($user->getUserIdentifier()));
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testChangedUsernameAndEmailSendsBothNotifications(): void
@@ -161,7 +161,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEmail('changed@example.com');
         $this->save($user);
 
-        self::assertEmailCount(3);
+        self::assertQueuedEmailCount(3);
         $subjects = array_map(fn ($email) => $email instanceof Email ? $email->getSubject() : null, self::getMailerMessages());
         self::assertEquals(['E-mail address changed', 'E-mail address changed', 'Username changed'], $subjects);
     }
@@ -191,12 +191,12 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setTotpSecret('JBSWY3DPEHPK3PXP');
         $user->enableTotpAuthentication();
         $this->save($user);
-        self::assertEmailCount(1);
+        self::assertQueuedEmailCount(1);
 
         $user->disableTotpAuthentication();
         $this->save($user);
 
-        self::assertEmailCount(2);
+        self::assertQueuedEmailCount(2);
         $email = self::getMailerMessage(1);
         self::assertInstanceOf(Email::class, $email);
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
@@ -211,7 +211,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setTotpSecret('JBSWY3DPEHPK3PXP');
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testChangedPassword(): void
@@ -241,7 +241,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $repository->upgradePassword($user, '$2y$13$changedchangedchangedchangedchangedchangedchangedchangedchg');
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testPasswordOfExternalUserIsIgnored(): void
@@ -255,7 +255,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setAuth(User::AUTH_LDAP);
         $userService->updateUser($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testPasswordChangedEventSendsEmailToAffectedUser(): void
@@ -323,12 +323,12 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $token = new AccessToken($user, 'a-very-secret-token-value');
         $token->setName('Testing token');
         $this->save($token);
-        self::assertEmailCount(1);
+        self::assertQueuedEmailCount(1);
 
         $this->getEntityManager()->remove($token);
         $this->getEntityManager()->flush();
 
-        self::assertEmailCount(2);
+        self::assertQueuedEmailCount(2);
         $email = self::getMailerMessage(1);
         self::assertInstanceOf(Email::class, $email);
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
@@ -352,7 +352,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $this->getEntityManager()->persist($token);
         $this->getEntityManager()->flush();
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testFailingTransportIsLogged(): void

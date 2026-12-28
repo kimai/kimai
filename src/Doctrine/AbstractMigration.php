@@ -98,6 +98,7 @@ abstract class AbstractMigration extends BaseAbstractMigration
 
         $primaryKey->setIsClustered(true);
 
-        $table->edit()->addPrimaryKeyConstraint($primaryKey->create());
+        // Table::edit() returns an editor that creates a new table and does not change the one from the migration schema
+        $table->addPrimaryKeyConstraint($primaryKey->create()); // @phpstan-ignore method.deprecated
     }
 }
