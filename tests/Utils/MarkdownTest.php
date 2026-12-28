@@ -21,8 +21,8 @@ class MarkdownTest extends TestCase
     public function testMarkdownToHtml(): void
     {
         $sut = new Markdown();
-        self::assertEquals('<p><em>test</em></p>', $sut->toHtml('*test*'));
-        self::assertEquals('<p># foobar</p>', $sut->toHtml('# foobar'));
+        self::assertSame('<p><em>test</em></p>', $sut->toHtml('*test*'));
+        self::assertSame('<p># foobar</p>', $sut->toHtml('# foobar'));
         $html = <<<'EOT'
             <p>foo bar</p>
             <ul>
@@ -62,7 +62,7 @@ class MarkdownTest extends TestCase
             1111
             222
             EOT;
-        self::assertEquals($html, $sut->toHtml($markdown));
+        self::assertSame($html, $sut->toHtml($markdown));
     }
 
     public function testDuplicateIds(): void
@@ -82,7 +82,7 @@ class MarkdownTest extends TestCase
             ### test
             # test
             EOT;
-        self::assertEquals($html, $sut->toHtml($markdown));
+        self::assertSame($html, $sut->toHtml($markdown));
     }
 
     public function testLinksAreSanitized(): void
@@ -100,6 +100,6 @@ class MarkdownTest extends TestCase
             [XSS](javascript:alert("XSS"))
             [XSS](javascript:alert('XSS'))
             EOT;
-        self::assertEquals($html, $sut->toHtml($markdown));
+        self::assertSame($html, $sut->toHtml($markdown));
     }
 }

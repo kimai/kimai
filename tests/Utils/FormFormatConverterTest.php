@@ -21,13 +21,13 @@ class FormFormatConverterTest extends TestCase
     {
         $sut = new FormFormatConverter();
 
-        self::assertEquals('dd.MM.yyyy', $sut->convert('dd.MM.yy'));
-        self::assertEquals('d.M.yyyy', $sut->convert('d.M.y'));
-        self::assertEquals('g:i A', $sut->convert('h:mm a'));
-        self::assertEquals('G:i', $sut->convert('H:mm'));
-        self::assertEquals('H.i', $sut->convert('HH.mm'));
-        self::assertEquals('A g:i', $sut->convert('a h:mm'));
-        self::assertEquals('H \h i', $sut->convert('HH \'h\' mm'));
+        self::assertSame('dd.MM.yyyy', $sut->convert('dd.MM.yy'));
+        self::assertSame('d.M.yyyy', $sut->convert('d.M.y'));
+        self::assertSame('g:i A', $sut->convert('h:mm a'));
+        self::assertSame('G:i', $sut->convert('H:mm'));
+        self::assertSame('H.i', $sut->convert('HH.mm'));
+        self::assertSame('A g:i', $sut->convert('a h:mm'));
+        self::assertSame('H \h i', $sut->convert('HH \'h\' mm'));
     }
 
     #[DataProvider('getProblemPattern')]

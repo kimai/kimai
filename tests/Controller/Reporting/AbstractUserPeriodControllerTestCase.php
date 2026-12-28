@@ -64,7 +64,7 @@ abstract class AbstractUserPeriodControllerTestCase extends AbstractControllerBa
         $option = $client->getCrawler()->filterXPath("//select[@id='user']/option[@selected]");
         self::assertEquals($user, $option->attr('value'));
         $cell = $client->getCrawler()->filterXPath("//th[contains(@class, 'reportDataTypeTitle')]");
-        self::assertEquals($title, $cell->text());
+        self::assertSame($title, $cell->text());
     }
 
     #[DataProvider('getTestData')]
@@ -86,7 +86,7 @@ abstract class AbstractUserPeriodControllerTestCase extends AbstractControllerBa
         self::assertIsString($disposition);
         self::assertNotEmpty($disposition);
 
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
         self::assertStringContainsString('attachment; filename=kimai-export-user-', $disposition);
     }
 
@@ -97,9 +97,9 @@ abstract class AbstractUserPeriodControllerTestCase extends AbstractControllerBa
         $this->assertAccessIsGranted($client, \sprintf('%s?date=12999119191', $this->getReportUrl()));
         self::assertStringContainsString(\sprintf('<div class="card-body p-0 %s', $this->getBoxId()), $client->getResponse()->getContent());
         $select = $client->getCrawler()->filterXPath("//select[@id='user']");
-        self::assertEquals(0, $select->count());
+        self::assertSame(0, $select->count());
         $cell = $client->getCrawler()->filterXPath("//th[contains(@class, 'reportDataTypeTitle')]");
-        self::assertEquals('Duration', $cell->text());
+        self::assertSame('Duration', $cell->text());
     }
 
     /**
@@ -281,7 +281,7 @@ abstract class AbstractUserPeriodControllerTestCase extends AbstractControllerBa
         // not a team member yet: the user cannot be selected
         $this->assertAccessIsGranted($client, $url);
         $option = $client->getCrawler()->filterXPath(\sprintf("//select[@id='user']/option[@value='%s']", $member->getId()));
-        self::assertEquals(0, $option->count());
+        self::assertSame(0, $option->count());
         self::assertStringNotContainsString('Foreign project', (string) $client->getResponse()->getContent());
 
         $em = $this->getEntityManager();

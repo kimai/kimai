@@ -122,7 +122,7 @@ class PasswordResetControllerTest extends AbstractControllerBaseTestCase
         $user = $this->loadUserFromDatabase('john_user');
         self::assertFalse($user->requiresPasswordReset());
         self::assertTrue($user->isPasswordRequestNonExpired(3600));
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
         self::assertNotEmpty($user->getPreferenceValue(User::PREFERENCE_PASSWORD_RESET_LINK));
     }
 
@@ -206,7 +206,7 @@ class PasswordResetControllerTest extends AbstractControllerBaseTestCase
         $user = $this->loadUserFromDatabase('john_user');
         self::assertFalse($user->requiresPasswordReset());
         self::assertTrue($user->isPasswordRequestNonExpired(3600));
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
         self::assertNotEmpty($user->getPreferenceValue(User::PREFERENCE_PASSWORD_RESET_LINK));
     }
 
@@ -221,7 +221,7 @@ class PasswordResetControllerTest extends AbstractControllerBaseTestCase
 
         $user = $this->loadUserFromDatabase('john_user');
         self::assertFalse($user->requiresPasswordReset());
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $this->requestPure($client, $loginLink);
         $this->assertIsRedirect($client);
@@ -231,7 +231,7 @@ class PasswordResetControllerTest extends AbstractControllerBaseTestCase
         $this->getEntityManager()->clear();
         $user = $this->loadUserFromDatabase('john_user');
         self::assertTrue($user->requiresPasswordReset());
-        self::assertNotEquals('', $user->getSignatureDate());
+        self::assertNotSame('', $user->getSignatureDate());
 
         $client->followRedirect();
         $this->assertIsRedirect($client, '/wizard/password');
@@ -316,7 +316,7 @@ class PasswordResetControllerTest extends AbstractControllerBaseTestCase
         $this->getEntityManager()->clear();
         $user = $this->loadUserFromDatabase('john_user');
         self::assertFalse($user->requiresPasswordReset());
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         // the user is logged in, but cannot set a new password without the current one
         $this->request($client, '/wizard/password');

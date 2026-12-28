@@ -36,8 +36,8 @@ class PaginatedWorkingTimeChartTest extends TestCase
     public function testDefaultValues(): void
     {
         $sut = $this->createSut();
-        self::assertEquals('PaginatedWorkingTimeChart', $sut->getId());
-        self::assertEquals('stats.yourWorkingHours', $sut->getTitle());
+        self::assertSame('PaginatedWorkingTimeChart', $sut->getId());
+        self::assertSame('stats.yourWorkingHours', $sut->getTitle());
     }
 
     public function testSetter(): void

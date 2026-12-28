@@ -22,6 +22,6 @@ class LdapDriverExceptionTest extends TestCase
 
         self::assertInstanceOf(\Exception::class, $sut);
 
-        self::assertEquals('Whooops', $sut->getMessage());
+        self::assertSame('Whooops', $sut->getMessage());
     }
 }

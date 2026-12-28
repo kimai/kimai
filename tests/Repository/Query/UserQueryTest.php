@@ -30,7 +30,7 @@ class UserQueryTest extends BaseQueryTest
     {
         self::assertNull($sut->getRole());
         $sut->setRole('ROLE_USER');
-        self::assertEquals('ROLE_USER', $sut->getRole());
+        self::assertSame('ROLE_USER', $sut->getRole());
     }
 
     protected function assertSearchTeam(UserQuery $sut): void

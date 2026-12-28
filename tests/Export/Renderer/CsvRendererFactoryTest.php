@@ -43,8 +43,8 @@ class CsvRendererFactoryTest extends TestCase
         $renderer = $sut->create($template);
 
         self::assertInstanceOf(CsvRenderer::class, $renderer);
-        self::assertEquals('foo-id', $renderer->getId());
-        self::assertEquals('bar-title', $renderer->getTitle());
+        self::assertSame('foo-id', $renderer->getId());
+        self::assertSame('bar-title', $renderer->getTitle());
         self::assertTrue($renderer->isInternal());
     }
 }

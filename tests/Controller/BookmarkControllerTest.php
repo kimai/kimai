@@ -74,7 +74,7 @@ class BookmarkControllerTest extends AbstractControllerBaseTestCase
         $this->assertSuccessResponse($client);
         $checked = $client->getCrawler()->filter('form[name="' . $name . '_visibility"] input[name="' . BookmarkController::PARAM_PROFILE . '"][checked]');
         self::assertCount(1, $checked);
-        self::assertEquals(ProfileManager::PROFILE_MOBILE, $checked->attr('value'));
+        self::assertSame(ProfileManager::PROFILE_MOBILE, $checked->attr('value'));
     }
 
     public function testDatatableProfileWithInvalidProfile(): void

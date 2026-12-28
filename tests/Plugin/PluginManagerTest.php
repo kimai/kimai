@@ -47,26 +47,26 @@ class PluginManagerTest extends TestCase
         $sut = new PluginManager($plugins);
 
         // make sure a plugin with the same name is not added twice, the first one wins!
-        self::assertEquals(2, \count($sut->getPlugins()));
+        self::assertSame(2, \count($sut->getPlugins()));
 
         self::assertFalse($sut->hasPlugin('bar'));
         self::assertTrue($sut->hasPlugin('foo'));
         $foo = $sut->getPlugin('foo');
         self::assertInstanceOf(Plugin::class, $foo);
-        self::assertEquals('foo', $foo->getId());
-        self::assertEquals('bar', $foo->getPath());
+        self::assertSame('foo', $foo->getId());
+        self::assertSame('bar', $foo->getPath());
 
         $test = $sut->getPlugin('TestPlugin');
         self::assertInstanceOf(Plugin::class, $test);
-        self::assertEquals('TestPlugin', $test->getId());
-        self::assertEquals('TestPlugin from composer.json', $test->getName());
+        self::assertSame('TestPlugin', $test->getId());
+        self::assertSame('TestPlugin from composer.json', $test->getName());
 
         $meta = $test->getMetadata();
-        self::assertEquals(10000, $meta->getKimaiVersion());
+        self::assertSame(10000, $meta->getKimaiVersion());
         self::assertEquals('1.0', $meta->getVersion());
-        self::assertEquals('TestPlugin', $test->getId());
-        self::assertEquals('TestPlugin from composer.json', $meta->getName());
-        self::assertEquals('Just a test fixture for the PluginManager', $meta->getDescription());
-        self::assertEquals('https://github.com/kimai/kimai', $meta->getHomepage());
+        self::assertSame('TestPlugin', $test->getId());
+        self::assertSame('TestPlugin from composer.json', $meta->getName());
+        self::assertSame('Just a test fixture for the PluginManager', $meta->getDescription());
+        self::assertSame('https://github.com/kimai/kimai', $meta->getHomepage());
     }
 }

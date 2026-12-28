@@ -157,7 +157,7 @@ class ProjectControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(1, \count($result));
+        self::assertSame(1, \count($result));
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('ProjectCollection', $result[0], self::BUDGET_FIELDS);
     }
@@ -368,7 +368,7 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         $result = json_decode($content, true);
 
         self::assertIsArray($result);
-        self::assertEquals(\count($expected), \count($result), 'Found wrong amount of projects');
+        self::assertSame(\count($expected), \count($result), 'Found wrong amount of projects');
 
         // the fixture team of the current user covers this customer, so the
         // "time_team_project" permission of a ROLE_USER reveals the time budget
@@ -1301,10 +1301,10 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         self::assertIsString($result['name']);
         self::assertStringEndsWith(' [COPY]', $result['name']);
         self::assertIsInt($result['id']);
-        self::assertNotEquals(1, $result['id'], 'the copy has to be a new project');
+        self::assertNotSame(1, $result['id'], 'the copy has to be a new project');
 
         $this->getEntityManager()->clear();
-        self::assertEquals($before + 1, $this->getEntityManager()->getRepository(Project::class)->count([]));
+        self::assertSame($before + 1, $this->getEntityManager()->getRepository(Project::class)->count([]));
     }
 
     public function testPostActionWithLockedUntil(): void

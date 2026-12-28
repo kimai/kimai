@@ -42,7 +42,7 @@ class BillableCalculatorTest extends TestCase
         $timesheet->setBillableMode($mode);
         $sut->calculate($timesheet, []);
         self::assertEquals($mode, $timesheet->getBillableMode());
-        self::assertEquals($expected, $timesheet->isBillable());
+        self::assertSame($expected, $timesheet->isBillable());
     }
 
     public static function getTestData()

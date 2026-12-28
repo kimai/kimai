@@ -22,8 +22,8 @@ class BinaryFileResponseWriterTest extends TestCase
     {
         $sut = new BinaryFileResponseWriter(new XlsxWriter(), 'foobar');
 
-        self::assertEquals('xlsx', $sut->getFileExtension());
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $sut->getContentType());
+        self::assertSame('xlsx', $sut->getFileExtension());
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $sut->getContentType());
 
         $spreadsheet = new Spreadsheet();
 
@@ -40,7 +40,7 @@ class BinaryFileResponseWriterTest extends TestCase
 
         $response = $sut->getFileResponse($spreadsheet);
 
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
         self::assertStringContainsString('attachment; filename=foobar', $response->headers->get('Content-Disposition'));
 
         $file = $response->getFile();

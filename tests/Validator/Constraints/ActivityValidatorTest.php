@@ -45,6 +45,6 @@ class ActivityValidatorTest extends ConstraintValidatorTestCase
     public function testGetTargets(): void
     {
         $constraint = new ActivityConstraint();
-        self::assertEquals('class', $constraint->getTargets());
+        self::assertSame('class', $constraint->getTargets());
     }
 }

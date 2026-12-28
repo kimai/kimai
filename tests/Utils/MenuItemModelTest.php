@@ -20,19 +20,19 @@ class MenuItemModelTest extends TestCase
     {
         $sut = new MenuItemModel('test', 'foo', 'bar');
 
-        self::assertEquals('test', $sut->getIdentifier());
+        self::assertSame('test', $sut->getIdentifier());
 
-        self::assertEquals('foo', $sut->getLabel());
+        self::assertSame('foo', $sut->getLabel());
         $sut->setLabel('new-label');
-        self::assertEquals('new-label', $sut->getLabel());
+        self::assertSame('new-label', $sut->getLabel());
 
-        self::assertEquals('messages', $sut->getTranslationDomain());
+        self::assertSame('messages', $sut->getTranslationDomain());
         $sut->setTranslationDomain('custom');
-        self::assertEquals('custom', $sut->getTranslationDomain());
+        self::assertSame('custom', $sut->getTranslationDomain());
 
         self::assertNull($sut->getIcon());
         $sut->setIcon('icon-123');
-        self::assertEquals('icon-123', $sut->getIcon());
+        self::assertSame('icon-123', $sut->getIcon());
 
         self::assertFalse($sut->isDivider());
         $sut->setDivider(true);
@@ -44,7 +44,7 @@ class MenuItemModelTest extends TestCase
 
         self::assertNull($sut->getBadgeColor());
         $sut->setBadgeColor('blue');
-        self::assertEquals('blue', $sut->getBadgeColor());
+        self::assertSame('blue', $sut->getBadgeColor());
 
         self::assertEquals([], $sut->getRouteArgs());
         $sut->setRouteArgs(['a' => 'b']);
@@ -75,9 +75,9 @@ class MenuItemModelTest extends TestCase
         self::assertNull($sut->getActiveChild());
         self::assertNull($sut->getChild('x'));
 
-        self::assertEquals('bar', $sut->getRoute());
+        self::assertSame('bar', $sut->getRoute());
         $sut->setRoute('bar2');
-        self::assertEquals('bar2', $sut->getRoute());
+        self::assertSame('bar2', $sut->getRoute());
 
         self::assertNull($sut->getParent());
         $parent = new MenuItemModel('parent', 'parent-label');
@@ -94,11 +94,11 @@ class MenuItemModelTest extends TestCase
     {
         $sut = new MenuItemModel('test', 'foo', 'bar');
 
-        self::assertEquals('foo', $sut->getLabel());
-        self::assertEquals('messages', $sut->getTranslationDomain());
+        self::assertSame('foo', $sut->getLabel());
+        self::assertSame('messages', $sut->getTranslationDomain());
 
         $sut->setTranslationDomain('foo');
-        self::assertEquals('foo', $sut->getTranslationDomain());
+        self::assertSame('foo', $sut->getTranslationDomain());
 
         self::assertFalse($sut->isChildRoute('blub'));
         self::assertFalse($sut->isChildRoute('bla'));
@@ -127,7 +127,7 @@ class MenuItemModelTest extends TestCase
 
         self::assertNull($sut->getBadgeColor());
         $sut->setBadgeColor('red');
-        self::assertEquals('red', $sut->getBadgeColor());
+        self::assertSame('red', $sut->getBadgeColor());
 
         self::assertEquals([], $sut->getRouteArgs());
         $sut->setRouteArgs(['sdf' => 'dfsgdfg', 'xxx' => 2345]);
@@ -135,9 +135,9 @@ class MenuItemModelTest extends TestCase
 
         self::assertNull($sut->getParent());
         $parent = new MenuItemModel('a', 'b');
-        self::assertEquals('b', $parent->getLabel());
+        self::assertSame('b', $parent->getLabel());
         $parent->setLabel('x');
-        self::assertEquals('x', $parent->getLabel());
+        self::assertSame('x', $parent->getLabel());
         $sut->setParent($parent);
         self::assertSame($parent, $sut->getParent());
 

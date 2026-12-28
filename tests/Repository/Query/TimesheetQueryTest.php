@@ -55,7 +55,7 @@ class TimesheetQueryTest extends BaseQueryTest
     {
         self::assertNull($sut->getMaxResults());
         $sut->setMaxResults(999);
-        self::assertEquals(999, $sut->getMaxResults());
+        self::assertSame(999, $sut->getMaxResults());
     }
 
     protected function assertUser(TimesheetQuery $sut): void
@@ -101,7 +101,7 @@ class TimesheetQueryTest extends BaseQueryTest
 
     protected function assertState(TimesheetQuery $sut): void
     {
-        self::assertEquals(TimesheetQuery::STATE_ALL, $sut->getState());
+        self::assertSame(TimesheetQuery::STATE_ALL, $sut->getState());
         self::assertFalse($sut->isRunning());
         self::assertFalse($sut->isStopped());
 
@@ -111,25 +111,25 @@ class TimesheetQueryTest extends BaseQueryTest
     protected function assertStateWith(TimesheetQuery $sut, int $defaultState): void
     {
         self::assertInstanceOf(TimesheetQuery::class, $sut->setState(PHP_INT_MAX));
-        self::assertEquals($defaultState, $sut->getState());
+        self::assertSame($defaultState, $sut->getState());
 
         $sut->setState(TimesheetQuery::STATE_STOPPED);
-        self::assertEquals(TimesheetQuery::STATE_STOPPED, $sut->getState());
+        self::assertSame(TimesheetQuery::STATE_STOPPED, $sut->getState());
         self::assertFalse($sut->isRunning());
         self::assertTrue($sut->isStopped());
 
         $sut->setState(TimesheetQuery::STATE_RUNNING);
-        self::assertEquals(TimesheetQuery::STATE_RUNNING, $sut->getState());
+        self::assertSame(TimesheetQuery::STATE_RUNNING, $sut->getState());
         self::assertTrue($sut->isRunning());
         self::assertFalse($sut->isStopped());
 
         $sut->setState(TimesheetQuery::STATE_ALL);
-        self::assertEquals(TimesheetQuery::STATE_ALL, $sut->getState());
+        self::assertSame(TimesheetQuery::STATE_ALL, $sut->getState());
     }
 
     protected function assertExported(TimesheetQuery $sut): void
     {
-        self::assertEquals(TimesheetQuery::STATE_ALL, $sut->getExported());
+        self::assertSame(TimesheetQuery::STATE_ALL, $sut->getExported());
         self::assertFalse($sut->isExported());
         self::assertFalse($sut->isNotExported());
 
@@ -138,27 +138,27 @@ class TimesheetQueryTest extends BaseQueryTest
 
     protected function assertExportedWith(TimesheetQuery $sut, int $defaultState): void
     {
-        self::assertEquals($defaultState, $sut->getExported());
+        self::assertSame($defaultState, $sut->getExported());
 
         $sut->setExported(TimesheetQuery::STATE_EXPORTED);
-        self::assertEquals(TimesheetQuery::STATE_EXPORTED, $sut->getExported());
+        self::assertSame(TimesheetQuery::STATE_EXPORTED, $sut->getExported());
         self::assertTrue($sut->isExported());
         self::assertFalse($sut->isNotExported());
 
         $sut->setExported(TimesheetQuery::STATE_NOT_EXPORTED);
-        self::assertEquals(TimesheetQuery::STATE_NOT_EXPORTED, $sut->getExported());
+        self::assertSame(TimesheetQuery::STATE_NOT_EXPORTED, $sut->getExported());
         self::assertFalse($sut->isExported());
         self::assertTrue($sut->isNotExported());
 
         $sut->setExported(TimesheetQuery::STATE_ALL);
-        self::assertEquals(TimesheetQuery::STATE_ALL, $sut->getExported());
+        self::assertSame(TimesheetQuery::STATE_ALL, $sut->getExported());
 
         $catched = false;
         try {
             $sut->setExported(2);
         } catch (\InvalidArgumentException $exception) {
             $catched = true;
-            self::assertEquals('Unknown export state given', $exception->getMessage());
+            self::assertSame('Unknown export state given', $exception->getMessage());
         }
 
         self::assertTrue($catched);

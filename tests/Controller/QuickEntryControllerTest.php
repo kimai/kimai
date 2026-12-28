@@ -42,18 +42,18 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $node = $client->getCrawler()->filter('form[name=quick_entry_weekrange_form]');
-        self::assertEquals(1, $node->filter('div.btn-group.week-picker-btn-group')->count());
+        self::assertSame(1, $node->filter('div.btn-group.week-picker-btn-group')->count());
 
         $node = $client->getCrawler()->filter('section.content form[name=quick_entry_form]');
-        self::assertEquals(1, $node->filter('input.btn-primary[type=submit]')->count());
+        self::assertSame(1, $node->filter('input.btn-primary[type=submit]')->count());
 
         $addBtn = $node->filter('button.btn-success[type=button]');
-        self::assertEquals(1, $addBtn->count());
+        self::assertSame(1, $addBtn->count());
         self::assertNotNull($addBtn->attr('data-collection-prototype'));
         self::assertNotNull($addBtn->attr('data-collection-holder'));
 
         $rows = $client->getCrawler()->filter('section.content form[name=quick_entry_form] table.dataTable tbody tr:not(.summary)');
-        self::assertEquals(3, $rows->count());
+        self::assertSame(3, $rows->count());
         $validate = $rows->getIterator()[0];
         $columns = [];
         foreach ($validate->childNodes as $childNode) {
@@ -82,10 +82,10 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $node = $client->getCrawler()->filter('form[name=quick_entry_form]');
-        self::assertEquals(1, $node->filter('input.btn-primary[type=submit]')->count());
+        self::assertSame(1, $node->filter('input.btn-primary[type=submit]')->count());
 
         $addBtn = $node->filter('button.btn-success[type=button]');
-        self::assertEquals(1, $addBtn->count());
+        self::assertSame(1, $addBtn->count());
         self::assertNotNull($addBtn->attr('data-collection-prototype'));
         self::assertNotNull($addBtn->attr('data-collection-holder'));
 

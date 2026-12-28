@@ -44,8 +44,8 @@ class PdfRendererTest extends AbstractRendererTestCase
             'export/pdf-layout.html.twig'
         );
 
-        self::assertEquals('pdf', $sut->getId());
-        self::assertEquals('pdf', $sut->getTitle());
+        self::assertSame('pdf', $sut->getId());
+        self::assertSame('pdf', $sut->getTitle());
         self::assertEquals([], $sut->getPdfOptions());
 
         $sut->setPdfOption('foo', 'bar');
@@ -74,7 +74,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         $prefix = date('Ymd');
 
         $response = $this->render($sut);
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $prefix . '-Customer_Name-project_name.pdf', $response->headers->get('Content-Disposition'));
         self::assertNotEmpty($response->getContent());
     }
@@ -101,7 +101,7 @@ class PdfRendererTest extends AbstractRendererTestCase
 
         $sut->setDispositionInline(true);
         $response = $this->render($sut);
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertEquals('inline; filename=' . $prefix . '-Customer_Name-project_name.pdf', $response->headers->get('Content-Disposition'));
         self::assertNotEmpty($response->getContent());
     }
@@ -131,7 +131,7 @@ class PdfRendererTest extends AbstractRendererTestCase
                     return;
                 }
 
-                self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+                self::assertSame('application/pdf', $response->headers->get('Content-Type'));
                 self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '');
                 self::assertNotEmpty($response->getContent());
             });

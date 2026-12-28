@@ -133,6 +133,6 @@ class TagControllerTest extends AbstractControllerBaseTestCase
         $client->followRedirect();
 
         $em->clear();
-        self::assertEquals(0, $em->getRepository(Tag::class)->count([]));
+        self::assertSame(0, $em->getRepository(Tag::class)->count([]));
     }
 }

@@ -86,7 +86,7 @@ class SearchHelperTest extends TestCase
         self::assertArrayHasKey('where', $parts);
         self::assertInstanceOf(Andx::class, $parts['where']);
         $whereParts = $parts['where'];
-        self::assertEquals(1, $whereParts->count());
+        self::assertSame(1, $whereParts->count());
 
         $whereAnd = $whereParts->getParts()[0];
         self::assertInstanceOf(Andx::class, $whereAnd);
@@ -100,12 +100,12 @@ class SearchHelperTest extends TestCase
 
         self::assertInstanceOf(Comparison::class, $compareParts[0]);
         self::assertEquals('meta0.name', $compareParts[0]->getLeftExpr());
-        self::assertEquals('=', $compareParts[0]->getOperator());
+        self::assertSame('=', $compareParts[0]->getOperator());
         self::assertEquals(':metaName0', $compareParts[0]->getRightExpr());
 
         self::assertInstanceOf(Comparison::class, $compareParts[1]);
         self::assertEquals('meta0.value', $compareParts[1]->getLeftExpr());
-        self::assertEquals('LIKE', $compareParts[1]->getOperator());
+        self::assertSame('LIKE', $compareParts[1]->getOperator());
         self::assertEquals(':metaValue0 ESCAPE \'!\'', $compareParts[1]->getRightExpr());
 
         // negated search terms
@@ -118,7 +118,7 @@ class SearchHelperTest extends TestCase
 
         self::assertInstanceOf(Comparison::class, $compareParts[1]);
         self::assertEquals('testFoo.bar', $compareParts[1]->getLeftExpr());
-        self::assertEquals('NOT LIKE', $compareParts[1]->getOperator());
+        self::assertSame('NOT LIKE', $compareParts[1]->getOperator());
         self::assertEquals(':searchTerm0 ESCAPE \'!\'', $compareParts[1]->getRightExpr());
 
         $where = $whereAnd->getParts()[2];
@@ -130,7 +130,7 @@ class SearchHelperTest extends TestCase
 
         self::assertInstanceOf(Comparison::class, $compareParts[1]);
         self::assertEquals('testFoo.tmp', $compareParts[1]->getLeftExpr());
-        self::assertEquals('NOT LIKE', $compareParts[1]->getOperator());
+        self::assertSame('NOT LIKE', $compareParts[1]->getOperator());
         self::assertEquals(':searchTerm1 ESCAPE \'!\'', $compareParts[1]->getRightExpr());
 
         // regular search terms
@@ -144,12 +144,12 @@ class SearchHelperTest extends TestCase
 
         self::assertInstanceOf(Comparison::class, $orParts[0]);
         self::assertEquals('testFoo.bar', $orParts[0]->getLeftExpr());
-        self::assertEquals('LIKE', $orParts[0]->getOperator());
+        self::assertSame('LIKE', $orParts[0]->getOperator());
         self::assertEquals(':searchTerm2 ESCAPE \'!\'', $orParts[0]->getRightExpr());
 
         self::assertInstanceOf(Comparison::class, $orParts[1]);
         self::assertEquals('testFoo.tmp', $orParts[1]->getLeftExpr());
-        self::assertEquals('LIKE', $orParts[1]->getOperator());
+        self::assertSame('LIKE', $orParts[1]->getOperator());
         self::assertEquals(':searchTerm3 ESCAPE \'!\'', $orParts[1]->getRightExpr());
 
         /** @var ArrayCollection<int, Parameter> $parameters */
@@ -157,32 +157,32 @@ class SearchHelperTest extends TestCase
         self::assertCount(6, $parameters);
 
         self::assertInstanceOf(Parameter::class, $parameters[0]);
-        self::assertEquals('metaValue0', $parameters[0]->getName());
+        self::assertSame('metaValue0', $parameters[0]->getName());
         self::assertEquals('%value%', $parameters[0]->getValue());
         self::assertEquals(ParameterType::STRING, $parameters[0]->getType());
 
         self::assertInstanceOf(Parameter::class, $parameters[1]);
-        self::assertEquals('metaName0', $parameters[1]->getName());
+        self::assertSame('metaName0', $parameters[1]->getName());
         self::assertEquals('metaField', $parameters[1]->getValue());
         self::assertEquals(ParameterType::STRING, $parameters[1]->getType());
 
         self::assertInstanceOf(Parameter::class, $parameters[2]);
-        self::assertEquals('searchTerm0', $parameters[2]->getName());
+        self::assertSame('searchTerm0', $parameters[2]->getName());
         self::assertEquals('%foo%', $parameters[2]->getValue());
         self::assertEquals(ParameterType::STRING, $parameters[2]->getType());
 
         self::assertInstanceOf(Parameter::class, $parameters[3]);
-        self::assertEquals('searchTerm1', $parameters[3]->getName());
+        self::assertSame('searchTerm1', $parameters[3]->getName());
         self::assertEquals('%foo%', $parameters[3]->getValue());
         self::assertEquals(ParameterType::STRING, $parameters[3]->getType());
 
         self::assertInstanceOf(Parameter::class, $parameters[4]);
-        self::assertEquals('searchTerm2', $parameters[4]->getName());
+        self::assertSame('searchTerm2', $parameters[4]->getName());
         self::assertEquals('%test%', $parameters[4]->getValue());
         self::assertEquals(ParameterType::STRING, $parameters[4]->getType());
 
         self::assertInstanceOf(Parameter::class, $parameters[5]);
-        self::assertEquals('searchTerm3', $parameters[5]->getName());
+        self::assertSame('searchTerm3', $parameters[5]->getName());
         self::assertEquals('%test%', $parameters[5]->getValue());
         self::assertEquals(ParameterType::STRING, $parameters[5]->getType());
     }

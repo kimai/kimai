@@ -76,12 +76,12 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
     {
         self::bootKernel();
         $user = $this->getUserByRole(User::ROLE_USER);
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $change($user);
         $this->saveUser($user);
 
-        self::assertNotEquals('', $user->getSignatureDate());
+        self::assertNotSame('', $user->getSignatureDate());
 
         // make sure the new signature was persisted and is the same after loading it from the database
         $signature = $user->getSignatureDate();
@@ -106,7 +106,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->disableTotpAuthentication();
         $this->saveUser($user);
 
-        self::assertNotEquals($oldSignature, $user->getSignatureDate());
+        self::assertNotSame($oldSignature, $user->getSignatureDate());
     }
 
     public function testChangeTotpSecretOfActiveTwoFactorResetsSignature(): void
@@ -122,7 +122,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setTotpSecret('KRSXG5CTMVRXEZLU');
         $this->saveUser($user);
 
-        self::assertNotEquals($oldSignature, $user->getSignatureDate());
+        self::assertNotSame($oldSignature, $user->getSignatureDate());
     }
 
     public function testDisableUserResetsSignature(): void
@@ -139,14 +139,14 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setEnabled(false);
         $this->saveUser($user);
 
-        self::assertNotEquals($oldSignature, $user->getSignatureDate());
+        self::assertNotSame($oldSignature, $user->getSignatureDate());
     }
 
     public function testIrrelevantChangeKeepsSignature(): void
     {
         self::bootKernel();
         $user = $this->getUserByRole(User::ROLE_USER);
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $user->setAlias('Foo Bar');
         $user->setTitle('Code Monkey');
@@ -154,7 +154,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setTotpSecret('JBSWY3DPEHPK3PXP');
         $this->saveUser($user);
 
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
     }
 
     public function testRequirePasswordResetResetsSignature(): void
@@ -162,13 +162,13 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         self::bootKernel();
         $user = $this->getUserByRole(User::ROLE_USER);
         self::assertNull($user->getPreference('__pw_reset__'));
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         // the preference does not exist yet and is inserted
         $user->setRequiresPasswordReset(true);
         $this->saveUser($user);
 
-        self::assertNotEquals('', $user->getSignatureDate());
+        self::assertNotSame('', $user->getSignatureDate());
 
         $signature = $user->getSignatureDate();
         $this->getEntityManager()->clear();
@@ -190,7 +190,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setRequiresPasswordReset(true);
         $this->saveUser($user);
 
-        self::assertNotEquals($oldSignature, $user->getSignatureDate());
+        self::assertNotSame($oldSignature, $user->getSignatureDate());
 
         $signature = $user->getSignatureDate();
         $this->getEntityManager()->clear();
@@ -207,7 +207,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setRequiresPasswordReset(true);
         $this->saveUser($user);
 
-        self::assertNotEquals($oldSignature, $user->getSignatureDate());
+        self::assertNotSame($oldSignature, $user->getSignatureDate());
     }
 
     public function testRemovePasswordResetKeepsSignature(): void
@@ -243,13 +243,13 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
     {
         self::bootKernel();
         $user = $this->getUserByRole(User::ROLE_USER);
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $user->setPreferenceValue('__wizards__', '1');
         $user->setPreferenceValue(UserPreference::SKIN, '1');
         $this->saveUser($user);
 
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
     }
 
     public function testNewUserWithPasswordResetCanBeCreated(): void
@@ -264,7 +264,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $this->saveUser($user);
 
         self::assertNotNull($user->getId());
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $this->getEntityManager()->clear();
         self::assertTrue($this->getUserByName('new_user_with_reset')->requiresPasswordReset());

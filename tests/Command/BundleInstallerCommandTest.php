@@ -49,7 +49,7 @@ class BundleInstallerCommandTest extends KernelTestCase
 
         self::assertStringContainsString('Starting installation of plugin: Test', $result);
         self::assertStringContainsString('[OK] Congratulations! Plugin was successful installed: Test', $result);
-        self::assertEquals(0, $commandTester->getStatusCode());
+        self::assertSame(0, $commandTester->getStatusCode());
     }
 
     public function testMissingMigrationThrowsException(): void
@@ -60,7 +60,7 @@ class BundleInstallerCommandTest extends KernelTestCase
         $result = $commandTester->getDisplay();
 
         self::assertStringContainsString('[ERROR] Failed to install database for bundle TestBundle.', $result);
-        self::assertEquals(1, $commandTester->getStatusCode());
+        self::assertSame(1, $commandTester->getStatusCode());
     }
 
     public function testInvalidNamespaceWillRaiseException(): void
@@ -84,7 +84,7 @@ class BundleInstallerCommandTest extends KernelTestCase
         $result = $commandTester->getDisplay();
 
         self::assertStringContainsString('Command assets:install was executed successfully :-)', $result);
-        self::assertEquals(0, $commandTester->getStatusCode());
+        self::assertSame(0, $commandTester->getStatusCode());
     }
 
     public function testAssetsInstallReturnsNonZeroExitCode(): void
@@ -98,7 +98,7 @@ class BundleInstallerCommandTest extends KernelTestCase
         $result = $commandTester->getDisplay();
 
         self::assertStringContainsString('[ERROR] Failed to install assets for bundle TestBundle.', $result);
-        self::assertEquals(1, $commandTester->getStatusCode());
+        self::assertSame(1, $commandTester->getStatusCode());
     }
 }
 

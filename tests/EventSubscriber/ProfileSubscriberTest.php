@@ -56,7 +56,7 @@ class ProfileSubscriberTest extends TestCase
         $sut->onFormLogin($event);
 
         self::assertNull($session->get(ProfileManager::SESSION_PROFILE));
-        self::assertEquals(ProfileManager::PROFILE_DESKTOP, $manager->getProfileFromSession($session));
+        self::assertSame(ProfileManager::PROFILE_DESKTOP, $manager->getProfileFromSession($session));
     }
 
     public function testOnLoginSuccessWithProfile(): void
@@ -82,7 +82,7 @@ class ProfileSubscriberTest extends TestCase
 
         self::assertNotNull($session->get(ProfileManager::SESSION_PROFILE));
         self::assertEquals(ProfileManager::PROFILE_MOBILE, $session->get(ProfileManager::SESSION_PROFILE));
-        self::assertEquals(ProfileManager::PROFILE_MOBILE, $manager->getProfileFromSession($session));
+        self::assertSame(ProfileManager::PROFILE_MOBILE, $manager->getProfileFromSession($session));
     }
 
     public static function getInvalidCookies()
@@ -125,6 +125,6 @@ class ProfileSubscriberTest extends TestCase
         $sut->onFormLogin($event);
 
         self::assertNull($session->get(ProfileManager::SESSION_PROFILE));
-        self::assertEquals(ProfileManager::PROFILE_DESKTOP, $manager->getProfileFromSession($session));
+        self::assertSame(ProfileManager::PROFILE_DESKTOP, $manager->getProfileFromSession($session));
     }
 }

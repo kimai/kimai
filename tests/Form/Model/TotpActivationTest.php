@@ -36,7 +36,7 @@ class TotpActivationTest extends TestCase
         $sut->setCode('');
         self::assertEquals('', $sut->getCode());
         $sut->setCode('jztfztfjzfjhgfjhgfjhgfjtzfiuzgbljv');
-        self::assertEquals('jztfztfjzfjhgfjhgfjhgfjtzfiuzgbljv', $sut->getCode());
+        self::assertSame('jztfztfjzfjhgfjhgfjhgfjtzfiuzgbljv', $sut->getCode());
         $sut->setCode(null);
         self::assertNull($sut->getCode());
     }

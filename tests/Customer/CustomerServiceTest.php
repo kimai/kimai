@@ -120,9 +120,9 @@ class CustomerServiceTest extends TestCase
 
         $customer = $sut->createNewCustomer('');
 
-        self::assertEquals('Europe/Vienna', $customer->getTimezone());
-        self::assertEquals('IN', $customer->getCountry());
-        self::assertEquals('RUB', $customer->getCurrency());
+        self::assertSame('Europe/Vienna', $customer->getTimezone());
+        self::assertSame('IN', $customer->getCountry());
+        self::assertSame('RUB', $customer->getCurrency());
     }
 
     public function testSaveNewCustomerDispatchesEvents(): void

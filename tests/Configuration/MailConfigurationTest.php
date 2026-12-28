@@ -19,7 +19,7 @@ class MailConfigurationTest extends TestCase
     public function testGetFromAddress(): void
     {
         $sut = new MailConfiguration('foo-bar123@example.com');
-        self::assertEquals('foo-bar123@example.com', $sut->getFromAddress());
+        self::assertSame('foo-bar123@example.com', $sut->getFromAddress());
     }
 
     public function testGetFromAddressWithEmptyAddressReturnsNull(): void

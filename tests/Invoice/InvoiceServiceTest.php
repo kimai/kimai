@@ -120,7 +120,7 @@ class InvoiceServiceTest extends TestCase
         }
 
         self::assertCount(0, $events);
-        self::assertEquals(Invoice::STATUS_PENDING, $invoice->getStatus());
+        self::assertSame(Invoice::STATUS_PENDING, $invoice->getStatus());
     }
 
     /**
@@ -146,7 +146,7 @@ class InvoiceServiceTest extends TestCase
         $sut = $this->getSut([], $invoiceRepo, $this->getRecordingDispatcher($events));
         $sut->changeInvoiceStatus($invoice, $after);
 
-        self::assertEquals($after, $invoice->getStatus());
+        self::assertSame($after, $invoice->getStatus());
         self::assertCount(3, $events);
 
         self::assertInstanceOf(InvoiceUpdatePreEvent::class, $events[0]);
@@ -157,7 +157,7 @@ class InvoiceServiceTest extends TestCase
 
         self::assertInstanceOf(InvoiceStatusChangedEvent::class, $events[2]);
         self::assertSame($invoice, $events[2]->getInvoice());
-        self::assertEquals($before, $events[2]->getStatusBefore());
+        self::assertSame($before, $events[2]->getStatusBefore());
     }
 
     public function testChangeInvoiceStatusWithoutChangeDoesNotDispatchStatusEvent(): void
@@ -207,7 +207,7 @@ class InvoiceServiceTest extends TestCase
         self::assertInstanceOf(InvoiceUpdatePostEvent::class, $events[1]);
         self::assertInstanceOf(InvoiceStatusChangedEvent::class, $events[2]);
         self::assertSame($invoice, $events[2]->getInvoice());
-        self::assertEquals(Invoice::STATUS_PENDING, $events[2]->getStatusBefore());
+        self::assertSame(Invoice::STATUS_PENDING, $events[2]->getStatusBefore());
     }
 
     public function testSaveInvoiceWithUnchangedStatusBeforeDoesNotDispatchStatusEvent(): void
@@ -259,13 +259,13 @@ class InvoiceServiceTest extends TestCase
         $sut->addNumberGenerator($this->getNumberGeneratorSut());
         $sut->addRenderer(new TwigRenderer(new TemplateSandbox(new Environment(new ArrayLoader()))));
 
-        self::assertEquals(1, \count($sut->getCalculator()));
+        self::assertSame(1, \count($sut->getCalculator()));
         self::assertInstanceOf(DefaultCalculator::class, $sut->getCalculatorByName('default'));
 
-        self::assertEquals(1, \count($sut->getNumberGenerator()));
+        self::assertSame(1, \count($sut->getNumberGenerator()));
         self::assertInstanceOf(DateNumberGenerator::class, $sut->getNumberGeneratorByName('date'));
 
-        self::assertEquals(1, \count($sut->getRenderer()));
+        self::assertSame(1, \count($sut->getRenderer()));
     }
 
     public function testCreateModelThrowsOnMissingTemplate(): void
@@ -296,7 +296,7 @@ class InvoiceServiceTest extends TestCase
 
         $model = $sut->createModel($query);
 
-        self::assertEquals('it', $model->getTemplate()->getLanguage());
+        self::assertSame('it', $model->getTemplate()->getLanguage());
     }
 
     public function testBeginAndEndDateFallback(): void
@@ -456,7 +456,7 @@ class InvoiceServiceTest extends TestCase
         $template->setNumberGenerator('date');
         $template->setLanguage('de');
 
-        self::assertEquals('de', $template->getLanguage());
+        self::assertSame('de', $template->getLanguage());
 
         $query = new InvoiceQuery();
         $query->setCustomers([$customer3, $this->getCustomer('tröööt', 1), $customer1, $customer3]);
@@ -472,13 +472,13 @@ class InvoiceServiceTest extends TestCase
 
         self::assertCount(4, $models);
         self::assertInstanceOf(InvoiceModel::class, $models[0]);
-        self::assertEquals(-0.01, $models[0]->getCalculator()->getTotal());
+        self::assertSame(-0.01, $models[0]->getCalculator()->getTotal());
         self::assertInstanceOf(InvoiceModel::class, $models[1]);
         self::assertEquals(-100, $models[1]->getCalculator()->getTotal());
         self::assertInstanceOf(InvoiceModel::class, $models[2]);
-        self::assertEquals(1.73, $models[2]->getCalculator()->getTotal());
+        self::assertSame(1.73, $models[2]->getCalculator()->getTotal());
         self::assertInstanceOf(InvoiceModel::class, $models[3]);
-        self::assertEquals(0.0, $models[3]->getCalculator()->getTotal());
+        self::assertSame(0.0, $models[3]->getCalculator()->getTotal());
     }
 
     private function getNumberGeneratorSut(): DateNumberGenerator

@@ -21,9 +21,9 @@ class WorkingTimeModeNoneTest extends TestCase
     public function testDefaults(): void
     {
         $sut = new WorkingTimeModeNone();
-        self::assertEquals('none', $sut->getId());
-        self::assertEquals(0, $sut->getOrder());
-        self::assertEquals('', $sut->getName());
+        self::assertSame('none', $sut->getId());
+        self::assertSame(0, $sut->getOrder());
+        self::assertSame('', $sut->getName());
         self::assertInstanceOf(WorkingTimeCalculatorNone::class, $sut->getCalculator(new User()));
     }
 }

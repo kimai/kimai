@@ -263,13 +263,13 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         self::assertHasProgressbar($client);
 
         $node = $client->getCrawler()->filter('div.card#activity_details_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#time_budget_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#budget_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#activity_rates_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
     }
 
     public function testAddRateWithEmptyRateHasValidationError(): void
@@ -300,9 +300,9 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $this->assertIsRedirect($client, $this->createUrl('/admin/activity/1/details'));
         $client->followRedirect();
         $node = $client->getCrawler()->filter('div.card#activity_rates_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#activity_rates_box table.dataTable tbody tr:not(.summary)');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         self::assertStringContainsString('123.45', $node->text(null, true));
     }
 
@@ -599,7 +599,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -620,7 +620,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(0, \count($timesheets));
+        self::assertSame(0, \count($timesheets));
 
         $this->request($client, '/admin/activity/1/edit');
         self::assertFalse($client->getResponse()->isSuccessful());
@@ -644,7 +644,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $id = $activity->getId();
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -668,7 +668,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $this->assertHasFlashSuccess($client);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {

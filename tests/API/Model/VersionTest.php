@@ -21,8 +21,8 @@ class VersionTest extends TestCase
     {
         $sut = new Version();
 
-        self::assertEquals(Constants::VERSION, $sut->version);
-        self::assertEquals(Constants::VERSION_ID, $sut->versionId);
-        self::assertEquals(Constants::SOFTWARE . ' ' . Constants::VERSION . ' by Kevin Papst.', $sut->copyright);
+        self::assertSame(Constants::VERSION, $sut->version);
+        self::assertSame(Constants::VERSION_ID, $sut->versionId);
+        self::assertSame(Constants::SOFTWARE . ' ' . Constants::VERSION . ' by Kevin Papst.', $sut->copyright);
     }
 }

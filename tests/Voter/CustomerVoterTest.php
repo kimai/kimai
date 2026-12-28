@@ -210,6 +210,6 @@ class CustomerVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken(new InMemoryUser('anon', null), 'bar', []);
         $sut = $this->getVoter(CustomerVoter::class);
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $sut->vote($token, $customer, ['access']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $sut->vote($token, $customer, ['access']));
     }
 }

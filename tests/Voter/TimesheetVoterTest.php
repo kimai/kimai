@@ -38,7 +38,7 @@ class TimesheetVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getVoter(TimesheetVoter::class);
 
-        self::assertEquals($result, $sut->vote($token, $subject, [$attribute]));
+        self::assertSame($result, $sut->vote($token, $subject, [$attribute]));
     }
 
     #[DataProvider('getTestData')]
@@ -110,7 +110,7 @@ class TimesheetVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getLockdownVoter($lockdownBegin, $lockdownEnd, $lockdownGrace);
 
-        self::assertEquals($expected, $sut->vote($token, $timesheet, [$permission]));
+        self::assertSame($expected, $sut->vote($token, $timesheet, [$permission]));
     }
 
     public static function getLockDownTestData()

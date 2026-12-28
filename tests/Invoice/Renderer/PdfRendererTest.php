@@ -64,7 +64,7 @@ class PdfRendererTest extends KernelTestCase
         $document = $this->getInvoiceDocument('default.pdf.twig', true);
 
         $response = $sut->render($document, $model);
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition'));
         self::assertNotEmpty($response->getContent());
     }
@@ -188,7 +188,7 @@ class PdfRendererTest extends KernelTestCase
                 $document = new InvoiceDocument(new \SplFileInfo($filename));
 
                 $response = $sut->render($document, $model);
-                self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+                self::assertSame('application/pdf', $response->headers->get('Content-Type'));
                 self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition'));
             });
         }

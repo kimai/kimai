@@ -192,7 +192,7 @@ class ExportControllerTest extends AbstractControllerBaseTestCase
         // which has to run the search and must not save the filter as default
         $buttons = $client->getCrawler()->filter('form#export-form button[type="submit"]');
         self::assertGreaterThan(1, $buttons->count());
-        self::assertEquals('performSearch', $buttons->first()->attr('name'));
+        self::assertSame('performSearch', $buttons->first()->attr('name'));
     }
 
     private function importTimesheetsForCurrentMonth(int $amount): void
@@ -412,7 +412,7 @@ class ExportControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($response->isSuccessful());
         $content = $response->getContent();
         $node = $client->getCrawler()->filter('body');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
 
         // poor mans assertions ;-)
         /** @var \DOMElement $element */
@@ -423,7 +423,7 @@ class ExportControllerTest extends AbstractControllerBaseTestCase
 
         $node = $client->getCrawler()->filter('section.export div#export-records table.dataTable tbody tr');
         // 20 rows + the summary footer
-        self::assertEquals(21, $node->count());
+        self::assertSame(21, $node->count());
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
         /** @var Timesheet $timesheet */

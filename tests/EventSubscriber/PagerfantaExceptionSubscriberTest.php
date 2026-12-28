@@ -48,15 +48,15 @@ class PagerfantaExceptionSubscriberTest extends TestCase
         $event = new ExceptionEvent($kernel, $request, $requestType, new NotValidMaxPerPageException('Foo baaaaar!', 999));
         $sut->onCoreException($event);
         self::assertInstanceOf(NotFoundHttpException::class, $event->getThrowable());
-        self::assertEquals('Foo baaaaar!', $event->getThrowable()->getMessage());
+        self::assertSame('Foo baaaaar!', $event->getThrowable()->getMessage());
         self::assertEquals(999, $event->getThrowable()->getCode());
-        self::assertEquals(404, $event->getThrowable()->getStatusCode());
+        self::assertSame(404, $event->getThrowable()->getStatusCode());
 
         $event = new ExceptionEvent($kernel, $request, $requestType, new OutOfRangeCurrentPageException('Trölölölölölö', 123));
         $sut->onCoreException($event);
         self::assertInstanceOf(NotFoundHttpException::class, $event->getThrowable());
-        self::assertEquals('Trölölölölölö', $event->getThrowable()->getMessage());
+        self::assertSame('Trölölölölölö', $event->getThrowable()->getMessage());
         self::assertEquals(123, $event->getThrowable()->getCode());
-        self::assertEquals(404, $event->getThrowable()->getStatusCode());
+        self::assertSame(404, $event->getThrowable()->getStatusCode());
     }
 }

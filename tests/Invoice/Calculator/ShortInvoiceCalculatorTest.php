@@ -93,13 +93,13 @@ class ShortInvoiceCalculatorTest extends AbstractCalculatorTestCase
         $sut = $this->getCalculator();
         $sut->setModel($model);
 
-        self::assertEquals('short', $sut->getId());
-        self::assertEquals(561.87, $sut->getTotal());
+        self::assertSame('short', $sut->getId());
+        self::assertSame(561.87, $sut->getTotal());
         $this->assertTax($sut, 19);
-        self::assertEquals('EUR', $model->getCurrency());
-        self::assertEquals(472.16, $sut->getSubtotal());
-        self::assertEquals(5796, $sut->getTimeWorked());
-        self::assertEquals(1, \count($sut->getEntries()));
+        self::assertSame('EUR', $model->getCurrency());
+        self::assertSame(472.16, $sut->getSubtotal());
+        self::assertSame(5796, $sut->getTimeWorked());
+        self::assertSame(1, \count($sut->getEntries()));
 
         $entries = $sut->getEntries();
         self::assertCount(1, $entries);
@@ -169,13 +169,13 @@ class ShortInvoiceCalculatorTest extends AbstractCalculatorTestCase
         $sut = $this->getCalculator();
         $sut->setModel($model);
 
-        self::assertEquals('short', $sut->getId());
-        self::assertEquals(581.17, $sut->getTotal());
+        self::assertSame('short', $sut->getId());
+        self::assertSame(581.17, $sut->getTotal());
         $this->assertTax($sut, 19);
-        self::assertEquals('EUR', $model->getCurrency());
-        self::assertEquals(488.38, $sut->getSubtotal());
-        self::assertEquals(5800, $sut->getTimeWorked());
-        self::assertEquals(1, \count($sut->getEntries()));
+        self::assertSame('EUR', $model->getCurrency());
+        self::assertSame(488.38, $sut->getSubtotal());
+        self::assertSame(5800, $sut->getTimeWorked());
+        self::assertSame(1, \count($sut->getEntries()));
 
         /** @var InvoiceItem $result */
         $result = $sut->getEntries()[0];
@@ -239,13 +239,13 @@ class ShortInvoiceCalculatorTest extends AbstractCalculatorTestCase
         $sut = $this->getCalculator();
         $sut->setModel($model);
 
-        self::assertEquals('short', $sut->getId());
-        self::assertEquals(581.17, $sut->getTotal());
+        self::assertSame('short', $sut->getId());
+        self::assertSame(581.17, $sut->getTotal());
         $this->assertTax($sut, 19);
-        self::assertEquals('EUR', $model->getCurrency());
-        self::assertEquals(488.38, $sut->getSubtotal());
-        self::assertEquals(5800, $sut->getTimeWorked());
-        self::assertEquals(1, \count($sut->getEntries()));
+        self::assertSame('EUR', $model->getCurrency());
+        self::assertSame(488.38, $sut->getSubtotal());
+        self::assertSame(5800, $sut->getTimeWorked());
+        self::assertSame(1, \count($sut->getEntries()));
 
         /** @var InvoiceItem $result */
         $result = $sut->getEntries()[0];

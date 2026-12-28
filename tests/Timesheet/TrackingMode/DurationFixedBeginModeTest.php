@@ -43,7 +43,7 @@ class DurationFixedBeginModeTest extends TestCase
         self::assertTrue($sut->canEditDuration());
         self::assertFalse($sut->canUpdateTimesWithAPI());
         self::assertFalse($sut->canSeeBeginAndEndTimes());
-        self::assertEquals('duration_fixed_begin', $sut->getId());
+        self::assertSame('duration_fixed_begin', $sut->getId());
     }
 
     public function testValuesForAdmin(): void
@@ -55,7 +55,7 @@ class DurationFixedBeginModeTest extends TestCase
         self::assertTrue($sut->canEditDuration());
         self::assertTrue($sut->canUpdateTimesWithAPI());
         self::assertFalse($sut->canSeeBeginAndEndTimes());
-        self::assertEquals('duration_fixed_begin', $sut->getId());
+        self::assertSame('duration_fixed_begin', $sut->getId());
     }
 
     public function testNow(): void
@@ -104,9 +104,9 @@ class DurationFixedBeginModeTest extends TestCase
         $request = new Request();
 
         $sut = $this->createSut();
-        self::assertEquals('22:54', $timesheet->getBegin()->format('H:i'));
+        self::assertSame('22:54', $timesheet->getBegin()->format('H:i'));
         $sut->create($timesheet, $request);
-        self::assertEquals('13:47', $timesheet->getBegin()->format('H:i'));
+        self::assertSame('13:47', $timesheet->getBegin()->format('H:i'));
     }
 
     public function testCreateWithoutBeginInjectsBegin(): void
@@ -116,6 +116,6 @@ class DurationFixedBeginModeTest extends TestCase
 
         $sut = $this->createSut();
         $sut->create($timesheet, $request);
-        self::assertEquals('13:47', $timesheet->getBegin()->format('H:i'));
+        self::assertSame('13:47', $timesheet->getBegin()->format('H:i'));
     }
 }

@@ -29,9 +29,9 @@ class YearPerUserSummaryTest extends TestCase
 
         self::assertSame($year, $sut->getYear());
         self::assertSame($user, $sut->getUser());
-        self::assertEquals(0, $sut->getExpectedTime());
-        self::assertEquals(0, $sut->getActualTime());
-        self::assertEquals(0, $sut->count());
+        self::assertSame(0, $sut->getExpectedTime());
+        self::assertSame(0, $sut->getActualTime());
+        self::assertSame(0, $sut->count());
         self::assertEquals([], $sut->getSummaries());
     }
 
@@ -55,9 +55,9 @@ class YearPerUserSummaryTest extends TestCase
 
         $sut->addSummary($summary);
 
-        self::assertEquals(131358, $sut->getActualTime());
-        self::assertEquals(371358, $sut->getExpectedTime());
-        self::assertEquals(1, $sut->count());
+        self::assertSame(131358, $sut->getActualTime());
+        self::assertSame(371358, $sut->getExpectedTime());
+        self::assertSame(1, $sut->count());
         self::assertEquals([$summary], $sut->getSummaries());
     }
 }

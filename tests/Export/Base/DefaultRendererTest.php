@@ -76,19 +76,19 @@ class DefaultRendererTest extends AbstractRendererTestCase
 
         // make sure that the default templates do NOT violate the Twig SecurityPolicy
         $response = $this->render($renderer[0]);
-        self::assertEquals('text/csv', $response->headers->get('Content-Type'));
+        self::assertSame('text/csv', $response->headers->get('Content-Type'));
         self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '');
 
         $response = $this->render($renderer[1]);
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type') ?? '');
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type') ?? '');
         self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '');
 
         $response = $this->render($renderer[2]);
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type') ?? '');
+        self::assertSame('application/pdf', $response->headers->get('Content-Type') ?? '');
         self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '');
 
         $response = $this->render($renderer[3]);
-        self::assertEquals('text/html', $response->headers->get('Content-Type') ?? '');
+        self::assertSame('text/html', $response->headers->get('Content-Type') ?? '');
         // HTML is attached to the body and twig is a mock in this setupo, so we just receive an empty string
     }
 

@@ -114,12 +114,12 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $this->request($client, '/profile/' . $member->getUserIdentifier());
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertEquals('1:00', $this->getProfileTotalDuration($client));
+        self::assertSame('1:00', $this->getProfileTotalDuration($client));
 
         // users always see all of their own records
         $this->request($client, '/profile/' . $teamlead->getUserIdentifier());
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertEquals('1:00', $this->getProfileTotalDuration($client));
+        self::assertSame('1:00', $this->getProfileTotalDuration($client));
     }
 
     /**
@@ -133,13 +133,13 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $this->request($client, '/profile/' . $member->getUserIdentifier());
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertEquals('3:00', $this->getProfileTotalDuration($client));
+        self::assertSame('3:00', $this->getProfileTotalDuration($client));
     }
 
     private function getProfileTotalDuration(HttpKernelBrowser $client): string
     {
         $node = $client->getCrawler()->filterXPath("//div[@class='datagrid-item'][div[@class='datagrid-title' and normalize-space(text())='Total']]/div[@class='datagrid-content']");
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
 
         return trim($node->text());
     }
@@ -147,9 +147,9 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
     protected function assertHasProfileBox(HttpKernelBrowser $client, string $username): void
     {
         $profileBox = $client->getCrawler()->filter('div.box-user-profile');
-        self::assertEquals(1, $profileBox->count());
+        self::assertSame(1, $profileBox->count());
         $profileAvatar = $profileBox->filter('span.avatar');
-        self::assertEquals(1, $profileAvatar->count());
+        self::assertSame(1, $profileAvatar->count());
     }
 
     protected function assertHasAboutMeBox(HttpKernelBrowser $client, string $username): void
@@ -227,10 +227,10 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $user = $this->getUserByRole(User::ROLE_USER);
 
-        self::assertEquals(UserFixtures::USERNAME_USER, $user->getUserIdentifier());
-        self::assertEquals('Johnny', $user->getAlias());
-        self::assertEquals('Code Monkey', $user->getTitle());
-        self::assertEquals('updated@example.com', $user->getEmail());
+        self::assertSame(UserFixtures::USERNAME_USER, $user->getUserIdentifier());
+        self::assertSame('Johnny', $user->getAlias());
+        self::assertSame('Code Monkey', $user->getTitle());
+        self::assertSame('updated@example.com', $user->getEmail());
         self::assertTrue($user->isEnabled());
     }
 
@@ -357,10 +357,10 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $user = $this->getUserByRole(User::ROLE_USER);
 
-        self::assertEquals(UserFixtures::USERNAME_USER, $user->getUserIdentifier());
-        self::assertEquals('Johnny', $user->getAlias());
-        self::assertEquals('Code Monkey', $user->getTitle());
-        self::assertEquals('updated@example.com', $user->getEmail());
+        self::assertSame(UserFixtures::USERNAME_USER, $user->getUserIdentifier());
+        self::assertSame('Johnny', $user->getAlias());
+        self::assertSame('Code Monkey', $user->getTitle());
+        self::assertSame('updated@example.com', $user->getEmail());
         self::assertFalse($user->isEnabled());
     }
 
@@ -642,11 +642,11 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $crawler = $client->getCrawler();
         $block = $crawler->filter('div.codeblock');
-        self::assertEquals(1, $block->count());
+        self::assertSame(1, $block->count());
         $copy = $crawler->filter('div.codeblock-copy');
-        self::assertEquals(1, $copy->count());
+        self::assertSame(1, $copy->count());
         $code = $block->filter('pre code');
-        self::assertEquals(1, $code->count());
+        self::assertSame(1, $code->count());
 
         $tokens = $tokenRepository->findForUser($user);
         self::assertCount(2, $tokens);
@@ -662,11 +662,11 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         self::assertStringContainsString('URL: http://localhost/api', $crawler->text());
 
         // the QR code is only rendered together with the one-time token display
-        self::assertEquals(1, $crawler->filter('img[src^="data:image/png"]')->count());
+        self::assertSame(1, $crawler->filter('img[src^="data:image/png"]')->count());
 
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/api-token');
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertEquals(0, $client->getCrawler()->filter('img[src^="data:image/png"]')->count());
+        self::assertSame(0, $client->getCrawler()->filter('img[src^="data:image/png"]')->count());
     }
 
     public function testRolesActionIsSecured(): void
@@ -894,14 +894,14 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals($hourlyRate, $user->getPreferenceValue(UserPreference::HOURLY_RATE));
         self::assertEquals($expectedInternalRate, $user->getPreferenceValue(UserPreference::INTERNAL_RATE));
         self::assertEquals('America/Creston', $user->getPreferenceValue(UserPreference::TIMEZONE));
-        self::assertEquals('America/Creston', $user->getTimezone());
+        self::assertSame('America/Creston', $user->getTimezone());
         self::assertEquals('ar', $user->getPreferenceValue(UserPreference::LANGUAGE));
         self::assertEquals('ru', $user->getPreferenceValue(UserPreference::LOCALE));
-        self::assertEquals('ru', $user->getLocale());
-        self::assertEquals('ar', $user->getLanguage());
+        self::assertSame('ru', $user->getLocale());
+        self::assertSame('ar', $user->getLanguage());
         self::assertEquals('dark', $user->getPreferenceValue(UserPreference::SKIN));
         self::assertEquals('sunday', $user->getPreferenceValue(UserPreference::FIRST_WEEKDAY));
-        self::assertEquals('sunday', $user->getFirstDayOfWeek());
+        self::assertSame('sunday', $user->getFirstDayOfWeek());
     }
 
     public function testIsTwoFactorSecure(): void
@@ -1056,7 +1056,7 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         // re-activation must use a new secret, the old one might have been seen by someone else
         $secret = $client->getCrawler()->filter('#totp_secret')->text();
         self::assertNotEmpty($secret);
-        self::assertNotEquals('JBSWY3DPEHPK3PXP', $secret);
+        self::assertNotSame('JBSWY3DPEHPK3PXP', $secret);
     }
 
     public function testActivateTwoFactorWithEmptyToken(): void
@@ -1126,13 +1126,13 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $user = $this->getUserByRole(User::ROLE_USER);
         $calculator = (new WorkingTimeModeDay())->getCalculator($user);
 
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('monday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('tuesday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('wednesday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('thursday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('friday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
-        self::assertEquals(0, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('monday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('tuesday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('wednesday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('thursday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('friday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
+        self::assertSame(0, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
 
         $form = $client->getCrawler()->filter('form[name=user_contract]')->form();
 
@@ -1155,13 +1155,13 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $user = $this->getUserByRole(User::ROLE_USER);
         $calculator = (new WorkingTimeModeDay())->getCalculator($user);
 
-        self::assertEquals(3600, $calculator->getWorkHoursForDay(new \DateTime('monday this week')));
-        self::assertEquals(7200, $calculator->getWorkHoursForDay(new \DateTime('tuesday this week')));
-        self::assertEquals(10800, $calculator->getWorkHoursForDay(new \DateTime('wednesday this week')));
-        self::assertEquals(16200, $calculator->getWorkHoursForDay(new \DateTime('thursday this week')));
-        self::assertEquals(18720, $calculator->getWorkHoursForDay(new \DateTime('friday this week')));
-        self::assertEquals(25140, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
-        self::assertEquals(60, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
+        self::assertSame(3600, $calculator->getWorkHoursForDay(new \DateTime('monday this week')));
+        self::assertSame(7200, $calculator->getWorkHoursForDay(new \DateTime('tuesday this week')));
+        self::assertSame(10800, $calculator->getWorkHoursForDay(new \DateTime('wednesday this week')));
+        self::assertSame(16200, $calculator->getWorkHoursForDay(new \DateTime('thursday this week')));
+        self::assertSame(18720, $calculator->getWorkHoursForDay(new \DateTime('friday this week')));
+        self::assertSame(25140, $calculator->getWorkHoursForDay(new \DateTime('saturday this week')));
+        self::assertSame(60, $calculator->getWorkHoursForDay(new \DateTime('sunday this week')));
     }
 
     /**

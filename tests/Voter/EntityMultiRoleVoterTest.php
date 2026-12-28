@@ -37,7 +37,7 @@ class EntityMultiRoleVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'foo', $user->getRoles());
         $sut = $this->getVoter(EntityMultiRoleVoter::class);
 
-        self::assertEquals($result, $sut->vote($token, $subject, [$attribute]), \sprintf('Failed on permission "%s": %s', $attribute, $message));
+        self::assertSame($result, $sut->vote($token, $subject, [$attribute]), \sprintf('Failed on permission "%s": %s', $attribute, $message));
     }
 
     public static function getTestData()

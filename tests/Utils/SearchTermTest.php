@@ -21,8 +21,8 @@ class SearchTermTest extends TestCase
     {
         $sut = new SearchTerm('foo bar test 1');
         self::assertTrue($sut->hasSearchTerm());
-        self::assertEquals('foo bar test 1', $sut->getOriginalSearch());
-        self::assertEquals('foo bar test 1', (string) $sut);
+        self::assertSame('foo bar test 1', $sut->getOriginalSearch());
+        self::assertSame('foo bar test 1', (string) $sut);
         $expectedParts = [
             ['foo', null, false],
             ['bar', null, false],
@@ -42,7 +42,7 @@ class SearchTermTest extends TestCase
     {
         $sut = new SearchTerm('foo:bar');
         self::assertFalse($sut->hasSearchTerm());
-        self::assertEquals('foo:bar', $sut->getOriginalSearch());
+        self::assertSame('foo:bar', $sut->getOriginalSearch());
         self::assertCount(1, $sut->getParts());
         $expectedParts = [
             ['foo', 'bar', false],
@@ -60,7 +60,7 @@ class SearchTermTest extends TestCase
     {
         $sut = new SearchTerm('foo:bar hello bar:!foo world test foo:bar2 wuff');
         self::assertTrue($sut->hasSearchTerm());
-        self::assertEquals('foo:bar hello bar:!foo world test foo:bar2 wuff', $sut->getOriginalSearch());
+        self::assertSame('foo:bar hello bar:!foo world test foo:bar2 wuff', $sut->getOriginalSearch());
         self::assertCount(7, $sut->getParts());
         $expectedParts = [
             ['bar', 'foo', false],
@@ -84,7 +84,7 @@ class SearchTermTest extends TestCase
     {
         $sut = new SearchTerm('ABC-123: abcd: abcd');
         self::assertTrue($sut->hasSearchTerm());
-        self::assertEquals('ABC-123: abcd: abcd', $sut->getOriginalSearch());
+        self::assertSame('ABC-123: abcd: abcd', $sut->getOriginalSearch());
         self::assertCount(3, $sut->getParts());
         $expectedParts = [
             ['ABC-123:', null, false],
@@ -101,7 +101,7 @@ class SearchTermTest extends TestCase
 
         $sut = new SearchTerm('1 : 1:.');
         self::assertTrue($sut->hasSearchTerm());
-        self::assertEquals('1 : 1:.', $sut->getOriginalSearch());
+        self::assertSame('1 : 1:.', $sut->getOriginalSearch());
         self::assertCount(3, $sut->getParts());
         $expectedParts = [
             ['1', null, false],
@@ -121,7 +121,7 @@ class SearchTermTest extends TestCase
     {
         $sut = new SearchTerm('ABC-123:"" abcd:"" abcd');
         self::assertTrue($sut->hasSearchTerm());
-        self::assertEquals('ABC-123:"" abcd:"" abcd', $sut->getOriginalSearch());
+        self::assertSame('ABC-123:"" abcd:"" abcd', $sut->getOriginalSearch());
         self::assertCount(3, $sut->getParts());
         $expectedParts = [
             ['', 'ABC-123', false],
@@ -142,7 +142,7 @@ class SearchTermTest extends TestCase
         $sut = new SearchTerm(" \tfoo\tbar:baz\nhello  world\t ");
 
         self::assertTrue($sut->hasSearchTerm());
-        self::assertEquals(" \tfoo\tbar:baz\nhello  world\t ", $sut->getOriginalSearch());
+        self::assertSame(" \tfoo\tbar:baz\nhello  world\t ", $sut->getOriginalSearch());
         self::assertCount(4, $sut->getParts());
 
         $expectedParts = [
@@ -193,7 +193,7 @@ class SearchTermTest extends TestCase
         $sut = new SearchTerm($search . ' foo bar:baz');
 
         self::assertTrue($sut->hasSearchTerm());
-        self::assertEquals($search . ' foo bar:baz', $sut->getOriginalSearch());
+        self::assertSame($search . ' foo bar:baz', $sut->getOriginalSearch());
         self::assertCount(2, $sut->getParts());
 
         foreach ($sut->getParts() as $part) {

@@ -48,8 +48,8 @@ class PdfRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer();
 
-        self::assertEquals('foo', $sut->getId());
-        self::assertEquals('bar', $sut->getTitle());
+        self::assertSame('foo', $sut->getId());
+        self::assertSame('bar', $sut->getTitle());
         self::assertEquals([], $sut->getPdfOptions());
         $sut->setPdfOption('foo', 'bar');
         self::assertEquals(['foo' => 'bar'], $sut->getPdfOptions());
@@ -68,7 +68,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         self::assertInstanceOf(Response::class, $response);
 
         $prefix = date('Ymd');
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $prefix . '-Customer_Name-project_name.pdf', $response->headers->get('Content-Disposition'));
 
         $content = $response->getContent();

@@ -53,6 +53,6 @@ class DurationFormatterTest extends AbstractFormatterTestCase
 
     public function assertCellStyle(Style $style): void
     {
-        self::assertEquals(DurationFormatter::DURATION_FORMAT, $style->getNumberFormat()->getFormatCode());
+        self::assertSame(DurationFormatter::DURATION_FORMAT, $style->getNumberFormat()->getFormatCode());
     }
 }

@@ -100,7 +100,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         // which has to run the search and must not save the filter as default
         $buttons = $client->getCrawler()->filter('form#invoice-print-form button[type="submit"]');
         self::assertGreaterThan(1, $buttons->count());
-        self::assertEquals('performSearch', $buttons->first()->attr('name'));
+        self::assertSame('performSearch', $buttons->first()->attr('name'));
     }
 
     public function testListTemplateAction(): void
@@ -212,7 +212,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
 
         // no warning should be displayed
         $node = $client->getCrawler()->filter('div.callout.callout-warning.lead');
-        self::assertEquals(0, $node->count());
+        self::assertSame(0, $node->count());
         // but the datatable with all timesheets
         $this->assertDataTableRowCount($client, 'datatable_invoice_create', 20);
 
@@ -291,7 +291,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $this->request($client, $action);
         self::assertTrue($client->getResponse()->isSuccessful());
         $node = $client->getCrawler()->filter('body');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
 
         /** @var \DOMElement $element */
         $element = $node->getIterator()[0];
@@ -335,7 +335,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
 
         // no warning should be displayed
         $node = $client->getCrawler()->filter('div.callout.callout-warning.lead');
-        self::assertEquals(0, $node->count());
+        self::assertSame(0, $node->count());
         // but the datatable with all timesheets
         $this->assertDataTableRowCount($client, 'datatable_invoice_create', 20);
 
@@ -379,7 +379,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $statusUrl = $link->attr('data-href');
         self::assertIsString($statusUrl);
         // the status change is a POST and the token is never part of the URL
-        self::assertEquals('#', $link->attr('href'));
+        self::assertSame('#', $link->attr('href'));
 
         $statusToken = $client->getCrawler()->filter('div#status-token')->attr('data-value');
         self::assertIsString($statusToken);
@@ -484,7 +484,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $em->clear();
         $reloaded = $em->getRepository(Invoice::class)->find($invoiceId);
         self::assertInstanceOf(Invoice::class, $reloaded);
-        self::assertEquals(Invoice::STATUS_NEW, $reloaded->getStatus());
+        self::assertSame(Invoice::STATUS_NEW, $reloaded->getStatus());
     }
 
     /**
@@ -534,8 +534,8 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $event = $events[2];
         self::assertInstanceOf(InvoiceStatusChangedEvent::class, $event);
         self::assertEquals($invoiceId, $event->getInvoice()->getId());
-        self::assertEquals(Invoice::STATUS_NEW, $event->getStatusBefore());
-        self::assertEquals(Invoice::STATUS_PENDING, $event->getInvoice()->getStatus());
+        self::assertSame(Invoice::STATUS_NEW, $event->getStatusBefore());
+        self::assertSame(Invoice::STATUS_PENDING, $event->getInvoice()->getStatus());
     }
 
     public function testChangeStatusWithInvalidTokenDoesNotDispatchEvents(): void
@@ -582,8 +582,8 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $em->clear();
         $reloaded = $em->getRepository(Invoice::class)->find($invoiceId);
         self::assertInstanceOf(Invoice::class, $reloaded);
-        self::assertEquals(Invoice::STATUS_PENDING, $reloaded->getStatus());
-        self::assertNotEquals('foo', $reloaded->getComment());
+        self::assertSame(Invoice::STATUS_PENDING, $reloaded->getStatus());
+        self::assertNotSame('foo', $reloaded->getComment());
     }
 
     public function testEditActionDispatchesStatusChangedEvent(): void
@@ -619,8 +619,8 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $event = $events[2];
         self::assertInstanceOf(InvoiceStatusChangedEvent::class, $event);
         self::assertEquals($invoiceId, $event->getInvoice()->getId());
-        self::assertEquals(Invoice::STATUS_PENDING, $event->getStatusBefore());
-        self::assertEquals(Invoice::STATUS_PAID, $event->getInvoice()->getStatus());
+        self::assertSame(Invoice::STATUS_PENDING, $event->getStatusBefore());
+        self::assertSame(Invoice::STATUS_PAID, $event->getInvoice()->getStatus());
     }
 
     public function testEditActionWithoutStatusChangeDoesNotDispatchStatusChangedEvent(): void
@@ -695,7 +695,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
 
         // deleting goes through the API, which does not need a CSRF token at all
         $delete = $client->getCrawler()->filter('a.api-link[data-method=DELETE]');
-        self::assertEquals(1, $delete->count());
+        self::assertSame(1, $delete->count());
         self::assertEquals('/api/invoices/' . $invoice->getId(), $delete->attr('href'));
     }
 
@@ -714,7 +714,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $node = $client->getCrawler()->filter('form[name=invoice_edit_form]');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
     }
 
     public function testEditTemplateAction(): void
@@ -758,14 +758,14 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $this->request($client, '/invoice/template');
         $url = '/api/invoices/templates/' . $id;
         $links = $client->getCrawler()->filterXPath("//a[@href='" . $url . "']");
-        self::assertEquals(1, $links->count(), 'Could not find the delete link');
-        self::assertEquals('DELETE', $links->attr('data-method'));
+        self::assertSame(1, $links->count(), 'Could not find the delete link');
+        self::assertSame('DELETE', $links->attr('data-method'));
 
         $client->request('DELETE', $url, [], [], ['HTTP_X_REQUESTED_WITH' => 'Kimai']);
         self::assertEquals(204, $client->getResponse()->getStatusCode());
 
         $this->getEntityManager()->clear();
-        self::assertEquals(0, $this->getEntityManager()->getRepository(InvoiceTemplate::class)->count([]));
+        self::assertSame(0, $this->getEntityManager()->getRepository(InvoiceTemplate::class)->count([]));
     }
 
     public function testUploadDocumentAction(): void
@@ -779,7 +779,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $node = $client->getCrawler()->filter('form[name=invoice_document_upload_form]');
-        self::assertEquals(1, $node->count(), 'Could not find upload form');
+        self::assertSame(1, $node->count(), 'Could not find upload form');
         // we do not test the upload here, just make sure that the action can be rendered properly
     }
 

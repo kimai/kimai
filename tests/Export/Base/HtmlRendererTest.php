@@ -45,9 +45,9 @@ class HtmlRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer();
 
-        self::assertEquals('foo', $sut->getId());
-        self::assertEquals('bar', $sut->getTitle());
-        self::assertEquals('html', $sut->getType());
+        self::assertSame('foo', $sut->getId());
+        self::assertSame('bar', $sut->getTitle());
+        self::assertSame('html', $sut->getType());
         self::assertFalse($sut->isInternal()); // @phpstan-ignore staticMethod.alreadyNarrowedType
     }
 

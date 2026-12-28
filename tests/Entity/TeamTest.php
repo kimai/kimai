@@ -43,7 +43,7 @@ class TeamTest extends TestCase
     {
         $sut = new Team('foo');
         self::assertNull($sut->getColor());
-        self::assertEquals('#e135f4', $sut->getColorSafe());
+        self::assertSame('#e135f4', $sut->getColorSafe());
         self::assertFalse($sut->hasColor());
 
         $sut->setColor(Constants::DEFAULT_COLOR);
@@ -51,7 +51,7 @@ class TeamTest extends TestCase
         self::assertFalse($sut->hasColor());
 
         $sut->setColor('#000000');
-        self::assertEquals('#000000', $sut->getColor());
+        self::assertSame('#000000', $sut->getColor());
         self::assertTrue($sut->hasColor());
     }
 
@@ -127,8 +127,8 @@ class TeamTest extends TestCase
     public function testSetterAndGetter(): void
     {
         $sut = new Team('foo-bar');
-        self::assertEquals('foo-bar', $sut->getName());
-        self::assertEquals('foo-bar', (string) $sut);
+        self::assertSame('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', (string) $sut);
 
         $user = $this->createMock(User::class);
         $user->method('getId')->willReturn(99);
@@ -268,7 +268,7 @@ class TeamTest extends TestCase
         $reflection = new \ReflectionClass($team);
         $property = $reflection->getProperty('id');
         $property->setValue($team, 99);
-        self::assertEquals(99, $team->getId());
+        self::assertSame(99, $team->getId());
 
         $sut = clone $team;
         self::assertNull($sut->getId());

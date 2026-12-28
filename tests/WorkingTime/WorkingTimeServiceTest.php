@@ -163,11 +163,11 @@ class WorkingTimeServiceTest extends KernelTestCase
 
         $result = $this->getService()->getYears($users, new \DateTime('2024-05-17'), new \DateTime('2026-01-01'));
 
-        self::assertEquals(1, $counter[WorkingTimeYearsEvent::class]);
-        self::assertEquals(2, $counter[WorkingTimeYearEvent::class]);
+        self::assertSame(1, $counter[WorkingTimeYearsEvent::class]);
+        self::assertSame(2, $counter[WorkingTimeYearEvent::class]);
         // statistics are loaded with one query for all users
-        self::assertEquals(1, $counter[WorkingTimeQueryUsersStatsEvent::class]);
-        self::assertEquals(0, $counter[WorkingTimeQueryStatsEvent::class]);
+        self::assertSame(1, $counter[WorkingTimeQueryUsersStatsEvent::class]);
+        self::assertSame(0, $counter[WorkingTimeQueryStatsEvent::class]);
         self::assertSame(array_values($result), $years);
     }
 

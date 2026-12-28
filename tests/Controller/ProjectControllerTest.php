@@ -327,21 +327,21 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         self::assertHasProgressbar($client);
 
         $node = $client->getCrawler()->filter('div.card#project_details_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#activity_list_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#time_budget_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#budget_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#team_listing_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#comments_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#team_listing_box .card-actions a.btn');
-        self::assertEquals(2, $node->count());
+        self::assertSame(2, $node->count());
         $node = $client->getCrawler()->filter('div.card#project_rates_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
     }
 
     public function testAddRateWithEmptyRateHasValidationError(): void
@@ -395,9 +395,9 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->assertIsRedirect($client, $this->createUrl('/admin/project/' . $projectId . '/details'));
         $client->followRedirect();
         $node = $client->getCrawler()->filter('div.card#project_rates_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#project_rates_box table.dataTable tbody tr:not(.summary)');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         self::assertStringContainsString($rate, $node->text(null, true));
     }
 
@@ -442,9 +442,9 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         $this->request($client, '/admin/project/' . $result['id'] . '/details');
         $node = $client->getCrawler()->filter('div.card#project_rates_box');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         $node = $client->getCrawler()->filter('div.card#project_rates_box table.dataTable tbody tr:not(.summary)');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
         self::assertStringContainsString('123.45', $node->text(null, true));
     }
 
@@ -458,8 +458,8 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         $copy = $client->getCrawler()->filter('a.api-link[href="/api/projects/1/duplicate"]');
         self::assertGreaterThan(0, $copy->count(), 'Could not find the duplicate action');
-        self::assertEquals('POST', $copy->first()->attr('data-method'));
-        self::assertEquals('kimai.projectDuplicate', $copy->first()->attr('data-event'));
+        self::assertSame('POST', $copy->first()->attr('data-method'));
+        self::assertSame('kimai.projectDuplicate', $copy->first()->attr('data-event'));
     }
 
     public function testDuplicateActionIsNotPossibleWithGet(): void
@@ -472,7 +472,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->requestPure($client, '/api/projects/1/duplicate');
         self::assertEquals(Response::HTTP_METHOD_NOT_ALLOWED, $client->getResponse()->getStatusCode());
 
-        self::assertEquals(1, $this->getEntityManager()->getRepository(Project::class)->count(['name' => 'Test']));
+        self::assertSame(1, $this->getEntityManager()->getRepository(Project::class)->count(['name' => 'Test']));
     }
 
     public function testAddCommentAction(): void
@@ -501,9 +501,9 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
         $this->assertAccessIsGranted($client, '/admin/project/1/activities/1');
         $node = $client->getCrawler()->filter('div.card#activity_list_box .card-actions ul.pagination li');
-        self::assertEquals(0, $node->count());
+        self::assertSame(0, $node->count());
         $node = $client->getCrawler()->filter('div.card#activity_list_box .card-actions a.modal-ajax-form.open-edit');
-        self::assertEquals(1, $node->count());
+        self::assertSame(1, $node->count());
 
         /** @var EntityManager $em */
         $em = $this->getEntityManager();
@@ -516,10 +516,10 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->assertAccessIsGranted($client, '/admin/project/1/activities/1');
 
         $node = $client->getCrawler()->filter('div.card#activity_list_box .card-footer ul.pagination li');
-        self::assertEquals(4, $node->count());
+        self::assertSame(4, $node->count());
 
         $node = $client->getCrawler()->filter('div.card#activity_list_box .card-body table tbody tr');
-        self::assertEquals(5, $node->count());
+        self::assertSame(5, $node->count());
     }
 
     public function testCreateWithCustomerActionDeniesUserWithoutEditCustomerPermission(): void
@@ -772,7 +772,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -793,7 +793,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(0, \count($timesheets));
+        self::assertSame(0, \count($timesheets));
 
         $this->request($client, '/admin/project/1/edit');
         self::assertFalse($client->getResponse()->isSuccessful());
@@ -814,7 +814,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $id = $projects[0]->getId();
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -838,7 +838,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->assertHasFlashSuccess($client);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertSame(10, \count($timesheets));
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -907,7 +907,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $lockedUntil = $project->getLockedUntil();
         self::assertInstanceOf(\DateTimeImmutable::class, $lockedUntil);
         // the form stores the plain day
-        self::assertEquals('2020-06-30', $lockedUntil->format('Y-m-d'));
+        self::assertSame('2020-06-30', $lockedUntil->format('Y-m-d'));
 
         self::assertTrue($project->isLockedAtDate(new \DateTime('2020-06-30 22:00:00')));
         self::assertFalse($project->isLockedAtDate(new \DateTime('2020-07-01 00:00:00')));

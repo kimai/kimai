@@ -114,7 +114,7 @@ class TrustedHostsEnvVarProcessorTest extends TestCase
             $this->expectException(SuspiciousOperationException::class);
         }
 
-        self::assertEquals($host, $request->getHost());
+        self::assertSame($host, $request->getHost());
     }
 
     /**

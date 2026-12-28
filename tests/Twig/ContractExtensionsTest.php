@@ -47,7 +47,7 @@ class ContractExtensionsTest extends TestCase
 
         foreach ($twigFilters as $filter) {
             self::assertInstanceOf(TwigTest::class, $filter);
-            self::assertEquals($filters[$i++], $filter->getName());
+            self::assertSame($filters[$i++], $filter->getName());
         }
     }
 }

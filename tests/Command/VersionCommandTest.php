@@ -38,7 +38,7 @@ class VersionCommandTest extends KernelTestCase
     {
         $commandTester = $this->getCommandTester($options);
         $output = $commandTester->getDisplay();
-        self::assertEquals($result . PHP_EOL, $output);
+        self::assertSame($result . PHP_EOL, $output);
     }
 
     public static function getTestData(): array // @phpstan-ignore missingType.iterableValue

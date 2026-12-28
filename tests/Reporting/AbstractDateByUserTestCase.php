@@ -26,7 +26,7 @@ abstract class AbstractDateByUserTestCase extends TestCase
         $sut = $this->createSut();
         self::assertNull($sut->getDate());
         self::assertNull($sut->getUser());
-        self::assertEquals('duration', $sut->getSumType());
+        self::assertSame('duration', $sut->getSumType());
         self::assertFalse($sut->isDecimal());
     }
 
@@ -44,13 +44,13 @@ abstract class AbstractDateByUserTestCase extends TestCase
         self::assertSame($user, $sut->getUser());
 
         $sut->setSumType('rate');
-        self::assertEquals('rate', $sut->getSumType());
+        self::assertSame('rate', $sut->getSumType());
 
         $sut->setSumType('internalRate');
-        self::assertEquals('internalRate', $sut->getSumType());
+        self::assertSame('internalRate', $sut->getSumType());
 
         $sut->setSumType('duration');
-        self::assertEquals('duration', $sut->getSumType());
+        self::assertSame('duration', $sut->getSumType());
 
         $sut->setDecimal(true);
         self::assertTrue($sut->isDecimal());

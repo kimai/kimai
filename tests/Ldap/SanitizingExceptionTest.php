@@ -25,6 +25,6 @@ class SanitizingExceptionTest extends TestCase
 
         self::assertStringNotContainsString('bar', $sut->getMessage());
         self::assertStringNotContainsString('bar', (string) $sut);
-        self::assertEquals('Could not find user foo with password **** in your LDAP', $sut->getMessage());
+        self::assertSame('Could not find user foo with password **** in your LDAP', $sut->getMessage());
     }
 }

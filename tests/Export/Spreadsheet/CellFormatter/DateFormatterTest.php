@@ -51,6 +51,6 @@ class DateFormatterTest extends AbstractFormatterTestCase
 
     public function assertCellStyle(Style $style): void
     {
-        self::assertEquals(NumberFormat::FORMAT_DATE_YYYYMMDD, $style->getNumberFormat()->getFormatCode());
+        self::assertSame(NumberFormat::FORMAT_DATE_YYYYMMDD, $style->getNumberFormat()->getFormatCode());
     }
 }

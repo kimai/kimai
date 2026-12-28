@@ -54,8 +54,8 @@ class LocaleNotFoundSubscriberTest extends TestCase
 
         $response = $event->getResponse();
         self::assertInstanceOf(RedirectResponse::class, $response);
-        self::assertEquals(302, $response->getStatusCode());
-        self::assertEquals($expected, $response->getTargetUrl());
+        self::assertSame(302, $response->getStatusCode());
+        self::assertSame($expected, $response->getTargetUrl());
     }
 
     public function testRedirectKeepsBaseUrl(): void
@@ -67,7 +67,7 @@ class LocaleNotFoundSubscriberTest extends TestCase
 
         $response = $event->getResponse();
         self::assertInstanceOf(RedirectResponse::class, $response);
-        self::assertEquals('/kimai/index.php/de/timesheet/', $response->getTargetUrl());
+        self::assertSame('/kimai/index.php/de/timesheet/', $response->getTargetUrl());
     }
 
     /**

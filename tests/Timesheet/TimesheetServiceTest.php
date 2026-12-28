@@ -132,10 +132,10 @@ class TimesheetServiceTest extends TestCase
         $timesheet = new Timesheet();
 
         $timesheet->setBegin($begin);
-        self::assertEquals('Africa/Casablanca', $timesheet->getTimezone());
+        self::assertSame('Africa/Casablanca', $timesheet->getTimezone());
 
         $timesheet->setUser($user);
-        self::assertEquals('Africa/Casablanca', $timesheet->getTimezone());
+        self::assertSame('Africa/Casablanca', $timesheet->getTimezone());
 
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->expects($this->once())->method('isGranted')->willReturn(true);
@@ -143,7 +143,7 @@ class TimesheetServiceTest extends TestCase
 
         $sut->saveTimesheet($timesheet);
 
-        self::assertEquals('Europe/Paris', $timesheet->getTimezone());
+        self::assertSame('Europe/Paris', $timesheet->getTimezone());
     }
 
     public function testCannotRestartedPersistedTimesheet(): void

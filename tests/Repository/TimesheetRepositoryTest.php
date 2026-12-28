@@ -296,12 +296,12 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
 
         $firstTag = $timesheet->getTags()->get(0);
         self::assertInstanceOf(Tag::class, $firstTag);
-        self::assertEquals('Travel', $firstTag->getName());
+        self::assertSame('Travel', $firstTag->getName());
         self::assertNotNull($firstTag->getId());
 
         $secondTag = $timesheet->getTags()->get(1);
         self::assertInstanceOf(Tag::class, $secondTag);
-        self::assertEquals('Picture', $secondTag->getName());
+        self::assertSame('Picture', $secondTag->getName());
         self::assertNotNull($secondTag->getId());
     }
 

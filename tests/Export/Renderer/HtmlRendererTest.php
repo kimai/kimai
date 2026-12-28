@@ -42,8 +42,8 @@ class HtmlRendererTest extends AbstractRendererTestCase
             'export/print.html.twig',
         );
 
-        self::assertEquals('html', $sut->getId());
-        self::assertEquals('print', $sut->getTitle());
+        self::assertSame('html', $sut->getId());
+        self::assertSame('print', $sut->getTitle());
     }
 
     public function testRender(): void
@@ -66,10 +66,10 @@ class HtmlRendererTest extends AbstractRendererTestCase
 
         self::assertStringContainsString('<h2 id="doc-title" contenteditable="true"', $content);
         self::assertStringContainsString('<h3 class="card-title" id="doc-summary" contenteditable="true" data-original="Summary">Summary</h3>', $content);
-        self::assertEquals(1, substr_count($content, 'id="export-summary"'));
-        self::assertEquals(1, substr_count($content, 'id="export-records"'));
-        self::assertEquals(1, substr_count($content, 'id="summary-project"'));
-        self::assertEquals(1, substr_count($content, 'id="summary-activity"'));
+        self::assertSame(1, substr_count($content, 'id="export-summary"'));
+        self::assertSame(1, substr_count($content, 'id="export-records"'));
+        self::assertSame(1, substr_count($content, 'id="summary-project"'));
+        self::assertSame(1, substr_count($content, 'id="summary-activity"'));
 
         self::assertStringContainsString('<td>Customer Name</td>', $content);
         self::assertStringContainsString('<td>project name</td>', $content);
@@ -78,8 +78,8 @@ class HtmlRendererTest extends AbstractRendererTestCase
         self::assertStringContainsString('-€100.92', $content);
 
         // 5 times in the "full list" and once in the "summary with activities"
-        self::assertEquals(7, substr_count($content, 'activity description'));
-        self::assertEquals(1, substr_count($content, '<td>activity description</td>'));
+        self::assertSame(7, substr_count($content, 'activity description'));
+        self::assertSame(1, substr_count($content, '<td>activity description</td>'));
     }
 
     public function testRenderAll(): void
@@ -111,7 +111,7 @@ class HtmlRendererTest extends AbstractRendererTestCase
                     return;
                 }
 
-                self::assertEquals('text/html', $response->headers->get('Content-Type'));
+                self::assertSame('text/html', $response->headers->get('Content-Type'));
                 self::assertNotEmpty($response->getContent());
             });
         }

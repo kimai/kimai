@@ -50,6 +50,6 @@ class DateTimeFormatterTest extends AbstractFormatterTestCase
 
     public function assertCellStyle(Style $style): void
     {
-        self::assertEquals(DateTimeFormatter::DATETIME_FORMAT, $style->getNumberFormat()->getFormatCode());
+        self::assertSame(DateTimeFormatter::DATETIME_FORMAT, $style->getNumberFormat()->getFormatCode());
     }
 }

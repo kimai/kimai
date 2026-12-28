@@ -50,6 +50,6 @@ class TimesheetStopAllCommandTest extends KernelTestCase
 
         self::assertStringContainsString('[OK] Stopped 0 timesheet records.', $result);
 
-        self::assertEquals(0, $commandTester->getStatusCode());
+        self::assertSame(0, $commandTester->getStatusCode());
     }
 }

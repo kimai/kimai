@@ -21,9 +21,9 @@ class ConfigureMainMenuEventTest extends TestCase
     {
         $sut = new ConfigureMainMenuEvent();
 
-        self::assertEquals('main', $sut->getMenu()->getIdentifier());
-        self::assertEquals('admin', $sut->getAdminMenu()->getIdentifier());
-        self::assertEquals('system', $sut->getSystemMenu()->getIdentifier());
+        self::assertSame('main', $sut->getMenu()->getIdentifier());
+        self::assertSame('admin', $sut->getAdminMenu()->getIdentifier());
+        self::assertSame('system', $sut->getSystemMenu()->getIdentifier());
 
         self::assertNull($sut->getTimesheetMenu());
         self::assertNull($sut->getInvoiceMenu());

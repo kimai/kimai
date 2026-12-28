@@ -40,7 +40,7 @@ class NumberGeneratorTest extends TestCase
             return $originalFormat;
         });
 
-        self::assertEquals($expected, $sut->getNumber($startWith));
+        self::assertSame($expected, $sut->getNumber($startWith));
     }
 
     /**

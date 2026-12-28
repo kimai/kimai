@@ -39,6 +39,6 @@ class DefaultModeTest extends AbstractTrackingModeTestCase
         self::assertTrue($sut->canEditDuration());
         self::assertTrue($sut->canUpdateTimesWithAPI());
         self::assertTrue($sut->canSeeBeginAndEndTimes());
-        self::assertEquals('default', $sut->getId());
+        self::assertSame('default', $sut->getId());
     }
 }

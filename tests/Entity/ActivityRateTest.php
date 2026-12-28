@@ -24,11 +24,11 @@ class ActivityRateTest extends TestCase
     {
         $sut = new ActivityRate();
         self::assertNull($sut->getId());
-        self::assertEquals(0.00, $sut->getRate());
+        self::assertSame(0.00, $sut->getRate());
         self::assertNull($sut->getInternalRate());
         self::assertNull($sut->getActivity());
         self::assertNull($sut->getUser());
-        self::assertEquals(5, $sut->getScore());
+        self::assertSame(5, $sut->getScore());
         self::assertFalse($sut->isFixed());
     }
 
@@ -40,10 +40,10 @@ class ActivityRateTest extends TestCase
         self::assertTrue($sut->isFixed());
 
         self::assertInstanceOf(ActivityRate::class, $sut->setRate(12.34));
-        self::assertEquals(12.34, $sut->getRate());
+        self::assertSame(12.34, $sut->getRate());
 
         self::assertInstanceOf(ActivityRate::class, $sut->setInternalRate(7.12));
-        self::assertEquals(7.12, $sut->getInternalRate());
+        self::assertSame(7.12, $sut->getInternalRate());
         $sut->setInternalRate(null);
         self::assertNull($sut->getInternalRate());
 

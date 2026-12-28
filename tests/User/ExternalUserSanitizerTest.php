@@ -58,7 +58,7 @@ class ExternalUserSanitizerTest extends TestCase
 
         $this->createSut($logger)->sanitize($user);
 
-        self::assertEquals('https://www.example.com/avatar.png', $user->getAvatar());
+        self::assertSame('https://www.example.com/avatar.png', $user->getAvatar());
     }
 
     public function testRelativeUrlIsRemovedAndLogged(): void
@@ -112,7 +112,7 @@ class ExternalUserSanitizerTest extends TestCase
 
         $this->createSut($logger)->sanitizeEmail($user, 'old@example.com');
 
-        self::assertEquals('new@example.com', $user->getEmail());
+        self::assertSame('new@example.com', $user->getEmail());
     }
 
     public function testUnchangedEmailIsNotValidated(): void
@@ -127,7 +127,7 @@ class ExternalUserSanitizerTest extends TestCase
 
         $this->createSut($logger)->sanitizeEmail($user, 'foobar');
 
-        self::assertEquals('foobar', $user->getEmail());
+        self::assertSame('foobar', $user->getEmail());
     }
 
     /**
@@ -157,7 +157,7 @@ class ExternalUserSanitizerTest extends TestCase
 
         $this->createSut($logger)->sanitizeEmail($user, 'old@example.com');
 
-        self::assertEquals('old@example.com', $user->getEmail());
+        self::assertSame('old@example.com', $user->getEmail());
         self::assertStringContainsString('"email"', $message);
         self::assertStringContainsString('"foobar"', $message);
     }

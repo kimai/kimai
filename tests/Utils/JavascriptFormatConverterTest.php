@@ -19,12 +19,12 @@ class JavascriptFormatConverterTest extends TestCase
     public function testConvert(): void
     {
         $sut = new JavascriptFormatConverter();
-        self::assertEquals('DD.MM.YYYY HH:mm', $sut->convert('dd.MM.y HH:mm'));
-        self::assertEquals('DD.MM.YYYY HH:mm', $sut->convert('dd.MM.yy HH:mm'));
-        self::assertEquals('DD.MM.YYYY HH:mm', $sut->convert('dd.MM.yyyy HH:mm'));
-        self::assertEquals('DD-MM-YYYY HH:mm', $sut->convert('dd-MM-yyyy HH:mm'));
-        self::assertEquals('D/MM/YYYY HH:mm', $sut->convert('d/MM/yyyy HH:mm'));
-        self::assertEquals('YYYY-MM-DD HH:mm', $sut->convert('yyyy-MM-dd HH:mm'));
-        self::assertEquals('YYYY.MM.DD. HH:mm A', $sut->convert('yyyy.MM.dd. HH:mm a'));
+        self::assertSame('DD.MM.YYYY HH:mm', $sut->convert('dd.MM.y HH:mm'));
+        self::assertSame('DD.MM.YYYY HH:mm', $sut->convert('dd.MM.yy HH:mm'));
+        self::assertSame('DD.MM.YYYY HH:mm', $sut->convert('dd.MM.yyyy HH:mm'));
+        self::assertSame('DD-MM-YYYY HH:mm', $sut->convert('dd-MM-yyyy HH:mm'));
+        self::assertSame('D/MM/YYYY HH:mm', $sut->convert('d/MM/yyyy HH:mm'));
+        self::assertSame('YYYY-MM-DD HH:mm', $sut->convert('yyyy-MM-dd HH:mm'));
+        self::assertSame('YYYY.MM.DD. HH:mm A', $sut->convert('yyyy.MM.dd. HH:mm a'));
     }
 }

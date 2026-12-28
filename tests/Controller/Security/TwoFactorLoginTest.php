@@ -470,7 +470,7 @@ class TwoFactorLoginTest extends AbstractControllerBaseTestCase
         $user->setEmail('changed@example.com');
         $em->persist($user);
         $em->flush();
-        self::assertNotEquals('', $user->getSignatureDate());
+        self::assertNotSame('', $user->getSignatureDate());
 
         // session and remember-me cookie are both invalid
         $this->request($client, '/homepage');
@@ -496,7 +496,7 @@ class TwoFactorLoginTest extends AbstractControllerBaseTestCase
         $user->setRequiresPasswordReset(true);
         $em->persist($user);
         $em->flush();
-        self::assertNotEquals('', $user->getSignatureDate());
+        self::assertNotSame('', $user->getSignatureDate());
 
         // session and remember-me cookie are both invalid
         $this->request($client, '/homepage');

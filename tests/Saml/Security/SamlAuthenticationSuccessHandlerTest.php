@@ -29,7 +29,7 @@ class SamlAuthenticationSuccessHandlerTest extends TestCase
         self::assertInstanceOf(RedirectResponse::class, $response);
         $target = $response->getTargetUrl();
         $expected = 'http://example.com/';
-        self::assertEquals($expected, $target);
+        self::assertSame($expected, $target);
         self::assertTrue($response->isRedirect($target));
     }
 
@@ -40,7 +40,7 @@ class SamlAuthenticationSuccessHandlerTest extends TestCase
         self::assertInstanceOf(RedirectResponse::class, $response);
         $target = $response->getTargetUrl();
         $expected = 'http://localhost/relayed';
-        self::assertEquals($expected, $target);
+        self::assertSame($expected, $target);
         self::assertTrue($response->isRedirect($target));
     }
 
@@ -51,7 +51,7 @@ class SamlAuthenticationSuccessHandlerTest extends TestCase
         self::assertInstanceOf(RedirectResponse::class, $response);
         $target = $response->getTargetUrl();
         $expected = 'http://example.com/relayed/123';
-        self::assertEquals($expected, $target);
+        self::assertSame($expected, $target);
         self::assertTrue($response->isRedirect($target));
     }
 

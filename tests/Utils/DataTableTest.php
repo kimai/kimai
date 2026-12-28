@@ -47,7 +47,7 @@ class DataTableTest extends TestCase
     {
         $sut = $this->createSut();
 
-        self::assertEquals('foo_table', $sut->getTableName());
+        self::assertSame('foo_table', $sut->getTableName());
         self::assertInstanceOf(BaseQuery::class, $sut->getQuery());
         self::assertFalse($sut->hasResults());
         self::assertEquals([], $sut->getResults()->getCurrentPageResults());
@@ -59,7 +59,7 @@ class DataTableTest extends TestCase
         self::assertFalse($sut->hasConfiguration());
         self::assertNull($sut->getPaginationRoute());
         self::assertNull($sut->getTitle());
-        self::assertEquals('', $sut->getReloadEvents());
+        self::assertSame('', $sut->getReloadEvents());
         self::assertEquals(['columnConfig' => false, 'sticky' => true], $sut->getOptions());
         self::assertCount(0, $sut);
     }
@@ -206,7 +206,7 @@ class DataTableTest extends TestCase
     {
         $sut = $this->createSut();
         $sut->setPaginationRoute('foo_route');
-        self::assertEquals('foo_route', $sut->getPaginationRoute());
+        self::assertSame('foo_route', $sut->getPaginationRoute());
 
         $sut->setPaginationRoute(null);
         self::assertNull($sut->getPaginationRoute());
@@ -216,7 +216,7 @@ class DataTableTest extends TestCase
     {
         $sut = $this->createSut();
         $sut->setTitle('My table');
-        self::assertEquals('My table', $sut->getTitle());
+        self::assertSame('My table', $sut->getTitle());
         self::assertEquals('My table', $sut->getOptions()['title'] ?? null);
 
         $sut->setTitle(null);
@@ -229,17 +229,17 @@ class DataTableTest extends TestCase
         $sut = $this->createSut();
 
         $sut->setReloadEvents('kimai.timesheetUpdate kimai.timesheetDelete');
-        self::assertEquals('kimai.timesheetUpdate kimai.timesheetDelete', $sut->getReloadEvents());
+        self::assertSame('kimai.timesheetUpdate kimai.timesheetDelete', $sut->getReloadEvents());
 
         $sut->setReloadEvents(['kimai.customerUpdate', 'kimai.customerDelete']);
-        self::assertEquals('kimai.customerUpdate kimai.customerDelete', $sut->getReloadEvents());
+        self::assertSame('kimai.customerUpdate kimai.customerDelete', $sut->getReloadEvents());
 
         $sut->addReloadEvent('kimai.projectUpdate');
-        self::assertEquals('kimai.customerUpdate kimai.customerDelete kimai.projectUpdate', $sut->getReloadEvents());
+        self::assertSame('kimai.customerUpdate kimai.customerDelete kimai.projectUpdate', $sut->getReloadEvents());
         self::assertEquals('kimai.customerUpdate kimai.customerDelete kimai.projectUpdate', $sut->getOptions()['reload'] ?? null);
 
         $sut->setReloadEvents([]);
-        self::assertEquals('', $sut->getReloadEvents());
+        self::assertSame('', $sut->getReloadEvents());
         self::assertArrayNotHasKey('reload', $sut->getOptions());
     }
 

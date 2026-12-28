@@ -100,7 +100,7 @@ class UserLoginLinkCommandTest extends KernelTestCase
         // the password reset is required after the login link was used, see LoginLinkSuccessHandler
         self::assertFalse($user->requiresPasswordReset());
         self::assertSame($passwordReset, $user->isPasswordRequestNonExpired(3600));
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         // the reset is bound to this link
         parse_str((string) parse_url($loginLink, PHP_URL_QUERY), $query);

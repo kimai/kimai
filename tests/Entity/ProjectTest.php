@@ -65,7 +65,7 @@ class ProjectTest extends AbstractEntityTestCase
 
         self::assertFalse($sut->hasColor());
         $sut->setColor('#fffccc');
-        self::assertEquals('#fffccc', $sut->getColor());
+        self::assertSame('#fffccc', $sut->getColor());
         self::assertIsString($sut->getColorSafe());
         self::assertTrue($sut->hasColor());
 
@@ -76,7 +76,7 @@ class ProjectTest extends AbstractEntityTestCase
         self::assertInstanceOf(Project::class, $sut->setName('123456789'));
         self::assertEquals('123456789', (string) $sut);
 
-        self::assertEquals('#FF9800', $sut->getColorSafe());
+        self::assertSame('#FF9800', $sut->getColorSafe());
 
         self::assertInstanceOf(Project::class, $sut->setOrderNumber('123456789'));
         self::assertEquals('123456789', $sut->getOrderNumber());
@@ -100,15 +100,15 @@ class ProjectTest extends AbstractEntityTestCase
         $lockedUntil = new \DateTimeImmutable('2020-06-15 17:45:12');
         self::assertInstanceOf(Project::class, $sut->setLockedUntil($lockedUntil));
         // only the day is kept, the time is dropped
-        self::assertEquals('2020-06-15 00:00:00', $sut->getLockedUntil()?->format('Y-m-d H:i:s'));
+        self::assertSame('2020-06-15 00:00:00', $sut->getLockedUntil()?->format('Y-m-d H:i:s'));
         self::assertInstanceOf(Project::class, $sut->setLockedUntil(null));
         self::assertNull($sut->getLockedUntil());
 
         self::assertInstanceOf(Project::class, $sut->setComment('a comment'));
-        self::assertEquals('a comment', $sut->getComment());
+        self::assertSame('a comment', $sut->getComment());
 
         $sut->setInvoiceText('very long invoice text comment 12324');
-        self::assertEquals('very long invoice text comment 12324', $sut->getInvoiceText());
+        self::assertSame('very long invoice text comment 12324', $sut->getInvoiceText());
 
         self::assertInstanceOf(Project::class, $sut->setVisible(false));
         self::assertFalse($sut->isVisible());
@@ -131,7 +131,7 @@ class ProjectTest extends AbstractEntityTestCase
         self::assertEquals(1, $sut->getMetaFields()->count());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test', $result->getType());
+        self::assertSame('test', $result->getType());
         self::assertEquals('bar2', $result->getValue());
 
         $meta2 = new ProjectMeta();
@@ -142,7 +142,7 @@ class ProjectTest extends AbstractEntityTestCase
 
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test2', $result->getType());
+        self::assertSame('test2', $result->getType());
 
         $sut->setMetaField((new ProjectMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new ProjectMeta())->setName('blab')->setIsVisible(true));
@@ -247,12 +247,12 @@ class ProjectTest extends AbstractEntityTestCase
             $cloneMeta = $clone->getMetaField($metaField->getName());
             self::assertEquals($cloneMeta->getValue(), $metaField->getValue());
         }
-        self::assertEquals($clone->getBudget(), $sut->getBudget());
-        self::assertEquals($clone->getTimeBudget(), $sut->getTimeBudget());
+        self::assertSame($clone->getBudget(), $sut->getBudget());
+        self::assertSame($clone->getTimeBudget(), $sut->getTimeBudget());
         self::assertEquals($clone->getEnd(), $sut->getEnd());
         self::assertEquals($clone->getColor(), $sut->getColor());
-        self::assertEquals('DE-0123456789', $clone->getCustomer()->getVatId());
-        self::assertEquals('prj-customer', $clone->getCustomer()->getName());
+        self::assertSame('DE-0123456789', $clone->getCustomer()->getVatId());
+        self::assertSame('prj-customer', $clone->getCustomer()->getName());
     }
 
     public function testIsVisibleAtDateTime(): void
@@ -329,7 +329,7 @@ class ProjectTest extends AbstractEntityTestCase
             $zone = new \DateTimeZone($timezone);
             $sut->setLockedUntil(new \DateTimeImmutable('2020-06-15 23:59:59', $zone));
 
-            self::assertEquals('2020-06-15', $sut->getLockedUntil()?->format('Y-m-d'), $timezone);
+            self::assertSame('2020-06-15', $sut->getLockedUntil()?->format('Y-m-d'), $timezone);
             self::assertTrue($sut->isLockedAtDate(new \DateTime('2020-06-15 22:00:00')), $timezone);
             self::assertTrue($sut->isLockedAtDate(new \DateTime('2020-06-15 22:00:00', $zone)), $timezone);
             self::assertFalse($sut->isLockedAtDate(new \DateTime('2020-06-16 01:00:00')), $timezone);
@@ -384,7 +384,7 @@ class ProjectTest extends AbstractEntityTestCase
         $sut->setEnd(new \DateTime('2020-12-31 23:59:59', new \DateTimeZone('Europe/Vienna')));
         $sut->setLockedUntil(new \DateTimeImmutable('2020-06-15', new \DateTimeZone('Pacific/Tahiti')));
 
-        self::assertEquals('Europe/Vienna', $sut->getEnd()?->getTimezone()->getName());
-        self::assertEquals('2020-12-31 23:59:59', $sut->getEnd()?->format('Y-m-d H:i:s'));
+        self::assertSame('Europe/Vienna', $sut->getEnd()?->getTimezone()->getName());
+        self::assertSame('2020-12-31 23:59:59', $sut->getEnd()->format('Y-m-d H:i:s'));
     }
 }

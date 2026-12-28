@@ -27,8 +27,8 @@ class ProfileManagerTest extends TestCase
         $request->setSession($session);
 
         $sut = new ProfileManager();
-        self::assertEquals(ProfileManager::PROFILE_DESKTOP, $sut->getProfileFromCookie($request));
-        self::assertEquals(ProfileManager::PROFILE_DESKTOP, $sut->getProfileFromSession($session));
+        self::assertSame(ProfileManager::PROFILE_DESKTOP, $sut->getProfileFromCookie($request));
+        self::assertSame(ProfileManager::PROFILE_DESKTOP, $sut->getProfileFromSession($session));
     }
 
     /**
@@ -76,7 +76,7 @@ class ProfileManagerTest extends TestCase
     public function testDatatableName(string $expected, string $datatable, ?string $prefix): void
     {
         $sut = new ProfileManager();
-        self::assertEquals($expected, $sut->getDatatableName($datatable, $prefix));
+        self::assertSame($expected, $sut->getDatatableName($datatable, $prefix));
     }
 
     /**
@@ -104,7 +104,7 @@ class ProfileManagerTest extends TestCase
     public function testGetProfile(string $profile, string $expected): void
     {
         $sut = new ProfileManager();
-        self::assertEquals($expected, $sut->getProfile($profile));
+        self::assertSame($expected, $sut->getProfile($profile));
     }
 
     public function testSetProfile(): void
@@ -155,7 +155,7 @@ class ProfileManagerTest extends TestCase
 
         $sut = new ProfileManager();
         $profile = $sut->getProfileFromCookie($request);
-        self::assertEquals($expected, $profile);
+        self::assertSame($expected, $profile);
     }
 
     /**
@@ -185,6 +185,6 @@ class ProfileManagerTest extends TestCase
 
         $sut = new ProfileManager();
         $profile = $sut->getProfileFromSession($session);
-        self::assertEquals($expected, $profile);
+        self::assertSame($expected, $profile);
     }
 }
