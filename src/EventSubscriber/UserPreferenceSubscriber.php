@@ -49,7 +49,6 @@ final class UserPreferenceSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * @param User $user
      * @return UserPreference[]
      */
     public function getDefaultPreferences(User $user): array

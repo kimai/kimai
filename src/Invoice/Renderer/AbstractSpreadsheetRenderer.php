@@ -31,8 +31,6 @@ abstract class AbstractSpreadsheetRenderer extends AbstractRenderer
     /**
      * Render the given InvoiceDocument with the data from the InvoiceModel.
      *
-     * @param InvoiceDocument $document
-     * @param InvoiceModel $model
      * @return Response
      * @throws \Exception
      */

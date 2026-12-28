@@ -34,7 +34,6 @@ abstract class AbstractSumInvoiceCalculator extends AbstractMergedCalculator imp
     }
 
     /**
-     * @param ExportableItem $invoiceItem
      * @return array<int|string|null>
      */
     public function getIdentifiers(ExportableItem $invoiceItem): array
@@ -81,8 +80,6 @@ abstract class AbstractSumInvoiceCalculator extends AbstractMergedCalculator imp
     }
 
     /**
-     * @param InvoiceItem $invoiceItem
-     * @param ExportableItem $entry
      * @return void
      */
     protected function mergeSumInvoiceItem(InvoiceItem $invoiceItem, ExportableItem $entry): void

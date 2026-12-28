@@ -50,7 +50,6 @@ class Configuration
     }
 
     /**
-     * @param string $name
      * @return Configuration
      */
     public function setName(string $name): Configuration

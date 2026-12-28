@@ -642,7 +642,6 @@ class ProjectStatisticService
     }
 
     /**
-     * @param ProjectViewQuery $query
      * @return Project[]
      */
     public function findProjectsForView(ProjectViewQuery $query): array

@@ -71,7 +71,6 @@ final class ProjectFixtures implements TestFixture
     /**
      * Will be called prior to persisting the object.
      *
-     * @param callable $callback
      * @return ProjectFixtures
      */
     public function setCallback(callable $callback): ProjectFixtures
@@ -82,7 +81,6 @@ final class ProjectFixtures implements TestFixture
     }
 
     /**
-     * @param ObjectManager $manager
      * @return Project[]
      */
     public function load(ObjectManager $manager): array

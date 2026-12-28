@@ -18,7 +18,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 trait EntityValidationTestTrait
 {
     /**
-     * @param object $entity
      * @param array<string>|string $fieldNames
      */
     public function assertHasViolationForField(object $entity, array|string $fieldNames, $groups = null): void

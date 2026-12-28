@@ -42,10 +42,16 @@ return RectorConfig::configure()
         __DIR__ . '/src',
         __DIR__ . '/tests',
     ])
+    ->withSkip([
+        // "@param mixed" widens the type inherited from the generic DataTransformerInterface
+        RemoveUselessParamTagRector::class => [
+            __DIR__ . '/src/Form/DataTransformer/WebhookEndpointsJsonTransformer.php',
+        ],
+    ])
     // to enable a rule, uncomment it, run Rector and commit the changes together
     ->withRules([
         // docblocks
-        // RemoveUselessParamTagRector::class,
+        RemoveUselessParamTagRector::class,
         // RemoveUselessReturnTagRector::class,
         // RemoveUselessVarTagRector::class,
         // code quality

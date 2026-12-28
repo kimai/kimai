@@ -18,10 +18,7 @@ use PHPUnit\Framework\TestCase;
 class NumberGeneratorTest extends TestCase
 {
     /**
-     * @param string $format
      * @param array<mixed> $options
-     * @param string $expected
-     * @param int $startWith
      * @return void
      */
     #[DataProvider('getTestData')]

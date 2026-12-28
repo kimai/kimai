@@ -207,7 +207,6 @@ class UserPreference
     /**
      * Adds a constraint which is used for validation of the value.
      *
-     * @param Constraint $constraint
      * @return $this
      */
     public function addConstraint(Constraint $constraint)
@@ -228,7 +227,6 @@ class UserPreference
     /**
      * Set an array of options for the FormType.
      *
-     * @param array $options
      * @return UserPreference
      */
     public function setOptions(array $options): UserPreference

@@ -60,7 +60,6 @@ final class MenuBuilderSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * @param string $route
      * @param MenuItemInterface[] $items
      * @return bool
      */

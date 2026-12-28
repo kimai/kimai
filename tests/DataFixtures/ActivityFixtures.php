@@ -42,7 +42,6 @@ final class ActivityFixtures implements TestFixture
     /**
      * Will be called prior to persisting the object.
      *
-     * @param callable $callback
      * @return ActivityFixtures
      */
     public function setCallback(callable $callback): ActivityFixtures
@@ -90,7 +89,6 @@ final class ActivityFixtures implements TestFixture
     }
 
     /**
-     * @param ObjectManager $manager
      * @return Activity[]
      */
     public function load(ObjectManager $manager): array

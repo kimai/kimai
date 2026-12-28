@@ -22,7 +22,6 @@ final class QrCodeExtension implements RuntimeExtensionInterface
     }
 
     /**
-     * @param string $data
      * @param array<string, mixed> $writerOptions
      * @return string
      */

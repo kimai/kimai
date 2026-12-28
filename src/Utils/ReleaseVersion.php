@@ -98,7 +98,6 @@ final class ReleaseVersion
      * - download (string, ZIP URL)
      * - content (string, release notes)
      *
-     * @param bool $compatible
      * @return array{'version': string, 'date': \DateTimeInterface, 'url': string, 'download': string, 'content': string}|null
      * @throws \Exception
      */

@@ -46,8 +46,6 @@ abstract class AbstractMetaDisplayEvent extends Event implements MetaDisplayEven
 
     /**
      * Add a new meta field that should be included.
-     *
-     * @param MetaTableTypeInterface $meta
      */
     public function addField(MetaTableTypeInterface $meta): void
     {

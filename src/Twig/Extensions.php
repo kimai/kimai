@@ -120,7 +120,6 @@ final class Extensions extends AbstractExtension
     /**
      * Returns null instead of the default color if $defaultColor is not set to true.
      *
-     * @param EntityWithMetaFields $entity
      * @return string|null
      */
     public function color(EntityWithMetaFields $entity, bool $defaultColor = false): ?string

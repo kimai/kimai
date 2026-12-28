@@ -138,9 +138,6 @@ final class AppExtension extends Extension implements PrependExtensionInterface
     /**
      * Performs some pre-compilation on the configured permissions from kimai.yaml
      * to save us from constant array lookups from during runtime.
-     *
-     * @param array $config
-     * @param ContainerBuilder $container
      */
     private function createPermissionParameter(array $config, ContainerBuilder $container): void
     {

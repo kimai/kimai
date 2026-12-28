@@ -16,7 +16,6 @@ use Symfony\Contracts\EventDispatcher\Event;
 final class RecentActivityEvent extends Event
 {
     /**
-     * @param User $user
      * @param Timesheet[] $recentActivities
      */
     public function __construct(private User $user, private array $recentActivities)

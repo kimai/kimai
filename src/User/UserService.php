@@ -116,7 +116,6 @@ class UserService
     }
 
     /**
-     * @param User $user
      * @param string[] $groups
      * @throws ValidationFailedException
      */
