@@ -20,6 +20,7 @@ use App\Utils\Pagination;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Tag>
@@ -66,7 +67,7 @@ class TagRepository extends EntityRepository
     {
         $qb = $this->createQueryBuilder('t');
 
-        $qb->addOrderBy('t.name', 'ASC');
+        $qb->addOrderBy('t.name', SortDirection::Ascending);
 
         $qb->andWhere($qb->expr()->eq('t.visible', ':visible'));
         $qb->setParameter('visible', true, ParameterType::BOOLEAN);
@@ -169,7 +170,7 @@ class TagRepository extends EntityRepository
     {
         $qb = $this->createQueryBuilder('tag');
 
-        $qb->orderBy('tag.name', 'ASC');
+        $qb->orderBy('tag.name', SortDirection::Ascending);
         $qb->andWhere($qb->expr()->eq('tag.visible', ':visible'));
         $qb->setParameter('visible', true, ParameterType::BOOLEAN);
 

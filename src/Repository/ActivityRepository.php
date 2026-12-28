@@ -30,6 +30,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Activity>
@@ -158,8 +159,8 @@ class ActivityRepository extends EntityRepository
 
         $qb->select('a')
             ->from(Activity::class, 'a')
-            ->addOrderBy('a.project', 'DESC')
-            ->addOrderBy('a.name', 'ASC')
+            ->addOrderBy('a.project', SortDirection::Descending)
+            ->addOrderBy('a.name', SortDirection::Ascending)
         ;
 
         $mainQuery = $qb->expr()->andX();

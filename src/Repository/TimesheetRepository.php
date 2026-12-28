@@ -41,6 +41,7 @@ use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Exception;
 use InvalidArgumentException;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Timesheet>
@@ -308,7 +309,7 @@ class TimesheetRepository extends EntityRepository
         $qb->select('t')
             ->from(Timesheet::class, 't')
             ->andWhere($qb->expr()->isNull('t.end'))
-            ->orderBy('t.begin', 'DESC');
+            ->orderBy('t.begin', SortDirection::Descending);
 
         if (null !== $user) {
             $qb->andWhere('t.user = :user');
@@ -796,7 +797,7 @@ class TimesheetRepository extends EntityRepository
             ->from(Timesheet::class, 't')
             ->andWhere($qb->expr()->eq('t.user', ':user'))
             ->groupBy('t.project', 't.activity')
-            ->orderBy('maxid', 'DESC')
+            ->orderBy('maxid', SortDirection::Descending)
             ->setMaxResults($limit)
             ->setParameter('user', $user)
         ;
@@ -838,7 +839,7 @@ class TimesheetRepository extends EntityRepository
         $qb->select('t')
             ->from(Timesheet::class, 't')
             ->andWhere($qb->expr()->in('t.id', $ids))
-            ->orderBy('t.end', 'DESC')
+            ->orderBy('t.end', SortDirection::Descending)
         ;
 
         $qb->join('t.project', 'p');

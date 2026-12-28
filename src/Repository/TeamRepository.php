@@ -21,6 +21,7 @@ use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Team>
@@ -82,7 +83,7 @@ class TeamRepository extends EntityRepository
 
         $qb->select('t')
             ->from(Team::class, 't')
-            ->orderBy('t.name', 'ASC');
+            ->orderBy('t.name', SortDirection::Ascending);
 
         $this->addPermissionCriteria($qb, $query->getCurrentUser(), $query->getTeams());
 

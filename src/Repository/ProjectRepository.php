@@ -33,6 +33,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Project>
@@ -155,8 +156,8 @@ class ProjectRepository extends EntityRepository
             ->select('p')
             ->from(Project::class, 'p')
             ->leftJoin('p.customer', 'c')
-            ->addOrderBy('c.name', 'ASC')
-            ->addOrderBy('p.name', 'ASC')
+            ->addOrderBy('c.name', SortDirection::Ascending)
+            ->addOrderBy('p.name', SortDirection::Ascending)
         ;
 
         if ($query->withCustomer()) {
@@ -435,8 +436,8 @@ class ProjectRepository extends EntityRepository
             ->select('comments')
             ->from(ProjectComment::class, 'comments')
             ->andWhere($qb->expr()->eq('comments.project', ':project'))
-            ->addOrderBy('comments.pinned', 'DESC')
-            ->addOrderBy('comments.createdAt', 'DESC')
+            ->addOrderBy('comments.pinned', SortDirection::Descending)
+            ->addOrderBy('comments.createdAt', SortDirection::Descending)
             ->setParameter('project', $project)
         ;
 

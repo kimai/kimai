@@ -30,6 +30,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Customer>
@@ -140,7 +141,7 @@ class CustomerRepository extends EntityRepository
 
         $qb->select('c')
             ->from(Customer::class, 'c')
-            ->orderBy('c.name', 'ASC');
+            ->orderBy('c.name', SortDirection::Ascending);
 
         $mainQuery = $qb->expr()->andX();
 
@@ -357,8 +358,8 @@ class CustomerRepository extends EntityRepository
             ->select('comments')
             ->from(CustomerComment::class, 'comments')
             ->andWhere($qb->expr()->eq('comments.customer', ':customer'))
-            ->addOrderBy('comments.pinned', 'DESC')
-            ->addOrderBy('comments.createdAt', 'DESC')
+            ->addOrderBy('comments.pinned', SortDirection::Descending)
+            ->addOrderBy('comments.createdAt', SortDirection::Descending)
             ->setParameter('customer', $customer)
         ;
 
