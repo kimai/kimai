@@ -51,7 +51,7 @@
     "luxon": "^3.7.2",
     "sass": "^1.109.0",
     "sass-loader": "^16.0.8",
-    "tom-select": "2.5.2",
+    "tom-select": "2.7.0",
     "webpack": "^5.114.4",
     "webpack-cli": "^6.0.1"
   }

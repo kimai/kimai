@@ -96,8 +96,8 @@ importers:
         specifier: ^16.0.8
         version: 16.0.8(sass@1.109.0)(webpack@5.114.4)
       tom-select:
-        specifier: 2.5.2
-        version: 2.5.2
+        specifier: 2.7.0
+        version: 2.7.0
       webpack:
         specifier: ^5.114.4
         version: 5.114.4(postcss@8.5.35)(webpack-cli@6.0.1)
@@ -2267,8 +2267,8 @@ packages:
     resolution: {integrity: sha512-e0votIpp4Uo2AJYSzVHV6xCcawuiez3DzqDAbrTc3YxBkplN6e+dM13ZeIcZnDg/QpSuU2zfZ3rzwY8ukEnaXw==}
     engines: {node: '>=14.14'}
 
-  tom-select@2.5.2:
-    resolution: {integrity: sha512-VAlGj5MBWVLMJje2NwA3XSmxa7CUFpp1tdzFZ8wymCkcLeP0NwF4ARmSuUK4BWbmSN1fETlSazWkMIxEpP4GdQ==}
+  tom-select@2.7.0:
+    resolution: {integrity: sha512-i/iuTfrzYfGPAILfgPdU9/CCSm8XcnomjO2bHjAcFQPV7od0ghVngjaMfB5x5Agkrpe+49/tK6soegrwWyi6Lg==}
 
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
@@ -4515,7 +4515,7 @@ snapshots:
 
   tmp@0.2.7: {}
 
-  tom-select@2.5.2:
+  tom-select@2.7.0:
     dependencies:
       '@orchidjs/sifter': 1.2.0
       '@orchidjs/unicode-variants': 1.2.2

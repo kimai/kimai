@@ -9,29 +9,42 @@
 
 namespace App\Tests\Twig\SecurityPolicy;
 
+use App\Tests\TemplateSandboxTrait;
 use App\Twig\SecurityPolicy\ClosureGuardExtension;
-use App\Twig\SecurityPolicy\StrictPolicy;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Twig\Environment;
 use Twig\Error\Error;
 use Twig\ExpressionParser\InfixExpressionParserInterface;
-use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
+use Twig\Sandbox\Sandbox;
 use Twig\Sandbox\SecurityError;
 use Twig\Sandbox\SecurityPolicy;
 
 #[CoversClass(ClosureGuardExtension::class)]
 class ClosureGuardExtensionTest extends KernelTestCase
 {
-    private function createEnvironment(string $template, bool $sandboxed): Environment
+    use TemplateSandboxTrait;
+
+    private function createEnvironment(string $template): Environment
     {
         $twig = new Environment(new ArrayLoader(['test' => $template]));
-        $twig->addExtension(new SandboxExtension(new SecurityPolicy(['set'], ['map', 'filter', 'sort', 'find', 'reduce', 'join', 'first', 'escape']), $sandboxed));
         $twig->addExtension(new ClosureGuardExtension());
 
         return $twig;
+    }
+
+    /**
+     * Uses a policy that allows all filters with arrow functions. The StrictPolicy of the TemplateSandbox
+     * forbids some of them (e.g. "find" and "reduce"), so the guard would not be reached.
+     */
+    private function createSandbox(string $template): Sandbox
+    {
+        $policy = new SecurityPolicy(['set'], ['map', 'filter', 'sort', 'find', 'reduce', 'join', 'first', 'escape']);
+        $policy->setStrict(true);
+
+        return new Sandbox($this->createEnvironment($template), $policy);
     }
 
     public static function getForeignClosureData(): array
@@ -55,8 +68,19 @@ class ClosureGuardExtensionTest extends KernelTestCase
     public function testForeignClosureIsRejectedInSandbox(string $template): void
     {
         $this->expectException(SecurityError::class);
+        $this->expectExceptionMessage('Sandboxed templates must pass arrow functions directly');
 
-        $this->createEnvironment($template, true)->render('test', ['cb' => strtoupper(...)]);
+        $this->createSandbox($template)->render('test', ['cb' => strtoupper(...)]);
+    }
+
+    #[DataProvider('getForeignClosureData')]
+    public function testForeignClosureIsRejectedInTemplateSandbox(string $template): void
+    {
+        $template = $this->getTemplateSandbox()->createTemplate($template);
+
+        $this->expectException(SecurityError::class);
+
+        $template->render(['cb' => strtoupper(...)]);
     }
 
     public function testStringCallableIsRejectedInSandbox(): void
@@ -64,7 +88,7 @@ class ClosureGuardExtensionTest extends KernelTestCase
         $this->expectException(Error::class);
         $this->expectExceptionMessage('must be a Closure in sandbox mode');
 
-        $this->createEnvironment("{{ ['id']|map('system')|join }}", true)->render('test');
+        $this->createSandbox("{{ ['id']|map('system')|join }}")->render('test');
     }
 
     public static function getArrowFunctionData(): array
@@ -85,20 +109,22 @@ class ClosureGuardExtensionTest extends KernelTestCase
     #[DataProvider('getArrowFunctionData')]
     public function testArrowFunctionIsAllowedInSandbox(string $template, string $expected): void
     {
-        self::assertSame($expected, $this->createEnvironment($template, true)->render('test'));
+        self::assertSame($expected, $this->createSandbox($template)->render('test'));
     }
 
     public function testClosureIsAllowedOutsideOfSandbox(): void
     {
-        self::assertSame('A', $this->createEnvironment("{{ ['a']|map(cb)|join }}", false)->render('test', ['cb' => static fn (string $value): string => strtoupper($value)]));
+        self::assertSame('A', $this->createEnvironment("{{ ['a']|map(cb)|join }}")->render('test', ['cb' => static fn (string $value): string => strtoupper($value)]));
     }
 
     public function testNoCallableOrOperatorOfTheApplicationCallsForeignClosuresInSandbox(): void
     {
+        // the sandbox environment is a copy of the application environment, with the same callables and operators
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
-        self::assertTrue($twig->hasExtension(ClosureGuardExtension::class));
-        $twig->addExtension(new SandboxExtension(new StrictPolicy(), true));
+
+        $sandbox = $this->getTemplateSandbox();
+        self::assertInstanceOf(ClosureGuardExtension::class, $sandbox->getExtension(ClosureGuardExtension::class));
 
         $calls = new \ArrayObject();
         $probe = static function () use ($calls): string {
@@ -127,7 +153,7 @@ class ClosureGuardExtensionTest extends KernelTestCase
         try {
             foreach ($templates as $template) {
                 try {
-                    $twig->createTemplate($template)->render(['probe' => $probe]);
+                    $sandbox->createTemplate($template)->render(['probe' => $probe]);
                 } catch (\Throwable) {
                 }
             }

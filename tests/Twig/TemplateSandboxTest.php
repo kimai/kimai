@@ -10,9 +10,11 @@
 namespace App\Tests\Twig;
 
 use App\Entity\Team;
+use App\Entity\User;
 use App\Tests\TemplateSandboxTrait;
 use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Twig\Environment;
 use Twig\Error\SyntaxError;
@@ -21,6 +23,7 @@ use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityNotAllowedMethodError;
 use Twig\Sandbox\SecurityNotAllowedTagError;
+use Twig\Sandbox\SecurityNotAllowedTestError;
 
 #[CoversClass(TemplateSandbox::class)]
 class TemplateSandboxTest extends KernelTestCase
@@ -86,6 +89,60 @@ class TemplateSandboxTest extends KernelTestCase
         $this->expectException(SecurityNotAllowedTagError::class);
 
         $sandbox->render('page');
+    }
+
+    public static function getAllowedTests(): array
+    {
+        return [
+            // allowed by Twig, not checked by the policy
+            ['foo is defined'],
+            ['unknown is not defined and nothing is null and nothing is none'],
+            ["'' is empty"],
+            ['1 is same as(1)'],
+            ['4 is divisible by(2)'],
+            ['4 is even and 3 is odd'],
+            ['[1] is iterable and [1] is sequence and {a: 1} is mapping'],
+            ['(1 == 1) is true and (1 == 2) is false'],
+            // allowed by the policy
+            ["value is constant('PHP_INT_MAX')"],
+            ['5 is number'],
+            ['date is weekend'],
+            ['date is not today'],
+            ['{user: user, date: date} is not work_day'],
+            ['date is not working_day(user)'],
+        ];
+    }
+
+    #[DataProvider('getAllowedTests')]
+    public function testAllowedTests(string $expression): void
+    {
+        $context = [
+            'foo' => 'bar',
+            'nothing' => null,
+            'value' => PHP_INT_MAX,
+            'date' => new \DateTimeImmutable('2020-01-04 12:00:00'),
+            'user' => new User(),
+        ];
+
+        self::assertSame('y', $this->getTemplateSandbox()->createTemplate('{{ (' . $expression . ") ? 'y' : 'n' }}")->render($context));
+    }
+
+    public static function getForbiddenTests(): array
+    {
+        return [
+            ['foo is rootform'],
+            ["foo is selectedchoice('bar')"],
+        ];
+    }
+
+    #[DataProvider('getForbiddenTests')]
+    public function testForbiddenTests(string $expression): void
+    {
+        $template = $this->getTemplateSandbox()->createTemplate('{{ (' . $expression . ") ? 'y' : 'n' }}");
+
+        $this->expectException(SecurityNotAllowedTestError::class);
+
+        $template->render(['foo' => 'bar']);
     }
 
     /**

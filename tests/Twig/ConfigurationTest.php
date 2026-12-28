@@ -12,12 +12,11 @@ namespace App\Tests\Twig;
 use App\Constants;
 use App\Tests\Mocks\SystemConfigurationFactory;
 use App\Twig\Configuration;
-use App\Twig\SecurityPolicy\StrictPolicy;
+use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
-use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityError;
 use Twig\TwigFunction;
@@ -25,17 +24,20 @@ use Twig\TwigFunction;
 #[CoversClass(Configuration::class)]
 class ConfigurationTest extends TestCase
 {
-    private function createEnvironment(array $templates = ['template' => ''], bool $sandboxed = false): Environment
+    /**
+     * @param array<string, string> $templates
+     */
+    private function createEnvironment(array $templates = ['template' => '']): Environment
     {
-        $environment = new Environment(new ArrayLoader($templates));
+        return new Environment(new ArrayLoader($templates));
+    }
 
-        if ($sandboxed) {
-            $sandbox = new SandboxExtension(new StrictPolicy());
-            $environment->addExtension($sandbox);
-            $sandbox->enableSandbox();
-        }
+    private function createSandbox(string $template): TemplateSandbox
+    {
+        $environment = $this->createEnvironment(['template' => $template]);
+        $environment->addExtension($this->createExtension($this->getDefaultSettings()));
 
-        return $environment;
+        return new TemplateSandbox($environment);
     }
 
     private function createExtension(array $settings = []): Configuration
@@ -113,10 +115,7 @@ class ConfigurationTest extends TestCase
     #[DataProvider('provideSandboxAllowedTemplates')]
     public function testSandboxAllowsWhitelistedConfigAccess(string $template, string $expected): void
     {
-        $environment = $this->createEnvironment(['template' => $template], true);
-        $environment->addExtension($this->createExtension($this->getDefaultSettings()));
-
-        self::assertSame($expected, $environment->render('template'));
+        self::assertSame($expected, $this->createSandbox($template)->render('template'));
     }
 
     public static function provideSensitiveConfigKeys(): iterable
@@ -135,18 +134,28 @@ class ConfigurationTest extends TestCase
         $this->expectException(SecurityError::class);
         $this->expectExceptionMessage(\sprintf('Templates cannot access security configuration %s.', $name));
 
-        $sut->get($this->createEnvironment([], true), $name);
+        $sut->get($this->createEnvironment(), $name);
+    }
+
+    #[DataProvider('provideSensitiveConfigKeys')]
+    public function testSandboxRejectsSensitiveConfigKeys(string $name): void
+    {
+        $sandbox = $this->createSandbox(\sprintf('{{ config("%s") }}', $name));
+
+        $this->expectException(SecurityError::class);
+        $this->expectExceptionMessage(\sprintf('Templates cannot access security configuration %s', $name));
+
+        $sandbox->render('template');
     }
 
     public function testSandboxRejectsNonWhitelistedConfigAccess(): void
     {
-        $environment = $this->createEnvironment(['template' => '{{ config("showAbout") ? "1" : "0" }}'], true);
-        $environment->addExtension($this->createExtension($this->getDefaultSettings()));
+        $sandbox = $this->createSandbox('{{ config("showAbout") ? "1" : "0" }}');
 
         $this->expectException(SecurityError::class);
         $this->expectExceptionMessage('Sandboxed template tried to access configuration key: showAbout');
 
-        $environment->render('template');
+        $sandbox->render('template');
     }
 
     public function testUsesIsAccessorOutsideSandbox(): void

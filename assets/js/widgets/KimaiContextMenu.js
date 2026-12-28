@@ -98,6 +98,25 @@ export default class KimaiContextMenu {
         if (!dropdownElement.classList.contains('d-block')) {
             dropdownElement.classList.add('d-block');
         }
+
+        this.keepInViewport(dropdownElement, event);
+    }
+
+    /**
+     * The menu has a fixed position, so whatever is outside the viewport cannot be reached by scrolling.
+     * Needs to be called after the menu is visible, otherwise it has no size.
+     *
+     * @param {HTMLElement} element
+     * @param {MouseEvent} event
+     */
+    keepInViewport(element, event)
+    {
+        const margin = 8;
+        const maxLeft = document.documentElement.clientWidth - element.offsetWidth - margin;
+        const maxTop = document.documentElement.clientHeight - element.offsetHeight - margin;
+
+        element.style.left = Math.max(margin, Math.min(event.clientX, maxLeft)) + 'px';
+        element.style.top = Math.max(margin, Math.min(event.clientY, maxTop)) + 'px';
     }
 
     /**

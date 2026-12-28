@@ -52,11 +52,8 @@ export default class KimaiAutocomplete extends KimaiFormTomselectPlugin {
             }
 
             let options = {
-                // see https://github.com/orchidjs/tom-select/issues/543#issuecomment-1664342257
-                onItemAdd: function(){
-                    // remove remaining characters from input after selecting an item
-                    this.setTextboxValue('');
-                },
+                // remove remaining characters from input after selecting an item
+                clearAfterSelect: true,
                 // if there are more than 500, they need to be found by "typing"
                 maxOptions: 500,
                 // the autocomplete is ONLY used, when the user can create tags

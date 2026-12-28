@@ -21,7 +21,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Twig\Environment;
 
 #[CoversClass(PDFRendererTrait::class)]
 #[CoversClass(RendererTrait::class)]
@@ -49,8 +48,6 @@ class PdfRendererTest extends AbstractRendererTestCase
     public function testRender(): void
     {
         $kernel = self::bootKernel();
-        /** @var Environment $twig */
-        $twig = self::getContainer()->get('twig');
         /** @var RequestStack $stack */
         $stack = self::getContainer()->get('request_stack');
         /** @var string $cacheDir */

@@ -1,8 +1,8 @@
 # Upgrading Kimai - Version 2.x
 
-_Make sure to create a backup before you start!_
+_Make sure to create a backup before you start!_ 
 
-Read the [updates documentation](https://www.kimai.org/documentation/updates.html) to find out how
+Read the [updates documentation](https://www.kimai.org/documentation/updates.html) to find out how 
 you can upgrade your Kimai installation to the latest stable release.
 
 Check below if there are more version specific steps required, which need to be executed after the normal update process.
@@ -10,7 +10,7 @@ Perform EACH version specific task between your version and the new one, otherwi
 
 ## [2.78.0](https://github.com/kimai/kimai/releases/tag/2.78.0)
 
-The required minimum PHP version is now 8.3, read <https://www.php.net/supported-versions.php>.
+The required minimum PHP version is now 8.3, read <https://www.php.net/supported-versions.php>. 
 If you are still using an older PHP version, please be aware it is EOL and does not receive any security updates.
 Do yourself the favor and upgrade directly to PHP 8.5.
 
@@ -45,13 +45,13 @@ Kimai showed invalid examples in the `.env.dist` and on the documentation websit
 We strongly urge everyone to check and fix your `TRUSTED_HOSTS` env setting.
 
 The most used version is a hostname like `kimai.example.com` which you should rewrite as `^kimai\.example\.com$`.
-Multiple hosts have to be grouped, so the anchors apply to all of them: `^(localhost|kimai\.example\.com)$`
+Multiple hosts have to be grouped, so the anchors apply to all of them: `^(localhost|kimai\.example\.com)$` 
 (`^localhost|kimai\.example\.com$` would still trust `kimai.example.com.attacker.tld`).
 
 For all installations that do not read this warning, we added a parser.
 
 `TRUSTED_HOSTS` values that only contain host names are now matched against the complete host name.
-Previously Symfony matched them as unanchored regular expressions, so `kimai.example.com` also trusted
+Previously Symfony matched them as unanchored regular expressions, so `kimai.example.com` also trusted 
 `kimai.example.com.attacker.tld` and `kimai-example.com`.
 
 Examples:
@@ -61,8 +61,8 @@ Examples:
 - converted values also accept the fully qualified host name with a trailing dot (`kimai.example.com.`)
 - values containing other regular expression characters (like `^kimai\.example\.com$` or `.*\.example\.com`) are not changed
 
-If you used a partial host name (e.g. `TRUSTED_HOSTS=kimai` for `kimai.example.com`), Kimai now answers
-with "400 Bad Request". Configure the full host name instead. If you really need the old behavior, use a
+If you used a partial host name (e.g. `TRUSTED_HOSTS=kimai` for `kimai.example.com`), Kimai now answers 
+with "400 Bad Request". Configure the full host name instead. If you really need the old behavior, use a 
 regular expression like `.*kimai.*`, which is not changed.
 
 ## [2.68.0](https://github.com/kimai/kimai/releases/tag/2.68.0)
@@ -94,7 +94,7 @@ optional. The default `ROLE_USER` does not hold the permissions, so API clients 
 with a plain user account have to grant them if they rely on those fields.
 
 The customer, project and activity APIs apply the `budget` and `time` permissions per
-record as well. The budget fields `budget`, `timeBudget` and `budgetType` are now also part
+record as well. The budget fields `budget`, `timeBudget` and `budgetType` are now also part 
 of the collection responses (`GET /api/customers`, `GET /api/projects`, `GET /api/activities`)
 for records the user may see the budgets of.
 Like the rate fields: treat them as optional.
@@ -108,7 +108,7 @@ These three API endpoints were removed, because they were technically broken and
 - `POST /api/activities/{id}/team`
 
 They still exist as routes, but every call now fails with `410 Gone` instead of creating a team.
-If one of your applications uses them, switch to `POST /api/teams/` to create the team and then
+If one of your applications uses them, switch to `POST /api/teams/` to create the team and then 
 `PATCH /api/teams/` to assign the customer, project or activity to it.
 
 ## [2.64.0](https://github.com/kimai/kimai/releases/tag/2.65.0)
@@ -150,7 +150,7 @@ The required minimum PHP version is now 8.2, read https://www.php.net/supported-
 If you are still using PHP 8.1, please be aware it is EOL and does not receive any security updates.
 
 If you have to upgrade to a newer version, do yourself the favor and upgrade directly to PHP 8.5.
-The requirement for 8.2 is an intermediate solution for the near future, and the requirement will be raised to 8.5 rather sooner than later.
+The requirement for 8.2 is an intermediate solution for the near future, and the requirement will be raised to 8.5 rather sooner than later. 
 
 ## [2.0.30](https://github.com/kimai/kimai/releases/tag/2.0.30)
 
@@ -165,9 +165,9 @@ now requires the `charset` and `serverVersion` params, e.g.: `DATABASE_URL=mysql
 
 - All plugins need to be updated: delete all previous version from your installation (`rm -r var/plugins/*`) before updating!
 - The `local.yaml` is not compatible with old version, remove it before the update and then re-create it after everything works
-    - removed: configuring the `dashboard` is not supported any longer
-    - removed: custom translation files via `theme.branding.translation`
-    - removed: changing the plugin directory via `kimai.plugin_dir`
+  - removed: configuring the `dashboard` is not supported any longer
+  - removed: custom translation files via `theme.branding.translation`
+  - removed: changing the plugin directory via `kimai.plugin_dir`
 
 ### Developer
 
@@ -175,20 +175,20 @@ Developer read the full documentation at [https://www.kimai.org/documentation/mi
 
 - Invoice renderer and templates for XML, JSON and TEXT were moved to the [Extended invoicing plugin](https://www.kimai.org/store/invoice-bundle.html) (install if you use one of those)
 - Moved `company.docx` to [external repo](https://github.com/kimai/invoice-templates/tree/main/docx-company) (needs to be re-uploaded if you want to keep on using it!)
-- Role names are forced to be uppercase
-- Removed unused `public/avatars/` directory
+- Role names are forced to be uppercase 
+- Removed unused `public/avatars/` directory 
 - Time-tracking mode `duration_only` was removed, existing installations will be switched to `duration_fixed_begin`
 - Removed Twig filters. You might have to replace them in your custom export/invoice templates:
-    - `date_full` => `date_time`
-    - `duration_decimal` => `duration(true)`
-    - `currency` => `currency_name`
-    - `country` => `country_name`
-    - `language` => `language_name`
+  - `date_full` => `date_time`
+  - `duration_decimal` => `duration(true)`
+  - `currency` => `currency_name`
+  - `country` => `country_name`
+  - `language` => `language_name`
 - Removed support for custom translation files (use [TranslationBundle](https://www.kimai.org/store/translation-bundle.html) instead or write your own plugin)
-- Removed all 3rd party mailer packages, you need to install them manually (ONLY if you used a short syntax to configure the `MAILER_URL` in `.env`):
-    - `composer require symfony/amazon-mailer`
-    - `composer require symfony/google-mailer`
-    - `composer require symfony/mailchimp-mailer`
-    - `composer require symfony/mailgun-mailer`
-    - `composer require symfony/postmark-mailer`
-    - `composer require symfony/sendgrid-mailer`
+- Removed all 3rd party mailer packages, you need to install them manually (ONLY if you used a short syntax to configure the `MAILER_URL` in `.env`): 
+  - `composer require symfony/amazon-mailer`
+  - `composer require symfony/google-mailer`
+  - `composer require symfony/mailchimp-mailer`
+  - `composer require symfony/mailgun-mailer`
+  - `composer require symfony/postmark-mailer`
+  - `composer require symfony/sendgrid-mailer`

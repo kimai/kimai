@@ -12,15 +12,13 @@ namespace App\Tests\Twig\SecurityPolicy;
 use App\Entity\Team;
 use App\Entity\User;
 use App\Entity\UserPreference;
-use App\Twig\SecurityPolicy\StrictPolicy;
+use App\Tests\TemplateSandboxTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\PersistentCollection;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Twig\Environment;
-use Twig\Extension\SandboxExtension;
 use Twig\Sandbox\SecurityError;
 
 /**
@@ -29,6 +27,8 @@ use Twig\Sandbox\SecurityError;
 #[CoversNothing]
 class SandboxEscapeAdvisoryTest extends KernelTestCase
 {
+    use TemplateSandboxTrait;
+
     public static function getAdvisoryTemplates(): array
     {
         return [
@@ -40,7 +40,7 @@ class SandboxEscapeAdvisoryTest extends KernelTestCase
                 {% set fn = core.getFunctions()['strcmp'].getClosure() %}
                 {{ ['pwned']|map(fn)|join }}",
             ],
-            // GHSA-mfgx-h78g-grxm: closure of set_error_handler() registers a template arrow, which runs after disableSandbox()
+            // GHSA-mfgx-h78g-grxm: closure of set_error_handler() registers a template arrow, which runs after rendering finished
             'mfgx error handler' => [
                 '{{ {(32767): (n, s) => 1}|map(seh)|join }}',
             ],
@@ -70,9 +70,7 @@ class SandboxEscapeAdvisoryTest extends KernelTestCase
     #[DataProvider('getAdvisoryTemplates')]
     public function testAdvisoryPocIsBlocked(string $template): void
     {
-        $twig = self::getContainer()->get('twig');
-        self::assertInstanceOf(Environment::class, $twig);
-        $twig->addExtension(new SandboxExtension(new StrictPolicy(), true));
+        $sandbox = $this->getTemplateSandbox();
 
         $em = self::getContainer()->get('doctrine.orm.entity_manager');
         self::assertInstanceOf(EntityManagerInterface::class, $em);
@@ -93,7 +91,7 @@ class SandboxEscapeAdvisoryTest extends KernelTestCase
         $output = null;
         $blocked = false;
         try {
-            $output = $twig->createTemplate($template)->render($context);
+            $output = $sandbox->createTemplate($template)->render($context);
         } catch (SecurityError) {
             $blocked = true;
         } finally {

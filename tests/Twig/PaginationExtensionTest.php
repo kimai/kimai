@@ -107,6 +107,36 @@ class PaginationExtensionTest extends TestCase
         $this->assertPaginationHtml($result);
     }
 
+    public function testRenderPaginationDoesNotTriggerDeprecations(): void
+    {
+        $sut = $this->getSut();
+
+        $pagerfanta = new Pagination(new ArrayAdapter(array_fill(0, 151, 'blub')));
+        $pagerfanta->setMaxPerPage(10);
+        $pagerfanta->setCurrentPage(8);
+
+        $deprecations = [];
+        set_error_handler(function (int $type, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $result = $sut->renderPagination($pagerfanta, [
+                'routeName' => 'project_activities',
+                'routeParams' => ['id' => 137]
+            ]);
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $deprecations);
+        self::assertStringContainsString('href="project_activities?id=137&page=7" rel="prev"', $result);
+        self::assertStringContainsString('<li class="page-item active"><a class="page-link pagination-link" href="project_activities?id=137&page=8">8</a></li>', $result);
+        self::assertStringContainsString('href="project_activities?id=137&page=9" rel="next"', $result);
+    }
+
     public function testRenderPaginationWithoutPageSize(): void
     {
         $sut = $this->getSut();
