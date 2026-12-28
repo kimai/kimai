@@ -58,11 +58,11 @@ class Kernel extends BaseKernel
         $extension = $container->getExtension('security');
         $extension->addAuthenticatorFactory(new FormLoginLdapFactory());
 
-        $container->registerAttributeForAutoconfiguration(TimesheetConstraint::class, static function (ChildDefinition $definition) {
+        $container->registerAttributeForAutoconfiguration(TimesheetConstraint::class, static function (ChildDefinition $definition): void {
             $definition->addResourceTag('validator.timesheet');
         });
 
-        $container->registerAttributeForAutoconfiguration(AsWebhook::class, static function (ChildDefinition $definition) {
+        $container->registerAttributeForAutoconfiguration(AsWebhook::class, static function (ChildDefinition $definition): void {
             $definition->addResourceTag('webhook.event');
         });
     }
