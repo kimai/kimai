@@ -126,7 +126,7 @@ class ColumnConverterTest extends TestCase
         $user = new User();
 
         $dispatcher = $this->createMock(EventDispatcher::class);
-        $dispatcher->method('dispatch')->willReturnCallback(function (AbstractMetaDisplayEvent|UserPreferenceDisplayEvent $event) {
+        $dispatcher->method('dispatch')->willReturnCallback(function (AbstractMetaDisplayEvent|UserPreferenceDisplayEvent $event): AbstractMetaDisplayEvent|UserPreferenceDisplayEvent {
             if ($event instanceof CustomerMetaDisplayEvent) {
                 $event->addField((new CustomerMeta())->setName('foo_meta')->setIsVisible(true));
                 $event->addField((new CustomerMeta())->setName('bar_meta')->setIsVisible(true));

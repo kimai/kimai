@@ -53,7 +53,7 @@ final class RoleType extends AbstractType
         // help the user to figure out the allowed name
         $builder->get('name')->addViewTransformer(
             new CallbackTransformer(
-                function ($roleName) use ($replacer) {
+                function ($roleName) use ($replacer): ?string {
                     return $replacer($roleName);
                 },
                 function ($roleName) {
@@ -66,7 +66,7 @@ final class RoleType extends AbstractType
                 function ($roleName) {
                     return $roleName;
                 },
-                function ($roleName) use ($replacer) {
+                function ($roleName) use ($replacer): ?string {
                     return $replacer($roleName);
                 }
             )

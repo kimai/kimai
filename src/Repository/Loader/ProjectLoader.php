@@ -50,7 +50,7 @@ final class ProjectLoader implements LoaderInterface
         $em = $this->entityManager;
 
         if ($this->hydrateTeams && \count($projectIds) > 0) {
-            $customerIds = array_filter(array_unique(array_map(function (Project $project) {
+            $customerIds = array_filter(array_unique(array_map(function (Project $project): ?int {
                 return $project->getCustomer()->getId();
             }, $results)), function ($value): bool { return $value !== null; });
 

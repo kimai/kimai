@@ -157,7 +157,7 @@ final class ColumnConverter
             if ($metaField->getName() !== null) {
                 $userMeta['user.meta.' . $metaField->getName()] = (new Column('user.meta.' . $metaField->getName(), $this->getFormatter('default')))
                     ->withHeader($metaField->getLabel())
-                    ->withExtractor(function (ExportableItem $exportableItem) use ($metaField) {
+                    ->withExtractor(function (ExportableItem $exportableItem) use ($metaField): bool|int|float|string|null {
                         return $exportableItem->getUser()?->getPreference($metaField->getName())?->getValue();
                     });
             }
