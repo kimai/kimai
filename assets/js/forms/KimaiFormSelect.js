@@ -121,6 +121,19 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
             options = {...options, ...{
                 persist: true,
                 create: true,
+                // never offer creation when the typed text already exists as an option,
+                // ignoring surrounding whitespace - the option values are database ids,
+                // so the default value comparison cannot catch name duplicates
+                createFilter: function(input) {
+                    const needle = input.trim();
+                    if (this.options[input] !== undefined) {
+                        return false;
+                    }
+                    const labelField = this.settings.labelField;
+                    return !Object.values(this.options).some((option) => {
+                        return option !== undefined && (option[labelField] || '').trim() === needle;
+                    });
+                },
             }};
         } else {
             options = {...options, ...{
@@ -142,6 +155,11 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
         }
 
         const select = new TomSelect(node, options);
+
+        if (node.dataset['create'] !== undefined) {
+            this._activateCreateFromSelection(select);
+        }
+
         node.addEventListener('data-reloaded', (event) => {
             select.clear(true);
             select.clearOptionGroups();
@@ -170,6 +188,68 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
                 node.dispatchEvent(new Event('change'));
             });
         }
+    }
+
+    /**
+     * Moves the text of the current selection into the input once the user starts typing,
+     * so a new entry can be created as a variation of the selected one. The selection
+     * itself stays untouched: closing the dropdown without choosing the create option
+     * or another entry restores the previous state.
+     *
+     * @param {TomSelect} ts
+     * @private
+     */
+    _activateCreateFromSelection(ts)
+    {
+        const input = ts.control_input;
+        let editing = false;
+
+        const syncItemVisibility = () => {
+            const item = ts.control.querySelector('[data-ts-item]');
+            if (item !== null) {
+                item.style.display = (editing || input.value !== '') ? 'none' : '';
+            }
+        };
+
+        input.addEventListener('focus', () => {
+            // move the selection text into the input, fully selected, so it can be
+            // edited in place: typing replaces it, backspace clears it in one go
+            if (input.value !== '' || ts.items.length !== 1) {
+                return;
+            }
+            const option = ts.options[ts.items[0]];
+            if (option === undefined) {
+                return;
+            }
+            const text = option[ts.settings.labelField];
+            input.value = text;
+            input.setSelectionRange(0, text.length);
+            editing = true;
+            input.dispatchEvent(new Event('input', {bubbles: true}));
+        });
+
+        input.addEventListener('keydown', (event) => {
+            // escape cancels the editing completely: no leftover text, original selection visible
+            if (event.key === 'Escape') {
+                ts.setTextboxValue('');
+                editing = false;
+                syncItemVisibility();
+                input.blur();
+                return;
+            }
+        });
+
+        // an explicitly picked or created entry ends the editing session
+        ts.on('item_add', () => {
+            editing = false;
+            syncItemVisibility();
+        });
+
+        input.addEventListener('input', syncItemVisibility);
+        input.addEventListener('blur', () => {
+            editing = false;
+            syncItemVisibility();
+        });
     }
 
     /**
