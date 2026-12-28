@@ -26,6 +26,7 @@ use App\User\PermissionService;
 use App\Utils\PageSetup;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -216,7 +217,7 @@ final class PermissionController extends AbstractController
     }
 
     #[Route(path: '/roles/{role}/{name}', requirements: ['role' => Identifier::ROUTE_REQUIREMENT], name: 'admin_user_permission_save', methods: ['POST'])]
-    public function savePermission(Role $role, string $name, Request $request, PermissionService $permissionService, CsrfTokenManagerInterface $csrfTokenManager): Response
+    public function savePermission(Role $role, string $name, Request $request, PermissionService $permissionService, CsrfTokenManagerInterface $csrfTokenManager): JsonResponse
     {
         $payload = $this->getRequestPayload($request);
 

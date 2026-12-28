@@ -49,7 +49,7 @@ final class ProjectDateRangeController extends AbstractController
     #[Route(path: '/reporting/project_daterange/export', name: 'report_project_daterange_export', methods: ['GET'])]
     #[IsGranted('report:project')]
     #[IsGranted(new Expression("is_granted('budget_any', 'project')"))]
-    public function export(Request $request, ProjectStatisticService $service, ProjectDateRangeExporter $exporter): Response
+    public function export(Request $request, ProjectStatisticService $service, ProjectDateRangeExporter $exporter): BinaryFileResponse
     {
         $data = $this->getData($request, $service);
 

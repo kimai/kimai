@@ -20,6 +20,7 @@ use App\Repository\TagRepository;
 use App\Utils\DataTable;
 use App\Utils\PageSetup;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -142,7 +143,7 @@ final class TagController extends AbstractController
     #[Route(path: '/multi-delete', name: 'tags_multi_delete', methods: ['POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete_tag')]
-    public function multiDelete(TagRepository $repository, Request $request): Response
+    public function multiDelete(TagRepository $repository, Request $request): RedirectResponse
     {
         $form = $this->getMultiUpdateForm($repository);
 
@@ -166,19 +167,19 @@ final class TagController extends AbstractController
 
     #[Route(path: '/multi-invisible', name: 'tags_multi_invisible', methods: ['POST'])]
     #[IsGranted('manage_tag')]
-    public function multiInvisible(TagRepository $repository, Request $request): Response
+    public function multiInvisible(TagRepository $repository, Request $request): RedirectResponse
     {
         return $this->multiUpdateVisible($repository, $request, false);
     }
 
     #[Route(path: '/multi-visible', name: 'tags_multi_visible', methods: ['POST'])]
     #[IsGranted('manage_tag')]
-    public function multiVisible(TagRepository $repository, Request $request): Response
+    public function multiVisible(TagRepository $repository, Request $request): RedirectResponse
     {
         return $this->multiUpdateVisible($repository, $request, true);
     }
 
-    private function multiUpdateVisible(TagRepository $repository, Request $request, bool $visible): Response
+    private function multiUpdateVisible(TagRepository $repository, Request $request, bool $visible): RedirectResponse
     {
         $form = $this->getMultiUpdateForm($repository);
 

@@ -20,6 +20,7 @@ use App\Repository\Query\TimesheetStatisticQuery;
 use DateTime;
 use DateTimeInterface;
 use PhpOffice\PhpSpreadsheet\Reader\Html;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -37,7 +38,7 @@ final class UserYearController extends AbstractUserReportController
     }
 
     #[Route(path: '/year_export', name: 'report_user_year_export', methods: ['GET', 'POST'])]
-    public function export(Request $request): Response
+    public function export(Request $request): BinaryFileResponse
     {
         $data = $this->getData($request, true);
 

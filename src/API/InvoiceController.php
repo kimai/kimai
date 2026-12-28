@@ -27,6 +27,7 @@ use FOS\RestBundle\View\View;
 use FOS\RestBundle\View\ViewHandlerInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -218,7 +219,7 @@ final class InvoiceController extends BaseApiController
         ]
     )]
     #[Route(path: '/{id}/download', name: 'download_invoice', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['GET'])]
-    public function downloadAction(Invoice $invoice, InvoiceService $invoiceService): Response
+    public function downloadAction(Invoice $invoice, InvoiceService $invoiceService): BinaryFileResponse
     {
         $file = $invoiceService->getInvoiceFile($invoice);
 
