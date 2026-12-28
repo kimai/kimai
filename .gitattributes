@@ -14,6 +14,7 @@ babel.config.js export-ignore
 package.json export-ignore
 php-cs-fixer.sh export-ignore
 phpstan.neon export-ignore
+rector.php export-ignore
 phpstan.sh export-ignore
 phpunit.xml.dist export-ignore
 webpack.config.js export-ignore
