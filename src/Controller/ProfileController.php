@@ -523,6 +523,7 @@ final class ProfileController extends AbstractController
     {
         $form = null;
         $qrCode = null;
+        $secret = null;
 
         // the secret must only be visible to the user while activating 2FA, never afterwards and never to other users (super-admins)
         if ($profile->getId() === $this->getUser()->getId() && !$profile->isTotpAuthenticationEnabled()) {
@@ -569,6 +570,7 @@ final class ProfileController extends AbstractController
             );
 
             $qrCode = $builder->build();
+            $secret = $data->getSecret();
         }
 
         return $this->render('user/2fa.html.twig', [
@@ -578,7 +580,7 @@ final class ProfileController extends AbstractController
             'form' => $form?->createView(),
             'deactivate' => $this->getTwoFactorDeactivationForm($profile)->createView(),
             'qr_code' => $qrCode,
-            'secret' => $profile->getTotpSecret(),
+            'secret' => $secret,
         ]);
     }
 

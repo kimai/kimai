@@ -13,6 +13,7 @@ use App\Activity\ActivityStatisticService;
 use App\Export\Base\HtmlRenderer;
 use App\Export\Base\RendererTrait;
 use App\Project\ProjectStatisticService;
+use App\Tests\TemplateCheckTrait;
 use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -26,6 +27,7 @@ use Twig\Sandbox\SecurityError;
 #[Group('integration')]
 class HtmlRendererTest extends AbstractRendererTestCase
 {
+    use TemplateCheckTrait;
     use TemplateSandboxTrait;
     use TwigAppVariableTrait;
 
@@ -89,30 +91,35 @@ class HtmlRendererTest extends AbstractRendererTestCase
         $this->prepareTwigAppVariable();
 
         // the default templates are not part of the "@export" namespace
-        $templates = array_merge(['export/print.html.twig' => '', 'timesheet/export.html.twig' => ''], $this->findExportTemplates('*.html.twig'));
+        $templates = array_merge(['export/print.html.twig' => 'export/print.html.twig', 'timesheet/export.html.twig' => 'timesheet/export.html.twig'], $this->findExportTemplates('*.html.twig'));
 
         self::assertGreaterThanOrEqual(2, \count($templates));
 
-        foreach ($templates as $template => $filename) {
-            $sut = new HtmlRenderer(
-                $this->getTemplateSandbox(),
-                new EventDispatcher(),
-                $this->createMock(ProjectStatisticService::class),
-                $this->createMock(ActivityStatisticService::class),
-                'html',
-                'print',
-                $template
-            );
+        foreach ($templates as $filename => $template) {
+            $this->checkTemplate($filename, 'export', function () use ($template, $filename): void {
+                $sut = new HtmlRenderer(
+                    $this->getTemplateSandbox(),
+                    new EventDispatcher(),
+                    $this->createMock(ProjectStatisticService::class),
+                    $this->createMock(ActivityStatisticService::class),
+                    'html',
+                    'print',
+                    $template
+                );
 
-            try {
-                $response = $this->render($sut);
-            } catch (SecurityError $ex) {
-                self::assertTrue($this->isSecurityTemplate($filename), $template . ': ' . $ex->getMessage());
-                continue;
-            }
+                try {
+                    $response = $this->render($sut);
+                } catch (SecurityError $ex) {
+                    self::assertTrue($this->isSecurityTemplate($filename), $ex->getMessage());
 
-            self::assertEquals('text/html', $response->headers->get('Content-Type'), $template);
-            self::assertNotEmpty($response->getContent(), $template);
+                    return;
+                }
+
+                self::assertEquals('text/html', $response->headers->get('Content-Type'));
+                self::assertNotEmpty($response->getContent());
+            });
         }
+
+        $this->assertNoTemplateErrors();
     }
 }

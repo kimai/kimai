@@ -161,7 +161,7 @@ abstract class AbstractRendererTestCase extends KernelTestCase
     /**
      * Finds all export templates matching the given filename pattern and registers their directories in the "@export" namespace.
      *
-     * @return array<string, string> the Twig template names as key, the absolute filename as value
+     * @return array<string, string> the absolute filename as key, the Twig template name as value (which is not unique)
      */
     protected function findExportTemplates(string $pattern): array
     {
@@ -237,7 +237,7 @@ abstract class AbstractRendererTestCase extends KernelTestCase
 
         foreach ($files as $filenames) {
             foreach ($filenames as $filename) {
-                $templates['@export/' . basename($filename)] = $filename;
+                $templates[$filename] = '@export/' . basename($filename);
             }
         }
 

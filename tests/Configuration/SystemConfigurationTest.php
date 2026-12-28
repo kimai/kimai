@@ -94,6 +94,9 @@ class SystemConfigurationTest extends TestCase
                 ],
                 'weekends' => true,
             ],
+            'ldap' => [
+                'activate' => false,
+            ],
             'saml' => [
                 'activate' => false,
                 'title' => 'Fantastic OAuth login'

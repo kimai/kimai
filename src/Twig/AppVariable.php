@@ -49,6 +49,16 @@ final class AppVariable
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function getCurrent_route_parameters(): array
+    {
+        $parameters = $this->requestStack->getCurrentRequest()?->attributes->get('_route_params');
+
+        return \is_array($parameters) ? $parameters : [];
+    }
+
+    /**
      * @return array<string, string[]>
      */
     public function getFlashes(): array

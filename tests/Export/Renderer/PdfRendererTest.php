@@ -16,6 +16,7 @@ use App\Pdf\MPdfConverter;
 use App\Pdf\PdfRendererTrait;
 use App\Project\ProjectStatisticService;
 use App\Tests\Mocks\FileHelperFactory;
+use App\Tests\TemplateCheckTrait;
 use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,6 +30,7 @@ use Twig\Sandbox\SecurityError;
 #[Group('integration')]
 class PdfRendererTest extends AbstractRendererTestCase
 {
+    use TemplateCheckTrait;
     use TemplateSandboxTrait;
     use TwigAppVariableTrait;
 
@@ -122,19 +124,24 @@ class PdfRendererTest extends AbstractRendererTestCase
 
         self::assertGreaterThanOrEqual(1, \count($templates));
 
-        foreach ($templates as $template => $filename) {
-            $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class), 'pdf', 'pdf', $template);
+        foreach ($templates as $filename => $template) {
+            $this->checkTemplate($filename, 'export', function () use ($converter, $template, $filename): void {
+                $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class), 'pdf', 'pdf', $template);
 
-            try {
-                $response = $this->render($sut);
-            } catch (SecurityError $ex) {
-                self::assertTrue($this->isSecurityTemplate($filename), $template . ': ' . $ex->getMessage());
-                continue;
-            }
+                try {
+                    $response = $this->render($sut);
+                } catch (SecurityError $ex) {
+                    self::assertTrue($this->isSecurityTemplate($filename), $ex->getMessage());
 
-            self::assertEquals('application/pdf', $response->headers->get('Content-Type'), $template);
-            self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '', $template);
-            self::assertNotEmpty($response->getContent(), $template);
+                    return;
+                }
+
+                self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+                self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '');
+                self::assertNotEmpty($response->getContent());
+            });
         }
+
+        $this->assertNoTemplateErrors();
     }
 }

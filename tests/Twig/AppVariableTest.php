@@ -89,6 +89,24 @@ class AppVariableTest extends TestCase
         self::assertSame('homepage', $this->getSut($request)->getCurrent_route());
     }
 
+    public function testGetCurrentRouteParametersReturnsEmptyArrayWhenNoRequest(): void
+    {
+        self::assertSame([], $this->getSut()->getCurrent_route_parameters());
+    }
+
+    public function testGetCurrentRouteParametersReturnsEmptyArrayWhenAttributeIsMissing(): void
+    {
+        self::assertSame([], $this->getSut(new Request())->getCurrent_route_parameters());
+    }
+
+    public function testGetCurrentRouteParametersReturnsParameters(): void
+    {
+        $request = new Request();
+        $request->attributes->set('_route_params', ['page' => 2]);
+
+        self::assertSame(['page' => 2], $this->getSut($request)->getCurrent_route_parameters());
+    }
+
     public function testGetFlashesReturnsEmptyArrayWhenNoSession(): void
     {
         self::assertSame([], $this->getSut(new Request())->getFlashes());

@@ -75,7 +75,7 @@
                 {% endif %}
 
                 {% if filterCount > 0 and not form.vars.data.isBookmarkSearch() %}
-                    {% set removeFilterParams = app.request.attributes.get('_route_params') %}
+                    {% set removeFilterParams = app.current_route_parameters %}
                     {% if removeFilterParams.page is defined %}
                         {% set removeFilterParams = removeFilterParams|merge({'page': 1}) %}
                     {% endif %}

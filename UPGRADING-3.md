@@ -35,6 +35,8 @@ Do not use method chaining: fluent interfaces, especially in Entities, are no lo
   - Most often used: 
     - Replace `app.request.locale` with `app.locale`
     - Replace `app.request.attributes.get('_route')` with `app.current_route`
+- Invoice and export templates cannot use `{% extends %}` anymore (`{% include %}` and `parent()` were already forbidden)
+  - Workaround: copy the content of the parent template into your own template
 - Removed deprecated `self-registration` to harden security
 - Removed container parameter `kimai.plugin_dir`
 - Route parameters that resolve an entity by ID only accept numbers in the range of the ID column (`App\Doctrine\Identifier::ROUTE_REQUIREMENT`)

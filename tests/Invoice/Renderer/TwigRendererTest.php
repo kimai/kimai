@@ -12,6 +12,7 @@ namespace App\Tests\Invoice\Renderer;
 use App\Invoice\Renderer\AbstractTwigRenderer;
 use App\Invoice\Renderer\TwigRenderer;
 use App\Model\InvoiceDocument;
+use App\Tests\TemplateCheckTrait;
 use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -26,6 +27,7 @@ use Twig\Loader\FilesystemLoader;
 #[Group('integration')]
 class TwigRendererTest extends KernelTestCase
 {
+    use TemplateCheckTrait;
     use TemplateSandboxTrait;
     use RendererTestTrait;
     use TwigAppVariableTrait;
@@ -167,11 +169,15 @@ class TwigRendererTest extends KernelTestCase
         $model = $this->getInvoiceModel();
 
         foreach ($allFiles as $filename) {
-            $document = new InvoiceDocument(new \SplFileInfo($filename));
+            $this->checkTemplate($filename, 'invoice', function () use ($sut, $filename, $model): void {
+                $document = new InvoiceDocument(new \SplFileInfo($filename));
 
-            $response = $sut->render($document, $model);
-            self::assertEquals('text/html; charset=UTF-8', $response->headers->get('Content-Type'));
-            self::assertNotEmpty($response->getContent());
+                $response = $sut->render($document, $model);
+                self::assertEquals('text/html; charset=UTF-8', $response->headers->get('Content-Type'));
+                self::assertNotEmpty($response->getContent());
+            });
         }
+
+        $this->assertNoTemplateErrors();
     }
 }

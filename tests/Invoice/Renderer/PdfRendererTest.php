@@ -15,6 +15,7 @@ use App\Model\InvoiceDocument;
 use App\Pdf\HtmlToPdfConverter;
 use App\Pdf\MPdfConverter;
 use App\Tests\Mocks\FileHelperFactory;
+use App\Tests\TemplateCheckTrait;
 use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,6 +30,7 @@ use Twig\Loader\FilesystemLoader;
 #[Group('integration')]
 class PdfRendererTest extends KernelTestCase
 {
+    use TemplateCheckTrait;
     use TemplateSandboxTrait;
     use RendererTestTrait;
     use TwigAppVariableTrait;
@@ -182,11 +184,15 @@ class PdfRendererTest extends KernelTestCase
         self::assertGreaterThanOrEqual(3, \count($allFiles));
 
         foreach ($allFiles as $filename) {
-            $document = new InvoiceDocument(new \SplFileInfo($filename));
+            $this->checkTemplate($filename, 'invoice', function () use ($sut, $filename, $model): void {
+                $document = new InvoiceDocument(new \SplFileInfo($filename));
 
-            $response = $sut->render($document, $model);
-            self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
-            self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition'));
+                $response = $sut->render($document, $model);
+                self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+                self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition'));
+            });
         }
+
+        $this->assertNoTemplateErrors();
     }
 }

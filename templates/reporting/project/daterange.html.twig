@@ -28,6 +28,7 @@
     'actions':       {'class': 'actions alwaysVisible'},
 }) %}
 {% set tableName = 'project_daterange_reporting' %}
+{% set queryValue = form.view.vars.value %}
 
 {% block main_before %}
     {{ tables.data_table_column_modal(tableName, columns) }}
@@ -52,7 +53,7 @@
                 {{ form_widget(form.includeNoWork) }}
             </li>
         </ul>
-        <button onclick="{{ form.view.vars.id }}.value = {{ expand_projects ? 0 : 1 }}" type="submit"  class="btn btn-icon {% if expand_projects %}active{% endif %}">
+        <button onclick="{{ form.view.vars.id }}.value = {{ queryValue == '1' ? 0 : 1 }}" type="submit"  class="btn btn-icon {% if queryValue != '1' %}active{% endif %}">
             {{ icon('collapse', true) }}
         </button>
     </div>
@@ -61,6 +62,7 @@
 {% endblock %}
 
 {% block report %}
+
     {% set hasData = entries|length > 0 %}
 
     {% embed '@theme/embeds/card.html.twig' %}
@@ -75,7 +77,7 @@
             {% else %}
                 {{ tables.datatable_header(tableName, columns, null, {'boxClass': '', stickyFirst: true, columnConfig: false}) }}
 
-                {% if expand_projects %}
+                {% if queryValue != '1' %}
                     {% for id, mapping in entries|sort((a, b) => a.customer.name <=> b.customer.name) %}
                         {% set currency = mapping.customer.currency %}
                         {% set totalDuration = 0 %}
@@ -109,31 +111,31 @@
                         {% for entry in mapping.projects|sort((a, b) => a.entity.name <=> b.entity.name) %}
                             {% set project = entry.entity %}
                             <tr {{ widgets.project_row_attr(project, queryEnd) }}>
-                            {% for name, column_config in columns %}
-                                <td class="{{ tables.data_table_column_class(tableName, columns, name) }}">
-                                {% if name == 'name' %}
-                                    {{ widgets.label_project(project) }}
-                                {% elseif name == 'duration' %}
-                                    {{ entry.statistic.duration|duration }}
-                                {% elseif name == 'revenue' %}
-                                    {{ entry.statistic.rateBillable|money(currency) }}
-                                {% elseif name == 'costs' %}
-                                    {{ entry.statistic.internalRate|money(currency) }}
-                                {% elseif name == 'profit' %}
-                                    {{ (entry.statistic.rateBillable - entry.statistic.internalRate)|money(currency) }}
-                                {% elseif name == 'timeBudget' %}
-                                    {% if is_granted('time', project) %}
-                                        {{ progress.progressbar_timebudget(entry) }}
-                                    {% endif %}
-                                {% elseif name == 'budget' %}
-                                    {% if is_granted('budget', project) %}
-                                        {{ progress.progressbar_budget(entry, currency) }}
-                                    {% endif %}
-                                {% elseif name == 'actions' %}
-                                    {{ projectActions.project(project, 'custom', true, {'daterange': date_range(queryBegin, queryEnd)}) }}
-                                {% endif %}
-                                </td>
-                            {% endfor %}
+                                {% for name, column_config in columns %}
+                                    <td class="{{ tables.data_table_column_class(tableName, columns, name) }}">
+                                        {% if name == 'name' %}
+                                            {{ widgets.label_project(project) }}
+                                        {% elseif name == 'duration' %}
+                                            {{ entry.statistic.duration|duration }}
+                                        {% elseif name == 'revenue' %}
+                                            {{ entry.statistic.rateBillable|money(currency) }}
+                                        {% elseif name == 'costs' %}
+                                            {{ entry.statistic.internalRate|money(currency) }}
+                                        {% elseif name == 'profit' %}
+                                            {{ (entry.statistic.rateBillable - entry.statistic.internalRate)|money(currency) }}
+                                        {% elseif name == 'timeBudget' %}
+                                            {% if is_granted('time', project) %}
+                                                {{ progress.progressbar_timebudget(entry) }}
+                                            {% endif %}
+                                        {% elseif name == 'budget' %}
+                                            {% if is_granted('budget', project) %}
+                                                {{ progress.progressbar_budget(entry, currency) }}
+                                            {% endif %}
+                                        {% elseif name == 'actions' %}
+                                            {{ projectActions.project(project, 'custom', true, {'daterange': date_range(queryBegin, queryEnd)}) }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
                             </tr>
                         {% endfor %}
                     {% endfor %}

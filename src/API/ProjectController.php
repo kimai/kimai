@@ -85,7 +85,7 @@ final class ProjectController extends BaseApiController
     #[IsGranted('create_activity')]
     #[OA\Post(description: 'Creates a copy of the project, including its teams, rates, meta fields and activities.', responses: [new OA\Response(response: 201, description: 'Returns the new project', content: new OA\JsonContent(ref: '#/components/schemas/ProjectEntity'))], x: ['internal' => true])]
     #[OA\Parameter(name: 'id', description: 'Project ID to duplicate', in: 'path', required: true)]
-    #[Route(path: '/{id}/duplicate', name: 'post_project_duplicate', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(path: '/{id}/duplicate', name: 'post_project_duplicate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['POST'])]
     public function duplicateAction(Project $project, ProjectDuplicationService $projectDuplicationService): Response
     {
         $newProject = $projectDuplicationService->duplicate($project, $project->getName() . ' [COPY]');

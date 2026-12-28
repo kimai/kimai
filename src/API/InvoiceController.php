@@ -172,7 +172,7 @@ final class InvoiceController extends BaseApiController
     #[OA\Patch(description: 'Update an existing invoice, you can pass all or just a subset of all attributes', responses: [new OA\Response(response: 200, description: 'Returns the updated invoice', content: new OA\JsonContent(ref: '#/components/schemas/Invoice'))])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/InvoiceEditForm'))]
     #[OA\Parameter(name: 'id', description: 'Invoice ID to update', in: 'path', required: true)]
-    #[Route(path: '/{id}', name: 'patch_invoice', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    #[Route(path: '/{id}', name: 'patch_invoice', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['PATCH'])]
     public function patchAction(Invoice $invoice, Request $request, InvoiceService $invoiceService): Response
     {
         $statusBefore = $invoice->getStatus();
@@ -237,7 +237,7 @@ final class InvoiceController extends BaseApiController
     #[IsGranted('delete_invoice', 'invoice')]
     #[OA\Delete(description: 'Deletes the invoice and its generated document.', responses: [new OA\Response(response: 204, description: 'Empty')])]
     #[OA\Parameter(name: 'id', description: 'Invoice ID to delete', in: 'path', required: true)]
-    #[Route(path: '/{id}', name: 'delete_invoice', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete_invoice', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function deleteInvoice(Invoice $invoice, InvoiceService $invoiceService): Response
     {
         $invoiceService->deleteInvoice($invoice);
@@ -287,7 +287,7 @@ final class InvoiceController extends BaseApiController
     #[IsGranted('manage_invoice_template')]
     #[OA\Delete(description: 'Deletes an invoice template.', responses: [new OA\Response(response: 204, description: 'Empty')], x: ['internal' => true])]
     #[OA\Parameter(name: 'id', description: 'Invoice template ID to delete', in: 'path', required: true)]
-    #[Route(path: '/templates/{id}', name: 'delete_invoice_template', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/templates/{id}', name: 'delete_invoice_template', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function deleteTemplate(InvoiceTemplate $template, InvoiceTemplateRepository $templateRepository): Response
     {
         $templateRepository->removeTemplate($template);

@@ -124,6 +124,43 @@ class StrictPolicyTest extends TestCase
         self::assertEquals($expected, $result);
     }
 
+    /**
+     * @return iterable<string, array{0: string, 1: string}>
+     */
+    public static function getOtherTemplateData(): iterable
+    {
+        yield 'extends' => ["{% extends 'other' %}", 'Tag "extends" is not allowed'];
+        yield 'extends with block' => ["{% extends 'other' %}{% block content %}foo{% endblock %}", 'Tag "extends" is not allowed'];
+        yield 'extends with variable' => ["{% set name = 'other' %}{% extends name %}", 'Tag "extends" is not allowed'];
+        yield 'extends with parent' => ["{% extends 'other' %}{% block content %}{{ parent() }}{% endblock %}", 'is not allowed'];
+        yield 'include tag' => ["{% include 'other' %}", 'Tag "include" is not allowed'];
+        yield 'include function' => ["{{ include('other') }}", 'Function "include" is not allowed'];
+        yield 'embed' => ["{% embed 'other' %}{% endembed %}", 'is not allowed'];
+        yield 'use' => ["{% use 'other' %}{{ block('content') }}", 'is not allowed'];
+        yield 'source' => ["{{ source('other') }}", 'Function "source" is not allowed'];
+        yield 'block function' => ["{{ block('content', 'other') }}", 'Function "block" is not allowed'];
+    }
+
+    #[DataProvider('getOtherTemplateData')]
+    public function testOtherTemplatesAreNotAccessible(string $template, string $expectedMessage): void
+    {
+        $twig = new Environment(new ArrayLoader(['test' => $template, 'other' => '{% block content %}secret{% endblock %}']));
+        $twig->addExtension(new SandboxExtension($this->createPolicy(), true));
+
+        $this->expectException(SecurityError::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $twig->render('test');
+    }
+
+    public function testBlockTagIsAllowed(): void
+    {
+        $twig = new Environment(new ArrayLoader(['test' => '{% block content %}foo{% endblock %}']));
+        $twig->addExtension(new SandboxExtension($this->createPolicy(), true));
+
+        self::assertSame('foo', $twig->render('test'));
+    }
+
     public function testRenderReflectionChainOfEntityGetters(): void
     {
         $teams = new class() {

@@ -238,7 +238,7 @@ final class UserController extends BaseApiController
     #[IsGranted('role_permissions')]
     #[OA\Delete(description: 'Deletes the role and removes it from every user owning it.', responses: [new OA\Response(response: 204, description: 'Empty')], x: ['internal' => true])]
     #[OA\Parameter(name: 'id', description: 'The role ID to delete', in: 'path', required: true)]
-    #[Route(path: '/roles/{id}', name: 'delete_user_role', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/roles/{id}', name: 'delete_user_role', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function deleteRole(Role $role, RoleRepository $roleRepository): Response
     {
         $name = $role->getName();

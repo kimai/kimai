@@ -20,6 +20,7 @@ use App\Tests\Mocks\Export\CsvRendererFactoryMock;
 use App\Tests\Mocks\Export\HtmlRendererFactoryMock;
 use App\Tests\Mocks\Export\PdfRendererFactoryMock;
 use App\Tests\Mocks\Export\XlsxRendererFactoryMock;
+use App\Tests\TemplateCheckTrait;
 use App\Tests\TemplateSandboxTrait;
 use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,6 +40,7 @@ use Twig\Loader\FilesystemLoader;
 #[Group('integration')]
 class DefaultRendererTest extends AbstractRendererTestCase
 {
+    use TemplateCheckTrait;
     use TemplateSandboxTrait;
 
     private function createServiceExport(Environment $environment, TemplateSandbox $sandbox): ServiceExport
@@ -131,16 +133,28 @@ class DefaultRendererTest extends AbstractRendererTestCase
             return;
         }
 
-        $sut = $this->createServiceExport($twig, $this->getTemplateSandbox());
-        foreach ($dirs as $dir) {
-            $sut->addDirectory($dir);
+        $defaultRenderers = $this->createServiceExport($twig, $this->getTemplateSandbox())->getRenderer();
+        self::assertCount(4, $defaultRenderers);
+        foreach ($defaultRenderers as $renderer) {
+            $this->checkTemplate($renderer->getId(), 'export', function () use ($renderer): void {
+                self::assertInstanceOf(Response::class, $this->render($renderer));
+            });
         }
 
-        $renderers = $sut->getRenderer();
-        self::assertCount(4 + \count($files), $renderers);
-        foreach ($renderers as $renderer) {
-            $response = $this->render($renderer);
-            self::assertInstanceOf(Response::class, $response);
+        $amount = 0;
+        foreach ($dirs as $dir) {
+            $sut = $this->createServiceExport($twig, $this->getTemplateSandbox());
+            $sut->addDirectory($dir);
+
+            foreach (\array_slice($sut->getRenderer(), 4) as $renderer) {
+                $amount++;
+                $this->checkTemplate($dir . '/' . $renderer->getId(), 'export', function () use ($renderer): void {
+                    self::assertInstanceOf(Response::class, $this->render($renderer));
+                });
+            }
         }
+        self::assertCount($amount, $files);
+
+        $this->assertNoTemplateErrors();
     }
 }

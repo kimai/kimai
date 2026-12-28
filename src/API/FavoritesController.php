@@ -10,6 +10,7 @@
 namespace App\API;
 
 use App\API\Serializer\RateExclusionStrategy;
+use App\Doctrine\Identifier;
 use App\Entity\Timesheet;
 use App\Timesheet\FavoriteRecordService;
 use FOS\RestBundle\View\View;
@@ -65,7 +66,7 @@ final class FavoritesController extends BaseApiController
     #[IsGranted('is_owner', 'timesheet')]
     #[OA\Post(description: 'Adds the timesheet to the favorites of the current user. Favorites are used as templates to start a new record, only the own records can be favorited.', responses: [new OA\Response(response: 204, description: 'Empty')])]
     #[OA\Parameter(name: 'id', description: 'Timesheet ID to add', in: 'path', required: true)]
-    #[Route(path: '/timesheets/{id}', name: 'post_favorite_timesheet', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(path: '/timesheets/{id}', name: 'post_favorite_timesheet', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['POST'])]
     public function addTimesheet(Timesheet $timesheet): Response
     {
         $this->favoriteRecordService->addFavorite($timesheet);
@@ -80,7 +81,7 @@ final class FavoritesController extends BaseApiController
     #[IsGranted('is_owner', 'timesheet')]
     #[OA\Delete(description: 'Removes the timesheet from the favorites of the current user. Removing a timesheet which is not a favorite is not an error.', responses: [new OA\Response(response: 204, description: 'Empty')])]
     #[OA\Parameter(name: 'id', description: 'Timesheet ID to remove', in: 'path', required: true)]
-    #[Route(path: '/timesheets/{id}', name: 'delete_favorite_timesheet', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/timesheets/{id}', name: 'delete_favorite_timesheet', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function removeTimesheet(Timesheet $timesheet): Response
     {
         $this->favoriteRecordService->removeFavorite($timesheet);
