@@ -110,14 +110,14 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
     }
 
     /**
-     * @param int[] $userIds
+     * @param array<int, string|int> $userIds
      * @return User[]
      */
     public function findByIds(array $userIds): array
     {
         $ids = array_filter(
             array_unique($userIds),
-            function (int $value): bool {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );

@@ -29,14 +29,14 @@ use SortDirection;
 class TeamRepository extends EntityRepository
 {
     /**
-     * @param int[] $teamIds
+     * @param array<int, string|int> $teamIds
      * @return Team[]
      */
     public function findByIds(array $teamIds): array
     {
         $ids = array_filter(
             array_unique($teamIds),
-            function (int $value): bool {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );
