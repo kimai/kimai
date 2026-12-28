@@ -32,7 +32,7 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
     public function testDelegatesToInnerExtension(): void
     {
         $type = new TextType();
-        $guesser = $this->createMock(FormTypeGuesserInterface::class);
+        $guesser = $this->createStub(FormTypeGuesserInterface::class);
 
         $inner = $this->createMock(FormExtensionInterface::class);
         $inner->expects($this->once())->method('getType')->with(TextType::class)->willReturn($type);

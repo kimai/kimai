@@ -70,8 +70,8 @@ return RectorConfig::configure()
         // AssertEqualsToSameRector::class,
         // AssertNotOperatorRector::class,
         // AssertTrueFalseToSpecificMethodRector::class,
-        // CreateStubOverCreateMockArgRector::class,
-        // ExpressionCreateMockToCreateStubRector::class,
-        // GetMockBuilderGetMockToCreateMockRector::class,
+        CreateStubOverCreateMockArgRector::class,
+        ExpressionCreateMockToCreateStubRector::class,
+        GetMockBuilderGetMockToCreateMockRector::class,
         RemoveExpectAnyFromMockRector::class,
     ]);

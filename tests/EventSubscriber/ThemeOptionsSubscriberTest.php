@@ -55,7 +55,7 @@ class ThemeOptionsSubscriberTest extends TestCase
 
     public function testUsesAuthenticationThemeForNonKimaiUserToken(): void
     {
-        $securityUser = $this->createMock(UserInterface::class);
+        $securityUser = $this->createStub(UserInterface::class);
 
         $token = $this->createMock(TokenInterface::class);
         $token->expects($this->once())->method('getUser')->willReturn($securityUser);

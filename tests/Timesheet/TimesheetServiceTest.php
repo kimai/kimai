@@ -168,7 +168,7 @@ class TimesheetServiceTest extends TestCase
 
     public function testRestartTimesheetDispatchesTwoEvents(): void
     {
-        $timesheet = $this->createMock(Timesheet::class);
+        $timesheet = $this->createStub(Timesheet::class);
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->expects($this->once())->method('isGranted')->willReturn(true);
 
