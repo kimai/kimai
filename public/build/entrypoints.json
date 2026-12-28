@@ -3,7 +3,7 @@
     "app": {
       "js": [
         "/build/runtime.f4bc8b36.js",
-        "/build/app.94c9c759.js"
+        "/build/app.547b65ff.js"
       ],
       "css": [
         "/build/app.6fd4904b.css"
@@ -54,7 +54,7 @@
     "calendar": {
       "js": [
         "/build/runtime.f4bc8b36.js",
-        "/build/calendar.142b9132.js"
+        "/build/calendar.ebe54059.js"
       ],
       "css": [
         "/build/calendar.287b9d06.css"
@@ -81,7 +81,7 @@
   },
   "integrity": {
     "/build/runtime.f4bc8b36.js": "sha384-VpPMuPuV18y5kXK11X8FAaXGP8yJkW6WZHq7o0j6xcM+G+MDhlM26/vRQqOUBDuA",
-    "/build/app.94c9c759.js": "sha384-VYeVN10UHDuYIdX03hbKm6SLoQSAM+nprmdHFFevHTmAK4oEwfhj/Ac1dV3yyTgv",
+    "/build/app.547b65ff.js": "sha384-/Gttrp96p/i2bJvDES+Cqmlu+eSBQRgSYypx/8c8cIfQzYdCCKYsfVcUDBq4y0ma",
     "/build/app.6fd4904b.css": "sha384-3bWmlm3ra4ftMaiAG1+TvB0VMBgR4xHIjPkEPDJg1x/ARlfHPIcd7wghFC7DcrtB",
     "/build/app-rtl.121e2a29.js": "sha384-ekgMPEzUu2oD/ne8LRlQupTV2DTkjch1+WEF001R/FDgYpMBhHYWt7+KGXX0HLLk",
     "/build/app-rtl.a05c828d.css": "sha384-YEQeH0IQwHfd07bNJUmeAiqLna+l9t4NlQjw3ZuEgenGSTiqE6tRn9AQw6Zt54W9",
@@ -92,7 +92,7 @@
     "/build/invoice-pdf.7012208e.js": "sha384-+bFvbVSuXRQYzEW1qXnqGyESF5lzynbIz6Ig7S5Y9iL4A2/1ugNS6m7rNImAEdMe",
     "/build/invoice-pdf.2b749265.css": "sha384-DXXgkz2WWnrWnfBnXX5fmfPQSPb98upMnWxYKwTGYS04EhrPIWfDCutB2unIrWh7",
     "/build/chart.4bda2504.js": "sha384-BkPk4AMkETGJc5SdOR64lgodKP1GqXGBRbI5HsvsEwUVdWAv+0xyy8rMg1BDqepQ",
-    "/build/calendar.142b9132.js": "sha384-xJDyo3nBLu6ui6h310urRBg5fr5imVSTTxUEpMkF88br4e1Yk6q7uwzOxbBjrdzg",
+    "/build/calendar.ebe54059.js": "sha384-XMJ1WwhKeqTvx+i0GuCSTRtx6qiB0rOe9FEENhlSmSo5phDMAFfFybLj1Tklc1oI",
     "/build/calendar.287b9d06.css": "sha384-U1MhUddqhzynvw0SfqX+rVSrWakw85c2KAJgM+F3EtQ7b7rAJzBvakX0Apwy7Vu0",
     "/build/dashboard.6616d594.js": "sha384-5MgHsjMm/F2uGgU9yEMXKSJlBSG/gU7SvdkebVjqhhPPVKAId1h3QEGRdC2keA59",
     "/build/dashboard.b7129fa1.css": "sha384-2nn5hLA+3YedgHYBpge62S8Losj8aoPwK9Zk9EvN1xEYatvOUQ7H3rIR2UUJAGOS",
