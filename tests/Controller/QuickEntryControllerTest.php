@@ -164,7 +164,7 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
             ->each(function ($node) {
                 return $node->attr('value');
             });
-        $metaValues = array_values(array_filter($metaValues, static fn ($value) => $value !== null && $value !== ''));
+        $metaValues = array_values(array_filter($metaValues, static fn ($value): bool => $value !== null && $value !== ''));
 
         // before the fix both timesheets were merged into a single row and one of the meta values
         // was lost - now each distinct meta value must be represented by its own row
@@ -216,7 +216,7 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
 
         $disabled = $client->getCrawler()
             ->filter('form[name=quick_entry_form] input[name$="[duration]"]')
-            ->each(fn ($node) => $node->attr('disabled') !== null);
+            ->each(fn ($node): bool => $node->attr('disabled') !== null);
 
         self::assertContains(true, $disabled, 'New timesheet cells must be disabled without create_other_timesheet');
     }

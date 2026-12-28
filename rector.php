@@ -58,7 +58,7 @@ return RectorConfig::configure()
         SimplifyEmptyCheckOnEmptyArrayRector::class,
         // types
         // AddArrayFunctionClosureParamTypeRector::class,
-        // AddArrowFunctionReturnTypeRector::class,
+        AddArrowFunctionReturnTypeRector::class,
         // AddClosureVoidReturnTypeWhereNoReturnRector::class,
         // AddParamTypeBasedOnPHPUnitDataProviderRector::class,
         ClosureReturnTypeRector::class,

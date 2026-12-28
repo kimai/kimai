@@ -162,7 +162,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $this->save($user);
 
         self::assertQueuedEmailCount(3);
-        $subjects = array_map(fn ($email) => $email instanceof Email ? $email->getSubject() : null, self::getMailerMessages());
+        $subjects = array_map(fn ($email): ?string => $email instanceof Email ? $email->getSubject() : null, self::getMailerMessages());
         self::assertEquals(['E-mail address changed', 'E-mail address changed', 'Username changed'], $subjects);
     }
 

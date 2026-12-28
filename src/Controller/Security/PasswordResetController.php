@@ -54,7 +54,7 @@ final class PasswordResetController extends AbstractController
         }
 
         // the login link is generated from the request host, which can only be trusted if TRUSTED_HOSTS is configured
-        if (\count(array_filter($this->trustedHosts, fn ($host) => $host !== '')) === 0) {
+        if (\count(array_filter($this->trustedHosts, fn ($host): bool => $host !== '')) === 0) {
             // the message is not shown to users, but logged by Symfony with level critical (status code >= 500)
             throw new ServiceUnavailableHttpException(
                 null,

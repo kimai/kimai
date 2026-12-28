@@ -104,7 +104,7 @@ class ActivityRepositoryTest extends AbstractRepositoryTestCase
         /** @var array<Activity> $result */
         $result = $repository->getQueryBuilderForFormType($query)->getQuery()->getResult();
 
-        return array_map(fn (Activity $activity) => $activity->getId(), $result);
+        return array_map(fn (Activity $activity): ?int => $activity->getId(), $result);
     }
 
     /**

@@ -43,8 +43,8 @@ class XlsxRendererTest extends TestCase
 
     public static function getTestModel()
     {
-        yield [static fn (self $testCase) => $testCase->getInvoiceModel(), '1,947.99', 6, 5, 1, 2, 2];
-        yield [static fn (self $testCase) => $testCase->getInvoiceModelOneEntry(), '293.27', 2, 1, 0, 1, 0];
+        yield [static fn (self $testCase): InvoiceModel => $testCase->getInvoiceModel(), '1,947.99', 6, 5, 1, 2, 2];
+        yield [static fn (self $testCase): InvoiceModel => $testCase->getInvoiceModelOneEntry(), '293.27', 2, 1, 0, 1, 0];
     }
 
     #[DataProvider('getTestModel')]

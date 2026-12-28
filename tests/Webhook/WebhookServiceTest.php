@@ -207,7 +207,7 @@ class WebhookServiceTest extends TestCase
 
         self::assertFalse($service->isConfigured());
 
-        $warnings = array_filter($logger->records, fn ($r) => $r['level'] === 'warning');
+        $warnings = array_filter($logger->records, fn ($r): bool => $r['level'] === 'warning');
         self::assertNotEmpty($warnings);
         self::assertStringContainsString('Failed to parse webhook.endpoints JSON', reset($warnings)['message']);
     }
@@ -224,7 +224,7 @@ class WebhookServiceTest extends TestCase
 
         self::assertFalse($service->isConfigured());
 
-        $warnings = array_filter($logger->records, fn ($r) => $r['level'] === 'warning');
+        $warnings = array_filter($logger->records, fn ($r): bool => $r['level'] === 'warning');
         self::assertNotEmpty($warnings);
         self::assertStringContainsString('not a JSON array', reset($warnings)['message']);
     }
@@ -266,7 +266,7 @@ class WebhookServiceTest extends TestCase
 
         self::assertTrue($service->isConfigured(), 'one valid entry should survive');
 
-        $warnings = array_values(array_filter($logger->records, fn ($r) => $r['level'] === 'warning'));
+        $warnings = array_values(array_filter($logger->records, fn ($r): bool => $r['level'] === 'warning'));
         self::assertCount(1, $warnings);
         self::assertStringContainsString('Dropped {count} malformed', $warnings[0]['message']);
         self::assertSame(4, $warnings[0]['context']['count']);
@@ -291,7 +291,7 @@ class WebhookServiceTest extends TestCase
         );
         $service->trigger('timesheet.created', new \stdClass());
 
-        $warnings = array_values(array_filter($logger->records, fn ($r) => $r['level'] === 'warning'));
+        $warnings = array_values(array_filter($logger->records, fn ($r): bool => $r['level'] === 'warning'));
         self::assertCount(1, $warnings);
         self::assertSame(5, $warnings[0]['context']['count']);
         self::assertSame(2, $warnings[0]['context']['max']);
@@ -313,7 +313,7 @@ class WebhookServiceTest extends TestCase
         $service->isConfigured();
         $service->trigger('timesheet.created', new \stdClass());
 
-        $warnings = array_filter($logger->records, fn ($r) => $r['level'] === 'warning');
+        $warnings = array_filter($logger->records, fn ($r): bool => $r['level'] === 'warning');
         self::assertCount(1, $warnings, 'expected the parse warning to be emitted only once thanks to caching');
     }
 

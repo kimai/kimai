@@ -82,13 +82,13 @@ class SpreadsheetExporterTest extends TestCase
 
         $columns = [
             // no permissions at all: always exported
-            new ColumnDefinition('name', 'string', fn () => 'a name'),
+            new ColumnDefinition('name', 'string', fn (): string => 'a name'),
             // granted
-            $granted = new ColumnDefinition('timeBudget', 'duration', fn () => 12345),
+            $granted = new ColumnDefinition('timeBudget', 'duration', fn (): int => 12345),
             // denied, and a "duration" so the type specific default would be visible
-            $deniedDuration = new ColumnDefinition('otherDuration', 'duration', fn () => 12345),
+            $deniedDuration = new ColumnDefinition('otherDuration', 'duration', fn (): int => 12345),
             // denied, one of both permissions has to be granted
-            $deniedFloat = new ColumnDefinition('budget', 'float', fn () => 999.99),
+            $deniedFloat = new ColumnDefinition('budget', 'float', fn (): float => 999.99),
         ];
         $granted->setPermissions(['time']);
         $deniedDuration->setPermissions(['budget']);
@@ -119,7 +119,7 @@ class SpreadsheetExporterTest extends TestCase
         // only the second permission is granted, which is enough
         $sut = new SpreadsheetExporter($translator, (new AuthorizationCheckerFactory($this))->create(false, ['time' => true]));
 
-        $column = new ColumnDefinition('budgetType', 'string', fn () => 'month');
+        $column = new ColumnDefinition('budgetType', 'string', fn (): string => 'month');
         $column->setPermissions(['budget', 'time']);
 
         $spreadsheet = $sut->export([$column], [new \stdClass()]);

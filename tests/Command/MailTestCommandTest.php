@@ -63,7 +63,7 @@ class MailTestCommandTest extends KernelTestCase
 
     private function assertLogoIsEmbedded(Email $email): void
     {
-        $inline = array_values(array_filter($email->getAttachments(), fn (DataPart $part) => $part->getDisposition() === 'inline'));
+        $inline = array_values(array_filter($email->getAttachments(), fn (DataPart $part): bool => $part->getDisposition() === 'inline'));
         self::assertCount(1, $inline);
         self::assertEquals('image/png', $inline[0]->getContentType());
         self::assertStringContainsString('src="cid:' . $inline[0]->getContentId() . '"', (string) $email->getHtmlBody());
