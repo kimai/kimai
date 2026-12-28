@@ -34,8 +34,8 @@ class PdfRendererTest extends AbstractRendererTestCase
     {
         $sut = new PDFRenderer(
             $this->createEmptyTemplateSandbox(),
-            $this->createMock(HtmlToPdfConverter::class),
-            $this->createMock(ProjectStatisticService::class),
+            $this->createStub(HtmlToPdfConverter::class),
+            $this->createStub(ProjectStatisticService::class),
             'pdf',
             'pdf',
             'export/pdf-layout.html.twig'
@@ -60,7 +60,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         $sut = new PDFRenderer(
             $this->getTemplateSandbox(),
             $converter,
-            $this->createMock(ProjectStatisticService::class),
+            $this->createStub(ProjectStatisticService::class),
             'pdf',
             'pdf',
             'export/pdf-layout.html.twig'

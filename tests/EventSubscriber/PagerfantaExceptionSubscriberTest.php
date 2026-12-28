@@ -36,8 +36,8 @@ class PagerfantaExceptionSubscriberTest extends TestCase
     {
         $sut = new PagerfantaExceptionSubscriber();
 
-        $kernel = $this->createMock(HttpKernelInterface::class);
-        $request = $this->createMock(Request::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
+        $request = $this->createStub(Request::class);
         $exception = new \Exception();
         $requestType = HttpKernelInterface::MAIN_REQUEST;
 

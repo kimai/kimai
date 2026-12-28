@@ -35,7 +35,7 @@ class WebhookEndpointsTypeTest extends TypeTestCase
     {
         return array_merge(parent::getExtensions(), [
             new PreloadedExtension([
-                new WebhookEndpointType($this->createMock(TranslatorInterface::class), $this->createConfiguration()),
+                new WebhookEndpointType($this->createStub(TranslatorInterface::class), $this->createConfiguration()),
                 $this->createType(),
             ], []),
         ]);

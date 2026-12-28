@@ -179,8 +179,8 @@ class WebhookServiceTest extends TestCase
 
         $service = new WebhookService(
             $systemConfig,
-            $this->createMock(SerializerInterface::class),
-            $this->createMock(MessageBusInterface::class),
+            $this->createStub(SerializerInterface::class),
+            $this->createStub(MessageBusInterface::class),
             $uuidFactory,
             new NullLogger(),
         );

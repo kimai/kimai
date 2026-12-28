@@ -38,7 +38,7 @@ class ProjectExporterTest extends TestCase
             return $event;
         });
 
-        $spreadsheetExporter = new SpreadsheetExporter($this->createMock(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
+        $spreadsheetExporter = new SpreadsheetExporter($this->createStub(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
         $annotationExtractor = new AnnotationExtractor();
         $metaFieldExtractor = new MetaFieldExtractor($dispatcher);
 

@@ -20,7 +20,7 @@ class ConsoleApplicationTest extends TestCase
 {
     public function testVersion(): void
     {
-        $kernel = $this->createMock(KernelInterface::class);
+        $kernel = $this->createStub(KernelInterface::class);
         $sut = new ConsoleApplication($kernel);
         self::assertEquals(Constants::SOFTWARE, $sut->getName());
         self::assertEquals(Constants::VERSION, $sut->getVersion());

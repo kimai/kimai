@@ -23,7 +23,7 @@ class AclDecisionManagerTest extends TestCase
         $manager = $this->createMock(AccessDecisionManagerInterface::class);
         $manager->expects($this->once())->method('decide')->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
 
         $sut = new AclDecisionManager($manager);
         $result = $sut->isFullyAuthenticated($token);
@@ -35,7 +35,7 @@ class AclDecisionManagerTest extends TestCase
         $manager = $this->createMock(AccessDecisionManagerInterface::class);
         $manager->expects($this->once())->method('decide')->willReturn(false);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
 
         $sut = new AclDecisionManager($manager);
         $result = $sut->isFullyAuthenticated($token);

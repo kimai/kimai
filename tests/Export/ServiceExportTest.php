@@ -108,8 +108,8 @@ class ServiceExportTest extends TestCase
         $renderer = new HtmlRenderer(
             new TemplateSandbox(new Environment(new ArrayLoader())),
             new EventDispatcher(),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class),
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class),
             'html',
             'print',
             'export/print.html.twig',
@@ -129,8 +129,8 @@ class ServiceExportTest extends TestCase
         $exporter = new HtmlRenderer(
             new TemplateSandbox(new Environment(new ArrayLoader())),
             new EventDispatcher(),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class),
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class),
             'print',
             'print',
             'export/print.html.twig',

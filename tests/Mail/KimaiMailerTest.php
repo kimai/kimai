@@ -123,7 +123,7 @@ class KimaiMailerTest extends TestCase
 
         $email = new Email();
         $config = new MailConfiguration('');
-        $mailer = $this->createMock(MailerInterface::class);
+        $mailer = $this->createStub(MailerInterface::class);
         $sut = new KimaiMailer($config, $mailer);
 
         $sut->sendToUser($user, $email);

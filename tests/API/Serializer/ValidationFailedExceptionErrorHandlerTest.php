@@ -46,9 +46,9 @@ class ValidationFailedExceptionErrorHandlerTest extends TestCase
 
     public function testWithEmptyConstraintsList(): void
     {
-        $security = $this->createMock(Security::class);
-        $translator = $this->createMock(TranslatorInterface::class);
-        $handler = $this->createMock(FlattenExceptionHandler::class);
+        $security = $this->createStub(Security::class);
+        $translator = $this->createStub(TranslatorInterface::class);
+        $handler = $this->createStub(FlattenExceptionHandler::class);
         $sut = new ValidationFailedExceptionErrorHandler($translator, $handler, $security);
 
         $constraints = new ConstraintViolationList();
@@ -66,8 +66,8 @@ class ValidationFailedExceptionErrorHandlerTest extends TestCase
 
     public function testWithUnsupportedException(): void
     {
-        $security = $this->createMock(Security::class);
-        $translator = $this->createMock(TranslatorInterface::class);
+        $security = $this->createStub(Security::class);
+        $translator = $this->createStub(TranslatorInterface::class);
         $handler = $this->createMock(FlattenExceptionHandler::class);
         $handler->method('serializeToJson')->willReturn('foooo');
         $sut = new ValidationFailedExceptionErrorHandler($translator, $handler, $security);
@@ -83,9 +83,9 @@ class ValidationFailedExceptionErrorHandlerTest extends TestCase
 
     public function testWithConstraintsList(): void
     {
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $translator = $this->createMock(TranslatorInterface::class);
-        $handler = $this->createMock(FlattenExceptionHandler::class);
+        $handler = $this->createStub(FlattenExceptionHandler::class);
         $sut = new ValidationFailedExceptionErrorHandler($translator, $handler, $security);
         $translator->method('trans')->willReturnArgument(0);
 
@@ -127,7 +127,7 @@ class ValidationFailedExceptionErrorHandlerTest extends TestCase
 
     public function testWithConstraintsListAndWrongException(): void
     {
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $translator = $this->createMock(TranslatorInterface::class);
         $handler = $this->createMock(FlattenExceptionHandler::class);
         $handler->method('serializeToJson')->willReturn('foooo');

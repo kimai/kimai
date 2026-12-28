@@ -69,7 +69,7 @@ class AmountYearTest extends AbstractWidgetTypeTestCase
             }
         );
 
-        $sut = new AmountYear($repository, $this->createMock(EventDispatcherInterface::class));
+        $sut = new AmountYear($repository, $this->createStub(EventDispatcherInterface::class));
         $sut->setUser(new User());
 
         self::assertEquals([], $sut->getData());

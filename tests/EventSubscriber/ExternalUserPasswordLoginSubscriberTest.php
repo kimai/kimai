@@ -39,7 +39,7 @@ class ExternalUserPasswordLoginSubscriberTest extends TestCase
         $badges = $ldapBadge !== null ? [$ldapBadge] : [];
         $passport = new Passport(new UserBadge($user->getUserIdentifier(), fn () => $user), new PasswordCredentials('foo-secret'), $badges);
 
-        return new CheckPassportEvent($this->createMock(AuthenticatorInterface::class), $passport);
+        return new CheckPassportEvent($this->createStub(AuthenticatorInterface::class), $passport);
     }
 
     private function createResolvedLdapBadge(): LdapBadge
@@ -74,7 +74,7 @@ class ExternalUserPasswordLoginSubscriberTest extends TestCase
     {
         $user = $this->createUser(User::AUTH_SAML);
         $passport = new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), fn () => $user));
-        $event = new CheckPassportEvent($this->createMock(AuthenticatorInterface::class), $passport);
+        $event = new CheckPassportEvent($this->createStub(AuthenticatorInterface::class), $passport);
 
         $sut = new ExternalUserPasswordLoginSubscriber();
         $sut->onCheckPassport($event);

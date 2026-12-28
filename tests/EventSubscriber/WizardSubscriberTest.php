@@ -40,8 +40,8 @@ class WizardSubscriberTest extends TestCase
 
     public function testOnKernelRequestIgnoresSubRequest(): void
     {
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
-        $security = $this->createMock(AuthorizationCheckerInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
+        $security = $this->createStub(AuthorizationCheckerInterface::class);
         $storage = $this->createMock(TokenStorageInterface::class);
         $storage->expects($this->never())->method('getToken');
 
@@ -55,7 +55,7 @@ class WizardSubscriberTest extends TestCase
 
     public function testOnKernelRequestIgnoresMissingToken(): void
     {
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects($this->never())->method('isGranted');
 
@@ -92,7 +92,7 @@ class WizardSubscriberTest extends TestCase
         $token = $this->createMock(TokenInterface::class);
         $token->expects($this->never())->method('getUser');
 
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects($this->never())->method('isGranted');
 
@@ -112,7 +112,7 @@ class WizardSubscriberTest extends TestCase
         $token = $this->createMock(TokenInterface::class);
         $token->expects($this->once())->method('getUser')->willReturn($this->createMock(UserInterface::class));
 
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects($this->never())->method('isGranted');
 
@@ -136,7 +136,7 @@ class WizardSubscriberTest extends TestCase
         $user = new User();
         $token = $this->createUserToken($user);
 
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects($this->once())->method('isGranted')->with('IS_AUTHENTICATED_FULLY')->willReturn(false);
 

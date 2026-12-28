@@ -35,8 +35,8 @@ class HtmlRendererTest extends AbstractRendererTestCase
         $sut = new HtmlRenderer(
             $this->createEmptyTemplateSandbox(),
             new EventDispatcher(),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class),
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class),
             'html',
             'print',
             'export/print.html.twig',
@@ -53,8 +53,8 @@ class HtmlRendererTest extends AbstractRendererTestCase
         $sut = new HtmlRenderer(
             $this->getTemplateSandbox(),
             new EventDispatcher(),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class),
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class),
             'html',
             'print',
             'export/print.html.twig',
@@ -96,8 +96,8 @@ class HtmlRendererTest extends AbstractRendererTestCase
                 $sut = new HtmlRenderer(
                     $this->getTemplateSandbox(),
                     new EventDispatcher(),
-                    $this->createMock(ProjectStatisticService::class),
-                    $this->createMock(ActivityStatisticService::class),
+                    $this->createStub(ProjectStatisticService::class),
+                    $this->createStub(ActivityStatisticService::class),
                     'html',
                     'print',
                     $template

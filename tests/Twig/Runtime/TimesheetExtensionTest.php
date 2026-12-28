@@ -28,7 +28,7 @@ class TimesheetExtensionTest extends TestCase
         $repository = $this->createMock(TimesheetRepository::class);
         $repository->method('getActiveEntries')->willReturn($entries);
 
-        $bookmarks = $this->createMock(BookmarkRepository::class);
+        $bookmarks = $this->createStub(BookmarkRepository::class);
         $service = new FavoriteRecordService($repository, $bookmarks);
 
         $sut = new TimesheetExtension($repository, $service);
@@ -49,7 +49,7 @@ class TimesheetExtensionTest extends TestCase
         $repository->method('findTimesheetsById')->willReturn($entries);
         $repository->method('getRecentActivityIds')->willReturn([1, 2]);
 
-        $bookmarks = $this->createMock(BookmarkRepository::class);
+        $bookmarks = $this->createStub(BookmarkRepository::class);
         $service = new FavoriteRecordService($repository, $bookmarks);
 
         $sut = new TimesheetExtension($repository, $service);

@@ -61,7 +61,7 @@ class LocaleNotFoundSubscriberTest extends TestCase
     public function testRedirectKeepsBaseUrl(): void
     {
         $request = Request::create('/kimai/index.php/de_DE/timesheet/', 'GET', [], [], [], ['SCRIPT_FILENAME' => '/var/www/kimai/index.php', 'SCRIPT_NAME' => '/kimai/index.php']);
-        $event = new ExceptionEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, new NotFoundHttpException());
+        $event = new ExceptionEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, new NotFoundHttpException());
 
         $this->createSubscriber()->onKernelException($event);
 
@@ -125,6 +125,6 @@ class LocaleNotFoundSubscriberTest extends TestCase
 
     private function createExceptionEvent(string $uri, \Throwable $throwable): ExceptionEvent
     {
-        return new ExceptionEvent($this->createMock(HttpKernelInterface::class), Request::create($uri), HttpKernelInterface::MAIN_REQUEST, $throwable);
+        return new ExceptionEvent($this->createStub(HttpKernelInterface::class), Request::create($uri), HttpKernelInterface::MAIN_REQUEST, $throwable);
     }
 }

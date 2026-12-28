@@ -27,9 +27,9 @@ class HtmlRendererFactoryTest extends TestCase
     {
         $sut = new HtmlRendererFactory(
             new TemplateSandbox(new Environment(new ArrayLoader())),
-            $this->createMock(EventDispatcherInterface::class),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class)
+            $this->createStub(EventDispatcherInterface::class),
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class)
         );
 
         $renderer = $sut->create('foo', 'bar.html.twig');
