@@ -35,9 +35,6 @@ final class ProjectDetailsModel
      * @var ActivityStatistic[]
      */
     private array $activities = [];
-    /**
-     * @var BudgetStatisticModel
-     */
     private ?BudgetStatisticModel $budgetStatisticModel = null;
 
     public function __construct(private Project $project)

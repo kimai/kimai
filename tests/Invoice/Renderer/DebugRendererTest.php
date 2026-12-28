@@ -17,7 +17,6 @@ use App\Model\InvoiceDocument;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpFoundation\Response;
 
 #[CoversClass(DebugRenderer::class)]
 class DebugRendererTest extends TestCase
@@ -58,7 +57,6 @@ class DebugRendererTest extends TestCase
 
         $document = new InvoiceDocument(new \SplFileInfo(__DIR__ . '/DebugRenderer.php'));
         $sut = new DebugRenderer();
-        /** @var Response $response */
         $response = $sut->render($document, $model);
         $data = json_decode($response->getContent(), true);
 

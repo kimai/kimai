@@ -175,7 +175,6 @@ final class TimesheetStatisticService
                 $stats[$uid][$pid]['activities'][$aid] = ['activity' => $aid, 'data' => new DailyStatistic($begin, $end, $usersById[$uid])];
             }
 
-            /** @var DailyStatistic $days */
             $days = $stats[$uid][$pid]['activities'][$aid]['data'];
             $day = $days->getDayByReportDate($row['date']);
 
@@ -258,7 +257,6 @@ final class TimesheetStatisticService
                 $stats[$uid][$pid]['activities'][$aid] = ['activity' => $aid, 'data' => new MonthlyStatistic($begin, $end, $usersById[$uid])];
             }
 
-            /** @var MonthlyStatistic $months */
             $months = $stats[$uid][$pid]['activities'][$aid]['data'];
             $month = $months->getMonth((string) $row['year'], (string) $row['month']);
 

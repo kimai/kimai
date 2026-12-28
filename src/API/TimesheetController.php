@@ -309,7 +309,6 @@ final class TimesheetController extends BaseApiController
     #[Rest\QueryParam(name: 'full', strict: true, nullable: true, description: 'Allows to fetch fully serialized objects including subresources (TimesheetExpanded). Allowed values: true (default: false)')]
     public function postAction(Request $request, ParamFetcherInterface $paramFetcher): Response
     {
-        /** @var User $user */
         $user = $this->getUser();
 
         $timesheet = $this->service->createNewTimesheet($user, $request);
@@ -449,7 +448,6 @@ final class TimesheetController extends BaseApiController
     #[Route(methods: ['GET'], path: '/active', name: 'active_timesheet')]
     public function activeAction(): Response
     {
-        /** @var User $user */
         $user = $this->getUser();
 
         $data = $this->repository->getActiveEntries($user);
@@ -484,7 +482,6 @@ final class TimesheetController extends BaseApiController
     #[Rest\RequestParam(name: 'begin', requirements: [new Constraints\DateTime(format: 'Y-m-d\TH:i:s')], strict: true, nullable: true, description: 'Changes the restart date to the given one (default: now)')]
     public function restartAction(Timesheet $timesheet, ParamFetcherInterface $paramFetcher): Response
     {
-        /** @var User $user */
         $user = $this->getUser();
 
         $copyTimesheet = $this->service->createNewTimesheet($user);

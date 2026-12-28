@@ -14,9 +14,6 @@ namespace App\Model;
  */
 class TimesheetStatistic
 {
-    /**
-     * @var \DateTime|null
-     */
     protected ?\DateTime $firstEntry = null;
     protected int $durationThisMonth = 0;
     protected int $durationTotal = 0;

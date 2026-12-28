@@ -53,7 +53,7 @@ return RectorConfig::configure()
         // docblocks
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
-        // RemoveUselessVarTagRector::class,
+        RemoveUselessVarTagRector::class,
         // code quality
         SimplifyEmptyCheckOnEmptyArrayRector::class,
         // types

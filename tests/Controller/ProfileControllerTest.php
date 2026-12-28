@@ -201,7 +201,6 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/edit');
 
-        /** @var User $user */
         $user = $this->getUserByRole(User::ROLE_USER);
 
         self::assertEquals(UserFixtures::USERNAME_USER, $user->getUserIdentifier());
@@ -485,7 +484,6 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/password');
 
-        /** @var User $user */
         $user = $this->getUserByRole(User::ROLE_USER);
 
         /** @var PasswordHasherFactoryInterface $passwordEncoder */
@@ -760,7 +758,6 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/roles');
 
-        /** @var User $user */
         $user = $this->getUserByRole(User::ROLE_USER);
 
         self::assertEquals(['ROLE_USER'], $user->getRoles());
@@ -798,7 +795,6 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
 
-        /** @var User $user */
         $user = $this->getUserByRole(User::ROLE_USER);
 
         $fixture = new TeamFixtures();
@@ -810,7 +806,6 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/teams');
 
-        /** @var User $user */
         $user = $this->getUserByRole(User::ROLE_USER);
         self::assertEquals([], $user->getTeams());
 
@@ -854,7 +849,6 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         $client = $this->getClientForAuthenticatedUser($role);
         $this->request($client, '/profile/' . $username . '/prefs');
 
-        /** @var User $user */
         $user = $this->getUserByName($username);
 
         self::assertEquals($hourlyRateOriginal, $user->getPreferenceValue(UserPreference::HOURLY_RATE));
