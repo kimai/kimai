@@ -73,5 +73,5 @@ return RectorConfig::configure()
         // CreateStubOverCreateMockArgRector::class,
         // ExpressionCreateMockToCreateStubRector::class,
         // GetMockBuilderGetMockToCreateMockRector::class,
-        // RemoveExpectAnyFromMockRector::class,
+        RemoveExpectAnyFromMockRector::class,
     ]);

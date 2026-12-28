@@ -43,9 +43,9 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
         $projectStatisticService = $this->createMock(ProjectStatisticService::class);
 
         $security = $this->createMock(Security::class);
-        $security->expects($this->any())->method('getUser')->willReturn(new User());
-        $security->expects($this->any())->method('isGranted')->willReturn(true);
-        $security->expects($this->any())->method('isGranted')->willReturn(true);
+        $security->method('getUser')->willReturn(new User());
+        $security->method('isGranted')->willReturn(true);
+        $security->method('isGranted')->willReturn(true);
 
         $dispatcher = new EventDispatcher();
         $dispatcher->addSubscriber(new MetaFieldColumnSubscriberMock());
