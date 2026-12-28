@@ -188,7 +188,7 @@ class CustomerRepository extends EntityRepository
             $qb->andWhere($qb->expr()->eq('c.country', ':country'))->setParameter('country', $query->getCountry());
         }
 
-        foreach ($query->getOrderGroups() as $orderBy => $order) {
+        foreach ($query->getSortDirectionGroups() as $orderBy => $order) {
             switch ($orderBy) {
                 case 'vat_id':
                     $orderBy = 'c.vatId';

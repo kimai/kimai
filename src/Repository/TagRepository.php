@@ -156,7 +156,7 @@ class TagRepository extends EntityRepository
             $qb->setParameter('visible', false, ParameterType::BOOLEAN);
         }
 
-        $qb->addOrderBy($orderBy, $query->getOrder());
+        $qb->addOrderBy($orderBy, $query->getSortDirection());
 
         if ($query->hasSearchTerm()) {
             $helper = new SearchHelper(new SearchConfiguration(['tag.name']));

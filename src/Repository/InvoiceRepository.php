@@ -234,7 +234,7 @@ class InvoiceRepository extends EntityRepository
                 break;
         }
 
-        $qb->addOrderBy($orderBy, $query->getOrder());
+        $qb->addOrderBy($orderBy, $query->getSortDirection());
 
         $this->addPermissionCriteria($qb, $query->getCurrentUser());
 

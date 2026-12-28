@@ -302,7 +302,7 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
             ->from(User::class, 'u')
         ;
 
-        foreach ($query->getOrderGroups() as $orderBy => $order) {
+        foreach ($query->getSortDirectionGroups() as $orderBy => $order) {
             switch ($orderBy) {
                 default:
                     $orderBy = 'u.' . $orderBy;

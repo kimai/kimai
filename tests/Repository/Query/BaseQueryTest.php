@@ -24,6 +24,7 @@ use App\Repository\Query\VisibilityInterface;
 use App\Utils\SearchTerm;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use SortDirection;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\DataMapperInterface;
 use Symfony\Component\Form\FormBuilder;
@@ -197,9 +198,38 @@ class BaseQueryTest extends TestCase
 
         $sut->setOrder(BaseQuery::ORDER_ASC);
         self::assertEquals(BaseQuery::ORDER_ASC, $sut->getOrder());
+        self::assertSame(SortDirection::Ascending, $sut->getSortDirection());
 
         $sut->setOrder(BaseQuery::ORDER_DESC);
         self::assertEquals(BaseQuery::ORDER_DESC, $sut->getOrder());
+        self::assertSame(SortDirection::Descending, $sut->getSortDirection());
+    }
+
+    public function testOrderGroups(): void
+    {
+        $sut = new BaseQuery();
+        self::assertSame(['id' => BaseQuery::ORDER_ASC], $sut->getOrderGroups());
+        self::assertSame(['id' => SortDirection::Ascending], $sut->getSortDirectionGroups());
+
+        $sut->setOrderBy('name');
+        $sut->setOrder(BaseQuery::ORDER_DESC);
+        self::assertSame(['name' => SortDirection::Descending], $sut->getSortDirectionGroups());
+
+        $sut->addOrderGroup('visible', BaseQuery::ORDER_DESC);
+        $sut->addOrderGroup('customer', 'asc');
+        self::assertSame(['visible' => BaseQuery::ORDER_DESC, 'customer' => 'asc'], $sut->getOrderGroups());
+        self::assertSame(['visible' => SortDirection::Descending, 'customer' => SortDirection::Ascending], $sut->getSortDirectionGroups());
+    }
+
+    public function testInvalidOrderGroup(): void
+    {
+        $sut = new BaseQuery();
+        $sut->addOrderGroup('name', 'foo');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid sort direction "foo".');
+
+        $sut->getSortDirectionGroups();
     }
 
     protected function assertSearchTerm(BaseQuery $sut): void

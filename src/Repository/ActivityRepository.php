@@ -265,7 +265,7 @@ class ActivityRepository extends EntityRepository
             $qb->andWhere($qb->expr()->in('a.id', ':id'))->setParameter('id', $query->getActivityIds());
         }
 
-        foreach ($query->getOrderGroups() as $orderBy => $order) {
+        foreach ($query->getSortDirectionGroups() as $orderBy => $order) {
             switch ($orderBy) {
                 case 'project':
                     $orderBy = 'p.name';

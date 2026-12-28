@@ -195,7 +195,7 @@ class TeamRepository extends EntityRepository
             $qb->setParameter('user', $query->getUsers());
         }
 
-        $qb->addOrderBy($orderBy, $query->getOrder());
+        $qb->addOrderBy($orderBy, $query->getSortDirection());
 
         if (!empty($query->getSearchTerm())) {
             $qb->andWhere(

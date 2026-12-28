@@ -224,7 +224,7 @@ class ProjectRepository extends EntityRepository
             $qb->andWhere($qb->expr()->in('p.id', ':id'))->setParameter('id', $query->getProjectIds());
         }
 
-        foreach ($query->getOrderGroups() as $orderBy => $order) {
+        foreach ($query->getSortDirectionGroups() as $orderBy => $order) {
             switch ($orderBy) {
                 case 'customer':
                     $orderBy = 'c.name';
