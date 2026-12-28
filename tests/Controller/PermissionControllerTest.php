@@ -130,7 +130,7 @@ class PermissionControllerTest extends AbstractControllerBaseTestCase
         // deleting a role is an API call, the link only carries the target URL
         $this->request($client, '/admin/permissions');
         $node = $client->getCrawler()->filter('div.card .card-title a.api-link');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         self::assertSame('DELETE', $node->attr('data-method'));
         self::assertEquals('/api/users/roles/' . $id, $node->attr('data-href'));
 
@@ -219,7 +219,7 @@ class PermissionControllerTest extends AbstractControllerBaseTestCase
 
         $em = $this->getEntityManager();
         $rolePermissions = $em->getRepository(RolePermission::class)->findAll();
-        self::assertSame(0, \count($rolePermissions));
+        self::assertCount(0, $rolePermissions);
 
         $roles = $em->getRepository(Role::class)->findAll();
         $id = null;
@@ -261,7 +261,7 @@ class PermissionControllerTest extends AbstractControllerBaseTestCase
         self::assertArrayHasKey('token', $result);
 
         $rolePermissions = $em->getRepository(RolePermission::class)->findAll();
-        self::assertSame(1, \count($rolePermissions));
+        self::assertCount(1, $rolePermissions);
         $permission = $rolePermissions[0];
         self::assertInstanceOf(RolePermission::class, $permission);
         self::assertSame('view_user', $permission->getPermission());

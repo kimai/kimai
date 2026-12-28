@@ -41,7 +41,7 @@ class UserYearControllerTest extends AbstractUserPeriodControllerTestCase
 
         $columns = $client->getCrawler()->filterXPath('//div[contains(@class, "user-year-reporting-box")]//thead//th/a');
 
-        self::assertSame(12, $columns->count());
+        self::assertCount(12, $columns);
         self::assertSame('January 2023', $columns->first()->text());
         self::assertSame('December 2023', $columns->last()->text());
     }

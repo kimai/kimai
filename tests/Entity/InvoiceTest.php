@@ -247,7 +247,7 @@ class InvoiceTest extends AbstractEntityTestCase
         $meta = new InvoiceMeta();
         $meta->setName('foo')->setValue('bar2')->setType('test');
         self::assertInstanceOf(Invoice::class, $sut->setMetaField($meta));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
         self::assertSame('test', $result->getType());
@@ -256,7 +256,7 @@ class InvoiceTest extends AbstractEntityTestCase
         $meta2 = new InvoiceMeta();
         $meta2->setName('foo')->setValue('bar')->setType('test2');
         self::assertInstanceOf(Invoice::class, $sut->setMetaField($meta2));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         self::assertCount(0, $sut->getVisibleMetaFields());
 
         $result = $sut->getMetaField('foo');
@@ -265,7 +265,7 @@ class InvoiceTest extends AbstractEntityTestCase
 
         $sut->setMetaField((new InvoiceMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new InvoiceMeta())->setName('blab')->setIsVisible(true));
-        self::assertEquals(3, $sut->getMetaFields()->count());
+        self::assertCount(3, $sut->getMetaFields());
         self::assertCount(2, $sut->getVisibleMetaFields());
     }
 

@@ -42,7 +42,7 @@ class InvoiceTemplateTest extends TestCase
         self::assertSame(30, $sut->getDueDays());
         self::assertTrue($sut->isDecimalDuration());
         self::assertInstanceOf(Collection::class, $sut->getMetaFields());
-        self::assertEquals(0, $sut->getMetaFields()->count());
+        self::assertCount(0, $sut->getMetaFields());
         self::assertNull($sut->getMetaField('foo'));
     }
 
@@ -158,7 +158,7 @@ class InvoiceTemplateTest extends TestCase
         $meta = new InvoiceTemplateMeta();
         $meta->setName('foo')->setValue('bar2')->setType('test');
         self::assertInstanceOf(InvoiceTemplate::class, $sut->setMetaField($meta));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
         self::assertSame('test', $result->getType());
@@ -167,7 +167,7 @@ class InvoiceTemplateTest extends TestCase
         $meta2 = new InvoiceTemplateMeta();
         $meta2->setName('foo')->setValue('bar')->setType('test2');
         self::assertInstanceOf(InvoiceTemplate::class, $sut->setMetaField($meta2));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         self::assertCount(0, $sut->getVisibleMetaFields());
 
         $result = $sut->getMetaField('foo');
@@ -176,7 +176,7 @@ class InvoiceTemplateTest extends TestCase
 
         $sut->setMetaField((new InvoiceTemplateMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new InvoiceTemplateMeta())->setName('blab')->setIsVisible(true));
-        self::assertEquals(3, $sut->getMetaFields()->count());
+        self::assertCount(3, $sut->getMetaFields());
         self::assertCount(2, $sut->getVisibleMetaFields());
     }
 

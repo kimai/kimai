@@ -107,7 +107,7 @@ class BaseQueryTest extends TestCase
         self::assertEmpty($sut->getTeams());
 
         self::assertInstanceOf(BaseQuery::class, $sut->addTeam($team));
-        self::assertSame(1, \count($sut->getTeams()));
+        self::assertCount(1, $sut->getTeams());
 
         $sut->setTeams(null);
         self::assertEmpty($sut->getTeams());

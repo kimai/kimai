@@ -36,9 +36,9 @@ class CalendarControllerTest extends AbstractControllerBaseTestCase
 
         $crawler = $client->getCrawler();
         $calendar = $crawler->filter('div#timesheet_calendar');
-        self::assertSame(1, $calendar->count());
+        self::assertCount(1, $calendar);
         $dragAndDropBoxes = $crawler->filter('div.card-body.drag-and-drop-source');
-        self::assertSame(1, $dragAndDropBoxes->count());
+        self::assertCount(1, $dragAndDropBoxes);
     }
 
     public function testCalendarActionAsSuperAdmin(): void
@@ -59,7 +59,7 @@ class CalendarControllerTest extends AbstractControllerBaseTestCase
 
         $crawler = $client->getCrawler();
         $calendar = $crawler->filter('div#timesheet_calendar');
-        self::assertSame(1, $calendar->count());
+        self::assertCount(1, $calendar);
 
         $content = $client->getResponse()->getContent();
         self::assertStringContainsString("googleCalendarId: 'de.german#holiday@group.v.calendar.google.com',", $content);

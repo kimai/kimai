@@ -47,7 +47,7 @@ class PluginManagerTest extends TestCase
         $sut = new PluginManager($plugins);
 
         // make sure a plugin with the same name is not added twice, the first one wins!
-        self::assertSame(2, \count($sut->getPlugins()));
+        self::assertCount(2, $sut->getPlugins());
 
         self::assertFalse($sut->hasPlugin('bar'));
         self::assertTrue($sut->hasPlugin('foo'));

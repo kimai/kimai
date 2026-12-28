@@ -412,7 +412,7 @@ class ExportControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($response->isSuccessful());
         $content = $response->getContent();
         $node = $client->getCrawler()->filter('body');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
 
         // poor mans assertions ;-)
         /** @var \DOMElement $element */
@@ -423,7 +423,7 @@ class ExportControllerTest extends AbstractControllerBaseTestCase
 
         $node = $client->getCrawler()->filter('section.export div#export-records table.dataTable tbody tr');
         // 20 rows + the summary footer
-        self::assertSame(21, $node->count());
+        self::assertCount(21, $node);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
         /** @var Timesheet $timesheet */

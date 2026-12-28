@@ -116,7 +116,7 @@ class ServiceExportTest extends TestCase
         );
         $sut->addRenderer($renderer);
 
-        self::assertSame(5, \count($sut->getRenderer()));
+        self::assertCount(5, $sut->getRenderer());
         self::assertSame($renderer, $sut->getRendererById('html'));
     }
 
@@ -124,7 +124,7 @@ class ServiceExportTest extends TestCase
     {
         $sut = $this->createSut();
 
-        self::assertSame(4, \count($sut->getTimesheetExporter()));
+        self::assertCount(4, $sut->getTimesheetExporter());
 
         $exporter = new HtmlRenderer(
             new TemplateSandbox(new Environment(new ArrayLoader())),
@@ -137,7 +137,7 @@ class ServiceExportTest extends TestCase
         );
         $sut->addTimesheetExporter($exporter);
 
-        self::assertSame(5, \count($sut->getTimesheetExporter()));
+        self::assertCount(5, $sut->getTimesheetExporter());
         self::assertSame($exporter, $sut->getTimesheetExporterById('print'));
     }
 

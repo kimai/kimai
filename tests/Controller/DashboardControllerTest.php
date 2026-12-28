@@ -25,7 +25,7 @@ class DashboardControllerTest extends AbstractControllerBaseTestCase
         $this->request($client, '/dashboard/');
         self::assertTrue($client->getResponse()->isSuccessful());
         $this->assertMainContentClass($client, 'dashboard');
-        self::assertSame(1, $client->getCrawler()->filter('div#PaginatedWorkingTimeChartBox canvas')->count());
+        self::assertCount(1, $client->getCrawler()->filter('div#PaginatedWorkingTimeChartBox canvas'));
     }
 
     /**

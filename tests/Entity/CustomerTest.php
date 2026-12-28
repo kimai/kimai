@@ -57,10 +57,10 @@ class CustomerTest extends AbstractEntityTestCase
         self::assertSame('#e135f4', $sut->getColorSafe());
         self::assertFalse($sut->hasColor());
         self::assertInstanceOf(Collection::class, $sut->getMetaFields());
-        self::assertEquals(0, $sut->getMetaFields()->count());
+        self::assertCount(0, $sut->getMetaFields());
         self::assertNull($sut->getMetaField('foo'));
         self::assertInstanceOf(Collection::class, $sut->getTeams());
-        self::assertEquals(0, $sut->getTeams()->count());
+        self::assertCount(0, $sut->getTeams());
         self::assertTrue($sut->isNew());
         self::assertNull($sut->getInvoiceText());
         self::assertNull($sut->getInvoiceTemplate());
@@ -208,7 +208,7 @@ zip 12345 looney toon', $sut->getFormattedAddress());
         $meta = new CustomerMeta();
         $meta->setName('foo')->setValue('bar2')->setType('test');
         self::assertInstanceOf(Customer::class, $sut->setMetaField($meta));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
         self::assertSame('test', $result->getType());
@@ -217,7 +217,7 @@ zip 12345 looney toon', $sut->getFormattedAddress());
         $meta2 = new CustomerMeta();
         $meta2->setName('foo')->setValue('bar')->setType('test2');
         self::assertInstanceOf(Customer::class, $sut->setMetaField($meta2));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         self::assertCount(0, $sut->getVisibleMetaFields());
 
         $result = $sut->getMetaField('foo');
@@ -226,7 +226,7 @@ zip 12345 looney toon', $sut->getFormattedAddress());
 
         $sut->setMetaField((new CustomerMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new CustomerMeta())->setName('blab')->setIsVisible(true));
-        self::assertEquals(3, $sut->getMetaFields()->count());
+        self::assertCount(3, $sut->getMetaFields());
         self::assertCount(2, $sut->getVisibleMetaFields());
     }
 

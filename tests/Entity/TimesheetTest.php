@@ -58,7 +58,7 @@ class TimesheetTest extends TestCase
         self::assertInstanceOf(Timesheet::class, $sut->setHourlyRate(99));
         self::assertEquals(99, $sut->getHourlyRate());
         self::assertInstanceOf(Collection::class, $sut->getMetaFields());
-        self::assertEquals(0, $sut->getMetaFields()->count());
+        self::assertCount(0, $sut->getMetaFields());
         self::assertNull($sut->getMetaField('foo'));
     }
 
@@ -126,7 +126,7 @@ class TimesheetTest extends TestCase
         $meta = new TimesheetMeta();
         $meta->setName('foo')->setValue('bar2')->setType('test');
         self::assertInstanceOf(Timesheet::class, $sut->setMetaField($meta));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
         self::assertSame('test', $result->getType());
@@ -135,7 +135,7 @@ class TimesheetTest extends TestCase
         $meta2 = new TimesheetMeta();
         $meta2->setName('foo')->setValue('bar')->setType('test2');
         self::assertInstanceOf(Timesheet::class, $sut->setMetaField($meta2));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         self::assertCount(0, $sut->getVisibleMetaFields());
 
         $result = $sut->getMetaField('foo');
@@ -144,7 +144,7 @@ class TimesheetTest extends TestCase
 
         $sut->setMetaField((new TimesheetMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new TimesheetMeta())->setName('blab')->setIsVisible(true));
-        self::assertEquals(3, $sut->getMetaFields()->count());
+        self::assertCount(3, $sut->getMetaFields());
         self::assertCount(2, $sut->getVisibleMetaFields());
     }
 

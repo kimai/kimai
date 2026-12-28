@@ -97,7 +97,7 @@ abstract class AbstractUserPeriodControllerTestCase extends AbstractControllerBa
         $this->assertAccessIsGranted($client, \sprintf('%s?date=12999119191', $this->getReportUrl()));
         self::assertStringContainsString(\sprintf('<div class="card-body p-0 %s', $this->getBoxId()), $client->getResponse()->getContent());
         $select = $client->getCrawler()->filterXPath("//select[@id='user']");
-        self::assertSame(0, $select->count());
+        self::assertCount(0, $select);
         $cell = $client->getCrawler()->filterXPath("//th[contains(@class, 'reportDataTypeTitle')]");
         self::assertSame('Duration', $cell->text());
     }
@@ -281,7 +281,7 @@ abstract class AbstractUserPeriodControllerTestCase extends AbstractControllerBa
         // not a team member yet: the user cannot be selected
         $this->assertAccessIsGranted($client, $url);
         $option = $client->getCrawler()->filterXPath(\sprintf("//select[@id='user']/option[@value='%s']", $member->getId()));
-        self::assertSame(0, $option->count());
+        self::assertCount(0, $option);
         self::assertStringNotContainsString('Foreign project', (string) $client->getResponse()->getContent());
 
         $em = $this->getEntityManager();

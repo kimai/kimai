@@ -212,7 +212,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
 
         // no warning should be displayed
         $node = $client->getCrawler()->filter('div.callout.callout-warning.lead');
-        self::assertSame(0, $node->count());
+        self::assertCount(0, $node);
         // but the datatable with all timesheets
         $this->assertDataTableRowCount($client, 'datatable_invoice_create', 20);
 
@@ -291,7 +291,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $this->request($client, $action);
         self::assertTrue($client->getResponse()->isSuccessful());
         $node = $client->getCrawler()->filter('body');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
 
         /** @var \DOMElement $element */
         $element = $node->getIterator()[0];
@@ -335,7 +335,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
 
         // no warning should be displayed
         $node = $client->getCrawler()->filter('div.callout.callout-warning.lead');
-        self::assertSame(0, $node->count());
+        self::assertCount(0, $node);
         // but the datatable with all timesheets
         $this->assertDataTableRowCount($client, 'datatable_invoice_create', 20);
 
@@ -695,7 +695,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
 
         // deleting goes through the API, which does not need a CSRF token at all
         $delete = $client->getCrawler()->filter('a.api-link[data-method=DELETE]');
-        self::assertSame(1, $delete->count());
+        self::assertCount(1, $delete);
         self::assertEquals('/api/invoices/' . $invoice->getId(), $delete->attr('href'));
     }
 
@@ -714,7 +714,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $node = $client->getCrawler()->filter('form[name=invoice_edit_form]');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
     }
 
     public function testEditTemplateAction(): void
@@ -758,7 +758,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $this->request($client, '/invoice/template');
         $url = '/api/invoices/templates/' . $id;
         $links = $client->getCrawler()->filterXPath("//a[@href='" . $url . "']");
-        self::assertSame(1, $links->count(), 'Could not find the delete link');
+        self::assertCount(1, $links, 'Could not find the delete link');
         self::assertSame('DELETE', $links->attr('data-method'));
 
         $client->request('DELETE', $url, [], [], ['HTTP_X_REQUESTED_WITH' => 'Kimai']);
@@ -779,7 +779,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $node = $client->getCrawler()->filter('form[name=invoice_document_upload_form]');
-        self::assertSame(1, $node->count(), 'Could not find upload form');
+        self::assertCount(1, $node, 'Could not find upload form');
         // we do not test the upload here, just make sure that the action can be rendered properly
     }
 

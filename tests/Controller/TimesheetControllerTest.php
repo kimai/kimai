@@ -93,7 +93,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
 
         // make sure the recording css class exist on tr for targeting running record rows
         $node = $client->getCrawler()->filter('section.content div.datatable_timesheet table.dataTable tbody tr.recording');
-        self::assertSame(2, $node->count());
+        self::assertCount(2, $node);
     }
 
     public function testIndexActionWithSearchTermQuery(): void
@@ -204,7 +204,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals('invoice_print', $body->getAttribute('class'));
 
         $result = $node->filter('section.invoice table.table tbody tr');
-        self::assertSame(5, \count($result));
+        self::assertCount(5, $result);
     }
 
     public function testExporterNotFoundAction(): void
@@ -880,7 +880,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         $this->openMultiUpdateWithFourHourTimesheets($client);
 
         $form = $client->getCrawler()->filter('form[name=timesheet_multi_update]');
-        self::assertSame(0, $form->filter('input[name="timesheet_multi_update[break]"]')->count());
+        self::assertCount(0, $form->filter('input[name="timesheet_multi_update[break]"]'));
     }
 
     public function testMultiUpdateWithBreakTime(): void

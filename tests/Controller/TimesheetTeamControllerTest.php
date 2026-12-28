@@ -85,7 +85,7 @@ class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
 
         // make sure the recording css class exist on tr for targeting running record rows
         $node = $client->getCrawler()->filter('section.content div.datatable_timesheet_admin table.dataTable tbody tr.recording');
-        self::assertSame(3, $node->count());
+        self::assertCount(3, $node);
     }
 
     public function testIndexActionWithSearchTermQuery(): void
@@ -159,7 +159,7 @@ class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals('invoice_print', $body->getAttribute('class'));
 
         $result = $node->filter('section.invoice table.table tbody tr');
-        self::assertSame(10, \count($result));
+        self::assertCount(10, $result);
     }
 
     public function testExporterNotFoundAction(): void

@@ -52,11 +52,11 @@ class YearTest extends TestCase
         $sut->setMonth($january);
         $sut->setMonth($february);
         $sut->setMonth($march);
-        self::assertSame(3, \count($sut->getMonths()));
+        self::assertCount(3, $sut->getMonths());
 
         $sut->setMonth(new Month('02'));
 
-        self::assertSame(3, \count($sut->getMonths()));
+        self::assertCount(3, $sut->getMonths());
 
         self::assertInstanceOf(Month::class, $sut->getMonth(1));
         self::assertInstanceOf(Month::class, $sut->getMonth(2));

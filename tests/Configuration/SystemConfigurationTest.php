@@ -236,7 +236,7 @@ class SystemConfigurationTest extends TestCase
 
         self::assertSame('wertwertwegsdfbdf243w567fg8ihuon', $sut->getCalendarGoogleApiKey());
         $sources = $sut->getCalendarGoogleSources();
-        self::assertSame(2, \count($sources));
+        self::assertCount(2, $sources);
     }
 
     public function testCalendarWithLoader(): void
@@ -244,7 +244,7 @@ class SystemConfigurationTest extends TestCase
         $sut = $this->getSut($this->getDefaultSettings(), $this->getDefaultLoaderSettings());
         self::assertSame('00:30:00', $sut->getCalendarSlotDuration());
         $sources = $sut->getCalendarGoogleSources();
-        self::assertSame(2, \count($sources));
+        self::assertCount(2, $sources);
     }
 
     public function testFormDefaultWithoutLoader(): void

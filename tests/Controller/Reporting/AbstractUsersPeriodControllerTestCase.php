@@ -71,7 +71,7 @@ abstract class AbstractUsersPeriodControllerTestCase extends AbstractControllerB
         $this->assertAccessIsGranted($client, \sprintf('%s?date=12999119191&sumType=%s', $this->getReportUrl(), $dataType));
         self::assertStringContainsString(\sprintf('<div class="card-body p-0 %s', $this->getBoxId()), $client->getResponse()->getContent());
         $select = $client->getCrawler()->filterXPath("//select[@id='user']");
-        self::assertSame(0, $select->count());
+        self::assertCount(0, $select);
         $cell = $client->getCrawler()->filterXPath("//th[contains(@class, 'reportDataTypeTitle')]");
         self::assertSame($title, $cell->text());
     }

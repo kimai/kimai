@@ -42,10 +42,10 @@ class ProjectTest extends AbstractEntityTestCase
         self::assertIsString($sut->getColorSafe());
         self::assertFalse($sut->hasColor());
         self::assertInstanceOf(Collection::class, $sut->getMetaFields());
-        self::assertEquals(0, $sut->getMetaFields()->count());
+        self::assertCount(0, $sut->getMetaFields());
         self::assertNull($sut->getMetaField('foo'));
         self::assertInstanceOf(Collection::class, $sut->getTeams());
-        self::assertEquals(0, $sut->getTeams()->count());
+        self::assertCount(0, $sut->getTeams());
         self::assertTrue($sut->isVisibleAtDate(new \DateTime()));
         self::assertFalse($sut->isLockedAtDate(new \DateTime()));
     }
@@ -128,7 +128,7 @@ class ProjectTest extends AbstractEntityTestCase
         $meta = new ProjectMeta();
         $meta->setName('foo')->setValue('bar2')->setType('test');
         self::assertInstanceOf(Project::class, $sut->setMetaField($meta));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
         self::assertSame('test', $result->getType());
@@ -137,7 +137,7 @@ class ProjectTest extends AbstractEntityTestCase
         $meta2 = new ProjectMeta();
         $meta2->setName('foo')->setValue('bar')->setType('test2');
         self::assertInstanceOf(Project::class, $sut->setMetaField($meta2));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         self::assertCount(0, $sut->getVisibleMetaFields());
 
         $result = $sut->getMetaField('foo');
@@ -146,7 +146,7 @@ class ProjectTest extends AbstractEntityTestCase
 
         $sut->setMetaField((new ProjectMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new ProjectMeta())->setName('blab')->setIsVisible(true));
-        self::assertEquals(3, $sut->getMetaFields()->count());
+        self::assertCount(3, $sut->getMetaFields());
         self::assertCount(2, $sut->getVisibleMetaFields());
     }
 

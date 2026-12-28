@@ -234,21 +234,21 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         self::assertHasProgressbar($client);
 
         $node = $client->getCrawler()->filter('div.card#customer_details_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#project_list_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#time_budget_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#budget_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#team_listing_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#comments_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#team_listing_box .card-actions a.btn');
-        self::assertSame(2, $node->count());
+        self::assertCount(2, $node);
         $node = $client->getCrawler()->filter('div.card#customer_rates_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
     }
 
     public function testAddRateWithEmptyRateHasValidationError(): void
@@ -279,9 +279,9 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $this->assertIsRedirect($client, $this->createUrl('/admin/customer/1/details'));
         $client->followRedirect();
         $node = $client->getCrawler()->filter('div.card#customer_rates_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#customer_rates_box table.dataTable tbody tr:not(.summary)');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         self::assertStringContainsString('123.45', $node->text(null, true));
     }
 
@@ -331,7 +331,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
         $this->assertAccessIsGranted($client, '/admin/customer/1/projects/1');
         $node = $client->getCrawler()->filter('div.card#project_list_box .card-body table tbody tr');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
 
         /** @var EntityManager $em */
         $em = $this->getEntityManager();
@@ -345,10 +345,10 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $this->assertAccessIsGranted($client, '/admin/customer/1/projects/1');
 
         $node = $client->getCrawler()->filter('div.card#project_list_box .card-footer ul.pagination li');
-        self::assertSame(4, $node->count());
+        self::assertCount(4, $node);
 
         $node = $client->getCrawler()->filter('div.card#project_list_box .card-body table tbody tr');
-        self::assertSame(5, $node->count());
+        self::assertCount(5, $node);
     }
 
     public function testCreateAction(): void
@@ -413,7 +413,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Customer $customer */
         $customer = $em->getRepository(Customer::class)->find(1);
-        self::assertEquals(0, $customer->getTeams()->count());
+        self::assertCount(0, $customer->getTeams());
 
         $fixture = new TeamFixtures();
         $fixture->setAmount(2);
@@ -434,7 +434,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Customer $customer */
         $customer = $em->getRepository(Customer::class)->find(1);
-        self::assertEquals(2, $customer->getTeams()->count());
+        self::assertCount(2, $customer->getTeams());
     }
 
     public function testCreateTeamActionIsSecure(): void
@@ -505,7 +505,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Customer $reloadedCustomer */
         $reloadedCustomer = $em->getRepository(Customer::class)->find(1);
-        self::assertEquals(0, $reloadedCustomer->getTeams()->count());
+        self::assertCount(0, $reloadedCustomer->getTeams());
     }
 
     public function testCreateTeamAction(): void
@@ -515,7 +515,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Customer $customer */
         $customer = $em->getRepository(Customer::class)->find(1);
-        self::assertEquals(0, $customer->getTeams()->count());
+        self::assertCount(0, $customer->getTeams());
 
         $this->assertAccessIsGranted($client, '/admin/customer/1/team-create');
         $form = $client->getCrawler()->filter('form[name=team_edit_form]')->form();
@@ -531,7 +531,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Customer $customer */
         $customer = $em->getRepository(Customer::class)->find(1);
-        self::assertEquals(1, $customer->getTeams()->count());
+        self::assertCount(1, $customer->getTeams());
 
         $team = $em->getRepository(Team::class)->findOneBy(['name' => 'Test']);
         self::assertInstanceOf(Team::class, $team);
@@ -580,7 +580,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -601,7 +601,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(0, \count($timesheets));
+        self::assertCount(0, $timesheets);
 
         $this->request($client, '/admin/customer/1/edit');
         self::assertFalse($client->getResponse()->isSuccessful());
@@ -623,7 +623,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $id = $customer->getId();
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -647,7 +647,7 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         $this->assertHasFlashSuccess($client);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -713,6 +713,6 @@ class CustomerControllerTest extends AbstractControllerBaseTestCase
         self::assertSame($teamCount, $em->getRepository(Team::class)->count([]));
         /** @var Customer $customer */
         $customer = $em->getRepository(Customer::class)->find(1);
-        self::assertEquals(0, $customer->getTeams()->count());
+        self::assertCount(0, $customer->getTeams());
     }
 }

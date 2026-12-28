@@ -327,21 +327,21 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         self::assertHasProgressbar($client);
 
         $node = $client->getCrawler()->filter('div.card#project_details_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#activity_list_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#time_budget_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#budget_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#team_listing_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#comments_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#team_listing_box .card-actions a.btn');
-        self::assertSame(2, $node->count());
+        self::assertCount(2, $node);
         $node = $client->getCrawler()->filter('div.card#project_rates_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
     }
 
     public function testAddRateWithEmptyRateHasValidationError(): void
@@ -395,9 +395,9 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->assertIsRedirect($client, $this->createUrl('/admin/project/' . $projectId . '/details'));
         $client->followRedirect();
         $node = $client->getCrawler()->filter('div.card#project_rates_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#project_rates_box table.dataTable tbody tr:not(.summary)');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         self::assertStringContainsString($rate, $node->text(null, true));
     }
 
@@ -442,9 +442,9 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         $this->request($client, '/admin/project/' . $result['id'] . '/details');
         $node = $client->getCrawler()->filter('div.card#project_rates_box');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#project_rates_box table.dataTable tbody tr:not(.summary)');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
         self::assertStringContainsString('123.45', $node->text(null, true));
     }
 
@@ -501,9 +501,9 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
         $this->assertAccessIsGranted($client, '/admin/project/1/activities/1');
         $node = $client->getCrawler()->filter('div.card#activity_list_box .card-actions ul.pagination li');
-        self::assertSame(0, $node->count());
+        self::assertCount(0, $node);
         $node = $client->getCrawler()->filter('div.card#activity_list_box .card-actions a.modal-ajax-form.open-edit');
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
 
         /** @var EntityManager $em */
         $em = $this->getEntityManager();
@@ -516,10 +516,10 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->assertAccessIsGranted($client, '/admin/project/1/activities/1');
 
         $node = $client->getCrawler()->filter('div.card#activity_list_box .card-footer ul.pagination li');
-        self::assertSame(4, $node->count());
+        self::assertCount(4, $node);
 
         $node = $client->getCrawler()->filter('div.card#activity_list_box .card-body table tbody tr');
-        self::assertSame(5, $node->count());
+        self::assertCount(5, $node);
     }
 
     public function testCreateWithCustomerActionDeniesUserWithoutEditCustomerPermission(): void
@@ -605,7 +605,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Project $project */
         $project = $em->getRepository(Project::class)->find(1);
-        self::assertEquals(0, $project->getTeams()->count());
+        self::assertCount(0, $project->getTeams());
 
         $fixture = new TeamFixtures();
         $fixture->setAmount(2);
@@ -626,7 +626,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Project $project */
         $project = $em->getRepository(Project::class)->find(1);
-        self::assertEquals(2, $project->getTeams()->count());
+        self::assertCount(2, $project->getTeams());
     }
 
     public function testCreateTeamActionIsSecure(): void
@@ -697,7 +697,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Project $reloadedProject */
         $reloadedProject = $em->getRepository(Project::class)->find(1);
-        self::assertEquals(0, $reloadedProject->getTeams()->count());
+        self::assertCount(0, $reloadedProject->getTeams());
     }
 
     public function testCreateTeamAction(): void
@@ -707,7 +707,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Project $project */
         $project = $em->getRepository(Project::class)->find(1);
-        self::assertEquals(0, $project->getTeams()->count());
+        self::assertCount(0, $project->getTeams());
 
         $this->assertAccessIsGranted($client, '/admin/project/1/team-create');
         $form = $client->getCrawler()->filter('form[name=team_edit_form]')->form();
@@ -723,7 +723,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Project $project */
         $project = $em->getRepository(Project::class)->find(1);
-        self::assertEquals(1, $project->getTeams()->count());
+        self::assertCount(1, $project->getTeams());
 
         $team = $em->getRepository(Team::class)->findOneBy(['name' => 'Test']);
         self::assertInstanceOf(Team::class, $team);
@@ -772,7 +772,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -793,7 +793,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(0, \count($timesheets));
+        self::assertCount(0, $timesheets);
 
         $this->request($client, '/admin/project/1/edit');
         self::assertFalse($client->getResponse()->isSuccessful());
@@ -814,7 +814,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $id = $projects[0]->getId();
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -838,7 +838,7 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         $this->assertHasFlashSuccess($client);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertSame(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -1058,6 +1058,6 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         self::assertSame($teamCount, $em->getRepository(Team::class)->count([]));
         /** @var Project $project */
         $project = $em->getRepository(Project::class)->find(1);
-        self::assertEquals(0, $project->getTeams()->count());
+        self::assertCount(0, $project->getTeams());
     }
 }

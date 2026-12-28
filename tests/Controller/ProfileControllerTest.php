@@ -139,7 +139,7 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
     private function getProfileTotalDuration(HttpKernelBrowser $client): string
     {
         $node = $client->getCrawler()->filterXPath("//div[@class='datagrid-item'][div[@class='datagrid-title' and normalize-space(text())='Total']]/div[@class='datagrid-content']");
-        self::assertSame(1, $node->count());
+        self::assertCount(1, $node);
 
         return trim($node->text());
     }
@@ -147,9 +147,9 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
     protected function assertHasProfileBox(HttpKernelBrowser $client, string $username): void
     {
         $profileBox = $client->getCrawler()->filter('div.box-user-profile');
-        self::assertSame(1, $profileBox->count());
+        self::assertCount(1, $profileBox);
         $profileAvatar = $profileBox->filter('span.avatar');
-        self::assertSame(1, $profileAvatar->count());
+        self::assertCount(1, $profileAvatar);
     }
 
     protected function assertHasAboutMeBox(HttpKernelBrowser $client, string $username): void
@@ -642,11 +642,11 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $crawler = $client->getCrawler();
         $block = $crawler->filter('div.codeblock');
-        self::assertSame(1, $block->count());
+        self::assertCount(1, $block);
         $copy = $crawler->filter('div.codeblock-copy');
-        self::assertSame(1, $copy->count());
+        self::assertCount(1, $copy);
         $code = $block->filter('pre code');
-        self::assertSame(1, $code->count());
+        self::assertCount(1, $code);
 
         $tokens = $tokenRepository->findForUser($user);
         self::assertCount(2, $tokens);
@@ -662,11 +662,11 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         self::assertStringContainsString('URL: http://localhost/api', $crawler->text());
 
         // the QR code is only rendered together with the one-time token display
-        self::assertSame(1, $crawler->filter('img[src^="data:image/png"]')->count());
+        self::assertCount(1, $crawler->filter('img[src^="data:image/png"]'));
 
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/api-token');
         self::assertTrue($client->getResponse()->isSuccessful());
-        self::assertSame(0, $client->getCrawler()->filter('img[src^="data:image/png"]')->count());
+        self::assertCount(0, $client->getCrawler()->filter('img[src^="data:image/png"]'));
     }
 
     public function testRolesActionIsSecured(): void

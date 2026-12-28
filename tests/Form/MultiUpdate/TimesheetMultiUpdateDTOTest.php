@@ -128,7 +128,7 @@ class TimesheetMultiUpdateDTOTest extends TestCase
         self::assertSame($meta, $sut->getMetaField('foo'));
         self::assertEquals('bar', $sut->getMetaField('foo')->getValue());
         self::assertSame('hello', $sut->getMetaField('foo')->getType());
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
 
         $meta2 = new TimesheetMeta();
         $meta2->setName('foo')->setValue('hello')->setType('world');
@@ -136,10 +136,10 @@ class TimesheetMultiUpdateDTOTest extends TestCase
         self::assertSame($meta, $sut->getMetaField('foo'));
         self::assertEquals('bar', $sut->getMetaField('foo')->getValue());
         self::assertSame('world', $sut->getMetaField('foo')->getType());
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
 
         $meta2->setName('foo2')->setValue('hello')->setType('world');
         self::assertInstanceOf(TimesheetMultiUpdateDTO::class, $sut->setMetaField($meta2));
-        self::assertEquals(2, $sut->getMetaFields()->count());
+        self::assertCount(2, $sut->getMetaFields());
     }
 }

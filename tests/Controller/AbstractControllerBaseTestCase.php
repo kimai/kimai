@@ -400,7 +400,7 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
     protected function assertDataTableRowCount(HttpKernelBrowser $client, string $class, int $count): void
     {
         $node = $client->getCrawler()->filter('section.content div.' . $class . ' table.dataTable tbody tr:not(.summary)');
-        self::assertSame($count, $node->count());
+        self::assertCount($count, $node);
     }
 
     protected function assertDataTableRowCountGreaterThan(HttpKernelBrowser $client, string $class, int $count): void
@@ -454,9 +454,9 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
         $submittedForm = $result->filter($formSelector);
         $validationErrors = $submittedForm->filter('div.invalid-feedback.d-block');
 
-        self::assertSame(
+        self::assertCount(
             \count($fieldNames),
-            \count($validationErrors),
+            $validationErrors,
             \sprintf(
                 'Expected %s validation errors, found %s. Expected: %s. Found: %s.',
                 \count($fieldNames),

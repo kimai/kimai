@@ -99,7 +99,7 @@ class ShortInvoiceCalculatorTest extends AbstractCalculatorTestCase
         self::assertSame('EUR', $model->getCurrency());
         self::assertSame(472.16, $sut->getSubtotal());
         self::assertSame(5796, $sut->getTimeWorked());
-        self::assertSame(1, \count($sut->getEntries()));
+        self::assertCount(1, $sut->getEntries());
 
         $entries = $sut->getEntries();
         self::assertCount(1, $entries);
@@ -175,7 +175,7 @@ class ShortInvoiceCalculatorTest extends AbstractCalculatorTestCase
         self::assertSame('EUR', $model->getCurrency());
         self::assertSame(488.38, $sut->getSubtotal());
         self::assertSame(5800, $sut->getTimeWorked());
-        self::assertSame(1, \count($sut->getEntries()));
+        self::assertCount(1, $sut->getEntries());
 
         /** @var InvoiceItem $result */
         $result = $sut->getEntries()[0];
@@ -245,7 +245,7 @@ class ShortInvoiceCalculatorTest extends AbstractCalculatorTestCase
         self::assertSame('EUR', $model->getCurrency());
         self::assertSame(488.38, $sut->getSubtotal());
         self::assertSame(5800, $sut->getTimeWorked());
-        self::assertSame(1, \count($sut->getEntries()));
+        self::assertCount(1, $sut->getEntries());
 
         /** @var InvoiceItem $result */
         $result = $sut->getEntries()[0];
