@@ -58,7 +58,7 @@ class MonthTest extends AbstractTimesheetTestCase
     }
 
     #[DataProvider('getTestData')]
-    public function testAllowedMonths($init, $month, $number): void
+    public function testAllowedMonths(string|int $init, string $month, int $number): void
     {
         $sut = new Month($init);
         self::assertEquals($month, $sut->getMonth());
@@ -75,7 +75,7 @@ class MonthTest extends AbstractTimesheetTestCase
     }
 
     #[DataProvider('getInvalidTestData')]
-    public function testInvalidMonths($month): void
+    public function testInvalidMonths(string|int $month): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid month given. Expected 1-12, received "' . ((int) $month) . '".');

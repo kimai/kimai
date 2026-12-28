@@ -38,14 +38,14 @@ class DurationTest extends TestCase
     }
 
     #[DataProvider('getParseDurationTestData')]
-    public function testParseDurationString(int $expected, int|float|string $duration, $mode): void
+    public function testParseDurationString(int $expected, int|float|string $duration, string $mode): void
     {
         $sut = new Duration();
         self::assertEquals($expected, $sut->parseDurationString($duration));
     }
 
     #[DataProvider('getParseDurationTestData')]
-    public function testParseDuration(int $expected, int|float|string $duration, $mode): void
+    public function testParseDuration(int $expected, int|float|string $duration, string $mode): void
     {
         $sut = new Duration();
         self::assertEquals($expected, $sut->parseDuration($duration, $mode));
@@ -125,7 +125,7 @@ class DurationTest extends TestCase
     }
 
     #[DataProvider('getParseDurationInvalidData')]
-    public function testParseDurationThrowsInvalidArgumentException(string|int $duration, $mode): void
+    public function testParseDurationThrowsInvalidArgumentException(string|int $duration, string $mode): void
     {
         $this->expectException(\InvalidArgumentException::class);
 

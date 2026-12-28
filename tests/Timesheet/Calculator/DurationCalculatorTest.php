@@ -33,7 +33,7 @@ class DurationCalculatorTest extends TestCase
     }
 
     #[DataProvider('getTestData')]
-    public function testCalculate(?array $rules, $start, $end, int $expectedDuration): void
+    public function testCalculate(?array $rules, \DateTime $start, \DateTime $end, int $expectedDuration): void
     {
         $record = new Timesheet();
         $record->setBegin($start);

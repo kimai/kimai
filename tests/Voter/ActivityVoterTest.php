@@ -25,7 +25,7 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 class ActivityVoterTest extends AbstractVoterTestCase
 {
     #[DataProvider('getTestData')]
-    public function testVote(User $user, $subject, $attribute, $result): void
+    public function testVote(User $user, Activity|\stdClass|User|null $subject, string $attribute, int $result): void
     {
         $this->assertVote($user, $subject, $attribute, $result);
     }

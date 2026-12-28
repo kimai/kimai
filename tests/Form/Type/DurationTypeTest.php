@@ -29,7 +29,7 @@ class DurationTypeTest extends TypeTestCase
     }
 
     #[DataProvider('getTestData')]
-    public function testSubmitValidData($value, $expected): void
+    public function testSubmitValidData(float|string $value, int $expected): void
     {
         $data = ['duration' => $value];
         $model = new TypeTestModel(['duration' => 3600]);

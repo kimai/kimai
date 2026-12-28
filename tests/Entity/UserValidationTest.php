@@ -31,7 +31,7 @@ class UserValidationTest extends KernelTestCase
     }
 
     #[DataProvider('getInvalidTestData')]
-    public function testInvalidValues($username, $email, $roles = []): void
+    public function testInvalidValues(string $username, string $email, $roles = []): void
     {
         $defaultFields = [
             'username', 'email'
@@ -77,7 +77,7 @@ class UserValidationTest extends KernelTestCase
     }
 
     #[DataProvider('getValidTestData')]
-    public function testValidValues($username, $email, $roles = []): void
+    public function testValidValues(string $username, string $email, $roles = []): void
     {
         $user = new User();
         $user->setUserIdentifier($username);
