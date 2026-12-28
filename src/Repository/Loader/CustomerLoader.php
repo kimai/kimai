@@ -37,12 +37,12 @@ final class CustomerLoader implements LoaderInterface
             return;
         }
 
-        $customerIds = array_filter(array_unique(array_map(function (Customer $customer) {
+        $customerIds = array_filter(array_unique(array_map(function (Customer $customer): ?int {
             // make sure that this potential doctrine proxy is initialized and filled with all data
             $customer->getName();
 
             return $customer->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }, $results)), function ($value): bool { return $value !== null; });
 
         $hydrateTeams = false;
         $hydrateTeamMembers = false;

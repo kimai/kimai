@@ -25,7 +25,7 @@ class PaginationExtensionTest extends TestCase
         $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
         $urlGenerator
             ->method('generate')
-            ->willReturnCallback(function ($name, $parameters = []) {
+            ->willReturnCallback(function ($name, $parameters = []): string {
                 $params = [];
                 foreach ($parameters as $k => $v) {
                     $params[] = $k . '=' . $v;

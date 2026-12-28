@@ -86,7 +86,7 @@ class ProjectServiceTest extends TestCase
         $project->method('getId')->willReturn(1);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) use ($project) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) use ($project): ProjectUpdatePreEvent|ProjectUpdatePostEvent {
             if ($event instanceof ProjectUpdatePostEvent) {
                 self::assertSame($project, $event->getProject());
             } elseif ($event instanceof ProjectUpdatePreEvent) {
@@ -106,7 +106,7 @@ class ProjectServiceTest extends TestCase
     public function testCreateNewProjectDispatchesEvents(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event): ProjectMetaDefinitionEvent|ProjectCreateEvent {
             if (!$event instanceof ProjectMetaDefinitionEvent && !$event instanceof ProjectCreateEvent) {
                 $this->fail('Invalid event received');
             }
@@ -125,7 +125,7 @@ class ProjectServiceTest extends TestCase
     public function testSaveNewProjectDispatchesEvents(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event): ProjectCreatePreEvent|ProjectCreatePostEvent {
             if (!$event instanceof ProjectCreatePreEvent && !$event instanceof ProjectCreatePostEvent) {
                 $this->fail('Invalid event received');
             }

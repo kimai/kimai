@@ -91,7 +91,7 @@ final class TimePickerType extends AbstractType
                     // missing catch on purpose, will be auto-converted to a TransformationException
                     return $data->format($options['format']);
                 },
-                function ($data) use ($options) {
+                function ($data) use ($options): array|\DateTime|null {
                     if ($data === null) {
                         return null;
                     }

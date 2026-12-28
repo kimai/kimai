@@ -90,7 +90,7 @@ class DateTimePickerType extends AbstractType
                     function ($transform) {
                         return $transform;
                     },
-                    function ($reverseTransform) use ($defaultTime) {
+                    function ($reverseTransform) use ($defaultTime): array {
                         if (\array_key_exists('date', $reverseTransform) && $reverseTransform['date'] === null) {
                             $reverseTransform['time'] = [
                                 'year' => '',
@@ -136,7 +136,7 @@ class DateTimePickerType extends AbstractType
             'label' => 'begin',
             'date_label' => null,
             'time_label' => null,
-            'empty_data' => function (Options $options) {
+            'empty_data' => function (Options $options): array|string {
                 return $options['compound'] ? [] : '';
             },
             'invalid_message' => 'Please enter a valid date and time.',

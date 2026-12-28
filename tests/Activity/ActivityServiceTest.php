@@ -80,7 +80,7 @@ class ActivityServiceTest extends TestCase
         $project->method('getId')->willReturn(1);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) use ($project) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) use ($project): ActivityUpdatePreEvent|ActivityUpdatePostEvent {
             if ($event instanceof ActivityUpdatePostEvent) {
                 self::assertSame($project, $event->getActivity());
             } elseif ($event instanceof ActivityUpdatePreEvent) {
@@ -100,7 +100,7 @@ class ActivityServiceTest extends TestCase
     public function testcreateNewActivityDispatchesEvents(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event): ActivityMetaDefinitionEvent|ActivityCreateEvent {
             if (!$event instanceof ActivityMetaDefinitionEvent && !$event instanceof ActivityCreateEvent) {
                 $this->fail('Invalid event received');
             }
@@ -119,7 +119,7 @@ class ActivityServiceTest extends TestCase
     public function testsaveNewActivityDispatchesEvents(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event): ActivityCreatePreEvent|ActivityCreatePostEvent {
             if (!$event instanceof ActivityCreatePreEvent && !$event instanceof ActivityCreatePostEvent) {
                 $this->fail('Invalid event received');
             }

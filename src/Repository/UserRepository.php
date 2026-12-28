@@ -117,7 +117,7 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
     {
         $ids = array_filter(
             array_unique($userIds),
-            function ($value) {
+            function ($value): bool {
                 return $value > 0;
             }
         );

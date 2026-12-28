@@ -491,7 +491,7 @@ class TimesheetRepository extends EntityRepository
             $aliases[] = 'a';
         }
 
-        $ids = array_values(array_unique(array_map(function (Team $team) {
+        $ids = array_values(array_unique(array_map(function (Team $team): ?int {
             return $team->getId();
         }, $teams)));
 
@@ -677,7 +677,7 @@ class TimesheetRepository extends EntityRepository
             }
         }
 
-        $userIds = array_unique(array_map(function (User $user) {
+        $userIds = array_unique(array_map(function (User $user): ?int {
             return $user->getId();
         }, $user));
 

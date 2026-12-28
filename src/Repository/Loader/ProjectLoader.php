@@ -38,21 +38,21 @@ final class ProjectLoader implements LoaderInterface
         }
 
         /** @var array<int> $projectIds */
-        $projectIds = array_filter(array_unique(array_map(function (Project $project) {
+        $projectIds = array_filter(array_unique(array_map(function (Project $project): ?int {
             // make sure that this potential doctrine proxy is initialized and filled with all data
             $project->getName();
             // using reporting controller tests will show that error
             $project->getCustomer()?->getName();
 
             return $project->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }, $results)), function ($value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 
         if ($this->hydrateTeams && \count($projectIds) > 0) {
             $customerIds = array_filter(array_unique(array_map(function (Project $project) {
                 return $project->getCustomer()->getId();
-            }, $results)), function ($value) { return $value !== null; });
+            }, $results)), function ($value): bool { return $value !== null; });
 
             $qb = $em->createQueryBuilder();
             $qb->select('PARTIAL project.{id}', 'teams')

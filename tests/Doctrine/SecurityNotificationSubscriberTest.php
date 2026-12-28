@@ -266,7 +266,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEnabled(true);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->once())->method('dispatch')->willReturnCallback(function (object $event) use ($user) {
+        $dispatcher->expects($this->once())->method('dispatch')->willReturnCallback(function (object $event) use ($user): UserEmailEvent {
             self::assertInstanceOf(UserEmailEvent::class, $event);
             self::assertSame($user, $event->getUser());
 
@@ -404,7 +404,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $recipients = [];
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function (object $event) use (&$recipients) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function (object $event) use (&$recipients): EmailEvent {
             self::assertInstanceOf(EmailEvent::class, $event);
             $recipient = $event->getEmail()->getTo()[0]->getAddress();
             $recipients[] = $recipient;

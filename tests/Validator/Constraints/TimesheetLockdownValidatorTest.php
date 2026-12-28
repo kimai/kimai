@@ -40,7 +40,7 @@ class TimesheetLockdownValidatorTest extends ConstraintValidatorTestCase
         $auth = $this->createMock(Security::class);
         $auth->method('getUser')->willReturn(new User());
         $auth->method('isGranted')->willReturnCallback(
-            function ($attributes, $subject = null) use ($allowOverwriteFull, $allowOverwriteGrace) {
+            function ($attributes, $subject = null) use ($allowOverwriteFull, $allowOverwriteGrace): bool {
                 switch ($attributes) {
                     case 'lockdown_override_timesheet':
                         return $allowOverwriteFull;

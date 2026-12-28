@@ -30,7 +30,7 @@ final class CalendarViewType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->addModelTransformer(new CallbackTransformer(
-            function ($transform) {
+            function ($transform): string {
                 return match ($transform) {
                     'agendaDay', 'day' => 'day',
                     'agendaWeek', 'week' => 'week',

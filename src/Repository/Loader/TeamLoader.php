@@ -37,12 +37,12 @@ final class TeamLoader implements LoaderInterface
             return;
         }
 
-        $teamIds = array_filter(array_unique(array_map(function (Team $team) {
+        $teamIds = array_filter(array_unique(array_map(function (Team $team): ?int {
             // make sure that this potential doctrine proxy is initialized and filled with all data
             $team->getName();
 
             return $team->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }, $results)), function ($value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 

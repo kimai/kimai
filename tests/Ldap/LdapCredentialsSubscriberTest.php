@@ -119,12 +119,12 @@ class LdapCredentialsSubscriberTest extends TestCase
         });
 
         $userService = $this->createUserService();
-        $userService->method('prepareNewUser')->willReturnCallback(function (User $user) use (&$calls) {
+        $userService->method('prepareNewUser')->willReturnCallback(function (User $user) use (&$calls): User {
             $calls[] = 'prepareNewUser';
 
             return $user;
         });
-        $userService->method('saveUser')->willReturnCallback(function (User $user) use (&$calls) {
+        $userService->method('saveUser')->willReturnCallback(function (User $user) use (&$calls): User {
             $calls[] = 'saveUser';
 
             return $user;

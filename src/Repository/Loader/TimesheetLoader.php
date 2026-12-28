@@ -40,18 +40,18 @@ final class TimesheetLoader implements LoaderInterface
             return;
         }
 
-        $ids = array_filter(array_unique(array_map(function (Timesheet $timesheet) {
+        $ids = array_filter(array_unique(array_map(function (Timesheet $timesheet): ?int {
             // make sure that this potential doctrine proxy is initialized and filled with all data
             $timesheet->getType();
 
             return $timesheet->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }, $results)), function ($value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 
-        $projectIds = array_filter(array_unique(array_map(function (Timesheet $timesheet) {
+        $projectIds = array_filter(array_unique(array_map(function (Timesheet $timesheet): ?int {
             return $timesheet->getProject()?->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }, $results)), function ($value): bool { return $value !== null; });
 
         if ($this->query !== null && $this->query->hasQueryHint(TimesheetQueryHint::PROJECT_META_FIELDS)) {
             $qb = $em->createQueryBuilder();
@@ -83,9 +83,9 @@ final class TimesheetLoader implements LoaderInterface
                 ->getQuery()
                 ->execute();
 
-            $customerIds = array_filter(array_unique(array_map(function (Project $project) {
+            $customerIds = array_filter(array_unique(array_map(function (Project $project): ?int {
                 return $project->getCustomer()?->getId();
-            }, $projects)), function ($value) { return $value !== null; });
+            }, $projects)), function ($value): bool { return $value !== null; });
 
             if (\count($customerIds) > 0) {
                 $qb = $em->createQueryBuilder();
@@ -108,9 +108,9 @@ final class TimesheetLoader implements LoaderInterface
             }
         }
 
-        $activityIds = array_filter(array_unique(array_map(function (Timesheet $timesheet) {
+        $activityIds = array_filter(array_unique(array_map(function (Timesheet $timesheet): ?int {
             return $timesheet->getActivity()?->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }, $results)), function ($value): bool { return $value !== null; });
 
         if (\count($activityIds) > 0) {
             $qb = $em->createQueryBuilder();
@@ -132,7 +132,7 @@ final class TimesheetLoader implements LoaderInterface
                 ->execute();
         }
 
-        $userIds = array_filter(array_unique(array_map(function (Timesheet $timesheet) {
+        $userIds = array_filter(array_unique(array_map(function (Timesheet $timesheet): ?int {
             return $timesheet->getUser()?->getId();
         }, $results)), function ($id): bool {
             return $id !== null;
