@@ -1688,16 +1688,16 @@
         },
         {
             "name": "egulias/email-validator",
-            "version": "4.0.5",
+            "version": "4.0.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/egulias/EmailValidator.git",
-                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102"
+                "reference": "e5e9c9f956ab8539002cc7c5569f119cd7b599b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/9bef884e12278a7b89b64adbfb9379c021d3c102",
-                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102",
+                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/e5e9c9f956ab8539002cc7c5569f119cd7b599b5",
+                "reference": "e5e9c9f956ab8539002cc7c5569f119cd7b599b5",
                 "shasum": ""
             },
             "require": {
@@ -1743,7 +1743,7 @@
             ],
             "support": {
                 "issues": "https://github.com/egulias/EmailValidator/issues",
-                "source": "https://github.com/egulias/EmailValidator/tree/4.0.5"
+                "source": "https://github.com/egulias/EmailValidator/tree/4.0.7"
             },
             "funding": [
                 {
@@ -1751,8 +1751,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-22T16:52:20+00:00",
-            "published-time": "2026-11-22T22:05:57+00:00"
+            "time": "2026-12-28T15:37:14+00:00",
+            "published-time": "2026-12-28T15:38:22+00:00"
         },
         {
             "name": "endroid/qr-code",
@@ -4345,16 +4345,16 @@
         },
         {
             "name": "phpoffice/phpspreadsheet",
-            "version": "5.13.0",
+            "version": "5.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPOffice/PhpSpreadsheet.git",
-                "reference": "5b1987f100a008392e774da82413fb08c9ff13dd"
+                "reference": "b1228021e744ac7c9815651642e6906ff4cf95cd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPOffice/PhpSpreadsheet/zipball/5b1987f100a008392e774da82413fb08c9ff13dd",
-                "reference": "5b1987f100a008392e774da82413fb08c9ff13dd",
+                "url": "https://api.github.com/repos/PHPOffice/PhpSpreadsheet/zipball/b1228021e744ac7c9815651642e6906ff4cf95cd",
+                "reference": "b1228021e744ac7c9815651642e6906ff4cf95cd",
                 "shasum": ""
             },
             "require": {
@@ -4453,10 +4453,10 @@
             ],
             "support": {
                 "issues": "https://github.com/PHPOffice/PhpSpreadsheet/issues",
-                "source": "https://github.com/PHPOffice/PhpSpreadsheet/tree/5.13.0"
+                "source": "https://github.com/PHPOffice/PhpSpreadsheet/tree/5.14.0"
             },
-            "time": "2026-12-14T06:20:14+00:00",
-            "published-time": "2026-12-14T07:19:40+00:00"
+            "time": "2026-12-27T10:31:30+00:00",
+            "published-time": "2026-12-27T10:42:18+00:00"
         },
         {
             "name": "phpoffice/phpword",
@@ -12113,16 +12113,16 @@
         },
         {
             "name": "masterminds/html5",
-            "version": "2.13.0",
+            "version": "2.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Masterminds/html5-php.git",
-                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd"
+                "reference": "c5f3b76a93ceee2344b916078e0eda8e2f1118ff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/a0d4fa584963d60c6abef6606e1f11ad91df07fd",
-                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd",
+                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/c5f3b76a93ceee2344b916078e0eda8e2f1118ff",
+                "reference": "c5f3b76a93ceee2344b916078e0eda8e2f1118ff",
                 "shasum": ""
             },
             "require": {
@@ -12175,10 +12175,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Masterminds/html5-php/issues",
-                "source": "https://github.com/Masterminds/html5-php/tree/2.13.0"
+                "source": "https://github.com/Masterminds/html5-php/tree/2.14.0"
             },
-            "time": "2026-12-08T21:56:46+00:00",
-            "published-time": "2026-12-08T21:57:45+00:00"
+            "time": "2026-12-28T16:04:39+00:00",
+            "published-time": "2026-12-28T16:06:13+00:00"
         },
         {
             "name": "phar-io/manifest",
