@@ -85,16 +85,6 @@ class ApiRequestMatcherTest extends TestCase
     }
 
     #[DataProvider('getApiUrls')]
-    public function testDeprecatedApiPasswordIsMatched(string $uri): void
-    {
-        $sut = new ApiRequestMatcher();
-
-        $server = ['HTTP_X_AUTH_USER' => 'foo', 'HTTP_X_AUTH_TOKEN' => 'bar'];
-        self::assertTrue($sut->matches($this->createRequest($uri, $server)));
-        self::assertTrue($sut->matches($this->createRequest($uri, $server, true)));
-    }
-
-    #[DataProvider('getApiUrls')]
     public function testRequestWithoutSessionIsMatched(string $uri): void
     {
         $sut = new ApiRequestMatcher();
