@@ -30,6 +30,7 @@ use Rector\TypeDeclaration\Rector\Class_\TypedPropertyFromDocblockSetUpDefinedRe
 use Rector\TypeDeclaration\Rector\ClassLike\OwnClassNameToSelfRector;
 use Rector\TypeDeclaration\Rector\ClassLike\OwnClassTypeToSelfRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
@@ -61,6 +62,7 @@ return RectorConfig::configure()
         AddArrowFunctionReturnTypeRector::class,
         AddClosureVoidReturnTypeWhereNoReturnRector::class,
         AddParamTypeBasedOnPHPUnitDataProviderRector::class,
+        AddVoidReturnTypeWhereNoReturnRector::class,
         ClosureReturnTypeRector::class,
         NarrowObjectReturnTypeRector::class,
         OwnClassNameToSelfRector::class,
@@ -95,5 +97,9 @@ return RectorConfig::configure()
             __DIR__ . '/tests/Ldap/LdapManagerTest.php',
             __DIR__ . '/tests/Saml/SamlProviderTest.php',
             __DIR__ . '/tests/Timesheet/TrackingMode/AbstractTrackingModeTestCase.php',
+        ],
+        // public methods, plugins can extend the repository
+        AddVoidReturnTypeWhereNoReturnRector::class => [
+            __DIR__ . '/src/Repository/RoleRepository.php',
         ],
     ]);

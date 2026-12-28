@@ -275,7 +275,7 @@ sdfsdf' . PHP_EOL . "\n" .
         self::assertTrue(\call_user_func($test->getCallable(), 1.0));
     }
 
-    private static function assertIsValidColor(string $color)
+    private static function assertIsValidColor(string $color): void
     {
         self::assertStringStartsWith('#', $color);
         self::assertSame(7, \strlen($color));
