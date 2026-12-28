@@ -33,8 +33,8 @@ class CsvRendererTest extends AbstractRendererTestCase
     protected function getAbstractRenderer(?string $locale): CsvRenderer
     {
         $security = $this->createMock(Security::class);
-        $security->expects($this->any())->method('getUser')->willReturn(null);
-        $security->expects($this->any())->method('isGranted')->willReturn(true);
+        $security->method('getUser')->willReturn(null);
+        $security->method('isGranted')->willReturn(true);
 
         $translator = $this->getContainer()->get(TranslatorInterface::class);
         self::assertInstanceOf(TranslatorInterface::class, $translator);

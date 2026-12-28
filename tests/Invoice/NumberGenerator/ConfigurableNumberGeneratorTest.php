@@ -33,23 +33,18 @@ class ConfigurableNumberGeneratorTest extends TestCase
 
         $repository = $this->createMock(InvoiceRepository::class);
         $repository
-            ->expects($this->any())
             ->method('getCounterForCustomerAllTime')
             ->willReturn($counter);
         $repository
-            ->expects($this->any())
             ->method('getCounterForUserAllTime')
             ->willReturn($counter);
         $repository
-            ->expects($this->any())
             ->method('getCounterForYear')
             ->willReturn($counter);
         $repository
-            ->expects($this->any())
             ->method('getCounterForMonth')
             ->willReturn($counter);
         $repository
-            ->expects($this->any())
             ->method('getCounterForDay')
             ->willReturn($counter);
 

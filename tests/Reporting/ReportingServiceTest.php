@@ -30,7 +30,7 @@ class ReportingServiceTest extends TestCase
         });
 
         $security = $this->createMock(AuthorizationCheckerInterface::class);
-        $security->expects($this->any())->method('isGranted')->willReturn($isGranted);
+        $security->method('isGranted')->willReturn($isGranted);
 
         return new ReportingService($dispatcher, $security);
     }
