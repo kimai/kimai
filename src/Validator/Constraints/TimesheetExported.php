@@ -23,9 +23,6 @@ final class TimesheetExported extends Constraint
 
     public string $message = 'This timesheet is already exported.';
 
-    /**
-     * @var \DateTime|string|null
-     */
     public null|\DateTime|string $now;
 
     public function getTargets(): string

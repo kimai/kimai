@@ -35,8 +35,6 @@ final class TeamFixtures implements TestFixture
 
     /**
      * Will be called prior to persisting the object.
-     *
-     * @param callable $callback
      */
     public function setCallback(callable $callback): TeamFixtures
     {

@@ -130,7 +130,6 @@ final class InvoiceModel
 
     /**
      * @param ExportableItem[] $entries
-     * @return InvoiceModel
      */
     public function addEntries(array $entries): InvoiceModel
     {

@@ -13,7 +13,6 @@ final class ArrayFormatter implements CellFormatterInterface
 {
     /**
      * @param mixed|array<int, string> $value
-     * @return mixed
      */
     public function formatValue(mixed $value): mixed
     {

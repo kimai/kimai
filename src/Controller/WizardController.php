@@ -10,7 +10,6 @@
 namespace App\Controller;
 
 use App\Configuration\SystemConfiguration;
-use App\Entity\User;
 use App\Entity\UserPreference;
 use App\Form\Type\SkinType;
 use App\Form\Type\TimezoneType;
@@ -58,7 +57,6 @@ final class WizardController extends AbstractController
     #[Route(path: '/previous/{from}', name: 'wizard_previous', requirements: ['from' => '[a-zA-Z0-9_-]+'], methods: ['GET'])]
     public function previous(string $from, WizardManager $wizardManager): Response
     {
-        /** @var User $user */
         $user = $this->getUser();
         $step = $wizardManager->getPreviousStep($user, $from);
 
@@ -151,7 +149,6 @@ final class WizardController extends AbstractController
     #[Route(path: '/password', name: 'wizard_password', methods: ['GET', 'POST'])]
     public function password(Request $request, UserService $userService, WizardManager $wizardManager): Response
     {
-        /** @var User $user */
         $user = $this->getUser();
 
         // the new password is set without the current one: only allowed while a password reset is required

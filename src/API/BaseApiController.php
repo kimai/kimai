@@ -62,7 +62,6 @@ abstract class BaseApiController extends AbstractController
     /**
      * @template T of BaseQuery
      * @param T $query
-     * @param ParamFetcherInterface $paramFetcher
      * @return T
      */
     protected function prepareQuery(BaseQuery $query, ParamFetcherInterface $paramFetcher): BaseQuery

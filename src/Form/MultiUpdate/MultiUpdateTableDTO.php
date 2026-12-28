@@ -33,7 +33,6 @@ class MultiUpdateTableDTO
 
     /**
      * @param array<object>|Collection<int, object> $entities
-     * @return MultiUpdateTableDTO
      */
     public function setEntities(array|Collection $entities): MultiUpdateTableDTO
     {

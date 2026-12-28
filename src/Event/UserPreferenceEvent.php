@@ -36,8 +36,6 @@ final class UserPreferenceEvent extends Event
 
     /**
      * Do not set the preferences directly to the user object, but ONLY via addPreference()
-     *
-     * @return User
      */
     public function getUser(): User
     {

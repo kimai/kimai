@@ -35,8 +35,6 @@ final class ReloadCommand extends Command
 
     /**
      * Returns the base directory to the Kimai installation.
-     *
-     * @return string
      */
     protected function getRootDirectory(): string
     {

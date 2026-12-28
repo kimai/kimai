@@ -49,10 +49,6 @@ class Configuration
         return $this->name;
     }
 
-    /**
-     * @param string $name
-     * @return Configuration
-     */
     public function setName(string $name): Configuration
     {
         $this->name = $name;

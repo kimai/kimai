@@ -54,7 +54,6 @@ class ExportControllerTest extends AbstractControllerBaseTestCase
 
         $teamlead = $this->getUserByRole(User::ROLE_TEAMLEAD);
         $user = $this->getUserByRole(User::ROLE_USER);
-        /** @var Team $team */
         $team = new Team('fooo');
         $team->addTeamlead($teamlead);
         $team->addUser($user);

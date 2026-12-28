@@ -161,8 +161,6 @@ final class TimesheetService
     /**
      * Does NOT validate the given timesheets!
      *
-     * @param array $timesheets
-     * @return array
      * @throws \Exception
      */
     public function updateMultipleTimesheets(array $timesheets): array
@@ -178,8 +176,6 @@ final class TimesheetService
      * Validates the given timesheet, especially important for not setting a wrong end date.
      * But also to check that all required data is set.
      *
-     * @param Timesheet $timesheet
-     * @param bool $validate
      * @throws ValidationException for already stopped timesheets
      * @throws ValidationFailedException
      */
@@ -253,8 +249,6 @@ final class TimesheetService
      *
      * This fixes #1442 and prevents a wrong time if a teamlead edits the
      * timesheet for an employee living in another timezone.
-     *
-     * @param Timesheet $timesheet
      */
     private function fixTimezone(Timesheet $timesheet): void
     {
@@ -268,8 +262,6 @@ final class TimesheetService
      *
      * The given $timesheet will be ignored and not stopped (assuming it is the latest one that was re-started).
      *
-     * @param Timesheet $timesheet
-     * @return int
      * @throws ValidationException
      * @throws ValidationFailedException
      */

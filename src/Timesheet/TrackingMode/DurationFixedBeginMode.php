@@ -52,7 +52,6 @@ final class DurationFixedBeginMode implements TrackingModeInterface
             $timesheet->setBegin(new DateTime('now', $this->getTimezone($timesheet)));
         }
 
-        /** @var DateTime $newBegin */
         $newBegin = clone $timesheet->getBegin(); // @phpstan-ignore-line
 
         // this prevents the problem that "now" is being ignored in modify()

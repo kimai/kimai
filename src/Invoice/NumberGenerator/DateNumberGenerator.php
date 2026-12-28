@@ -35,9 +35,6 @@ final class DateNumberGenerator implements NumberGeneratorInterface
         $this->model = $model;
     }
 
-    /**
-     * @return string
-     */
     public function getInvoiceNumber(): string
     {
         $loops = 0;

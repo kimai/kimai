@@ -270,7 +270,6 @@ class InvoiceRepository extends EntityRepository
     }
 
     /**
-     * @param InvoiceArchiveQuery $query
      * @return Invoice[]
      */
     public function getInvoicesForQuery(InvoiceArchiveQuery $query): iterable

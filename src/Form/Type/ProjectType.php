@@ -40,7 +40,6 @@ final class ProjectType extends AbstractType
     }
 
     /**
-     * @param Project $project
      * @param string $key
      * @param mixed $value
      * @return array<string, string|int|null>

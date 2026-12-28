@@ -23,8 +23,6 @@ final class UserExporter
 
     /**
      * @param User[] $entries
-     * @param UserPreferenceDisplayEvent $event
-     * @return Spreadsheet
      * @throws Extractor\ExtractorException
      * @throws \PhpOffice\PhpSpreadsheet\Exception
      */

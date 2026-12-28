@@ -932,8 +932,6 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     /**
      * The $type is either one of the types configured in config/packages/nelmio_api_doc.yaml or the class name.
      *
-     * @param string $type
-     * @param array $result
      * @param array<string> $removeFields fields which are not part of the response, eg. because a permission is missing
      * @throws \Exception
      */
