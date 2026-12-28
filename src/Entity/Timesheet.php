@@ -592,7 +592,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         $this->setInternalRate(null);
         $this->setHourlyRate(null);
         $this->setFixedRate(null);
-        $this->setBillableMode(Timesheet::BILLABLE_AUTOMATIC);
+        $this->setBillableMode(self::BILLABLE_AUTOMATIC);
     }
 
     public function getMetaField(string $name): ?MetaTableTypeInterface
@@ -631,7 +631,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
 
     public function createCopy(): self
     {
-        $timesheet = new Timesheet();
+        $timesheet = new self();
 
         $values = get_object_vars($this);
         foreach ($values as $k => $v) {

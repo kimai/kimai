@@ -63,7 +63,7 @@ return RectorConfig::configure()
         // AddParamTypeBasedOnPHPUnitDataProviderRector::class,
         ClosureReturnTypeRector::class,
         // NarrowObjectReturnTypeRector::class,
-        // OwnClassNameToSelfRector::class,
+        OwnClassNameToSelfRector::class,
         OwnClassTypeToSelfRector::class,
         // ReturnIteratorInDataProviderRector::class,
         // ReturnTypeFromReturnNewRector::class,

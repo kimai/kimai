@@ -65,7 +65,7 @@ class ActivityQuery extends BaseQuery implements VisibilityInterface
             $this->setCustomers($query->getCustomers());
         }
 
-        if ($query instanceof ActivityQuery) {
+        if ($query instanceof self) {
             $this->setActivityIds($query->getActivityIds());
             $this->setGlobalsOnly($query->isGlobalsOnly());
             $this->setExcludeGlobals($query->isExcludeGlobals());

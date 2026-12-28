@@ -77,7 +77,7 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
     {
         parent::copyFrom($query);
 
-        if ($query instanceof TimesheetQuery) {
+        if ($query instanceof self) {
             foreach ($this->getUsers() as $user) {
                 $this->addUser($user);
             }

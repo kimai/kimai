@@ -111,7 +111,7 @@ final class MenuItemModel implements MenuItemInterface
 
     public function setParent(MenuItemInterface $parent): void
     {
-        if (!($parent instanceof MenuItemModel)) {
+        if (!($parent instanceof self)) {
             throw new \Exception('MenuItemModel::setParent() expects a MenuItemModel');
         }
         $this->parent = $parent;
@@ -164,7 +164,7 @@ final class MenuItemModel implements MenuItemInterface
 
     public function addChild(MenuItemInterface $child): void
     {
-        if (!($child instanceof MenuItemModel)) {
+        if (!($child instanceof self)) {
             throw new \Exception('MenuItemModel::addChild() expects a MenuItemModel');
         }
 
@@ -274,7 +274,7 @@ final class MenuItemModel implements MenuItemInterface
 
     public static function createDivider(): self
     {
-        $model = new MenuItemModel('divider_' . self::$dividerId++, '');
+        $model = new self('divider_' . self::$dividerId++, '');
         $model->setDivider(true);
 
         return $model;
