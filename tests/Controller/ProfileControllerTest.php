@@ -1056,7 +1056,7 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         // re-activation must use a new secret, the old one might have been seen by someone else
         $secret = $client->getCrawler()->filter('#totp_secret')->text();
         self::assertNotEmpty($secret);
-        self::assertNotSame('JBSWY3DPEHPK3PXP', $secret);
+        self::assertNotEquals('JBSWY3DPEHPK3PXP', $secret);
     }
 
     public function testActivateTwoFactorWithEmptyToken(): void

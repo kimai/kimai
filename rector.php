@@ -76,10 +76,17 @@ return RectorConfig::configure()
         RemoveExpectAnyFromMockRector::class,
     ])
     ->withSkip([
-        // assertNotEquals('', ...) also fails on null, assertNotSame() does not
+        // assertNotSame() is weaker than assertNotEquals(), e.g. it passes on '' and null
         AssertEqualsToSameRector::class => [
+            __DIR__ . '/tests/API/InvoiceControllerTest.php',
+            __DIR__ . '/tests/API/ProjectControllerTest.php',
+            __DIR__ . '/tests/Controller/InvoiceControllerTest.php',
+            __DIR__ . '/tests/Controller/ProfileControllerTest.php',
             __DIR__ . '/tests/Controller/Security/PasswordResetControllerTest.php',
             __DIR__ . '/tests/Controller/Security/TwoFactorLoginTest.php',
             __DIR__ . '/tests/Doctrine/UserSecuritySignatureSubscriberTest.php',
+            __DIR__ . '/tests/Ldap/LdapManagerTest.php',
+            __DIR__ . '/tests/Saml/SamlProviderTest.php',
+            __DIR__ . '/tests/Timesheet/TrackingMode/AbstractTrackingModeTestCase.php',
         ],
     ]);

@@ -106,7 +106,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->disableTotpAuthentication();
         $this->saveUser($user);
 
-        self::assertNotSame($oldSignature, $user->getSignatureDate());
+        self::assertNotEquals($oldSignature, $user->getSignatureDate());
     }
 
     public function testChangeTotpSecretOfActiveTwoFactorResetsSignature(): void
@@ -122,7 +122,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setTotpSecret('KRSXG5CTMVRXEZLU');
         $this->saveUser($user);
 
-        self::assertNotSame($oldSignature, $user->getSignatureDate());
+        self::assertNotEquals($oldSignature, $user->getSignatureDate());
     }
 
     public function testDisableUserResetsSignature(): void
@@ -139,7 +139,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setEnabled(false);
         $this->saveUser($user);
 
-        self::assertNotSame($oldSignature, $user->getSignatureDate());
+        self::assertNotEquals($oldSignature, $user->getSignatureDate());
     }
 
     public function testIrrelevantChangeKeepsSignature(): void
@@ -190,7 +190,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setRequiresPasswordReset(true);
         $this->saveUser($user);
 
-        self::assertNotSame($oldSignature, $user->getSignatureDate());
+        self::assertNotEquals($oldSignature, $user->getSignatureDate());
 
         $signature = $user->getSignatureDate();
         $this->getEntityManager()->clear();
@@ -207,7 +207,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setRequiresPasswordReset(true);
         $this->saveUser($user);
 
-        self::assertNotSame($oldSignature, $user->getSignatureDate());
+        self::assertNotEquals($oldSignature, $user->getSignatureDate());
     }
 
     public function testRemovePasswordResetKeepsSignature(): void

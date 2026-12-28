@@ -616,7 +616,7 @@ class LdapManagerTest extends TestCase
 
         self::assertSame('Karl-Heinz', $user->getUserIdentifier());
         self::assertEquals('', $user->getPassword());
-        self::assertNotSame('i-know-your-password', $user->getPlainPassword());
+        self::assertNotEquals('i-know-your-password', $user->getPlainPassword());
         self::assertSame(User::AUTH_LDAP, $user->getAuth());
     }
 

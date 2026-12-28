@@ -64,7 +64,7 @@ abstract class AbstractTrackingModeTestCase extends TestCase
         $sut->create($timesheet, $request);
 
         self::assertSame('2017-07-23', $timesheet->getBegin()->format('Y-m-d'));
-        self::assertNotSame('10:00:00', $timesheet->getBegin()->format('H:i:s'));
+        self::assertNotEquals('10:00:00', $timesheet->getBegin()->format('H:i:s'));
         self::assertNull($timesheet->getEnd());
         self::assertEquals(0, $timesheet->getDuration());
     }
@@ -119,7 +119,7 @@ abstract class AbstractTrackingModeTestCase extends TestCase
         $sut->create($timesheet, $request);
 
         self::assertSame('2017-07-23', $timesheet->getBegin()->format('Y-m-d'));
-        self::assertNotSame('10:00:00', $timesheet->getBegin()->format('H:i:s'));
+        self::assertNotEquals('10:00:00', $timesheet->getBegin()->format('H:i:s'));
         self::assertNull($timesheet->getEnd());
         self::assertEquals(0, $timesheet->getDuration());
     }

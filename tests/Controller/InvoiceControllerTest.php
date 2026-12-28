@@ -583,7 +583,7 @@ class InvoiceControllerTest extends AbstractControllerBaseTestCase
         $reloaded = $em->getRepository(Invoice::class)->find($invoiceId);
         self::assertInstanceOf(Invoice::class, $reloaded);
         self::assertSame(Invoice::STATUS_PENDING, $reloaded->getStatus());
-        self::assertNotSame('foo', $reloaded->getComment());
+        self::assertNotEquals('foo', $reloaded->getComment());
     }
 
     public function testEditActionDispatchesStatusChangedEvent(): void

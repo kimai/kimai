@@ -834,7 +834,7 @@ class InvoiceControllerTest extends APIControllerBaseTestCase
         $em->clear();
         $invoice = $em->getRepository(Invoice::class)->find($id);
         self::assertInstanceOf(Invoice::class, $invoice, 'the invoice must not be deleted');
-        self::assertNotSame('foo', $invoice->getComment());
+        self::assertNotEquals('foo', $invoice->getComment());
         self::assertNull($invoice->getMetaField('foobar'));
         self::assertNotNull($em->getRepository(InvoiceTemplate::class)->find($templateId), 'the template must not be deleted');
     }

@@ -155,7 +155,7 @@ class SamlProviderTest extends TestCase
 
         self::assertTrue($tokenUser->isSamlUser());
         self::assertSame('', $tokenUser->getPassword());
-        self::assertNotSame('i-know-your-password', $tokenUser->getPlainPassword());
+        self::assertNotEquals('i-know-your-password', $tokenUser->getPlainPassword());
     }
 
     public function testFindUserIgnoresMappedCredentialsForExistingSamlUser(): void

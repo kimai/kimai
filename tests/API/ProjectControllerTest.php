@@ -1301,7 +1301,7 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         self::assertIsString($result['name']);
         self::assertStringEndsWith(' [COPY]', $result['name']);
         self::assertIsInt($result['id']);
-        self::assertNotSame(1, $result['id'], 'the copy has to be a new project');
+        self::assertNotEquals(1, $result['id'], 'the copy has to be a new project');
 
         $this->getEntityManager()->clear();
         self::assertSame($before + 1, $this->getEntityManager()->getRepository(Project::class)->count([]));
