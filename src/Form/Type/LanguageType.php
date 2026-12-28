@@ -27,7 +27,7 @@ final class LanguageType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefault('choices', function (Options $options) {
+        $resolver->setDefault('choices', function (Options $options): array {
             $choices = [];
 
             if ($options['translated_only'] === true) {

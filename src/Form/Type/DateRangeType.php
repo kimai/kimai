@@ -172,7 +172,7 @@ final class DateRangeType extends AbstractType
         $pattern = (new FormFormatConverter())->convertToPattern($formatDate . $separator . $formatDate, false);
 
         $builder->addModelTransformer(new CallbackTransformer(
-            function ($range) use ($formatDate, $separator, $timezone) {
+            function ($range) use ($formatDate, $separator, $timezone): string|false {
                 $dateFormatter = new IntlDateFormatter(
                     \Locale::getDefault(),
                     IntlDateFormatter::MEDIUM,
@@ -201,7 +201,7 @@ final class DateRangeType extends AbstractType
 
                 return $display;
             },
-            function ($dates) use ($formatDate, $pattern, $separator, $allowEmpty, $timezone) {
+            function ($dates) use ($formatDate, $pattern, $separator, $allowEmpty, $timezone): DateRange {
                 $transformer = new DateTimeToLocalizedStringTransformer(
                     $timezone,
                     $timezone,

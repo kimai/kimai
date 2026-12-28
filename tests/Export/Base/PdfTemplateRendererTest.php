@@ -78,7 +78,7 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
     public function testDefaultTemplateRender(): void
     {
         $twig = $this->createMock(Environment::class);
-        $twig->expects(self::once())->method('render')->willReturnCallback(function (string $templateName, array $options) {
+        $twig->expects(self::once())->method('render')->willReturnCallback(function (string $templateName, array $options): string {
             if ($templateName !== 'export/renderer.pdf.twig') {
                 $this->fail('Wrong template given, expected "export/renderer.pdf.twig"');
             }
@@ -154,7 +154,7 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
         ]);
 
         $twig = $this->createMock(Environment::class);
-        $twig->expects(self::once())->method('render')->willReturnCallback(function (string $templateName, array $options) use ($template) {
+        $twig->expects(self::once())->method('render')->willReturnCallback(function (string $templateName, array $options) use ($template): string {
             if ($templateName !== 'export/renderer.pdf.twig') {
                 $this->fail('Wrong template given, expected "export/renderer.pdf.twig"');
             }

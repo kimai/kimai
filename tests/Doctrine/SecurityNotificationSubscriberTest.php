@@ -32,6 +32,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -162,7 +163,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $this->save($user);
 
         self::assertQueuedEmailCount(3);
-        $subjects = array_map(fn ($email) => $email instanceof Email ? $email->getSubject() : null, self::getMailerMessages());
+        $subjects = array_map(fn (RawMessage $email): ?string => $email instanceof Email ? $email->getSubject() : null, self::getMailerMessages());
         self::assertEquals(['E-mail address changed', 'E-mail address changed', 'Username changed'], $subjects);
     }
 
@@ -266,7 +267,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEnabled(true);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->once())->method('dispatch')->willReturnCallback(function (object $event) use ($user) {
+        $dispatcher->expects($this->once())->method('dispatch')->willReturnCallback(function (object $event) use ($user): UserEmailEvent {
             self::assertInstanceOf(UserEmailEvent::class, $event);
             self::assertSame($user, $event->getUser());
 
@@ -404,7 +405,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $recipients = [];
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function (object $event) use (&$recipients) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function (object $event) use (&$recipients): EmailEvent {
             self::assertInstanceOf(EmailEvent::class, $event);
             $recipient = $event->getEmail()->getTo()[0]->getAddress();
             $recipients[] = $recipient;

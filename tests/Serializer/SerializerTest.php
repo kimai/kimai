@@ -149,7 +149,7 @@ class SerializerTest extends TestCase
         $core = $this->createMock(CoreSerializerInterface::class);
         $core->expects(self::once())
             ->method('deserialize')
-            ->willReturnCallback(function (string $data, string $type, string $format, ?DeserializationContext $context = null) use (&$capturedContext, $expected) {
+            ->willReturnCallback(function (string $data, string $type, string $format, ?DeserializationContext $context = null) use (&$capturedContext, $expected): \stdClass {
                 $capturedContext = $context;
                 self::assertSame('{"id":1}', $data);
                 self::assertSame(\stdClass::class, $type);
@@ -172,7 +172,7 @@ class SerializerTest extends TestCase
         $capturedContext = null;
         $core = $this->createMock(CoreSerializerInterface::class);
         $core->method('deserialize')
-            ->willReturnCallback(function (string $data, string $type, string $format, ?DeserializationContext $context = null) use (&$capturedContext) {
+            ->willReturnCallback(function (string $data, string $type, string $format, ?DeserializationContext $context = null) use (&$capturedContext): null {
                 $capturedContext = $context;
 
                 return null;

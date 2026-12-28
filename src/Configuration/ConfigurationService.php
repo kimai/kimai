@@ -36,7 +36,7 @@ final class ConfigurationService implements ConfigLoaderInterface
             return self::$cacheAll;
         }
 
-        self::$cacheAll = $this->cache->get('configurations', function (ItemInterface $item) {
+        self::$cacheAll = $this->cache->get('configurations', function (ItemInterface $item): array {
             $item->expiresAfter(86400); // one day
 
             return $this->configurationRepository->getConfigurations();

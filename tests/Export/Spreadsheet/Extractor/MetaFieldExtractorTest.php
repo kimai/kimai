@@ -27,7 +27,7 @@ class MetaFieldExtractorTest extends TestCase
     public function testExtract(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (ProjectMetaDisplayEvent $event) {
+        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (ProjectMetaDisplayEvent $event): ProjectMetaDisplayEvent {
             $event->addField((new ProjectMeta())->setName('foo')->setIsVisible(true));
             $event->addField((new ProjectMeta())->setName('no')->setIsVisible(false));
             $event->addField((new ProjectMeta())->setName('bar')->setIsVisible(true));

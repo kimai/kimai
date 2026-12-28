@@ -36,7 +36,7 @@ class TimesheetExportedValidatorTest extends ConstraintValidatorTestCase
         $auth = $this->createMock(Security::class);
         $auth->method('getUser')->willReturn(new User());
         $auth->method('isGranted')->willReturnCallback(
-            function ($attributes, $subject = null) use ($allowEdit) {
+            function ($attributes, $subject = null) use ($allowEdit): bool {
                 switch ($attributes) {
                     case 'edit_export':
                         return $allowEdit;

@@ -88,7 +88,7 @@ class CustomerServiceTest extends TestCase
         $Customer->method('getId')->willReturn(1);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) use ($Customer) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) use ($Customer): CustomerUpdatePreEvent|CustomerUpdatePostEvent {
             if ($event instanceof CustomerUpdatePostEvent) {
                 self::assertSame($Customer, $event->getCustomer());
             } elseif ($event instanceof CustomerUpdatePreEvent) {
@@ -108,7 +108,7 @@ class CustomerServiceTest extends TestCase
     public function testCreateNewCustomerDispatchesEvents(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event): CustomerMetaDefinitionEvent|CustomerCreateEvent {
             if (!$event instanceof CustomerMetaDefinitionEvent && !$event instanceof CustomerCreateEvent) {
                 $this->fail('Invalid event received');
             }
@@ -128,7 +128,7 @@ class CustomerServiceTest extends TestCase
     public function testSaveNewCustomerDispatchesEvents(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event): CustomerCreatePreEvent|CustomerCreatePostEvent {
             if (!$event instanceof CustomerCreatePreEvent && !$event instanceof CustomerCreatePostEvent) {
                 $this->fail('Invalid event received');
             }

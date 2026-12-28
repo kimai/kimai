@@ -29,7 +29,7 @@ class CustomerExporterTest extends TestCase
     public function testExport(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (CustomerMetaDisplayEvent $event) {
+        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (CustomerMetaDisplayEvent $event): CustomerMetaDisplayEvent {
             $event->addField((new CustomerMeta())->setName('foo meta')->setIsVisible(true));
             $event->addField((new CustomerMeta())->setName('hidden meta')->setIsVisible(false));
             $event->addField((new CustomerMeta())->setName('bar meta')->setIsVisible(true));

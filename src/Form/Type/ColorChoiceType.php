@@ -42,7 +42,7 @@ final class ColorChoiceType extends AbstractType implements DataTransformerInter
             ],
             'label' => 'color',
             'empty_data' => null,
-            'choice_attr' => function ($color, $name) {
+            'choice_attr' => function ($color, $name): array {
                 if ($color === null) {
                     $color = (new Color())->getRandom($name);
                 }

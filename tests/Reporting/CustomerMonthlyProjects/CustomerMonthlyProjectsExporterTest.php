@@ -47,7 +47,7 @@ class CustomerMonthlyProjectsExporterTest extends TestCase
      */
     private function getStats(): array
     {
-        $user = fn (int $id, string $name, int $duration, float $rate, float $internalRate) => [
+        $user = fn (int $id, string $name, int $duration, float $rate, float $internalRate): array => [
             'id' => $id,
             'name' => $name,
             'duration' => $duration,

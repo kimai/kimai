@@ -95,10 +95,10 @@ final class ProjectDateRangeExporter
         $totalsStyle->setFontBold();
         $totalsStyle->setBorder(new Border(new BorderPart(Border::TOP, Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)));
 
-        $writer->addRow(new Row(array_map(fn (string $title) => Cell::fromValue($this->translator->trans($title)), $header), $headerStyle));
+        $writer->addRow(new Row(array_map(fn (string $title): Cell => Cell::fromValue($this->translator->trans($title)), $header), $headerStyle));
         $currentRow = 1;
 
-        uasort($entries, fn (array $a, array $b) => $a['customer']->getName() <=> $b['customer']->getName());
+        uasort($entries, fn (array $a, array $b): int => $a['customer']->getName() <=> $b['customer']->getName());
 
         $totalDuration = 0;
         $totalRevenue = 0.0;
@@ -111,7 +111,7 @@ final class ProjectDateRangeExporter
             $currencies[$currency ?? ''] = $currency;
 
             $projects = $entry['projects'];
-            usort($projects, fn (ProjectBudgetStatisticModel $a, ProjectBudgetStatisticModel $b) => $a->getProject()->getName() <=> $b->getProject()->getName());
+            usort($projects, fn (ProjectBudgetStatisticModel $a, ProjectBudgetStatisticModel $b): int => $a->getProject()->getName() <=> $b->getProject()->getName());
 
             $customerDuration = 0;
             $customerRevenue = 0.0;
@@ -165,7 +165,7 @@ final class ProjectDateRangeExporter
      */
     private function createCells(array $names, int $duration, float $revenue, float $costs, ?string $currency, bool $showRates): array
     {
-        $cells = array_map(fn (?string $name) => Cell::fromValue($name), $names);
+        $cells = array_map(fn (?string $name): Cell => Cell::fromValue($name), $names);
         // Excel stores durations as fraction of days
         $cells[] = Cell::fromValue($duration / 86400, $this->getStyle(self::DURATION_FORMAT));
 

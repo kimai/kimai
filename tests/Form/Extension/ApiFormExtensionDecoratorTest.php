@@ -102,12 +102,12 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
 
         foreach ([InvoiceApiEditForm::class => InvoiceEditForm::class, TagApiEditForm::class => TagEditForm::class] as $apiForm => $frontendForm) {
             $apiType = $registry->getType($apiForm);
-            $extensions = array_map(fn (FormTypeExtensionInterface $extension) => $extension::class, $apiType->getTypeExtensions());
+            $extensions = array_map(fn (FormTypeExtensionInterface $extension): string => $extension::class, $apiType->getTypeExtensions());
             self::assertContains(ApiFormExtension::class, $extensions, $apiForm);
             self::assertFalse($apiType->getOptionsResolver()->resolve()['csrf_protection'], $apiForm);
 
             $frontendType = $registry->getType($frontendForm);
-            $extensions = array_map(fn (FormTypeExtensionInterface $extension) => $extension::class, $frontendType->getTypeExtensions());
+            $extensions = array_map(fn (FormTypeExtensionInterface $extension): string => $extension::class, $frontendType->getTypeExtensions());
             self::assertNotContains(ApiFormExtension::class, $extensions, $frontendForm);
             self::assertTrue($frontendType->getOptionsResolver()->resolve()['csrf_protection'], $frontendForm);
         }

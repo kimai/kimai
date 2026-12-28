@@ -33,7 +33,7 @@ final class Configuration implements ConfigurationInterface
                 ->scalarNode('data_dir')
                     ->defaultNull()
                     ->validate()
-                        ->ifTrue(function ($value) {
+                        ->ifTrue(function ($value): bool {
                             if (null === $value) {
                                 return false;
                             }
@@ -180,7 +180,7 @@ final class Configuration implements ConfigurationInterface
                 ->integerNode('duration_increment')
                     ->defaultValue(15)
                     ->validate()
-                        ->ifTrue(function ($value) {
+                        ->ifTrue(function ($value): bool {
                             if ($value !== null) {
                                 return ((int) $value) < 0;
                             }
@@ -193,7 +193,7 @@ final class Configuration implements ConfigurationInterface
                 ->integerNode('time_increment')
                     ->defaultValue(15)
                     ->validate()
-                        ->ifTrue(function ($value) {
+                        ->ifTrue(function ($value): bool {
                             if ($value !== null) {
                                 return ((int) $value) < 1;
                             }
@@ -225,7 +225,7 @@ final class Configuration implements ConfigurationInterface
                             ->scalarNode('mode')
                                 ->defaultValue('default')
                                 ->validate()
-                                    ->ifTrue(function ($value) {
+                                    ->ifTrue(function ($value): bool {
                                         $class = 'App\\Timesheet\\Rounding\\' . ucfirst($value) . 'Rounding';
                                         if (class_exists($class)) {
                                             $rounding = new $class();
@@ -263,7 +263,7 @@ final class Configuration implements ConfigurationInterface
                             ->floatNode('factor')
                                 ->defaultValue(1)
                                 ->validate()
-                                    ->ifTrue(function ($value) {
+                                    ->ifTrue(function ($value): bool {
                                         return $value <= 0;
                                     })
                                     ->thenInvalid('A rate factor smaller or equals 0 is not allowed')
@@ -279,7 +279,7 @@ final class Configuration implements ConfigurationInterface
                         ->integerNode('hard_limit')
                             ->defaultValue(1)
                             ->validate()
-                                ->ifTrue(function ($value) {
+                                ->ifTrue(function ($value): bool {
                                     return $value <= 0;
                                 })
                                 ->thenInvalid('The hard_limit must be at least 1')
@@ -451,7 +451,7 @@ final class Configuration implements ConfigurationInterface
                 ->integerNode('dragdrop_amount')
                     ->defaultValue(5)
                     ->validate()
-                        ->ifTrue(static function ($v) {
+                        ->ifTrue(static function ($v): bool {
                             if ($v === null || $v < 0 || $v > 20) {
                                 return true;
                             }
@@ -538,7 +538,7 @@ final class Configuration implements ConfigurationInterface
                 ->scalarNode('theme')
                     ->defaultValue('auto')
                     ->validate()
-                        ->ifTrue(static function ($v) {
+                        ->ifTrue(static function ($v): bool {
                             return (!\in_array($v, ['auto', 'default', 'dark']));
                         })
                         ->thenInvalid('The theme must be one of: "auto", "default", "dark"')
@@ -631,7 +631,7 @@ final class Configuration implements ConfigurationInterface
                         ->scalarNode('theme')
                             ->defaultValue('auto')
                             ->validate()
-                                ->ifTrue(static function ($v) {
+                                ->ifTrue(static function ($v): bool {
                                     return (!\in_array($v, ['auto', 'default', 'dark']));
                                 })
                                 ->thenInvalid('The theme must be one of: "auto", "default", "dark"')
@@ -720,7 +720,7 @@ final class Configuration implements ConfigurationInterface
                         ->scalarNode('accountFilterFormat')
                             ->defaultNull()
                             ->validate()
-                                ->ifTrue(static function ($v) {
+                                ->ifTrue(static function ($v): bool {
                                     if (empty($v)) {
                                         return false;
                                     }
@@ -739,7 +739,7 @@ final class Configuration implements ConfigurationInterface
                         ->scalarNode('networkTimeout')->end()
                     ->end()
                     ->validate()
-                        ->ifTrue(static function ($v) {
+                        ->ifTrue(static function ($v): bool {
                             return $v['useSsl'] && $v['useStartTls'];
                         })
                         ->thenInvalid('The ldap.connection.useSsl and ldap.connection.useStartTls options are mutually exclusive.')
@@ -752,7 +752,7 @@ final class Configuration implements ConfigurationInterface
                         ->scalarNode('filter')
                             ->defaultValue('')
                             ->validate()
-                                ->ifTrue(static function ($v) {
+                                ->ifTrue(static function ($v): bool {
                                     if (empty($v)) {
                                         return false;
                                     }
@@ -799,13 +799,13 @@ final class Configuration implements ConfigurationInterface
                 ->end()
             ->end()
             ->validate()
-                ->ifTrue(static function ($v) {
+                ->ifTrue(static function ($v): bool {
                     return $v['activate'] && !\extension_loaded('ldap');
                 })
                 ->thenInvalid('LDAP is activated, but the LDAP PHP extension is not loaded.')
             ->end()
             ->validate()
-                ->ifTrue(static function ($v) {
+                ->ifTrue(static function ($v): bool {
                     return $v['activate'] && empty($v['user']['baseDn']);
                 })
                 ->thenInvalid('The "ldap.user.baseDn" config must be set if LDAP is activated.')
@@ -867,7 +867,7 @@ final class Configuration implements ConfigurationInterface
                                 ->isRequired()
                                 ->cannotBeEmpty()
                                 ->validate()
-                                    ->ifTrue(function ($v) {
+                                    ->ifTrue(function ($v): bool {
                                         return \in_array(strtolower($v), ['username', 'useridentifier'], true);
                                     })
                                     ->thenInvalid('You cannot configure "username" and "userIdentifier" for SAML attribute mapping.')
@@ -965,7 +965,7 @@ final class Configuration implements ConfigurationInterface
                                 ->booleanNode('wantNameIdEncrypted')->end()
                                 ->variableNode('requestedAuthnContext')
                                     ->validate()
-                                        ->ifTrue(function ($v) {
+                                        ->ifTrue(function ($v): bool {
                                             return !\is_bool($v) && !\is_array($v);
                                         })
                                         ->thenInvalid('Must be an array or a bool.')
@@ -1008,7 +1008,7 @@ final class Configuration implements ConfigurationInterface
                 ->end()
             ->end()
             ->validate()
-                ->ifTrue(static function ($v) {
+                ->ifTrue(static function ($v): bool {
                     if (true !== $v['activate']) {
                         return false;
                     }

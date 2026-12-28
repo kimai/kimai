@@ -84,7 +84,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -106,7 +106,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -125,7 +125,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -144,7 +144,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -166,7 +166,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -185,7 +185,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=trä\5cl=alß#aa=XY\5cZ0))', $filter);
 
@@ -203,7 +203,7 @@ class LdapManagerTest extends TestCase
         $user->setUserIdentifier('foobar');
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['bind'])->getMock();
-        $driver->expects($this->once())->method('bind')->willReturnCallback(function ($bindUser, $password) {
+        $driver->expects($this->once())->method('bind')->willReturnCallback(function ($bindUser, $password): true {
             self::assertEquals('foobar', $bindUser);
             self::assertEquals('a-very-secret-secret', $password);
 
@@ -232,7 +232,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             if ($baseDn === 'ou=users, dc=kimai, dc=org') {
                 self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foobar))', $filter);
 
@@ -272,7 +272,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             if ($baseDn === 'ou=users, dc=kimai, dc=org') {
                 self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foobar))', $filter);
 
@@ -308,7 +308,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             if ($baseDn === 'ou=users, dc=kimai, dc=org') {
                 self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foobar))', $filter);
 
@@ -442,7 +442,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->exactly(3))->method('search')->willReturnCallback(function ($baseDn, $filter, $attributes) use ($expectedUsers, $expectedGroups, $expectedGroupQuery, $expected) {
+        $driver->expects($this->exactly(3))->method('search')->willReturnCallback(function ($baseDn, $filter, $attributes) use ($expectedUsers, $expectedGroups, $expectedGroupQuery, $expected): array {
             if ($baseDn === 'ou=users, dc=kimai, dc=org') {
                 self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=Karl-Heinz))', $filter);
 

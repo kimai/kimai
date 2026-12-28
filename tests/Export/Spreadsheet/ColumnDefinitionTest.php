@@ -18,7 +18,7 @@ class ColumnDefinitionTest extends TestCase
 {
     public function testConstruct(): void
     {
-        $sut = new ColumnDefinition('foo', 'bar', function () {
+        $sut = new ColumnDefinition('foo', 'bar', function (): string {
             return 'hello world';
         });
 
@@ -34,7 +34,7 @@ class ColumnDefinitionTest extends TestCase
 
     public function testPermissions(): void
     {
-        $sut = new ColumnDefinition('foo', 'bar', function () {
+        $sut = new ColumnDefinition('foo', 'bar', function (): string {
             return 'hello world';
         });
 

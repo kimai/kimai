@@ -21,7 +21,7 @@ class SensitivePropertyTest extends TypeTestCase
         $sut = new SensitiveProperty();
         $reflection = new \ReflectionClass($sut);
         /** @var array<\ReflectionAttribute<\Attribute>> $attributes */
-        $attributes = array_filter($reflection->getAttributes(), fn ($attr) => $attr->getName() === \Attribute::class);
+        $attributes = array_filter($reflection->getAttributes(), fn (\ReflectionAttribute $attr): bool => $attr->getName() === \Attribute::class);
         self::assertCount(1, $attributes, 'SensitiveProperty class should have the Attribute attribute');
         $attribute = $attributes[0];
         self::assertEquals(\Attribute::TARGET_PROPERTY, $attribute->getArguments()[0]);

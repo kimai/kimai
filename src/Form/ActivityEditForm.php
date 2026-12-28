@@ -16,6 +16,7 @@ use App\Form\Type\ProjectType;
 use App\Form\Type\TeamType;
 use App\Repository\ProjectRepository;
 use App\Repository\Query\ProjectFormTypeQuery;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -76,7 +77,7 @@ class ActivityEditForm extends AbstractType
                 ->add('project', ProjectType::class, [
                     'required' => false,
                     'help' => 'help.globalActivity',
-                    'query_builder' => function (ProjectRepository $repo) use ($builder, $project, $customer) {
+                    'query_builder' => function (ProjectRepository $repo) use ($builder, $project, $customer): QueryBuilder {
                         $query = new ProjectFormTypeQuery($project, $customer);
                         $query->setUser($builder->getOption('user'));
                         $query->setIgnoreDate(true);

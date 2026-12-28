@@ -13,6 +13,7 @@ use App\Entity\Team;
 use App\Entity\User;
 use App\Repository\Query\TeamQuery;
 use App\Repository\TeamRepository;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\OptionsResolver\Options;
@@ -29,7 +30,7 @@ final class TeamType extends AbstractType
             'class' => Team::class,
             'label' => 'team',
             'teamlead_only' => true,
-            'choice_label' => function (Team $team) {
+            'choice_label' => function (Team $team): ?string {
                 return $team->getName();
             },
             'documentation' => [
@@ -39,8 +40,8 @@ final class TeamType extends AbstractType
             ],
         ]);
 
-        $resolver->setDefault('query_builder', function (Options $options) {
-            return function (TeamRepository $repo) use ($options) {
+        $resolver->setDefault('query_builder', function (Options $options): \Closure {
+            return function (TeamRepository $repo) use ($options): QueryBuilder {
                 /** @var User $user */
                 $user = $options['user'];
                 $query = new TeamQuery();

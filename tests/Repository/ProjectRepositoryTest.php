@@ -167,7 +167,7 @@ class ProjectRepositoryTest extends AbstractRepositoryTestCase
         /** @var array<Project> $result */
         $result = $repository->getQueryBuilderForFormType($query)->getQuery()->getResult();
 
-        return array_map(fn (Project $project) => $project->getId(), $result);
+        return array_map(fn (Project $project): ?int => $project->getId(), $result);
     }
 
     /**

@@ -416,7 +416,7 @@ final class ProfileController extends AbstractController
 
         /** @var \ArrayIterator<int, UserPreference> $iterator */
         $iterator = $profile->getPreferences()->getIterator();
-        $iterator->uasort(function ($a, $b) {
+        $iterator->uasort(function ($a, $b): int {
             return ($a->getOrder() < $b->getOrder()) ? -1 : 1;
         });
 

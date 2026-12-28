@@ -27,7 +27,7 @@ class DateNumberGeneratorTest extends TestCase
         $repository = $this->createMock(InvoiceRepository::class);
         $repository
             ->method('hasInvoice')
-            ->willReturnCallback(function ($number) use ($hasInitialInvoice, $followingInvoices) {
+            ->willReturnCallback(function ($number) use ($hasInitialInvoice, $followingInvoices): bool {
                 if (stripos($number, '-') === false) {
                     return $hasInitialInvoice;
                 }

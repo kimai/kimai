@@ -128,7 +128,7 @@ final class WebhookEndpointType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => null,
-            'empty_data' => static fn () => ['url' => '', 'secret' => '', 'events' => []],
+            'empty_data' => static fn (): array => ['url' => '', 'secret' => '', 'events' => []],
             'translation_domain' => 'system-configuration',
             'label' => false,
         ]);

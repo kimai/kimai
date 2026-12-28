@@ -253,7 +253,7 @@ final class TimesheetMultiUpdate extends AbstractType
 
                     return implode(',', $ids);
                 },
-                function ($ids) {
+                function ($ids): array {
                     if (empty($ids)) {
                         return [];
                     }
