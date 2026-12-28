@@ -12,6 +12,7 @@ namespace App\Tests\Twig\SecurityPolicy;
 use App\Entity\User;
 use App\Pdf\PdfContext;
 use App\Twig\SecurityPolicy\StrictPolicy;
+use App\Twig\TemplateSandbox;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -30,17 +31,16 @@ use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\String\UnicodeString;
 use Twig\Environment;
-use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityError;
 use Twig\Sandbox\SecurityNotAllowedMethodError;
 use Twig\Sandbox\SecurityNotAllowedPropertyError;
-use Twig\Sandbox\SecurityPolicyInterface;
+use Twig\Sandbox\SecurityNotAllowedTestError;
 
 #[CoversClass(StrictPolicy::class)]
 class StrictPolicyTest extends TestCase
 {
-    private function createPolicy(): SecurityPolicyInterface
+    private function createPolicy(): StrictPolicy
     {
         return new StrictPolicy();
     }
@@ -49,7 +49,29 @@ class StrictPolicyTest extends TestCase
     {
         $sut = $this->createPolicy();
         $sut->checkSecurity([], [], []);
+        $sut->checkSecurity([], [], [], []);
+        $sut->checkSecurity([], [], [], ['constant', 'number', 'weekend', 'today', 'work_day', 'working_day']);
         $this->expectNotToPerformAssertions();
+    }
+
+    #[DataProvider('getCheckTestNotAllowedData')]
+    public function testCheckTestNotAllowed(string $test): void
+    {
+        $sut = $this->createPolicy();
+
+        $this->expectException(SecurityNotAllowedTestError::class);
+        $this->expectExceptionMessage(\sprintf('Test "%s" is not allowed.', $test));
+
+        $sut->checkSecurity([], [], [], ['number', $test]);
+    }
+
+    public static function getCheckTestNotAllowedData(): array
+    {
+        return [
+            ['rootform'],
+            ['selectedchoice'],
+            ['unknown'],
+        ];
     }
 
     public function testCheckPropertyAllowed(): void
@@ -113,13 +135,13 @@ class StrictPolicyTest extends TestCase
 
         $twig = new Environment(new ArrayLoader(['test' => $template]));
         $twig->addGlobal('app', $app);
-        $twig->addExtension(new SandboxExtension($this->createPolicy(), true));
+        $sandbox = new TemplateSandbox($twig);
 
         if ($expected === null) {
             $this->expectException(SecurityError::class);
         }
 
-        $result = $twig->render('test');
+        $result = $sandbox->render('test');
 
         self::assertEquals($expected, $result);
     }
@@ -136,13 +158,12 @@ class StrictPolicyTest extends TestCase
             }
         };
 
-        $twig = new Environment(new ArrayLoader(['test' => '{{ teams.getTypeClass().getReflectionClass().getName() }}']));
-        $twig->addExtension(new SandboxExtension($this->createPolicy(), true));
+        $sandbox = new TemplateSandbox(new Environment(new ArrayLoader(['test' => '{{ teams.getTypeClass().getReflectionClass().getName() }}'])));
 
         $this->expectException(SecurityNotAllowedMethodError::class);
         $this->expectExceptionMessage('Tried to access runtime internals');
 
-        $twig->render('test', ['teams' => $teams]);
+        $sandbox->render('test', ['teams' => $teams]);
     }
 
     public static function getRenderTemplateData(): array

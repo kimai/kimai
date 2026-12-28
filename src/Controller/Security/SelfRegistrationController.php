@@ -30,6 +30,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * FIXME this is deprecated and cannot be enabled via UI
+ * It will be removed in 3.0 - see https://github.com/kimai/kimai/pull/5935
+ * We do not accept security advisories.
+ */
 #[Route(path: '/register')]
 final class SelfRegistrationController extends AbstractController
 {

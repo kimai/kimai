@@ -18,16 +18,19 @@ use Twig\Sandbox\SecurityPolicyInterface;
 #[Exclude]
 final class DefaultPolicy implements SecurityPolicyInterface
 {
-    private SecurityPolicyInterface $securityPolicy;
+    private StrictPolicy $securityPolicy;
 
     public function __construct()
     {
         $this->securityPolicy = new StrictPolicy();
     }
 
-    public function checkSecurity($tags, $filters, $functions): void
+    /**
+     * @param string[] $tests
+     */
+    public function checkSecurity($tags, $filters, $functions, array $tests = []): void
     {
-        $this->securityPolicy->checkSecurity($tags, $filters, $functions);
+        $this->securityPolicy->checkSecurity($tags, $filters, $functions, $tests);
     }
 
     public function checkMethodAllowed($obj, $method): void

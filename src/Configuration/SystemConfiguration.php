@@ -170,11 +170,7 @@ final class SystemConfiguration
 
     public function isSelfRegistrationActive(): bool
     {
-        if (!$this->isLoginFormActive()) {
-            return false;
-        }
-
-        return (bool) $this->find('user.registration');
+        return false;
     }
 
     public function getAuthenticationTheme(): string
