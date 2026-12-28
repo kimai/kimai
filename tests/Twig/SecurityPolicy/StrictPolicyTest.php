@@ -166,21 +166,19 @@ class StrictPolicyTest extends TestCase
     #[DataProvider('getOtherTemplateData')]
     public function testOtherTemplatesAreNotAccessible(string $template, string $expectedMessage): void
     {
-        $twig = new Environment(new ArrayLoader(['test' => $template, 'other' => '{% block content %}secret{% endblock %}']));
-        $twig->addExtension(new SandboxExtension($this->createPolicy(), true));
+        $sandbox = new TemplateSandbox(new Environment(new ArrayLoader(['test' => $template, 'other' => '{% block content %}secret{% endblock %}'])));
 
         $this->expectException(SecurityError::class);
         $this->expectExceptionMessage($expectedMessage);
 
-        $twig->render('test');
+        $sandbox->render('test');
     }
 
     public function testBlockTagIsAllowed(): void
     {
-        $twig = new Environment(new ArrayLoader(['test' => '{% block content %}foo{% endblock %}']));
-        $twig->addExtension(new SandboxExtension($this->createPolicy(), true));
+        $sandbox = new TemplateSandbox(new Environment(new ArrayLoader(['test' => '{% block content %}foo{% endblock %}'])));
 
-        self::assertSame('foo', $twig->render('test'));
+        self::assertSame('foo', $sandbox->render('test'));
     }
 
     public function testRenderReflectionChainOfEntityGetters(): void
