@@ -8,7 +8,7 @@ includes:
     - %rootDir%/../phpstan/conf/bleedingEdge.neon
 
 parameters:
-    phpVersion: 80233
+    phpVersion: 80300
     featureToggles:
         skipCheckGenericClasses:
             - Symfony\Component\Form\AbstractType
