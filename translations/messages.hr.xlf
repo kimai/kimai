@@ -896,7 +896,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="needs-translation">Preskočen je pregled od još %count% redaka …</target>
+        <target state="needs-translation">Preskočen je pregled od još %count% redak …|Preskočen je pregled od još %count% retka …|Preskočen je pregled od još %count% redaka …</target>
       </trans-unit>
       <trans-unit id="1GruCMx" resname="export">
         <source>export</source>
