@@ -25,7 +25,7 @@ final class Year
         return $this->year;
     }
 
-    public function setMonth(Month $month): Year
+    public function setMonth(Month $month): self
     {
         $this->months[$month->getMonthNumber()] = $month;
 

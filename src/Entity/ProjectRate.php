@@ -30,7 +30,7 @@ class ProjectRate implements RateInterface
     #[Assert\NotNull]
     private ?Project $project = null;
 
-    public function setProject(?Project $project): ProjectRate
+    public function setProject(?Project $project): self
     {
         $this->project = $project;
 

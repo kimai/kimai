@@ -34,7 +34,7 @@ final class CalendarDragAndDropSourceEvent extends Event
         return $this->maxEntries;
     }
 
-    public function addSource(DragAndDropSource $source): CalendarDragAndDropSourceEvent
+    public function addSource(DragAndDropSource $source): self
     {
         $this->sources[] = $source;
 

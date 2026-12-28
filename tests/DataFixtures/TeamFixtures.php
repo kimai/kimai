@@ -36,21 +36,21 @@ final class TeamFixtures implements TestFixture
     /**
      * Will be called prior to persisting the object.
      */
-    public function setCallback(callable $callback): TeamFixtures
+    public function setCallback(callable $callback): self
     {
         $this->callback = $callback;
 
         return $this;
     }
 
-    public function setAddCustomer(bool $useCustomer): TeamFixtures
+    public function setAddCustomer(bool $useCustomer): self
     {
         $this->addCustomer = $useCustomer;
 
         return $this;
     }
 
-    public function setAddUser(bool $useUser): TeamFixtures
+    public function setAddUser(bool $useUser): self
     {
         $this->addUser = $useUser;
 
@@ -62,14 +62,14 @@ final class TeamFixtures implements TestFixture
         return $this->amount;
     }
 
-    public function setAmount(int $amount): TeamFixtures
+    public function setAmount(int $amount): self
     {
         $this->amount = $amount;
 
         return $this;
     }
 
-    public function addUserToIgnore(User $user): TeamFixtures
+    public function addUserToIgnore(User $user): self
     {
         $this->skipUser[] = $user;
 

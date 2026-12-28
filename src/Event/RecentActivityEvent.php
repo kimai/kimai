@@ -35,7 +35,7 @@ final class RecentActivityEvent extends Event
         return array_values($this->recentActivities);
     }
 
-    public function addRecentActivity(Timesheet $recentActivity): RecentActivityEvent
+    public function addRecentActivity(Timesheet $recentActivity): self
     {
         $this->recentActivities[] = $recentActivity;
 
