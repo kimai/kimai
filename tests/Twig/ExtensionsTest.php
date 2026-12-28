@@ -132,7 +132,7 @@ class ExtensionsTest extends TestCase
         return [
             ['    ', null, ['']],
             ['    ', '', ['']],
-            ['    ', 0, ['    0']],
+            ['    ', '0', ['    0']],
             ['    ', '1dfsdf
 sdfsdf' . PHP_EOL . "\n" .
 ' aksljdfh laksjd hflka sjhdf lakjhsdflak jsdfh' . "\n" .
@@ -157,7 +157,7 @@ sdfsdf' . PHP_EOL . "\n" .
     }
 
     #[DataProvider('getMultilineTestData')]
-    public function testMultilineIndent(string $indent, string|int|null $string, array $expected): void
+    public function testMultilineIndent(string $indent, ?string $string, array $expected): void
     {
         $sut = $this->getSut();
         self::assertSame(implode("\n", $expected), $sut->multilineIndent($string, $indent));

@@ -106,7 +106,7 @@ class DecimalRateCalculatorTest extends TestCase
     }
 
     /**
-     * @return array<int, array<float, int, >>|\Generator
+     * @return \Iterator<int, array{float|int, int, float|int}>
      */
     public static function getRateCalculationData(): \Iterator
     {

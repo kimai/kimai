@@ -22,7 +22,7 @@ class IncrementingNumberGenerator implements NumberGeneratorInterface
 
     public function getInvoiceNumber(): string
     {
-        return $this->counter++;
+        return (string) $this->counter++;
     }
 
     /**
