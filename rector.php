@@ -66,7 +66,7 @@ return RectorConfig::configure()
         OwnClassNameToSelfRector::class,
         OwnClassTypeToSelfRector::class,
         ReturnIteratorInDataProviderRector::class,
-        // ReturnTypeFromReturnNewRector::class,
+        ReturnTypeFromReturnNewRector::class,
         TypedPropertyFromAssignsRector::class,
         TypedPropertyFromDocblockSetUpDefinedRector::class,
         // tests

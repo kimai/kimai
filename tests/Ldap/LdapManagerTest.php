@@ -38,7 +38,7 @@ class LdapManagerTest extends TestCase
         $expected->setPlainPassword($user->getPlainPassword())->setPassword($user->getPassword());
     }
 
-    protected function getLdapManager(LdapDriver $driver, $roleConfig = null)
+    protected function getLdapManager(LdapDriver $driver, $roleConfig = null): LdapManager
     {
         if (null === $roleConfig) {
             $roleConfig = [

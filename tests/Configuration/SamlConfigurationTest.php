@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SystemConfiguration::class)]
 class SamlConfigurationTest extends TestCase
 {
-    protected function getSut(array $settings)
+    protected function getSut(array $settings): SamlConfiguration
     {
         $systemConfig = SystemConfigurationFactory::create(new TestConfigLoader([]), ['saml' => $settings]);
 
