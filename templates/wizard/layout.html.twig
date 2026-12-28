@@ -6,6 +6,33 @@
 {% block title %}{{- get_title() -}}{% endblock %}
 {% block container_size %}container-tight{% endblock %}
 {% block wizard_logo %}{% endblock %}
+{# "page-wrapper" is required: KimaiThemeInitializer only activates the form plugins (e.g. TomSelect) for forms inside "div.page-wrapper" #}
+{% block page_classes %}{{ parent() }} page-wrapper{% endblock %}
+
+{% block stylesheets %}
+    {% if tabler_bundle.isRightToLeft() %}
+        {{ encore_entry_link_tags('app-rtl') }}
+    {% else %}
+        {{ encore_entry_link_tags('app') }}
+    {% endif %}
+    {% set event = trigger(constant('App\\Event\\ThemeEvent::STYLESHEET')) %}
+    {{ event.content|raw }}
+{% endblock %}
+
+{% block javascripts %}
+    {# no call to parent(), as we use a custom built for the frontend assets and don't want the default <script> #}
+    {% import "macros/webloader.html.twig" as webloader %}
+    {{ webloader.init_frontend_loader() }}
+    {% set event = trigger(constant('App\\Event\\ThemeEvent::JAVASCRIPT')) %}
+    {{ event.content|raw }}
+{% endblock %}
+
+{% block head %}
+    {% include 'partials/head.html.twig' %}
+    {{ encore_entry_script_tags('app') }}
+    {% set event = trigger(constant('App\\Event\\ThemeEvent::HTML_HEAD')) %}
+    {{ event.content|raw }}
+{% endblock %}
 
 {% block wizard_before %}
     {% if form is defined %}
