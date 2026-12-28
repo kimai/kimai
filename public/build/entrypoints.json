@@ -3,7 +3,7 @@
     "app": {
       "js": [
         "/build/runtime.f4bc8b36.js",
-        "/build/app.547b65ff.js"
+        "/build/app.a927776d.js"
       ],
       "css": [
         "/build/app.6fd4904b.css"
@@ -81,7 +81,7 @@
   },
   "integrity": {
     "/build/runtime.f4bc8b36.js": "sha384-VpPMuPuV18y5kXK11X8FAaXGP8yJkW6WZHq7o0j6xcM+G+MDhlM26/vRQqOUBDuA",
-    "/build/app.547b65ff.js": "sha384-/Gttrp96p/i2bJvDES+Cqmlu+eSBQRgSYypx/8c8cIfQzYdCCKYsfVcUDBq4y0ma",
+    "/build/app.a927776d.js": "sha384-WzOG4ER78t4LXZ68N4aexdxeRpm5aqm7YqEMUI4eG9IgAMZnLr/xvFRK/pSn4eT7",
     "/build/app.6fd4904b.css": "sha384-3bWmlm3ra4ftMaiAG1+TvB0VMBgR4xHIjPkEPDJg1x/ARlfHPIcd7wghFC7DcrtB",
     "/build/app-rtl.121e2a29.js": "sha384-ekgMPEzUu2oD/ne8LRlQupTV2DTkjch1+WEF001R/FDgYpMBhHYWt7+KGXX0HLLk",
     "/build/app-rtl.a05c828d.css": "sha384-YEQeH0IQwHfd07bNJUmeAiqLna+l9t4NlQjw3ZuEgenGSTiqE6tRn9AQw6Zt54W9",
