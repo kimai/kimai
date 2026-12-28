@@ -74,4 +74,10 @@ return RectorConfig::configure()
         ExpressionCreateMockToCreateStubRector::class,
         GetMockBuilderGetMockToCreateMockRector::class,
         RemoveExpectAnyFromMockRector::class,
+    ])
+    ->withSkip([
+        // assertNotEquals('', ...) also fails on null, assertNotSame() does not
+        AssertEqualsToSameRector::class => [
+            __DIR__ . '/tests/Controller/Security/PasswordResetControllerTest.php',
+        ],
     ]);

@@ -231,7 +231,7 @@ class PasswordResetControllerTest extends AbstractControllerBaseTestCase
         $this->getEntityManager()->clear();
         $user = $this->loadUserFromDatabase('john_user');
         self::assertTrue($user->requiresPasswordReset());
-        self::assertNotSame('', $user->getSignatureDate());
+        self::assertNotEquals('', $user->getSignatureDate());
 
         $client->followRedirect();
         $this->assertIsRedirect($client, '/wizard/password');
