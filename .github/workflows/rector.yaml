@@ -1,0 +1,40 @@
+name: Rector
+
+on:
+    pull_request: null
+    push:
+        branches:
+            - main
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+    rector:
+        name: Rector
+        runs-on: ubuntu-latest
+
+        steps:
+
+            -   name: Clone Kimai
+                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+                with:
+                    persist-credentials: false
+
+            -   name: Setup PHP
+                uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+                with:
+                    php-version: '8.5'
+                    coverage: none
+                    extensions: ctype, gd, iconv, intl, mbstring, xml, zip
+                env:
+                    fail-fast: true
+
+            -   name: Install dependencies
+                run: composer install --no-scripts
+
+            -   name: Run Rector
+                run: vendor/bin/rector process --dry-run --no-progress-bar
