@@ -33,9 +33,8 @@ jobs:
                 env:
                     fail-fast: true
 
-            # rector/rector is not in composer.json yet, use "composer install" once it is
-            -   name: Install dependencies with Rector
-                run: composer require --dev --no-scripts rector/rector:2.9.8
+            -   name: Install dependencies
+                run: composer install --no-scripts
 
             -   name: Run Rector
                 run: vendor/bin/rector process --dry-run --no-progress-bar
