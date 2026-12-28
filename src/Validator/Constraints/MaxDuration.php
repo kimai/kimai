@@ -26,16 +26,13 @@ final class MaxDuration extends Constraint
      * @param int $value the maximum allowed duration in seconds
      * @param array<string>|null $groups
      */
-    public function __construct(
-        public int $value,
+    public function __construct(public int $value,
         ?string $message = null,
         ?array $groups = null,
         mixed $payload = null,
     ) {
-        parent::__construct([], $groups, $payload);
+        $this->message = $message ?? $this->message;
 
-        if ($message !== null) {
-            $this->message = $message;
-        }
+        parent::__construct(groups: $groups, payload: $payload);
     }
 }

@@ -40,9 +40,9 @@ final class NoSpecialCharacters extends Constraint
         mixed $payload = null
     )
     {
-        parent::__construct(null, $groups, $payload);
         $this->message = $message ?? $this->message;
         $this->characters = $character ?? $this->characters;
+        parent::__construct(groups: $groups, payload: $payload);
     }
 
     public function getTargets(): string

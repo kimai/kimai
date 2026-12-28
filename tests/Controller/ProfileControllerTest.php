@@ -364,6 +364,10 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         self::assertFalse($user->isEnabled());
     }
 
+    /**
+     * Change the system configuration before calling this method: saving the user loads the configuration,
+     * which is then kept until the kernel is rebooted (after the first request).
+     */
     private function prepareLdapUser(string $username): void
     {
         $user = $this->loadUserFromDatabase($username);
@@ -378,10 +382,9 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
     public function testEditActionHidesAuthWithoutSystemConfiguration(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
-        $this->prepareLdapUser(UserFixtures::USERNAME_USER);
-
         // the setting itself is ignored as long as neither LDAP nor SAML is active
         $this->setSystemConfiguration('user.auth_change', true);
+        $this->prepareLdapUser(UserFixtures::USERNAME_USER);
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/edit');
         self::assertCount(0, $client->getCrawler()->filter('form[name=user_edit] #user_edit_auth'));
 
@@ -399,9 +402,9 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
 
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
         $this->grantPermissionToAdmin('edit_other_profile');
-        $this->prepareLdapUser(UserFixtures::USERNAME_USER);
         $this->setSystemConfiguration('ldap.activate', true);
         $this->setSystemConfiguration('user.auth_change', true);
+        $this->prepareLdapUser(UserFixtures::USERNAME_USER);
 
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/edit');
         self::assertTrue($client->getResponse()->isSuccessful());
@@ -426,9 +429,9 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         }
 
         $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
-        $this->prepareLdapUser(UserFixtures::USERNAME_USER);
         $this->setSystemConfiguration('ldap.activate', true);
         $this->setSystemConfiguration('user.auth_change', true);
+        $this->prepareLdapUser(UserFixtures::USERNAME_USER);
 
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/edit');
         $node = $client->getCrawler()->filter('form[name=user_edit]');
@@ -459,9 +462,9 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
         }
 
         $client = $this->getClientForAuthenticatedUser(User::ROLE_SUPER_ADMIN);
-        $this->prepareLdapUser(UserFixtures::USERNAME_USER);
         $this->setSystemConfiguration('ldap.activate', true);
         $this->setSystemConfiguration('user.auth_change', true);
+        $this->prepareLdapUser(UserFixtures::USERNAME_USER);
 
         $this->request($client, '/profile/' . UserFixtures::USERNAME_USER . '/edit');
         $form = $client->getCrawler()->filter('form[name=user_edit]')->form();
