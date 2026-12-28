@@ -81,7 +81,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $change($user);
         $this->saveUser($user);
 
-        self::assertNotSame('', $user->getSignatureDate());
+        self::assertNotEquals('', $user->getSignatureDate());
 
         // make sure the new signature was persisted and is the same after loading it from the database
         $signature = $user->getSignatureDate();
@@ -168,7 +168,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setRequiresPasswordReset(true);
         $this->saveUser($user);
 
-        self::assertNotSame('', $user->getSignatureDate());
+        self::assertNotEquals('', $user->getSignatureDate());
 
         $signature = $user->getSignatureDate();
         $this->getEntityManager()->clear();

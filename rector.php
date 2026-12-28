@@ -79,5 +79,7 @@ return RectorConfig::configure()
         // assertNotEquals('', ...) also fails on null, assertNotSame() does not
         AssertEqualsToSameRector::class => [
             __DIR__ . '/tests/Controller/Security/PasswordResetControllerTest.php',
+            __DIR__ . '/tests/Controller/Security/TwoFactorLoginTest.php',
+            __DIR__ . '/tests/Doctrine/UserSecuritySignatureSubscriberTest.php',
         ],
     ]);
