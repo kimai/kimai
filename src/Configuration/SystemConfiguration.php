@@ -49,9 +49,6 @@ final class SystemConfiguration
         $this->settings[$key] = $value;
     }
 
-    /**
-     * @return string|int|bool|float|null
-     */
     public function find(string $key): string|int|bool|float|null
     {
         $this->prepare();
@@ -67,7 +64,6 @@ final class SystemConfiguration
      * This method should be avoided if possible, use plain keys instead.
      *
      * @see https://github.com/divineomega/array_undot
-     * @return array
      */
     public function findArray(string $key): array
     {

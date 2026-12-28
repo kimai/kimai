@@ -36,8 +36,6 @@ final class DashboardEvent extends Event
     /**
      * Adding a widget here will add it to the default dashboard settings for users,
      * which do not yet have their own dashboard configured.
-     *
-     * @return void
      */
     public function addWidget(string $widget, ?int $position = null): void
     {

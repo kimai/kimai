@@ -41,8 +41,6 @@ final class ActivityFixtures implements TestFixture
 
     /**
      * Will be called prior to persisting the object.
-     *
-     * @return ActivityFixtures
      */
     public function setCallback(callable $callback): ActivityFixtures
     {
@@ -79,7 +77,6 @@ final class ActivityFixtures implements TestFixture
 
     /**
      * @param Project[] $projects
-     * @return ActivityFixtures
      */
     public function setProjects(array $projects): ActivityFixtures
     {

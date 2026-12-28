@@ -95,7 +95,6 @@ interface MetaTableTypeInterface
      * Sets all constraints for the form type, overwriting all previously attached.
      *
      * @param Constraint[] $constraints
-     * @return MetaTableTypeInterface
      */
     public function setConstraints(array $constraints): MetaTableTypeInterface;
 
@@ -113,7 +112,6 @@ interface MetaTableTypeInterface
      * Set an array of options for the FormType.
      *
      * @param array<string, mixed> $options
-     * @return MetaTableTypeInterface
      */
     public function setOptions(array $options): MetaTableTypeInterface;
 

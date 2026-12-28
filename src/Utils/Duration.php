@@ -59,8 +59,6 @@ final class Duration
 
     /**
      * Returns the seconds, which were given as $duration string.
-     *
-     * @return int
      */
     public function parseDurationString(string $duration): int
     {
@@ -78,7 +76,6 @@ final class Duration
     /**
      * Returns the seconds, which were given as $mode formatted $duration string.
      *
-     * @return int
      * @throws \InvalidArgumentException
      */
     public function parseDuration(string $duration, string $mode): int

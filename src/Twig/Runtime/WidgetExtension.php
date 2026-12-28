@@ -25,7 +25,6 @@ final class WidgetExtension implements RuntimeExtensionInterface
 
     /**
      * @param WidgetInterface|string $widget
-     * @return string
      * @throws WidgetException
      */
     public function renderWidget(Environment $environment, $widget, array $options = []): string

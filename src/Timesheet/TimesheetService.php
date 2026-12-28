@@ -161,7 +161,6 @@ final class TimesheetService
     /**
      * Does NOT validate the given timesheets!
      *
-     * @return array
      * @throws \Exception
      */
     public function updateMultipleTimesheets(array $timesheets): array
@@ -263,7 +262,6 @@ final class TimesheetService
      *
      * The given $timesheet will be ignored and not stopped (assuming it is the latest one that was re-started).
      *
-     * @return int
      * @throws ValidationException
      * @throws ValidationFailedException
      */

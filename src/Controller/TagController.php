@@ -31,7 +31,6 @@ final class TagController extends AbstractController
 {
     /**
      * @param int $page
-     * @return Response
      */
     #[Route(path: '/', defaults: ['page' => 1], name: 'tags', methods: ['GET'])]
     #[Route(path: '/page/{!page}', defaults: ['page' => 1], requirements: ['page' => '[1-9]\d*'], name: 'tags_paginated', methods: ['GET'])]

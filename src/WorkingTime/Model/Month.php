@@ -31,8 +31,6 @@ final class Month extends BaseMonth
     /**
      * A month is only locked IF every day is approved.
      * If there is even one day left open, the entire month is not locked.
-     *
-     * @return bool
      */
     public function isLocked(): bool
     {

@@ -100,7 +100,6 @@ final class Configuration
 
     /**
      * @param Constraint[] $constraints
-     * @return Configuration
      */
     public function setConstraints(array $constraints): Configuration
     {

@@ -19,8 +19,6 @@ interface WriterInterface
 
     /**
      * Save the given spreadsheet
-     *
-     * @return \SplFileInfo
      */
     public function save(Spreadsheet $spreadsheet, array $options = []): \SplFileInfo;
 }

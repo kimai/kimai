@@ -26,8 +26,6 @@ abstract class AbstractMetaDisplayEvent extends Event implements MetaDisplayEven
 
     /**
      * To filter where your meta-field will be displayed, use the query settings.
-     *
-     * @return BaseQuery
      */
     public function getQuery(): BaseQuery
     {
@@ -36,8 +34,6 @@ abstract class AbstractMetaDisplayEvent extends Event implements MetaDisplayEven
 
     /**
      * If you want to filter where your meta-field will be displayed, check the current location.
-     *
-     * @return string
      */
     public function getLocation(): string
     {

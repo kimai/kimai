@@ -102,8 +102,6 @@ class ExportCreateCommandTest extends KernelTestCase
      * Allowed option: email
      * Allowed option: subject
      * Allowed option: body
-     *
-     * @return CommandTester
      */
     protected function createExport(array $options = []): CommandTester
     {

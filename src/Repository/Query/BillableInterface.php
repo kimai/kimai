@@ -13,29 +13,21 @@ interface BillableInterface
 {
     /**
      * Returns the internal value (null = ignore billable, true = is billable, false = is not billable).
-     *
-     * @return bool|null
      */
     public function getBillable(): ?bool;
 
     /**
      * Returns true if the billable flag should be used and should match true.
-     *
-     * @return bool
      */
     public function isBillable(): bool;
 
     /**
      * Returns true if the billable flag should be used and should match false.
-     *
-     * @return bool
      */
     public function isNotBillable(): bool;
 
     /**
      * Returns true if the billable flag should NOT be used.
-     *
-     * @return bool
      */
     public function isIgnoreBillable(): bool;
 

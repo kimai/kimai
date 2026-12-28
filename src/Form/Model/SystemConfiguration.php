@@ -72,7 +72,6 @@ final class SystemConfiguration
 
     /**
      * @param Configuration[] $configuration
-     * @return SystemConfiguration
      */
     public function setConfiguration(array $configuration): SystemConfiguration
     {

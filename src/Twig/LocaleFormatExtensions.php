@@ -250,7 +250,6 @@ final class LocaleFormatExtensions extends AbstractExtension implements LocaleAw
      * Transforms seconds into a duration string.
      *
      * @param int|Timesheet|null $duration
-     * @return string
      */
     public function duration(Timesheet|int|string|null $duration, bool $decimal = false): string
     {

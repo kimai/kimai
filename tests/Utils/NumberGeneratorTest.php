@@ -19,7 +19,6 @@ class NumberGeneratorTest extends TestCase
 {
     /**
      * @param array<mixed> $options
-     * @return void
      */
     #[DataProvider('getTestData')]
     public function testGenerateNumber(string $format, array $options, string $expected, int $startWith): void

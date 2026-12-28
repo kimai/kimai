@@ -21,7 +21,6 @@ class SystemConfigurationTest extends TestCase
     /**
      * @param array<string, array<mixed>> $settings
      * @param array<Configuration> $loaderSettings
-     * @return SystemConfiguration
      */
     protected function getSut(array $settings, array $loaderSettings = []): SystemConfiguration
     {

@@ -52,7 +52,7 @@ return RectorConfig::configure()
     ->withRules([
         // docblocks
         RemoveUselessParamTagRector::class,
-        // RemoveUselessReturnTagRector::class,
+        RemoveUselessReturnTagRector::class,
         // RemoveUselessVarTagRector::class,
         // code quality
         SimplifyEmptyCheckOnEmptyArrayRector::class,

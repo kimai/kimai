@@ -59,7 +59,6 @@ final class ProjectFixtures implements TestFixture
 
     /**
      * @param Customer[] $customers
-     * @return ProjectFixtures
      */
     public function setCustomers(array $customers): ProjectFixtures
     {
@@ -70,8 +69,6 @@ final class ProjectFixtures implements TestFixture
 
     /**
      * Will be called prior to persisting the object.
-     *
-     * @return ProjectFixtures
      */
     public function setCallback(callable $callback): ProjectFixtures
     {

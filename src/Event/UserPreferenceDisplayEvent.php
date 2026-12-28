@@ -44,8 +44,6 @@ final class UserPreferenceDisplayEvent extends Event
 
     /**
      * If you want to filter where the preference will be displayed, check the current location.
-     *
-     * @return string
      */
     public function getLocation(): string
     {
