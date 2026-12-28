@@ -77,6 +77,7 @@ return RectorConfig::configure()
     ])
     ->withSkip([
         // assertNotSame() is weaker than assertNotEquals(), e.g. it passes on '' and null
+        // TODO the block below can be removed with Rector > 2.9.8  - see https://github.com/rectorphp/rector-phpunit/pull/910
         AssertEqualsToSameRector::class => [
             __DIR__ . '/tests/API/InvoiceControllerTest.php',
             __DIR__ . '/tests/API/ProjectControllerTest.php',
