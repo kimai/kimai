@@ -88,7 +88,7 @@ final class PaginationExtension extends AbstractExtension
             $propertyAccessor = PropertyAccess::createPropertyAccessor();
             $propertyAccessor->setValue($routeParams, $pagePropertyPath, $position->page);
 
-            return $router->generate($routeName, $routeParams); // @phpstan-ignore-line
+            return $router->generate($routeName, $routeParams);
         });
     }
 }

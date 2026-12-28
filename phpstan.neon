@@ -56,6 +56,11 @@ parameters:
         - message: '#^Call to method __construct\(\) of deprecated class OpenApi\\Attributes(.*)#'
         - message: '#^Instantiation of deprecated class OpenApi\\Attributes(.*)#'
 
+        # temporary to silence the DBAL 4.6 deprecations of mutable date types
+        - message: '#^Fetching deprecated class constant DATETIME_MUTABLE of class Doctrine\\DBAL\\Types\\Types#'
+        - message: '#^Class App\\Doctrine\\UTCDateTimeType extends deprecated class Doctrine\\DBAL\\Types\\DateTimeType#'
+        - message: '#^Call to method convertToDatabaseValue\(\) of deprecated class Doctrine\\DBAL\\Types\\DateTimeType#'
+
         -
             message: "#^Parameter \\#1 \\$name of method App\\\\Entity\\\\Activity\\:\\:getMetaField\\(\\) expects string, mixed given\\.$#"
             count: 1

@@ -37,6 +37,7 @@ use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\JoinTableMapping;
 use Doctrine\ORM\Query;
+use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Exception;
@@ -520,9 +521,12 @@ class TimesheetRepository extends EntityRepository
             return;
         }
 
+        /** @var Andx $permissionWhere */
+        $permissionWhere = $permissions->getDQLPart('where');
+
         $qb->andWhere($qb->expr()->orX(
             $qb->expr()->eq('t.user', ':permission_user'),
-            $permissions->getDQLPart('where')
+            $permissionWhere
         ));
         $qb->setParameter('permission_user', $user);
 
