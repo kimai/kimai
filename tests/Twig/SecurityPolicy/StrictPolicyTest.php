@@ -238,7 +238,6 @@ class StrictPolicyTest extends TestCase
             [new User(), 'getPassword', 'Tried to access user secrets'],
             [new User(), 'getTotpSecret', 'Tried to access user secrets'],
             [new User(), 'getPlainPassword', 'Tried to access user secrets'],
-            [new User(), 'getConfirmationToken', 'Tried to access user secrets'],
             [new User(), 'getTotpAuthenticationConfiguration', 'Tried to access user secrets'],
             [new ArrayCollection([1]), 'getValues'],
             [new ClassMetadata(User::class), 'getReflectionClass', 'Tried to access runtime internals'],

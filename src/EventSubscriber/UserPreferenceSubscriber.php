@@ -138,7 +138,7 @@ final class UserPreferenceSubscriber implements EventSubscriberInterface
                 ->setSection('behaviour')
                 ->setType(InitialViewType::class)
                 ->addConstraint(new NotBlank())
-                ->addConstraint(new Length(['max' => 150])),
+                ->addConstraint(new Length(max: 150)),
 
             (new UserPreference('favorite_routes', ''))
                 ->setOrder(710)

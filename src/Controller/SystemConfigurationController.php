@@ -291,7 +291,7 @@ final class SystemConfigurationController extends AbstractController
                             'password_strength.very_strong' => 4,
                         ],
                     ])
-                    ->setConstraints([new NotNull(), new Range(['min' => 0, 'max' => 4])]),
+                    ->setConstraints([new NotNull(), new Range(min: 0, max: 4)]),
                 (new Configuration('user.auth_change'))
                     ->setLabel('user_auth_change')
                     ->setTranslationDomain('system-configuration')

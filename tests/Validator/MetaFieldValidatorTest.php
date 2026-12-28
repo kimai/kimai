@@ -61,7 +61,7 @@ class MetaFieldValidatorTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class)->addConstraint(new Url());
+        $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class)->addConstraint(new Url(requireTld: true));
         $this->createSut()->validate(new Customer('foo'), $meta, $value);
     }
 
@@ -81,7 +81,7 @@ class MetaFieldValidatorTest extends TestCase
     #[DataProvider('getInvalidUrls')]
     public function testValidateRunsRegisteredConstraints(string $value): void
     {
-        $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class)->addConstraint(new Url());
+        $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class)->addConstraint(new Url(requireTld: true));
 
         try {
             $this->createSut()->validate(new Customer('foo'), $meta, $value);
@@ -107,7 +107,7 @@ class MetaFieldValidatorTest extends TestCase
     #[DataProvider('getNonScalarValues')]
     public function testValidateRejectsNonScalarValues(mixed $value): void
     {
-        $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class)->addConstraint(new Url())->addConstraint(new Length(['max' => 200]));
+        $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class)->addConstraint(new Url(requireTld: true))->addConstraint(new Length(max: 200));
 
         try {
             $this->createSut()->validate(new Customer('foo'), $meta, $value);
@@ -146,7 +146,7 @@ class MetaFieldValidatorTest extends TestCase
     #[DataProvider('getNonScalarValues')]
     public function testValidateUserPreferenceRejectsNonScalarValues(mixed $value): void
     {
-        $preference = (new UserPreference('foo'))->addConstraint(new Length(['max' => 200]));
+        $preference = (new UserPreference('foo'))->addConstraint(new Length(max: 200));
 
         try {
             $this->createSut()->validateUserPreference(new User(), $preference, $value);
@@ -162,8 +162,8 @@ class MetaFieldValidatorTest extends TestCase
         $meta = (new CustomerMeta())
             ->setName('foo')
             ->setType(TextType::class)
-            ->addConstraint(new Length(['max' => 3]))
-            ->addConstraint(new Url());
+            ->addConstraint(new Length(max: 3))
+            ->addConstraint(new Url(requireTld: true));
 
         try {
             $this->createSut()->validate(new Customer('foo'), $meta, 'abcd');
@@ -198,7 +198,7 @@ class MetaFieldValidatorTest extends TestCase
         $sut = new MetaFieldValidator($validator);
 
         // invalid customer: the name must not be blank
-        $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class)->addConstraint(new Url());
+        $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class)->addConstraint(new Url(requireTld: false));
         $sut->validate(new Customer(''), $meta, 'https://www.kimai.org');
     }
 
@@ -213,7 +213,7 @@ class MetaFieldValidatorTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        $preference = (new UserPreference(UserPreference::HOURLY_RATE))->addConstraint(new Range(['min' => 0]));
+        $preference = (new UserPreference(UserPreference::HOURLY_RATE))->addConstraint(new Range(min: 0));
         $sut = $this->createSut();
 
         $sut->validateUserPreference(new User(), $preference, null);
@@ -225,8 +225,8 @@ class MetaFieldValidatorTest extends TestCase
     public function testValidateUserPreferenceRunsAllRegisteredConstraints(): void
     {
         $preference = (new UserPreference(UserPreference::HOURLY_RATE))
-            ->addConstraint(new Range(['min' => 0]))
-            ->addConstraint(new Length(['max' => 1]));
+            ->addConstraint(new Range(min: 0))
+            ->addConstraint(new Length(max: 1));
 
         try {
             $this->createSut()->validateUserPreference(new User(), $preference, -5);

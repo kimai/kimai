@@ -58,7 +58,7 @@ final class WorkContractPreferenceSubscriber implements EventSubscriberInterface
         $canEditContract = $this->voter->isGranted('contract', $user);
 
         $modes = array_map(fn (WorkingTimeMode $mode): string => $mode->getId(), $this->modeFactory->getAll());
-        $workHours = [new Range(['min' => 0, 'max' => 86400])];
+        $workHours = [new Range(min: 0, max: 86400)];
         $date = [new Date()];
 
         $prefs = [
@@ -70,8 +70,8 @@ final class WorkContractPreferenceSubscriber implements EventSubscriberInterface
             WorkingTimeCalculatorDay::WORK_HOURS_FRIDAY => [0, $workHours],
             WorkingTimeCalculatorDay::WORK_HOURS_SATURDAY => [0, $workHours],
             WorkingTimeCalculatorDay::WORK_HOURS_SUNDAY => [0, $workHours],
-            UserPreference::PUBLIC_HOLIDAY_GROUP => [null, [new Length(['max' => 250])]],
-            UserPreference::HOLIDAYS_PER_YEAR => [0.0, [new Range(['min' => 0])]],
+            UserPreference::PUBLIC_HOLIDAY_GROUP => [null, [new Length(max: 250)]],
+            UserPreference::HOLIDAYS_PER_YEAR => [0.0, [new Range(min: 0)]],
             'work_start_day' => [null, $date],
             'work_last_day' => [null, $date],
         ];
