@@ -64,7 +64,7 @@ return RectorConfig::configure()
         // TypedPropertyFromAssignsRector::class,
         // TypedPropertyFromDocblockSetUpDefinedRector::class,
         // tests
-        // AssertComparisonToSpecificMethodRector::class,
+        AssertComparisonToSpecificMethodRector::class,
         AssertCompareOnCountableWithMethodToAssertCountRector::class,
         AssertEmptyNullableObjectToAssertInstanceofRector::class,
         AssertEqualsToSameRector::class,
