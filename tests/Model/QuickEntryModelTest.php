@@ -74,9 +74,9 @@ class QuickEntryModelTest extends TestCase
         $t4->setBegin(new \DateTime('2020-01-09'));
         $sut->addTimesheet($t4);
         self::assertSame($t3, $sut->getLatestEntry());
-        self::assertEquals('2020-06-01', $sut->getLatestEntry()->getBegin()->format('Y-m-d'));
+        self::assertSame('2020-06-01', $sut->getLatestEntry()->getBegin()->format('Y-m-d'));
         self::assertSame($t4, $sut->getFirstEntry());
-        self::assertEquals('2020-01-09', $sut->getFirstEntry()->getBegin()->format('Y-m-d'));
+        self::assertSame('2020-01-09', $sut->getFirstEntry()->getBegin()->format('Y-m-d'));
 
         self::assertCount(5, $sut->getNewTimesheet());
         self::assertCount(6, $sut->getTimesheets());

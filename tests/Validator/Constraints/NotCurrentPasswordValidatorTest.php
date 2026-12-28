@@ -45,7 +45,7 @@ class NotCurrentPasswordValidatorTest extends ConstraintValidatorTestCase
     public function testGetTargets(): void
     {
         $constraint = new NotCurrentPassword();
-        self::assertEquals('class', $constraint->getTargets());
+        self::assertSame('class', $constraint->getTargets());
     }
 
     public function testNonUserIsValid(): void

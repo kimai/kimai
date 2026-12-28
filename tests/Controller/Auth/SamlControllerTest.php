@@ -105,7 +105,7 @@ class SamlControllerTest extends TestCase
         $sut = $this->getSut($factory, $this->getSamlConfiguration());
         $result = $sut->metadataAction();
 
-        self::assertEquals('xml', $result->headers->get('Content-Type'));
+        self::assertSame('xml', $result->headers->get('Content-Type'));
 
         $expected = new \DOMDocument();
         $tmp = $expected->loadXML($expectedXmlString);

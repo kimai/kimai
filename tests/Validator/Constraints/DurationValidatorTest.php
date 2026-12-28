@@ -136,7 +136,7 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
         $constraint = new Duration();
 
         self::assertFalse($constraint->allowNegative);
-        self::assertEquals(self::PATTERN, $constraint->pattern);
+        self::assertSame(self::PATTERN, $constraint->pattern);
     }
 
     public function testAllowNegativeOption(): void
@@ -144,7 +144,7 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
         $constraint = new Duration(allowNegative: true);
 
         self::assertTrue($constraint->allowNegative);
-        self::assertEquals(self::PATTERN_NEGATIVE, $constraint->pattern);
+        self::assertSame(self::PATTERN_NEGATIVE, $constraint->pattern);
     }
 
     /**

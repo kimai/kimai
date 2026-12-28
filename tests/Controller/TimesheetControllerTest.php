@@ -93,7 +93,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
 
         // make sure the recording css class exist on tr for targeting running record rows
         $node = $client->getCrawler()->filter('section.content div.datatable_timesheet table.dataTable tbody tr.recording');
-        self::assertEquals(2, $node->count());
+        self::assertCount(2, $node);
     }
 
     public function testIndexActionWithSearchTermQuery(): void
@@ -204,7 +204,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals('invoice_print', $body->getAttribute('class'));
 
         $result = $node->filter('section.invoice table.table tbody tr');
-        self::assertEquals(5, \count($result));
+        self::assertCount(5, $result);
     }
 
     public function testExporterNotFoundAction(): void
@@ -354,8 +354,8 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $form = $client->getCrawler()->filter('form[name=timesheet_edit_form]')->form();
-        self::assertEquals($showBeginTime, $form->has('timesheet_edit_form[begin_time]'));
-        self::assertEquals($showEndTime, $form->has('timesheet_edit_form[end_time]'));
+        self::assertSame($showBeginTime, $form->has('timesheet_edit_form[begin_time]'));
+        self::assertSame($showEndTime, $form->has('timesheet_edit_form[end_time]'));
     }
 
     public function testCreateActionWithFromAndToValues(): void
@@ -386,10 +386,10 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(50, $timesheet->getRate());
 
         $expected = new \DateTime('2018-08-02T20:00:00');
-        self::assertEquals($expected->format(\DateTimeInterface::ATOM), $timesheet->getBegin()->format(\DateTimeInterface::ATOM));
+        self::assertSame($expected->format(\DateTimeInterface::ATOM), $timesheet->getBegin()->format(\DateTimeInterface::ATOM));
 
         $expected = new \DateTime('2018-08-02T20:30:00');
-        self::assertEquals($expected->format(\DateTimeInterface::ATOM), $timesheet->getEnd()->format(\DateTimeInterface::ATOM));
+        self::assertSame($expected->format(\DateTimeInterface::ATOM), $timesheet->getEnd()->format(\DateTimeInterface::ATOM));
     }
 
     public function testCreateActionWithFromAndToValuesTwice(): void
@@ -420,10 +420,10 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(50, $timesheet->getRate());
 
         $expected = new \DateTime('2018-08-02T20:00:00');
-        self::assertEquals($expected->format(\DateTimeInterface::ATOM), $timesheet->getBegin()->format(\DateTimeInterface::ATOM));
+        self::assertSame($expected->format(\DateTimeInterface::ATOM), $timesheet->getBegin()->format(\DateTimeInterface::ATOM));
 
         $expected = new \DateTime('2018-08-02T20:30:00');
-        self::assertEquals($expected->format(\DateTimeInterface::ATOM), $timesheet->getEnd()->format(\DateTimeInterface::ATOM));
+        self::assertSame($expected->format(\DateTimeInterface::ATOM), $timesheet->getEnd()->format(\DateTimeInterface::ATOM));
 
         // create a second entry that is overlapping
         $this->request($client, '/timesheet/create?from=2018-08-02T20%3A02%3A00&to=2018-08-02T20%3A20%3A00');
@@ -623,10 +623,10 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals(800, $timesheet->getRate());
 
         $expected = new \DateTime('2018-08-02T10:00:00');
-        self::assertEquals($expected->format(\DateTimeInterface::ATOM), $timesheet->getBegin()->format(\DateTimeInterface::ATOM));
+        self::assertSame($expected->format(\DateTimeInterface::ATOM), $timesheet->getBegin()->format(\DateTimeInterface::ATOM));
 
         $expected = new \DateTime('2018-08-02T18:00:00');
-        self::assertEquals($expected->format(\DateTimeInterface::ATOM), $timesheet->getEnd()->format(\DateTimeInterface::ATOM));
+        self::assertSame($expected->format(\DateTimeInterface::ATOM), $timesheet->getEnd()->format(\DateTimeInterface::ATOM));
 
         self::assertEquals(['two'], $timesheet->getTagsAsArray());
     }
@@ -766,7 +766,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         $client->followRedirect();
 
         $em->clear();
-        self::assertEquals(0, $em->getRepository(Timesheet::class)->count([]));
+        self::assertSame(0, $em->getRepository(Timesheet::class)->count([]));
     }
 
     public function testMultiUpdate(): void
@@ -880,7 +880,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         $this->openMultiUpdateWithFourHourTimesheets($client);
 
         $form = $client->getCrawler()->filter('form[name=timesheet_multi_update]');
-        self::assertEquals(0, $form->filter('input[name="timesheet_multi_update[break]"]')->count());
+        self::assertCount(0, $form->filter('input[name="timesheet_multi_update[break]"]'));
     }
 
     public function testMultiUpdateWithBreakTime(): void
@@ -981,7 +981,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         /** @var Timesheet $timesheet */
         $timesheet = $em->getRepository(Timesheet::class)->find($newId++);
         self::assertInstanceOf(\DateTime::class, $timesheet->getBegin());
-        self::assertEquals('Europe/London', $timesheet->getBegin()->getTimezone()->getName());
+        self::assertSame('Europe/London', $timesheet->getBegin()->getTimezone()->getName());
         self::assertEquals('Testing is fun!', $timesheet->getDescription());
         self::assertEquals(2016, $timesheet->getRate());
         self::assertEquals(127, $timesheet->getHourlyRate());
@@ -1095,7 +1095,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         // the locked record survived, the other one was deleted
-        self::assertEquals(1, $em->getRepository(Timesheet::class)->count([]));
+        self::assertSame(1, $em->getRepository(Timesheet::class)->count([]));
         self::assertInstanceOf(Timesheet::class, $em->getRepository(Timesheet::class)->find($locked->getId()));
         self::assertNull($em->getRepository(Timesheet::class)->find($unlocked->getId()));
     }
@@ -1390,7 +1390,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         $em->clear();
         $reloaded = $em->getRepository(Timesheet::class)->find($timesheet->getId());
         self::assertInstanceOf(Timesheet::class, $reloaded);
-        self::assertEquals('edited hidden entities', $reloaded->getDescription());
+        self::assertSame('edited hidden entities', $reloaded->getDescription());
         self::assertEquals($project->getId(), $reloaded->getProject()?->getId());
         self::assertEquals($activity->getId(), $reloaded->getActivity()?->getId());
     }

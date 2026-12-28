@@ -28,9 +28,9 @@ class ConfigurationTest extends TestCase
     {
         $sut = new Configuration();
         self::assertInstanceOf(Configuration::class, $sut->setName('foo-bar'));
-        self::assertEquals('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', $sut->getName());
         self::assertInstanceOf(Configuration::class, $sut->setValue('hello world'));
-        self::assertEquals('hello world', $sut->getValue());
+        self::assertSame('hello world', $sut->getValue());
 
         self::assertInstanceOf(Configuration::class, $sut->setValue(true));
         self::assertEquals('1', $sut->getValue());

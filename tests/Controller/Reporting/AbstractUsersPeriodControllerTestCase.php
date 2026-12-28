@@ -60,7 +60,7 @@ abstract class AbstractUsersPeriodControllerTestCase extends AbstractControllerB
         $this->assertAccessIsGranted($client, \sprintf('%s?date=12999119191&sumType=%s', $this->getReportUrl(), $dataType));
         self::assertStringContainsString(\sprintf('<div class="card-body p-0 %s', $this->getBoxId()), $client->getResponse()->getContent());
         $cell = $client->getCrawler()->filterXPath("//th[contains(@class, 'reportDataTypeTitle')]");
-        self::assertEquals($title, $cell->text());
+        self::assertSame($title, $cell->text());
     }
 
     #[DataProvider('getTestData')]
@@ -71,9 +71,9 @@ abstract class AbstractUsersPeriodControllerTestCase extends AbstractControllerB
         $this->assertAccessIsGranted($client, \sprintf('%s?date=12999119191&sumType=%s', $this->getReportUrl(), $dataType));
         self::assertStringContainsString(\sprintf('<div class="card-body p-0 %s', $this->getBoxId()), $client->getResponse()->getContent());
         $select = $client->getCrawler()->filterXPath("//select[@id='user']");
-        self::assertEquals(0, $select->count());
+        self::assertCount(0, $select);
         $cell = $client->getCrawler()->filterXPath("//th[contains(@class, 'reportDataTypeTitle')]");
-        self::assertEquals($title, $cell->text());
+        self::assertSame($title, $cell->text());
     }
 
     #[DataProvider('getTestData')]
@@ -85,7 +85,7 @@ abstract class AbstractUsersPeriodControllerTestCase extends AbstractControllerB
         $response = $client->getResponse();
         self::assertTrue($response->isSuccessful());
         self::assertInstanceOf(BinaryFileResponse::class, $response);
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
         self::assertStringContainsString('attachment; filename=kimai-export-users-', $response->headers->get('Content-Disposition'));
         self::assertStringContainsString('.xlsx', $response->headers->get('Content-Disposition'));
     }
@@ -103,12 +103,12 @@ abstract class AbstractUsersPeriodControllerTestCase extends AbstractControllerB
 
         $total = $client->getCrawler()->filterXPath(\sprintf("//td/a[contains(@href, 'user=%s')]", $member->getId()));
         self::assertGreaterThanOrEqual(1, $total->count());
-        self::assertEquals('1:00', trim($total->first()->text()));
+        self::assertSame('1:00', trim($total->first()->text()));
 
         // users always see all of their own records
         $total = $client->getCrawler()->filterXPath(\sprintf("//td/a[contains(@href, 'user=%s')]", $teamlead->getId()));
         self::assertGreaterThanOrEqual(1, $total->count());
-        self::assertEquals('1:00', trim($total->first()->text()));
+        self::assertSame('1:00', trim($total->first()->text()));
     }
 
     /**
@@ -124,6 +124,6 @@ abstract class AbstractUsersPeriodControllerTestCase extends AbstractControllerB
 
         $total = $client->getCrawler()->filterXPath(\sprintf("//td/a[contains(@href, 'user=%s')]", $member->getId()));
         self::assertGreaterThanOrEqual(1, $total->count());
-        self::assertEquals('3:00', trim($total->first()->text()));
+        self::assertSame('3:00', trim($total->first()->text()));
     }
 }

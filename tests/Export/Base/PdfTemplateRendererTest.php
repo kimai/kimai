@@ -69,9 +69,9 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer($this->createStub(Environment::class));
 
-        self::assertEquals('test', $sut->getId());
-        self::assertEquals('bar', $sut->getTitle());
-        self::assertEquals('pdf', $sut->getType());
+        self::assertSame('test', $sut->getId());
+        self::assertSame('bar', $sut->getTitle());
+        self::assertSame('pdf', $sut->getType());
         self::assertTrue($sut->isInternal()); // @phpstan-ignore staticMethod.alreadyNarrowedType
     }
 
@@ -185,7 +185,7 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
         self::assertInstanceOf(Response::class, $response);
 
         $prefix = date('Ymd');
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $prefix . '-Customer_Name-project_name.pdf', $response->headers->get('Content-Disposition'));
 
         $content = $response->getContent();

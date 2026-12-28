@@ -19,7 +19,7 @@ class NotFoundExceptionTest extends TestCase
     public function testConstructor(): void
     {
         $sut = new NotFoundException();
-        self::assertEquals('Not found', $sut->getMessage());
+        self::assertSame('Not found', $sut->getMessage());
         self::assertEquals(404, $sut->getCode());
     }
 }

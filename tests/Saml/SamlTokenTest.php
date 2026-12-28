@@ -22,6 +22,6 @@ class SamlTokenTest extends TestCase
         $user = new User();
         $user->setUserIdentifier('foo');
         $sut = new SamlToken($user, 'firewallName', []);
-        self::assertEquals('foo', $sut->getUserIdentifier());
+        self::assertSame('foo', $sut->getUserIdentifier());
     }
 }

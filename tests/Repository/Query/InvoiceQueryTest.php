@@ -31,7 +31,7 @@ class InvoiceQueryTest extends TimesheetQueryTest
         $this->assertProject($sut);
         $this->assertActivity($sut);
 
-        self::assertEquals(InvoiceQuery::STATE_STOPPED, $sut->getState());
+        self::assertSame(InvoiceQuery::STATE_STOPPED, $sut->getState());
         self::assertFalse($sut->isRunning());
         self::assertTrue($sut->isStopped());
 

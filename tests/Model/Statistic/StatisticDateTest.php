@@ -24,7 +24,7 @@ class StatisticDateTest extends AbstractTimesheetTestCase
         self::assertSame(0.0, $sut->getBillableRate());
         self::assertSame(0, $sut->getBillableDuration());
         self::assertNotSame($dateTime, $sut->getDate());
-        self::assertEquals($dateTime->getTimestamp(), $sut->getDate()->getTimestamp());
+        self::assertSame($dateTime->getTimestamp(), $sut->getDate()->getTimestamp());
     }
 
     public function testSetter(): void

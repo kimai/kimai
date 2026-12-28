@@ -21,8 +21,8 @@ class PaginationTest extends TestCase
     public function testDefaults(): void
     {
         $sut = new Pagination(new ArrayAdapter([]));
-        self::assertEquals(1, $sut->getCurrentPage());
-        self::assertEquals(10, $sut->getMaxPerPage());
+        self::assertSame(1, $sut->getCurrentPage());
+        self::assertSame(10, $sut->getMaxPerPage());
         self::assertTrue($sut->getNormalizeOutOfRangePages());
     }
 
@@ -30,8 +30,8 @@ class PaginationTest extends TestCase
     {
         $query = new TimesheetQuery();
         $sut = new Pagination(new ArrayAdapter([]), $query);
-        self::assertEquals(1, $sut->getCurrentPage());
-        self::assertEquals(50, $sut->getMaxPerPage());
+        self::assertSame(1, $sut->getCurrentPage());
+        self::assertSame(50, $sut->getMaxPerPage());
         self::assertTrue($sut->getNormalizeOutOfRangePages());
     }
 
@@ -43,7 +43,7 @@ class PaginationTest extends TestCase
         $query->setIsApiCall(true);
         $sut = new Pagination(new ArrayAdapter([1, 2, 3, 4, 5]), $query);
         self::assertFalse($sut->getNormalizeOutOfRangePages());
-        self::assertEquals(1, $sut->getMaxPerPage());
-        self::assertEquals(3, $sut->getCurrentPage());
+        self::assertSame(1, $sut->getMaxPerPage());
+        self::assertSame(3, $sut->getCurrentPage());
     }
 }

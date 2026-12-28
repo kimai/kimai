@@ -21,12 +21,12 @@ class StringHelperTest extends TestCase
     {
         self::assertNull(StringHelper::ensureMaxLength(null, 10));
         self::assertEquals('', StringHelper::ensureMaxLength('', 10));
-        self::assertEquals(1, mb_strlen(StringHelper::ensureMaxLength('까깨꺄', 1)));
-        self::assertEquals(3, mb_strlen(StringHelper::ensureMaxLength('까깨꺄', 10)));
-        self::assertEquals(5, mb_strlen(StringHelper::ensureMaxLength('xxxxx', 10)));
-        self::assertEquals(10, mb_strlen(StringHelper::ensureMaxLength('xxxxxxxxxx', 10)));
-        self::assertEquals(10, mb_strlen(StringHelper::ensureMaxLength('까깨꺄꺠꺼께껴꼐꼬꽈sssss', 10)));
-        self::assertEquals(10, mb_strlen(StringHelper::ensureMaxLength('까깨꺄꺠꺼께껴꼐꼬꽈꼬꽈', 10)));
+        self::assertSame(1, mb_strlen(StringHelper::ensureMaxLength('까깨꺄', 1)));
+        self::assertSame(3, mb_strlen(StringHelper::ensureMaxLength('까깨꺄', 10)));
+        self::assertSame(5, mb_strlen(StringHelper::ensureMaxLength('xxxxx', 10)));
+        self::assertSame(10, mb_strlen(StringHelper::ensureMaxLength('xxxxxxxxxx', 10)));
+        self::assertSame(10, mb_strlen(StringHelper::ensureMaxLength('까깨꺄꺠꺼께껴꼐꼬꽈sssss', 10)));
+        self::assertSame(10, mb_strlen(StringHelper::ensureMaxLength('까깨꺄꺠꺼께껴꼐꼬꽈꼬꽈', 10)));
     }
 
     public static function getDdeAttackStrings()
@@ -51,7 +51,7 @@ class StringHelperTest extends TestCase
     #[DataProvider('getDdeAttackStrings')]
     public function testSanitizeDde(string $input): void
     {
-        self::assertEquals("' " . $input, StringHelper::sanitizeDDE($input));
+        self::assertSame("' " . $input, StringHelper::sanitizeDDE($input));
     }
 
     public static function getNonDdeAttackStrings()
@@ -63,6 +63,6 @@ class StringHelperTest extends TestCase
     #[DataProvider('getNonDdeAttackStrings')]
     public function testSanitizeDdeWithCorrectStrings(string $input): void
     {
-        self::assertEquals($input, StringHelper::sanitizeDDE($input));
+        self::assertSame($input, StringHelper::sanitizeDDE($input));
     }
 }

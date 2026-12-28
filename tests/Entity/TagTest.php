@@ -30,9 +30,9 @@ class TagTest extends TestCase
 
         self::assertIsString($sut->getColorSafe());
         self::assertInstanceOf(Tag::class, $sut->setName('foo'));
-        self::assertEquals('foo', $sut->getName());
-        self::assertEquals('foo', (string) $sut);
-        self::assertEquals('#e135f4', $sut->getColorSafe());
+        self::assertSame('foo', $sut->getName());
+        self::assertSame('foo', (string) $sut);
+        self::assertSame('#e135f4', $sut->getColorSafe());
 
         $sut->setName(null);
         self::assertNull($sut->getName());
@@ -40,7 +40,7 @@ class TagTest extends TestCase
         self::assertIsString($sut->getColorSafe());
 
         $sut->setColor('#fffccc');
-        self::assertEquals('#fffccc', $sut->getColor());
-        self::assertEquals('#fffccc', $sut->getColorSafe());
+        self::assertSame('#fffccc', $sut->getColor());
+        self::assertSame('#fffccc', $sut->getColorSafe());
     }
 }

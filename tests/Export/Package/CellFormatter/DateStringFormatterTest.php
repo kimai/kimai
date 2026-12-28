@@ -22,7 +22,7 @@ class DateStringFormatterTest extends TestCase
         $date = new \DateTime('2023-10-01 12:37');
         $result = $formatter->formatValue($date);
         $this->assertIsString($result);
-        $this->assertEquals('2023-10-01', $result);
+        $this->assertSame('2023-10-01', $result);
     }
 
     public function testFormatValueReturnsNullForNullValue(): void

@@ -65,7 +65,7 @@ class XlsxRendererTest extends TestCase
         self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $filename, $response->headers->get('Content-Disposition'));
 
-        self::assertTrue(file_exists($file->getRealPath()));
+        self::assertFileExists($file->getRealPath());
 
         // TODO test document content?
         /*
@@ -84,6 +84,6 @@ class XlsxRendererTest extends TestCase
         $content2 = ob_get_clean();
         self::assertNotEmpty($content2);
 
-        self::assertFalse(file_exists($file->getRealPath()));
+        self::assertFileDoesNotExist($file->getRealPath());
     }
 }

@@ -67,8 +67,8 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         );
         $sut = new SecurityNotificationSubscriber($mailer, $this->createStub(LoggerInterface::class));
         $events = $sut->getSubscribedEvents();
-        self::assertTrue(\in_array(Events::onFlush, $events));
-        self::assertTrue(\in_array(Events::postFlush, $events));
+        self::assertContainsEquals(Events::onFlush, $events);
+        self::assertContainsEquals(Events::postFlush, $events);
     }
 
     public function testChangedEmailIsSentToPreviousAndNewAddress(): void
@@ -86,7 +86,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         foreach (self::getMailerMessages() as $email) {
             self::assertInstanceOf(Email::class, $email);
             $recipients = array_merge($recipients, $email->getTo());
-            self::assertEquals('E-mail address changed', $email->getSubject());
+            self::assertSame('E-mail address changed', $email->getSubject());
             $html = (string) $email->getHtmlBody();
             self::assertStringContainsString('changed@example.com', $html);
             self::assertStringContainsString($previous, $html);
@@ -137,7 +137,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $email = $this->getSentEmail();
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('Username changed', $email->getSubject());
+        self::assertSame('Username changed', $email->getSubject());
         $html = (string) $email->getHtmlBody();
         self::assertStringContainsString('from "' . $previous . '" to "renamed_user"', $html);
         self::assertStringContainsString('If you did not make this change', $html);
@@ -178,7 +178,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $email = $this->getSentEmail();
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('Two-factor authentication activated', $email->getSubject());
+        self::assertSame('Two-factor authentication activated', $email->getSubject());
         $html = (string) $email->getHtmlBody();
         self::assertStringContainsString('Two-factor authentication (2FA) was activated', $html);
         self::assertStringNotContainsString('JBSWY3DPEHPK3PXP', $html);
@@ -200,7 +200,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $email = self::getMailerMessage(1);
         self::assertInstanceOf(Email::class, $email);
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('Two-factor authentication deactivated', $email->getSubject());
+        self::assertSame('Two-factor authentication deactivated', $email->getSubject());
         self::assertStringContainsString('Two-factor authentication (2FA) was deactivated', (string) $email->getHtmlBody());
     }
 
@@ -226,7 +226,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $email = $this->getSentEmail();
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('Password changed', $email->getSubject());
+        self::assertSame('Password changed', $email->getSubject());
         $html = (string) $email->getHtmlBody();
         self::assertStringContainsString('was changed', $html);
         self::assertStringNotContainsString('a-new-secret-password-1234', $html);
@@ -309,7 +309,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $email = $this->getSentEmail();
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('A new API token was created', $email->getSubject());
+        self::assertSame('A new API token was created', $email->getSubject());
         $html = (string) $email->getHtmlBody();
         self::assertStringContainsString('Testing token', $html);
         self::assertStringNotContainsString('a-very-secret-token-value', $html);
@@ -332,7 +332,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $email = self::getMailerMessage(1);
         self::assertInstanceOf(Email::class, $email);
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('An API token was deleted', $email->getSubject());
+        self::assertSame('An API token was deleted', $email->getSubject());
         self::assertStringContainsString('Testing token', (string) $email->getHtmlBody());
     }
 

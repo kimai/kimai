@@ -44,8 +44,8 @@ class UserTest extends TestCase
         self::assertNull($user->getAccountNumber());
         self::assertFalse($user->hasTotpSecret());
         self::assertNull($user->getTotpSecret());
-        self::assertEquals(User::DEFAULT_LANGUAGE, $user->getLanguage());
-        self::assertEquals(User::DEFAULT_LANGUAGE, $user->getLocale());
+        self::assertSame(User::DEFAULT_LANGUAGE, $user->getLanguage());
+        self::assertSame(User::DEFAULT_LANGUAGE, $user->getLocale());
         self::assertFalse($user->hasTeamAssignment());
         self::assertFalse($user->canSeeAllData());
         self::assertFalse($user->isSystemAccount());
@@ -55,23 +55,23 @@ class UserTest extends TestCase
         self::assertFalse($user->isPasswordRequestNonExpired(PHP_INT_MAX));
 
         $user->setUserIdentifier('foo');
-        self::assertEquals('foo', $user->getUserIdentifier());
-        self::assertEquals('foo', $user->getIdentifier());
-        self::assertEquals('foo', $user->getDisplayName());
+        self::assertSame('foo', $user->getUserIdentifier());
+        self::assertSame('foo', $user->getIdentifier());
+        self::assertSame('foo', $user->getDisplayName());
         $user->setAlias('BAR');
-        self::assertEquals('BAR', $user->getDisplayName());
+        self::assertSame('BAR', $user->getDisplayName());
 
         $user->setAvatar('https://www.gravatar.com/avatar/00000000000000000000000000000000?d=retro&f=y');
-        self::assertEquals('https://www.gravatar.com/avatar/00000000000000000000000000000000?d=retro&f=y', $user->getAvatar());
+        self::assertSame('https://www.gravatar.com/avatar/00000000000000000000000000000000?d=retro&f=y', $user->getAvatar());
 
         $user->setTotpSecret('ertzuio878t6rtdrjfcghvjkiu87');
-        self::assertEquals('ertzuio878t6rtdrjfcghvjkiu87', $user->getTotpSecret());
+        self::assertSame('ertzuio878t6rtdrjfcghvjkiu87', $user->getTotpSecret());
 
         $user->setTitle('Mr. Code Blaster');
-        self::assertEquals('Mr. Code Blaster', $user->getTitle());
+        self::assertSame('Mr. Code Blaster', $user->getTitle());
 
         $user->setAccountNumber('A-058375');
-        self::assertEquals('A-058375', $user->getAccountNumber());
+        self::assertSame('A-058375', $user->getAccountNumber());
 
         self::assertEquals(0, $user->getHolidaysPerYear());
         self::assertFalse($user->hasWorkHourConfiguration());
@@ -95,7 +95,7 @@ class UserTest extends TestCase
         self::assertEquals('10', $user->getPublicHolidayGroup());
 
         $user->setPublicHolidayGroup('DE-NRW');
-        self::assertEquals('DE-NRW', $user->getPublicHolidayGroup());
+        self::assertSame('DE-NRW', $user->getPublicHolidayGroup());
 
         self::assertNull($user->getWorkStartingDay());
         $workStart = new \DateTimeImmutable('2018-07-23');
@@ -119,12 +119,12 @@ class UserTest extends TestCase
         self::assertFalse($sut->hasColor());
 
         $sut->setUserIdentifier('foo test 123');
-        self::assertEquals('#a972c9', $sut->getColorSafe());
+        self::assertSame('#a972c9', $sut->getColorSafe());
 
         $sut->setColor('#000000');
-        self::assertEquals('#000000', $sut->getColor());
+        self::assertSame('#000000', $sut->getColor());
         self::assertTrue($sut->hasColor());
-        self::assertEquals('#000000', $sut->getColorSafe());
+        self::assertSame('#000000', $sut->getColorSafe());
     }
 
     public function testWizards(): void
@@ -147,28 +147,28 @@ class UserTest extends TestCase
     {
         $user = new User();
 
-        self::assertEquals(User::AUTH_INTERNAL, $user->getAuth());
+        self::assertSame(User::AUTH_INTERNAL, $user->getAuth());
         self::assertFalse($user->isLdapUser());
         self::assertFalse($user->isSamlUser());
         self::assertTrue($user->isInternalUser());
         self::assertTrue($user->isPasswordLogin());
 
         $user->setAuth(User::AUTH_LDAP);
-        self::assertEquals(User::AUTH_LDAP, $user->getAuth());
+        self::assertSame(User::AUTH_LDAP, $user->getAuth());
         self::assertTrue($user->isLdapUser());
         self::assertFalse($user->isSamlUser());
         self::assertFalse($user->isInternalUser());
         self::assertTrue($user->isPasswordLogin());
 
         $user->setAuth(User::AUTH_SAML);
-        self::assertEquals(User::AUTH_SAML, $user->getAuth());
+        self::assertSame(User::AUTH_SAML, $user->getAuth());
         self::assertFalse($user->isLdapUser());
         self::assertTrue($user->isSamlUser());
         self::assertFalse($user->isInternalUser());
         self::assertFalse($user->isPasswordLogin());
 
         $user->setAuth(User::AUTH_INTERNAL);
-        self::assertEquals(User::AUTH_INTERNAL, $user->getAuth());
+        self::assertSame(User::AUTH_INTERNAL, $user->getAuth());
         self::assertFalse($user->isLdapUser());
         self::assertFalse($user->isSamlUser());
         self::assertTrue($user->isInternalUser());
@@ -181,13 +181,13 @@ class UserTest extends TestCase
         $user->setPassword('foo-bar');
         $user->switchToInternalAuth();
         self::assertTrue($user->isInternalUser());
-        self::assertEquals('foo-bar', $user->getPassword());
+        self::assertSame('foo-bar', $user->getPassword());
 
         $user->setAuth(User::AUTH_LDAP);
         $user->setPreferenceValue('ldap_dn', 'uid=foo,ou=users,dc=kimai,dc=org');
         $user->switchToInternalAuth();
         self::assertTrue($user->isInternalUser());
-        self::assertEquals(User::AUTH_INTERNAL, $user->getAuth());
+        self::assertSame(User::AUTH_INTERNAL, $user->getAuth());
         self::assertEquals('', $user->getPassword());
         self::assertNull($user->getPreferenceValue('ldap_dn'));
 
@@ -355,13 +355,13 @@ class UserTest extends TestCase
         self::assertEquals([$user->getPreference('test'), $user->getPreference('test2'), $preference2], $visiblePrefs);
 
         self::assertInstanceOf(UserPreference::class, $prefs[0]);
-        self::assertEquals('test', $prefs[0]->getName());
+        self::assertSame('test', $prefs[0]->getName());
 
         self::assertInstanceOf(UserPreference::class, $prefs[1]);
-        self::assertEquals('test2', $prefs[1]->getName());
+        self::assertSame('test2', $prefs[1]->getName());
 
         self::assertInstanceOf(UserPreference::class, $prefs[2]);
-        self::assertEquals('_aaaaa', $prefs[2]->getName());
+        self::assertSame('_aaaaa', $prefs[2]->getName());
     }
 
     public function testDisplayName(): void
@@ -369,15 +369,15 @@ class UserTest extends TestCase
         $user = new User();
 
         $user->setUserIdentifier('bar');
-        self::assertEquals('bar', $user->getDisplayName());
-        self::assertEquals('bar', $user->getUserIdentifier());
-        self::assertEquals('bar', (string) $user);
+        self::assertSame('bar', $user->getDisplayName());
+        self::assertSame('bar', $user->getUserIdentifier());
+        self::assertSame('bar', (string) $user);
 
         $user->setAlias('foo');
-        self::assertEquals('foo', $user->getAlias());
-        self::assertEquals('bar', $user->getUserIdentifier());
-        self::assertEquals('foo', $user->getDisplayName());
-        self::assertEquals('foo', (string) $user);
+        self::assertSame('foo', $user->getAlias());
+        self::assertSame('bar', $user->getUserIdentifier());
+        self::assertSame('foo', $user->getDisplayName());
+        self::assertSame('foo', (string) $user);
     }
 
     public function testGetUsername(): void
@@ -385,33 +385,33 @@ class UserTest extends TestCase
         $user = new User();
 
         $user->setUserIdentifier('bar');
-        self::assertEquals('bar', $user->getDisplayName());
-        self::assertEquals('bar', $user->getUserIdentifier());
-        self::assertEquals('bar', (string) $user);
+        self::assertSame('bar', $user->getDisplayName());
+        self::assertSame('bar', $user->getUserIdentifier());
+        self::assertSame('bar', (string) $user);
 
         $user->setAlias('foo');
-        self::assertEquals('foo', $user->getAlias());
-        self::assertEquals('bar', $user->getUserIdentifier());
-        self::assertEquals('foo', $user->getDisplayName());
-        self::assertEquals('foo', (string) $user);
+        self::assertSame('foo', $user->getAlias());
+        self::assertSame('bar', $user->getUserIdentifier());
+        self::assertSame('foo', $user->getDisplayName());
+        self::assertSame('foo', (string) $user);
     }
 
     public function testGetLocale(): void
     {
         $user = new User();
-        self::assertEquals(User::DEFAULT_LANGUAGE, $user->getLocale());
+        self::assertSame(User::DEFAULT_LANGUAGE, $user->getLocale());
 
-        self::assertEquals('en', $user->getLanguage());
-        self::assertEquals('en', $user->getLocale());
+        self::assertSame('en', $user->getLanguage());
+        self::assertSame('en', $user->getLocale());
         $user->setLanguage('it');
-        self::assertEquals('it', $user->getLanguage());
-        self::assertEquals('it', $user->getLocale());
+        self::assertSame('it', $user->getLanguage());
+        self::assertSame('it', $user->getLocale());
         $user->setLocale('de');
-        self::assertEquals('it', $user->getLanguage());
-        self::assertEquals('de', $user->getLocale());
+        self::assertSame('it', $user->getLanguage());
+        self::assertSame('de', $user->getLocale());
         $user->setPreferenceValue(UserPreference::LOCALE, 'hu');
-        self::assertEquals('it', $user->getLanguage());
-        self::assertEquals('hu', $user->getLocale());
+        self::assertSame('it', $user->getLanguage());
+        self::assertSame('hu', $user->getLocale());
     }
 
     public function testTeams(): void
@@ -602,15 +602,15 @@ class UserTest extends TestCase
     {
         $sut = new User();
         $sut->setAlias('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
-        self::assertEquals(60, mb_strlen($sut->getAlias()));
+        self::assertSame(60, mb_strlen($sut->getAlias()));
         $sut->setAlias('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxAAAAA');
-        self::assertEquals(60, mb_strlen($sut->getAlias()));
+        self::assertSame(60, mb_strlen($sut->getAlias()));
         $sut->setAlias('万政提質打録施熟活者韓症写気当。規談表有部確暑将回優隊見竜能南事。竹阪板府入違護究兵厚能提。済伸知題熱正写場京誉事週在複今徳際供。審利世連手阿量携泉指済像更映刊政病世。熱楽時予資方賀月改洋者職原桜提増脚職。気公誌荒原輝文治察専及唱戦白廃模書。着授健出山力集出止員捉害実載措明国無今。棋出陶供供知機使協物確講最新両。');
-        self::assertEquals(60, mb_strlen($sut->getAlias()));
+        self::assertSame(60, mb_strlen($sut->getAlias()));
         $sut->setTitle('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
-        self::assertEquals(50, mb_strlen($sut->getTitle()));
+        self::assertSame(50, mb_strlen($sut->getTitle()));
         $sut->setTitle('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxAAAAAA');
-        self::assertEquals(50, mb_strlen($sut->getTitle()));
+        self::assertSame(50, mb_strlen($sut->getTitle()));
     }
 
     public function testPreferencesCollectionIsCreatedOnBrokenUser(): void
@@ -851,7 +851,7 @@ class UserTest extends TestCase
             'password' => 'ABC-1234567890',
         ]);
 
-        self::assertEquals('', $sut->getSignatureDate());
+        self::assertSame('', $sut->getSignatureDate());
     }
 
     public function testTeamMemberships(): void
@@ -1031,7 +1031,7 @@ class UserTest extends TestCase
     {
         $user = new User();
 
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
         $user->resetSecuritySignature();
         // shortest possible result: 2026-05-31T01:18:19Z
         self::assertGreaterThanOrEqual(20, \strlen($user->getSignatureDate()));

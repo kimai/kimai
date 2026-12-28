@@ -66,7 +66,7 @@ class TotalsActivityTest extends AbstractWidgetTestCase
         $user->setAlias('foo');
 
         $sut = $this->createWidget(99);
-        self::assertEquals('widget/widget-more.html.twig', $sut->getTemplateName());
+        self::assertSame('widget/widget-more.html.twig', $sut->getTemplateName());
         $sut->setUser($user);
 
         self::assertEquals(['view_activity', 'view_teamlead_activity', 'view_team_activity'], $sut->getPermissions());

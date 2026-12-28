@@ -196,7 +196,7 @@ class LdapCredentialsSubscriberTest extends TestCase
             $sut->onCheckPassport($this->createEvent($user));
             self::fail('Expected AuthenticationException was not thrown');
         } catch (AuthenticationException $ex) {
-            self::assertEquals('Failed creating or updating user "foobar": avatar: This value is not a valid URL.', $ex->getMessage());
+            self::assertSame('Failed creating or updating user "foobar": avatar: This value is not a valid URL.', $ex->getMessage());
         }
     }
 

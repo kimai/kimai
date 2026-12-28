@@ -340,7 +340,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
         if (\count($globalError) > 0) {
             self::assertArrayHasKey('errors', $result['errors'], 'API response has no global errors, but expected ' . \count($globalError));
             foreach ($globalError as $err) {
-                self::assertTrue(\in_array($err, $result['errors']['errors']), 'Missing global validation error: ' . $err); // @phpstan-ignore binaryOp.invalid
+                self::assertContainsEquals($err, $result['errors']['errors'], 'Missing global validation error: ' . $err); // @phpstan-ignore binaryOp.invalid
             }
         }
 
@@ -398,7 +398,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
             }
         }
 
-        self::assertEquals(\count($failedFields), \count($foundErrors), 'Expected and actual validation error amount differs');
+        self::assertCount(\count($failedFields), $foundErrors, 'Expected and actual validation error amount differs');
     }
 
     protected static function getExpectedResponseStructure(string $type): array
@@ -951,9 +951,9 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
 
         self::assertEquals($expectedKeys, $actual, \sprintf('Structure for API response type "%s" does not match', $type));
 
-        self::assertEquals(
+        self::assertCount(
             \count($actual),
-            \count($expectedKeys),
+            $expectedKeys,
             \sprintf('Mismatch between expected and result keys for API response type "%s". Expected %s keys but found %s.', $type, \count($expected), \count($actual))
         );
 

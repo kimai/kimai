@@ -31,7 +31,7 @@ class DateApiTypeTest extends TypeTestCase
         self::assertTrue($form->isSynchronized());
         $date = $form->get('date')->getData();
         self::assertInstanceOf(\DateTime::class, $date);
-        self::assertEquals('2024-05-17', $date->format('Y-m-d'));
+        self::assertSame('2024-05-17', $date->format('Y-m-d'));
     }
 
     public function testOptionsAreSetCorrectly(): void

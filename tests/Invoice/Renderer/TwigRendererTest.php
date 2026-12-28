@@ -71,7 +71,7 @@ class TwigRendererTest extends KernelTestCase
         self::assertStringContainsString('<span contenteditable="true">a very *long* test invoice / template title with [ßpecial] chäracter</span>', $content);
         // 3 timesheets have a description and therefor do not render the activity
         // 2 timesheets have no description and the correct activity assigned
-        self::assertEquals(2, substr_count($content, 'activity description'));
+        self::assertSame(2, substr_count($content, 'activity description'));
         self::assertStringContainsString(nl2br("foo\n" .
     "foo\r\n" .
     'foo' . PHP_EOL .
@@ -173,7 +173,7 @@ class TwigRendererTest extends KernelTestCase
                 $document = new InvoiceDocument(new \SplFileInfo($filename));
 
                 $response = $sut->render($document, $model);
-                self::assertEquals('text/html; charset=UTF-8', $response->headers->get('Content-Type'));
+                self::assertSame('text/html; charset=UTF-8', $response->headers->get('Content-Type'));
                 self::assertNotEmpty($response->getContent());
             });
         }

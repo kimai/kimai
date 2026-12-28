@@ -88,7 +88,7 @@ class MetaFieldValidatorTest extends TestCase
             self::fail('Expected ValidationFailedException for: ' . $value);
         } catch (ValidationFailedException $ex) {
             self::assertCount(1, $ex->getViolations());
-            self::assertEquals('homepage', $ex->getViolations()->get(0)->getPropertyPath());
+            self::assertSame('homepage', $ex->getViolations()->get(0)->getPropertyPath());
         }
     }
 
@@ -114,7 +114,7 @@ class MetaFieldValidatorTest extends TestCase
             self::fail('Expected ValidationFailedException');
         } catch (ValidationFailedException $ex) {
             self::assertCount(1, $ex->getViolations());
-            self::assertEquals('homepage', $ex->getViolations()->get(0)->getPropertyPath());
+            self::assertSame('homepage', $ex->getViolations()->get(0)->getPropertyPath());
         }
     }
 
@@ -153,7 +153,7 @@ class MetaFieldValidatorTest extends TestCase
             self::fail('Expected ValidationFailedException');
         } catch (ValidationFailedException $ex) {
             self::assertCount(1, $ex->getViolations());
-            self::assertEquals('foo', $ex->getViolations()->get(0)->getPropertyPath());
+            self::assertSame('foo', $ex->getViolations()->get(0)->getPropertyPath());
         }
     }
 
@@ -233,7 +233,7 @@ class MetaFieldValidatorTest extends TestCase
             self::fail('Expected ValidationFailedException');
         } catch (ValidationFailedException $ex) {
             self::assertCount(2, $ex->getViolations());
-            self::assertEquals(UserPreference::HOURLY_RATE, $ex->getViolations()->get(0)->getPropertyPath());
+            self::assertSame(UserPreference::HOURLY_RATE, $ex->getViolations()->get(0)->getPropertyPath());
         }
     }
 

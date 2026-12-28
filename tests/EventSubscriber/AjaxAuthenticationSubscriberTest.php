@@ -77,7 +77,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $response = $event->getResponse();
         self::assertNotNull($response);
         self::assertEquals('Session expired', $response->getContent());
-        self::assertEquals(403, $response->getStatusCode());
+        self::assertSame(403, $response->getStatusCode());
         self::assertTrue($response->headers->has('Login-Required'));
         self::assertEquals('1', $response->headers->get('Login-Required'));
     }
@@ -99,7 +99,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $response = $event->getResponse();
         self::assertNotNull($response);
         self::assertEquals('Authentication problem', $response->getContent());
-        self::assertEquals(403, $response->getStatusCode());
+        self::assertSame(403, $response->getStatusCode());
         self::assertTrue($response->headers->has('Login-Required'));
         self::assertEquals('1', $response->headers->get('Login-Required'));
     }
@@ -121,7 +121,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $response = $event->getResponse();
         self::assertNotNull($response);
         self::assertEquals('Access denied', $response->getContent());
-        self::assertEquals(403, $response->getStatusCode());
+        self::assertSame(403, $response->getStatusCode());
         self::assertTrue($response->headers->has('Login-Required'));
         self::assertEquals('1', $response->headers->get('Login-Required'));
     }

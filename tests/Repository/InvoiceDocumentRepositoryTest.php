@@ -54,14 +54,14 @@ class InvoiceDocumentRepositoryTest extends TestCase
             $sut->getUploadDirectory();
             $this->fail('Expected exception was not raised');
         } catch (\Exception $ex) {
-            self::assertEquals('Unknown upload directory', $ex->getMessage());
+            self::assertSame('Unknown upload directory', $ex->getMessage());
         }
 
         $path = realpath(__DIR__ . '/../Invoice/templates/');
         $sut->addDirectory($path);
         $sut->addDirectory(InvoiceDocumentRepository::DEFAULT_DIRECTORY);
         $sut->addDirectory(__DIR__);
-        self::assertEquals(__DIR__, $sut->getUploadDirectory());
+        self::assertSame(__DIR__, $sut->getUploadDirectory());
 
         $sut->removeDirectory(__DIR__);
 
@@ -89,7 +89,7 @@ class InvoiceDocumentRepositoryTest extends TestCase
         self::assertCount(\count(self::$defaultDocuments), $all);
 
         foreach ($all as $document) {
-            self::assertTrue(\in_array($document->getName(), self::$defaultDocuments), 'Missing template: ' . $document->getName());
+            self::assertContainsEquals($document->getName(), self::$defaultDocuments, 'Missing template: ' . $document->getName());
         }
 
         foreach (self::$defaultDocuments as $filename) {

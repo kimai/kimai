@@ -48,7 +48,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
     {
         $sut = new UserSecuritySignatureSubscriber();
         $events = $sut->getSubscribedEvents();
-        self::assertTrue(\in_array(Events::onFlush, $events));
+        self::assertContainsEquals(Events::onFlush, $events);
     }
 
     /**
@@ -76,7 +76,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
     {
         self::bootKernel();
         $user = $this->getUserByRole(User::ROLE_USER);
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $change($user);
         $this->saveUser($user);
@@ -146,7 +146,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
     {
         self::bootKernel();
         $user = $this->getUserByRole(User::ROLE_USER);
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $user->setAlias('Foo Bar');
         $user->setTitle('Code Monkey');
@@ -154,7 +154,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $user->setTotpSecret('JBSWY3DPEHPK3PXP');
         $this->saveUser($user);
 
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
     }
 
     public function testRequirePasswordResetResetsSignature(): void
@@ -162,7 +162,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         self::bootKernel();
         $user = $this->getUserByRole(User::ROLE_USER);
         self::assertNull($user->getPreference('__pw_reset__'));
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         // the preference does not exist yet and is inserted
         $user->setRequiresPasswordReset(true);
@@ -243,13 +243,13 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
     {
         self::bootKernel();
         $user = $this->getUserByRole(User::ROLE_USER);
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $user->setPreferenceValue('__wizards__', '1');
         $user->setPreferenceValue(UserPreference::SKIN, '1');
         $this->saveUser($user);
 
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
     }
 
     public function testNewUserWithPasswordResetCanBeCreated(): void
@@ -264,7 +264,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
         $this->saveUser($user);
 
         self::assertNotNull($user->getId());
-        self::assertEquals('', $user->getSignatureDate());
+        self::assertSame('', $user->getSignatureDate());
 
         $this->getEntityManager()->clear();
         self::assertTrue($this->getUserByName('new_user_with_reset')->requiresPasswordReset());

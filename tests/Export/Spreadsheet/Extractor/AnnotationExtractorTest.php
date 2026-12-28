@@ -66,7 +66,7 @@ class AnnotationExtractorTest extends TestCase
             self::assertEquals($item[0], $column->getLabel());
             self::assertEquals($item[1], $column->getType());
             $result = \call_user_func($column->getAccessor(), $object);
-            self::assertEquals(get_debug_type($item[2]), get_debug_type($result));
+            self::assertSame(get_debug_type($item[2]), get_debug_type($result));
             if (\in_array(get_debug_type($result), ['string', 'int', 'bool', 'float'])) {
                 self::assertEquals($item[2], $result);
             }

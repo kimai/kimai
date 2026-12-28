@@ -74,7 +74,7 @@ class BookmarkControllerTest extends AbstractControllerBaseTestCase
         $this->assertSuccessResponse($client);
         $checked = $client->getCrawler()->filter('form[name="' . $name . '_visibility"] input[name="' . BookmarkController::PARAM_PROFILE . '"][checked]');
         self::assertCount(1, $checked);
-        self::assertEquals(ProfileManager::PROFILE_MOBILE, $checked->attr('value'));
+        self::assertSame(ProfileManager::PROFILE_MOBILE, $checked->attr('value'));
     }
 
     public function testDatatableProfileWithInvalidProfile(): void
@@ -105,7 +105,7 @@ class BookmarkControllerTest extends AbstractControllerBaseTestCase
         $this->assertSuccessResponse($client);
 
         $bookmark = $this->findBookmark($name);
-        self::assertNotNull($bookmark);
+        self::assertInstanceOf(Bookmark::class, $bookmark);
         self::assertEquals(['date' => true, 'description' => true], $bookmark->getContent());
 
         // the token is refreshed after each successful request

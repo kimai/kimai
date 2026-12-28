@@ -22,7 +22,7 @@ class ExposeTest extends TestCase
 
         self::assertNull($sut->name);
         self::assertNull($sut->label);
-        self::assertEquals('string', $sut->type);
+        self::assertSame('string', $sut->type);
         self::assertNull($sut->exp);
     }
 
@@ -30,10 +30,10 @@ class ExposeTest extends TestCase
     {
         $sut = new Expose('name', 'label', 'integer', 'obj.name === null ? 111 : obj.name');
 
-        self::assertEquals('name', $sut->name);
-        self::assertEquals('label', $sut->label);
-        self::assertEquals('integer', $sut->type);
-        self::assertEquals('obj.name === null ? 111 : obj.name', $sut->exp);
+        self::assertSame('name', $sut->name);
+        self::assertSame('label', $sut->label);
+        self::assertSame('integer', $sut->type);
+        self::assertSame('obj.name === null ? 111 : obj.name', $sut->exp);
     }
 
     public function testUnknownWithValues(): void

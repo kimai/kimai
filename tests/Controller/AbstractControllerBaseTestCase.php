@@ -399,7 +399,7 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
     protected function assertDataTableRowCount(HttpKernelBrowser $client, string $class, int $count): void
     {
         $node = $client->getCrawler()->filter('section.content div.' . $class . ' table.dataTable tbody tr:not(.summary)');
-        self::assertEquals($count, $node->count());
+        self::assertCount($count, $node);
     }
 
     protected function assertDataTableRowCountGreaterThan(HttpKernelBrowser $client, string $class, int $count): void
@@ -453,9 +453,9 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
         $submittedForm = $result->filter($formSelector);
         $validationErrors = $submittedForm->filter('div.invalid-feedback.d-block');
 
-        self::assertEquals(
+        self::assertCount(
             \count($fieldNames),
-            \count($validationErrors),
+            $validationErrors,
             \sprintf(
                 'Expected %s validation errors, found %s. Expected: %s. Found: %s.',
                 \count($fieldNames),
@@ -584,7 +584,7 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
         $disposition = $response->headers->get('Content-Disposition');
         self::assertNotNull($disposition);
 
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
         self::assertStringContainsString('attachment; filename=' . $prefix, $disposition);
         self::assertStringContainsString('.xlsx', $disposition);
     }

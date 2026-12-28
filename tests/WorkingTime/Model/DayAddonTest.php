@@ -19,9 +19,9 @@ class DayAddonTest extends TestCase
     public function testDefaults(): void
     {
         $sut = new DayAddon('foo-bar', 7200, 0);
-        self::assertEquals('foo-bar', $sut->getTitle());
-        self::assertEquals(7200, $sut->getDuration());
-        self::assertEquals(0, $sut->getVisibleDuration());
+        self::assertSame('foo-bar', $sut->getTitle());
+        self::assertSame(7200, $sut->getDuration());
+        self::assertSame(0, $sut->getVisibleDuration());
         self::assertTrue($sut->isBillable());
 
         $sut->setBillable(false);

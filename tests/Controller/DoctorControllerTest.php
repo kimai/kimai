@@ -64,7 +64,7 @@ class DoctorControllerTest extends AbstractControllerBaseTestCase
         $this->assertAccessIsGranted($client, '/doctor');
 
         $form = $client->getCrawler()->filter('form[action$="/doctor/flush-log"]')->form();
-        self::assertEquals('POST', $form->getMethod());
+        self::assertSame('POST', $form->getMethod());
 
         $client->submit($form);
 

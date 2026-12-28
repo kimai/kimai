@@ -31,21 +31,21 @@ class BookmarkTest extends AbstractEntityTestCase
     {
         $sut = new Bookmark();
         $sut->setName('foo-bar');
-        self::assertEquals('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', $sut->getName());
 
         $sut->setContent(['test' => 'foo-bar', 'hello' => 'world']);
         self::assertEquals(['test' => 'foo-bar', 'hello' => 'world'], $sut->getContent());
 
         $sut->setType('sdsdsd');
-        self::assertEquals('sdsdsd', $sut->getType());
+        self::assertSame('sdsdsd', $sut->getType());
 
         $user = new User();
         $sut->setUser($user);
         self::assertEquals($user, $sut->getUser());
 
         $sut2 = clone $sut;
-        self::assertEquals('sdsdsd', $sut2->getType());
-        self::assertEquals('foo-bar', $sut2->getName());
+        self::assertSame('sdsdsd', $sut2->getType());
+        self::assertSame('foo-bar', $sut2->getName());
     }
 
     public function testClone(): void

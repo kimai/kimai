@@ -292,16 +292,16 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
         self::assertNull($timesheet->getId());
         $repository->save($timesheet);
         self::assertNotNull($timesheet->getId());
-        self::assertEquals(2, $timesheet->getTags()->count());
+        self::assertCount(2, $timesheet->getTags());
 
         $firstTag = $timesheet->getTags()->get(0);
         self::assertInstanceOf(Tag::class, $firstTag);
-        self::assertEquals('Travel', $firstTag->getName());
+        self::assertSame('Travel', $firstTag->getName());
         self::assertNotNull($firstTag->getId());
 
         $secondTag = $timesheet->getTags()->get(1);
         self::assertInstanceOf(Tag::class, $secondTag);
-        self::assertEquals('Picture', $secondTag->getName());
+        self::assertSame('Picture', $secondTag->getName());
         self::assertNotNull($secondTag->getId());
     }
 

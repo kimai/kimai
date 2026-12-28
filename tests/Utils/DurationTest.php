@@ -22,7 +22,7 @@ class DurationTest extends TestCase
         $sut = new Duration();
 
         self::assertNull($sut->format(null));
-        self::assertEquals('2:38', $sut->format(9494));
+        self::assertSame('2:38', $sut->format(9494));
     }
 
     public function testDecimalFormatRoundTrip(): void

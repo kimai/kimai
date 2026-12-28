@@ -87,14 +87,14 @@ class MailTestCommandTest extends KernelTestCase
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
         self::assertEquals([new Address('test@example.com')], $email->getTo());
-        self::assertEquals('Test email - Kimai', $email->getSubject());
+        self::assertSame('Test email - Kimai', $email->getSubject());
         self::assertEquals('This is a test email from your time-tracker', $email->getTextBody());
     }
 
     public function testUnknownTemplate(): void
     {
         $commandTester = $this->execute(['--template' => 'foo']);
-        self::assertEquals(Command::FAILURE, $commandTester->getStatusCode());
+        self::assertSame(Command::FAILURE, $commandTester->getStatusCode());
         self::assertStringContainsString('Unknown template "foo"', $commandTester->getDisplay());
 
         self::assertQueuedEmailCount(0);
@@ -199,7 +199,7 @@ class MailTestCommandTest extends KernelTestCase
     public function testUnknownLanguage(): void
     {
         $commandTester = $this->execute(['--template' => 'email_changed', '--language' => 'xx']);
-        self::assertEquals(Command::FAILURE, $commandTester->getStatusCode());
+        self::assertSame(Command::FAILURE, $commandTester->getStatusCode());
         self::assertStringContainsString('Unknown language "xx"', $commandTester->getDisplay());
 
         self::assertQueuedEmailCount(0);
@@ -208,7 +208,7 @@ class MailTestCommandTest extends KernelTestCase
     public function testLanguageRequiresTemplate(): void
     {
         $commandTester = $this->execute(['--language' => 'de']);
-        self::assertEquals(Command::FAILURE, $commandTester->getStatusCode());
+        self::assertSame(Command::FAILURE, $commandTester->getStatusCode());
         self::assertStringContainsString('The "--language" option can only be used together with', $commandTester->getDisplay());
 
         self::assertQueuedEmailCount(0);
@@ -230,8 +230,8 @@ class MailTestCommandTest extends KernelTestCase
             $this->execute(['--template' => $template])->assertCommandIsSuccessful();
         }
 
-        self::assertEquals($users, $em->getRepository(User::class)->count([]));
-        self::assertEquals($tokens, $em->getRepository(AccessToken::class)->count([]));
-        self::assertEquals(0, $em->getRepository(User::class)->count(['username' => 'test_user']));
+        self::assertSame($users, $em->getRepository(User::class)->count([]));
+        self::assertSame($tokens, $em->getRepository(AccessToken::class)->count([]));
+        self::assertSame(0, $em->getRepository(User::class)->count(['username' => 'test_user']));
     }
 }

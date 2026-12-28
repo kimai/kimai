@@ -37,7 +37,7 @@ class ActivityTest extends AbstractEntityTestCase
         self::assertIsString($sut->getColorSafe());
         self::assertFalse($sut->hasColor());
         self::assertInstanceOf(Collection::class, $sut->getMetaFields());
-        self::assertEquals(0, $sut->getMetaFields()->count());
+        self::assertCount(0, $sut->getMetaFields());
         self::assertNull($sut->getMetaField('foo'));
         self::assertInstanceOf(Collection::class, $sut->getTeams());
     }
@@ -51,8 +51,8 @@ class ActivityTest extends AbstractEntityTestCase
     {
         $sut = new Activity();
         self::assertInstanceOf(Activity::class, $sut->setName('foo-bar'));
-        self::assertEquals('foo-bar', $sut->getName());
-        self::assertEquals('foo-bar', (string) $sut);
+        self::assertSame('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', (string) $sut);
 
         self::assertInstanceOf(Activity::class, $sut->setVisible(false));
         self::assertFalse($sut->isVisible());
@@ -63,18 +63,18 @@ class ActivityTest extends AbstractEntityTestCase
         self::assertTrue($sut->isVisible());
 
         self::assertInstanceOf(Activity::class, $sut->setComment('hello world'));
-        self::assertEquals('hello world', $sut->getComment());
+        self::assertSame('hello world', $sut->getComment());
 
         $sut->setInvoiceText('very long invoice text comment 12324');
-        self::assertEquals('very long invoice text comment 12324', $sut->getInvoiceText());
+        self::assertSame('very long invoice text comment 12324', $sut->getInvoiceText());
 
         self::assertFalse($sut->hasColor());
         $sut->setColor('#fffccc');
-        self::assertEquals('#fffccc', $sut->getColor());
+        self::assertSame('#fffccc', $sut->getColor());
         self::assertTrue($sut->hasColor());
         self::assertNotEmpty($sut->getColorSafe());
         $sut->setName('alsjdkhfalsf');
-        self::assertEquals('#fffccc', $sut->getColorSafe());
+        self::assertSame('#fffccc', $sut->getColorSafe());
 
         $sut->setColor(Constants::DEFAULT_COLOR);
         self::assertNull($sut->getColor());
@@ -91,25 +91,25 @@ class ActivityTest extends AbstractEntityTestCase
         $meta = new ActivityMeta();
         $meta->setName('foo')->setValue('bar2')->setType('test');
         self::assertInstanceOf(Activity::class, $sut->setMetaField($meta));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test', $result->getType());
+        self::assertSame('test', $result->getType());
         self::assertEquals('bar2', $result->getValue());
 
         $meta2 = new ActivityMeta();
         $meta2->setName('foo')->setValue('bar')->setType('test2');
         self::assertInstanceOf(Activity::class, $sut->setMetaField($meta2));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         self::assertCount(0, $sut->getVisibleMetaFields());
 
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test2', $result->getType());
+        self::assertSame('test2', $result->getType());
 
         $sut->setMetaField((new ActivityMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new ActivityMeta())->setName('blab')->setIsVisible(true));
-        self::assertEquals(3, $sut->getMetaFields()->count());
+        self::assertCount(3, $sut->getMetaFields());
         self::assertCount(2, $sut->getVisibleMetaFields());
     }
 
@@ -208,11 +208,11 @@ class ActivityTest extends AbstractEntityTestCase
             $cloneMeta = $clone->getMetaField($metaField->getName());
             self::assertEquals($cloneMeta->getValue(), $metaField->getValue());
         }
-        self::assertEquals($clone->getBudget(), $sut->getBudget());
-        self::assertEquals($clone->getTimeBudget(), $sut->getTimeBudget());
+        self::assertSame($clone->getBudget(), $sut->getBudget());
+        self::assertSame($clone->getTimeBudget(), $sut->getTimeBudget());
         self::assertEquals($clone->getComment(), $sut->getComment());
         self::assertEquals($clone->getColor(), $sut->getColor());
-        self::assertEquals('DE-0123456789', $clone->getComment());
-        self::assertEquals('activity1111', $clone->getName());
+        self::assertSame('DE-0123456789', $clone->getComment());
+        self::assertSame('activity1111', $clone->getName());
     }
 }

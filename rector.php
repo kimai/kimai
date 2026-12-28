@@ -70,14 +70,30 @@ return RectorConfig::configure()
         // TypedPropertyFromAssignsRector::class,
         // TypedPropertyFromDocblockSetUpDefinedRector::class,
         // tests
-        // AssertComparisonToSpecificMethodRector::class,
-        // AssertCompareOnCountableWithMethodToAssertCountRector::class,
-        // AssertEmptyNullableObjectToAssertInstanceofRector::class,
-        // AssertEqualsToSameRector::class,
-        // AssertNotOperatorRector::class,
-        // AssertTrueFalseToSpecificMethodRector::class,
+        AssertComparisonToSpecificMethodRector::class,
+        AssertCompareOnCountableWithMethodToAssertCountRector::class,
+        AssertEmptyNullableObjectToAssertInstanceofRector::class,
+        AssertEqualsToSameRector::class,
+        AssertNotOperatorRector::class,
+        AssertTrueFalseToSpecificMethodRector::class,
         CreateStubOverCreateMockArgRector::class,
         ExpressionCreateMockToCreateStubRector::class,
         GetMockBuilderGetMockToCreateMockRector::class,
         RemoveExpectAnyFromMockRector::class,
+    ])
+    ->withSkip([
+        // assertNotSame() is weaker than assertNotEquals(), e.g. it passes on '' and null
+        // TODO the block below can be removed with Rector > 2.9.8  - see https://github.com/rectorphp/rector-phpunit/pull/910
+        AssertEqualsToSameRector::class => [
+            __DIR__ . '/tests/API/InvoiceControllerTest.php',
+            __DIR__ . '/tests/API/ProjectControllerTest.php',
+            __DIR__ . '/tests/Controller/InvoiceControllerTest.php',
+            __DIR__ . '/tests/Controller/ProfileControllerTest.php',
+            __DIR__ . '/tests/Controller/Security/PasswordResetControllerTest.php',
+            __DIR__ . '/tests/Controller/Security/TwoFactorLoginTest.php',
+            __DIR__ . '/tests/Doctrine/UserSecuritySignatureSubscriberTest.php',
+            __DIR__ . '/tests/Ldap/LdapManagerTest.php',
+            __DIR__ . '/tests/Saml/SamlProviderTest.php',
+            __DIR__ . '/tests/Timesheet/TrackingMode/AbstractTrackingModeTestCase.php',
+        ],
     ]);

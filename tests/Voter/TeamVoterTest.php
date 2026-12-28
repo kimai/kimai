@@ -26,7 +26,7 @@ class TeamVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getVoter(TeamVoter::class);
 
-        self::assertEquals($result, $sut->vote($token, $subject, [$attribute]));
+        self::assertSame($result, $sut->vote($token, $subject, [$attribute]));
     }
 
     public static function getTestData(): iterable
@@ -90,7 +90,7 @@ class TeamVoterTest extends AbstractVoterTestCase
             'ROLE_TEAMLEAD' => ['view_team', 'edit_team', 'delete_team'],
         ], true));
 
-        self::assertEquals($result, $sut->vote($token, $team, [$attribute]));
+        self::assertSame($result, $sut->vote($token, $team, [$attribute]));
     }
 
     public static function getTeamleadTestData(): iterable

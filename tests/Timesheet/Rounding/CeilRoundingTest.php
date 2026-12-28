@@ -29,14 +29,14 @@ class CeilRoundingTest extends TestCase
         $record->setDuration($record->getEnd()->getTimestamp() - $record->getBegin()->getTimestamp());
 
         $sut = new CeilRounding();
-        self::assertEquals('ceil', $sut->getId());
+        self::assertSame('ceil', $sut->getId());
         $sut->roundBegin($record, $roundBegin);
         $sut->roundEnd($record, $roundEnd);
         $record->setDuration($record->getEnd()->getTimestamp() - $record->getBegin()->getTimestamp());
         $sut->roundDuration($record, $roundDuration);
 
-        self::assertEquals($expectedStart->getTimestamp(), $record->getBegin()->getTimestamp());
-        self::assertEquals($expectedEnd->getTimestamp(), $record->getEnd()->getTimestamp());
+        self::assertSame($expectedStart->getTimestamp(), $record->getBegin()->getTimestamp());
+        self::assertSame($expectedEnd->getTimestamp(), $record->getEnd()->getTimestamp());
         self::assertEquals($expectedDuration, $record->getDuration());
     }
 

@@ -58,7 +58,7 @@ class UserExporterTest extends TestCase
         self::assertEquals('de', $worksheet->getCell([7, 2])->getValue());
         self::assertEquals('Europe/Berlin', $worksheet->getCell([8, 2])->getValue());
         self::assertFalse($worksheet->getCell([9, 2])->getValue());
-        self::assertEquals($date->format('Y-m-d H:i'), $worksheet->getCell([10, 2])->getFormattedValue());
+        self::assertSame($date->format('Y-m-d H:i'), $worksheet->getCell([10, 2])->getFormattedValue());
         self::assertEquals('ROLE_TEAMLEAD;ROLE_USER', $worksheet->getCell([11, 2])->getValue());
         self::assertEquals('#ececec', $worksheet->getCell([12, 2])->getValue());
         self::assertEquals('F-747864', $worksheet->getCell([13, 2])->getValue());

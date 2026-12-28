@@ -36,13 +36,13 @@ class InvoiceTemplateTest extends TestCase
         self::assertNull($sut->getAddress());
         self::assertNull($sut->getTitle());
         self::assertNull($sut->getCompany());
-        self::assertEquals('default', $sut->getCalculator());
-        self::assertEquals('default', $sut->getNumberGenerator());
-        self::assertEquals('default', $sut->getRenderer());
-        self::assertEquals(30, $sut->getDueDays());
+        self::assertSame('default', $sut->getCalculator());
+        self::assertSame('default', $sut->getNumberGenerator());
+        self::assertSame('default', $sut->getRenderer());
+        self::assertSame(30, $sut->getDueDays());
         self::assertTrue($sut->isDecimalDuration());
         self::assertInstanceOf(Collection::class, $sut->getMetaFields());
-        self::assertEquals(0, $sut->getMetaFields()->count());
+        self::assertCount(0, $sut->getMetaFields());
         self::assertNull($sut->getMetaField('foo'));
     }
 
@@ -52,7 +52,7 @@ class InvoiceTemplateTest extends TestCase
 
         $rates = $sut->getTaxRates();
         self::assertCount(1, $rates);
-        self::assertEquals(TaxType::STANDARD, $rates[0]->getType());
+        self::assertSame(TaxType::STANDARD, $rates[0]->getType());
         self::assertEquals(0.00, $rates[0]->getRate());
         self::assertEquals('vat', $rates[0]->getName());
         self::assertNull($rates[0]->getNote());
@@ -77,12 +77,12 @@ class InvoiceTemplateTest extends TestCase
 
         self::assertCount(2, $rates);
 
-        self::assertEquals(TaxType::REVERSE, $rates[0]->getType());
+        self::assertSame(TaxType::REVERSE, $rates[0]->getType());
         self::assertEquals(0.00, $rates[0]->getRate());
         self::assertEquals('tax.name.reverse_charge', $rates[0]->getName());
         self::assertNull($rates[0]->getNote());
 
-        self::assertEquals(TaxType::EXEMPT, $rates[1]->getType());
+        self::assertSame(TaxType::EXEMPT, $rates[1]->getType());
         self::assertEquals(0.00, $rates[1]->getRate());
         self::assertEquals('tax.name.exempt', $rates[1]->getName());
         self::assertNull($rates[1]->getNote());
@@ -93,33 +93,33 @@ class InvoiceTemplateTest extends TestCase
         $sut = new InvoiceTemplate();
 
         $sut->setPaymentTerms('foo bar');
-        self::assertEquals('foo bar', $sut->getPaymentTerms());
+        self::assertSame('foo bar', $sut->getPaymentTerms());
 
         $sut->setPaymentDetails('iuasdzgf isdfhvlksdjfbnvl ksdfbglisbdf');
-        self::assertEquals('iuasdzgf isdfhvlksdjfbnvl ksdfbglisbdf', $sut->getPaymentDetails());
+        self::assertSame('iuasdzgf isdfhvlksdjfbnvl ksdfbglisbdf', $sut->getPaymentDetails());
 
         $sut->setContact('hello world');
-        self::assertEquals('hello world', $sut->getContact());
+        self::assertSame('hello world', $sut->getContact());
 
         $sut->setTaxRate(17.31);
-        self::assertEquals(17.31, $sut->getTaxRate());
-        self::assertEquals(17.31, $sut->getVat());
+        self::assertSame(17.31, $sut->getTaxRate());
+        self::assertSame(17.31, $sut->getVat());
 
         $sut->setVat(7.31);
-        self::assertEquals(7.31, $sut->getTaxRate());
-        self::assertEquals(7.31, $sut->getVat());
+        self::assertSame(7.31, $sut->getTaxRate());
+        self::assertSame(7.31, $sut->getVat());
 
         $sut->setLanguage('de');
-        self::assertEquals('de', $sut->getLanguage());
+        self::assertSame('de', $sut->getLanguage());
 
         $sut->setNumberGenerator('foo');
-        self::assertEquals('foo', $sut->getNumberGenerator());
+        self::assertSame('foo', $sut->getNumberGenerator());
 
         $sut->setRenderer('bar');
-        self::assertEquals('bar', $sut->getRenderer());
+        self::assertSame('bar', $sut->getRenderer());
 
         $sut->setCalculator('fooBar');
-        self::assertEquals('fooBar', $sut->getCalculator());
+        self::assertSame('fooBar', $sut->getCalculator());
 
         self::assertNull($sut->getVatId());
         self::assertNull($sut->getCompany());
@@ -136,10 +136,10 @@ class InvoiceTemplateTest extends TestCase
         $customer->setCity('Over the rainbow');
         $sut->setCustomer($customer);
 
-        self::assertEquals('elmstreet
+        self::assertSame('elmstreet
 2nd floor
 4711 Over the rainbow', $sut->getAddress());
-        self::assertEquals('bar', $sut->getCompany());
+        self::assertSame('bar', $sut->getCompany());
         self::assertEquals('0987654321', $sut->getVatId());
     }
 
@@ -148,8 +148,8 @@ class InvoiceTemplateTest extends TestCase
         $sut = new InvoiceTemplate();
 
         $sut->setName('a template name');
-        self::assertEquals('a template name', $sut->__toString());
-        self::assertEquals('a template name', (string) $sut);
+        self::assertSame('a template name', $sut->__toString());
+        self::assertSame('a template name', (string) $sut);
     }
 
     public function testMetaFields(): void
@@ -158,25 +158,25 @@ class InvoiceTemplateTest extends TestCase
         $meta = new InvoiceTemplateMeta();
         $meta->setName('foo')->setValue('bar2')->setType('test');
         self::assertInstanceOf(InvoiceTemplate::class, $sut->setMetaField($meta));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test', $result->getType());
+        self::assertSame('test', $result->getType());
         self::assertEquals('bar2', $result->getValue());
 
         $meta2 = new InvoiceTemplateMeta();
         $meta2->setName('foo')->setValue('bar')->setType('test2');
         self::assertInstanceOf(InvoiceTemplate::class, $sut->setMetaField($meta2));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         self::assertCount(0, $sut->getVisibleMetaFields());
 
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test2', $result->getType());
+        self::assertSame('test2', $result->getType());
 
         $sut->setMetaField((new InvoiceTemplateMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new InvoiceTemplateMeta())->setName('blab')->setIsVisible(true));
-        self::assertEquals(3, $sut->getMetaFields()->count());
+        self::assertCount(3, $sut->getMetaFields());
         self::assertCount(2, $sut->getVisibleMetaFields());
     }
 

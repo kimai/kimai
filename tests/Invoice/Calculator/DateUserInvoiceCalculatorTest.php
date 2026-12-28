@@ -114,12 +114,12 @@ class DateUserInvoiceCalculatorTest extends AbstractCalculatorTestCase
         $sut = $this->getCalculator();
         $sut->setModel($model);
 
-        self::assertEquals('date_user', $sut->getId());
-        self::assertEquals(3000.13, $sut->getTotal());
+        self::assertSame('date_user', $sut->getId());
+        self::assertSame(3000.13, $sut->getTotal());
         $this->assertTax($sut, 19);
-        self::assertEquals('EUR', $model->getCurrency());
-        self::assertEquals(2521.12, $sut->getSubtotal());
-        self::assertEquals(6600, $sut->getTimeWorked());
+        self::assertSame('EUR', $model->getCurrency());
+        self::assertSame(2521.12, $sut->getSubtotal());
+        self::assertSame(6600, $sut->getTimeWorked());
 
         $entries = $sut->getEntries();
         self::assertCount(4, $entries);

@@ -21,6 +21,6 @@ class WorkingTimeCalculatorNoneTest extends TestCase
         $date = new \DateTime();
         $sut = new WorkingTimeCalculatorNone();
         self::assertTrue($sut->isWorkDay($date));
-        self::assertEquals(0, $sut->getWorkHoursForDay($date));
+        self::assertSame(0, $sut->getWorkHoursForDay($date));
     }
 }

@@ -263,13 +263,13 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         self::assertHasProgressbar($client);
 
         $node = $client->getCrawler()->filter('div.card#activity_details_box');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#time_budget_box');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#budget_box');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#activity_rates_box');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
     }
 
     public function testAddRateWithEmptyRateHasValidationError(): void
@@ -300,9 +300,9 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $this->assertIsRedirect($client, $this->createUrl('/admin/activity/1/details'));
         $client->followRedirect();
         $node = $client->getCrawler()->filter('div.card#activity_rates_box');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('div.card#activity_rates_box table.dataTable tbody tr:not(.summary)');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
         self::assertStringContainsString('123.45', $node->text(null, true));
     }
 
@@ -435,7 +435,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Activity $activity */
         $activity = $em->getRepository(Activity::class)->findAll()[0];
-        self::assertEquals(0, $activity->getTeams()->count());
+        self::assertCount(0, $activity->getTeams());
         $id = $activity->getId();
 
         $fixture = new TeamFixtures();
@@ -457,7 +457,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Activity $activity */
         $activity = $em->getRepository(Activity::class)->find($id);
-        self::assertEquals(2, $activity->getTeams()->count());
+        self::assertCount(2, $activity->getTeams());
     }
 
     public function testCreateTeamActionIsSecure(): void
@@ -528,7 +528,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Activity $reloadedActivity */
         $reloadedActivity = $em->getRepository(Activity::class)->find(1);
-        self::assertEquals(0, $reloadedActivity->getTeams()->count());
+        self::assertCount(0, $reloadedActivity->getTeams());
     }
 
     public function testCreateTeamAction(): void
@@ -538,7 +538,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Activity $activity */
         $activity = $em->getRepository(Activity::class)->find(1);
-        self::assertEquals(0, $activity->getTeams()->count());
+        self::assertCount(0, $activity->getTeams());
 
         $this->assertAccessIsGranted($client, '/admin/activity/1/team-create');
         $form = $client->getCrawler()->filter('form[name=team_edit_form]')->form();
@@ -554,7 +554,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
 
         /** @var Activity $activity */
         $activity = $em->getRepository(Activity::class)->find(1);
-        self::assertEquals(1, $activity->getTeams()->count());
+        self::assertCount(1, $activity->getTeams());
 
         $team = $em->getRepository(Team::class)->findOneBy(['name' => 'Test']);
         self::assertInstanceOf(Team::class, $team);
@@ -599,7 +599,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $this->importFixture($fixture);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -620,7 +620,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
 
         $em->clear();
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(0, \count($timesheets));
+        self::assertCount(0, $timesheets);
 
         $this->request($client, '/admin/activity/1/edit');
         self::assertFalse($client->getResponse()->isSuccessful());
@@ -644,7 +644,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $id = $activity->getId();
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -668,7 +668,7 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         $this->assertHasFlashSuccess($client);
 
         $timesheets = $em->getRepository(Timesheet::class)->findAll();
-        self::assertEquals(10, \count($timesheets));
+        self::assertCount(10, $timesheets);
 
         /** @var Timesheet $entry */
         foreach ($timesheets as $entry) {
@@ -735,6 +735,6 @@ class ActivityControllerTest extends AbstractControllerBaseTestCase
         self::assertSame($teamCount, $em->getRepository(Team::class)->count([]));
         /** @var Activity $activity */
         $activity = $em->getRepository(Activity::class)->find($id);
-        self::assertEquals(0, $activity->getTeams()->count());
+        self::assertCount(0, $activity->getTeams());
     }
 }

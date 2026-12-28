@@ -45,6 +45,6 @@ abstract class AbstractCommentEntityTestCase extends TestCase
         self::assertSame($date, $sut->getCreatedAt());
 
         $sut->setMessage('slödkfjaölsdkjflaksjdfölaksjdfölakjsdöfl');
-        self::assertEquals('slödkfjaölsdkjflaksjdfölaksjdfölakjsdöfl', $sut->getMessage());
+        self::assertSame('slödkfjaölsdkjflaksjdfölaksjdfölakjsdöfl', $sut->getMessage());
     }
 }

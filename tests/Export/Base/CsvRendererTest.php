@@ -53,9 +53,9 @@ class CsvRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer('en');
 
-        self::assertEquals('csv', $sut->getType());
-        self::assertEquals('csv', $sut->getId());
-        self::assertEquals('default', $sut->getTitle());
+        self::assertSame('csv', $sut->getType());
+        self::assertSame('csv', $sut->getId());
+        self::assertSame('default', $sut->getTitle());
         self::assertFalse($sut->isInternal());
         $sut->setInternal(true);
         self::assertTrue($sut->isInternal());
@@ -92,27 +92,27 @@ class CsvRendererTest extends AbstractRendererTestCase
 
         $file = $response->getFile();
         $prefix = date('Ymd');
-        self::assertEquals('text/csv', $response->headers->get('Content-Type'));
+        self::assertSame('text/csv', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $prefix . '-Customer_Name-project_name.csv', $response->headers->get('Content-Disposition'));
 
-        self::assertTrue(file_exists($file->getRealPath()));
+        self::assertFileExists($file->getRealPath());
         $content = file_get_contents($file->getRealPath());
         self::assertIsString($content);
 
         self::assertStringContainsString($expectedRate, $content);
-        self::assertEquals($expectedRows, substr_count($content, PHP_EOL));
-        self::assertEquals($expectedDescriptions, substr_count($content, '"activity description"'));
-        self::assertEquals($expectedUser1, substr_count($content, ',kevin,'));
-        self::assertEquals($expectedUser3, substr_count($content, ',hello-world,'));
-        self::assertEquals($expectedUser2, substr_count($content, ',foo-bar,'));
+        self::assertSame($expectedRows, substr_count($content, PHP_EOL));
+        self::assertSame($expectedDescriptions, substr_count($content, '"activity description"'));
+        self::assertSame($expectedUser1, substr_count($content, ',kevin,'));
+        self::assertSame($expectedUser3, substr_count($content, ',hello-world,'));
+        self::assertSame($expectedUser2, substr_count($content, ',foo-bar,'));
 
         ob_start();
         $response->sendContent();
         $content2 = ob_get_clean();
         self::assertIsString($content2);
 
-        self::assertEquals($content, $content2);
-        self::assertFalse(file_exists($file->getRealPath()));
+        self::assertSame($content, $content2);
+        self::assertFileDoesNotExist($file->getRealPath());
 
         $all = [];
         $rows = array_filter(explode(PHP_EOL, $content2), function (string $line) { return $line !== ''; });
@@ -193,10 +193,10 @@ class CsvRendererTest extends AbstractRendererTestCase
             '',
         ];
 
-        self::assertEquals(7, \count($all));
+        self::assertCount(7, $all);
         self::assertEquals($expected, $all[5]);
         self::assertEquals($expected2, $all[6]);
-        self::assertEquals(\count($expected), \count($all[0]));
-        self::assertEquals('foo', $all[4][18]);
+        self::assertCount(\count($expected), $all[0]);
+        self::assertSame('foo', $all[4][18]);
     }
 }

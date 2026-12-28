@@ -24,7 +24,7 @@ class ClassicRateCalculatorTest extends TestCase
 
         $result = $sut->calculateRate($hourlyRate, $seconds);
 
-        $this->assertEquals($expected, $result);
+        $this->assertSame($expected, $result);
     }
 
     public static function provideRates(): array
@@ -85,7 +85,7 @@ class ClassicRateCalculatorTest extends TestCase
     public function testCalculateRates(float $hourlyRate, int $duration, float $expectedRate): void
     {
         $sut = new ClassicRateCalculator();
-        self::assertEquals($expectedRate, $sut->calculateRate($hourlyRate, $duration));
+        self::assertSame($expectedRate, $sut->calculateRate($hourlyRate, $duration));
     }
 
     /**
@@ -134,8 +134,8 @@ class ClassicRateCalculatorTest extends TestCase
             }
         }
 
-        self::assertEquals(36000 * $repeat, $seconds);
-        self::assertEquals(1147.50 * $repeat, $total);
+        self::assertSame(36000 * $repeat, $seconds);
+        self::assertSame(1147.50 * $repeat, $total);
     }
 
     public function testDecimalDuration(): void
@@ -158,7 +158,7 @@ class ClassicRateCalculatorTest extends TestCase
 
         $sut = new ClassicRateCalculator();
         foreach ($inputs as $row) {
-            self::assertEquals($row, $sut->roundDuration($row));
+            self::assertSame($row, $sut->roundDuration($row));
         }
     }
 }

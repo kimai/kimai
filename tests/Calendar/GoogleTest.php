@@ -27,11 +27,11 @@ class GoogleTest extends TestCase
         $sut = new Google('qwertzuiop1234567890');
 
         self::assertEquals([], $sut->getSources());
-        self::assertEquals('qwertzuiop1234567890', $sut->getApiKey());
+        self::assertSame('qwertzuiop1234567890', $sut->getApiKey());
 
         $sut = new Google('ewa6347865fg908ouhpoihui7f56', $sources);
 
         self::assertEquals($sources, $sut->getSources());
-        self::assertEquals('ewa6347865fg908ouhpoihui7f56', $sut->getApiKey());
+        self::assertSame('ewa6347865fg908ouhpoihui7f56', $sut->getApiKey());
     }
 }

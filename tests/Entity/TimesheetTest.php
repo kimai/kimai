@@ -30,8 +30,8 @@ class TimesheetTest extends TestCase
     public function testDefaultValues(): void
     {
         $sut = new Timesheet();
-        self::assertEquals('timesheet', $sut->getType());
-        self::assertEquals('work', $sut->getCategory());
+        self::assertSame('timesheet', $sut->getType());
+        self::assertSame('work', $sut->getCategory());
         self::assertNull($sut->getId());
         self::assertNull($sut->getBegin());
         self::assertNull($sut->getEnd());
@@ -58,7 +58,7 @@ class TimesheetTest extends TestCase
         self::assertInstanceOf(Timesheet::class, $sut->setHourlyRate(99));
         self::assertEquals(99, $sut->getHourlyRate());
         self::assertInstanceOf(Collection::class, $sut->getMetaFields());
-        self::assertEquals(0, $sut->getMetaFields()->count());
+        self::assertCount(0, $sut->getMetaFields());
         self::assertNull($sut->getMetaField('foo'));
     }
 
@@ -126,25 +126,25 @@ class TimesheetTest extends TestCase
         $meta = new TimesheetMeta();
         $meta->setName('foo')->setValue('bar2')->setType('test');
         self::assertInstanceOf(Timesheet::class, $sut->setMetaField($meta));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test', $result->getType());
+        self::assertSame('test', $result->getType());
         self::assertEquals('bar2', $result->getValue());
 
         $meta2 = new TimesheetMeta();
         $meta2->setName('foo')->setValue('bar')->setType('test2');
         self::assertInstanceOf(Timesheet::class, $sut->setMetaField($meta2));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         self::assertCount(0, $sut->getVisibleMetaFields());
 
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test2', $result->getType());
+        self::assertSame('test2', $result->getType());
 
         $sut->setMetaField((new TimesheetMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new TimesheetMeta())->setName('blab')->setIsVisible(true));
-        self::assertEquals(3, $sut->getMetaFields()->count());
+        self::assertCount(3, $sut->getMetaFields());
         self::assertCount(2, $sut->getVisibleMetaFields());
     }
 
@@ -243,14 +243,14 @@ class TimesheetTest extends TestCase
         self::assertSame(0, $sut->getDuration());
         self::assertSame(0, $sut->getDuration(true));
         self::assertSame(0, $sut->getDuration(false));
-        self::assertEquals(7200, $sut->getCalculatedDuration());
+        self::assertSame(7200, $sut->getCalculatedDuration());
 
         $sut->setDuration(7200);
 
         self::assertSame(7200, $sut->getDuration());
         self::assertSame(7200, $sut->getDuration(true));
         self::assertSame(7200, $sut->getDuration(false));
-        self::assertEquals(7200, $sut->getCalculatedDuration());
+        self::assertSame(7200, $sut->getCalculatedDuration());
 
         $end = clone $begin;
         $end->modify('+1 hours');
@@ -259,7 +259,7 @@ class TimesheetTest extends TestCase
         self::assertSame(7200, $sut->getDuration());
         self::assertSame(7200, $sut->getDuration(true));
         self::assertSame(7200, $sut->getDuration(false));
-        self::assertEquals(3600, $sut->getCalculatedDuration());
+        self::assertSame(3600, $sut->getCalculatedDuration());
     }
 
     /**
@@ -287,8 +287,8 @@ class TimesheetTest extends TestCase
         self::assertCount($expectedViolations, $violations);
 
         if ($expectedViolations > 0) {
-            self::assertEquals('break', $violations->get(0)->getPropertyPath());
-            self::assertEquals(GreaterThanOrEqual::TOO_LOW_ERROR, $violations->get(0)->getCode());
+            self::assertSame('break', $violations->get(0)->getPropertyPath());
+            self::assertSame(GreaterThanOrEqual::TOO_LOW_ERROR, $violations->get(0)->getCode());
         }
     }
 }

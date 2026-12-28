@@ -39,7 +39,7 @@ class ChoiceOrderedTypeTest extends TypeTestCase
     public function testGetParent(): void
     {
         $sut = new ChoiceOrderedType();
-        self::assertEquals(ChoiceType::class, $sut->getParent());
+        self::assertSame(ChoiceType::class, $sut->getParent());
     }
 
     public function testDefaultOptions(): void

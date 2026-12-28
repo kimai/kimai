@@ -23,7 +23,7 @@ class ThemeEventTest extends TestCase
         $sut = new ThemeEvent();
         self::assertNull($sut->getUser());
         self::assertIsArray($sut->getPayload());
-        self::assertEquals('', $sut->getContent());
+        self::assertSame('', $sut->getContent());
     }
 
     public function testDefaultValues(): void
@@ -48,10 +48,10 @@ class ThemeEventTest extends TestCase
 
         $sut = new ThemeEvent($user);
         $sut->addContent('foo');
-        self::assertEquals('foo', $sut->getContent());
+        self::assertSame('foo', $sut->getContent());
 
         $sut->addContent('<script>');
-        self::assertEquals('foo<script>', $sut->getContent());
+        self::assertSame('foo<script>', $sut->getContent());
     }
 
     #[Group('legacy')]

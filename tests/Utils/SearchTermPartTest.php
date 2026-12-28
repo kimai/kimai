@@ -36,8 +36,8 @@ class SearchTermPartTest extends TestCase
     public function testSearchTerm(string $term, string $expected, ?string $field, bool $excluded): void
     {
         $sut = new SearchTermPart($term);
-        self::assertEquals($expected, $sut->getTerm());
+        self::assertSame($expected, $sut->getTerm());
         self::assertEquals($field, $sut->getField());
-        self::assertEquals($excluded, $sut->isExcluded());
+        self::assertSame($excluded, $sut->isExcluded());
     }
 }

@@ -32,7 +32,7 @@ class ContractControllerTest extends AbstractControllerBaseTestCase
         self::assertNotFalse($content);
         self::assertStringContainsString('No target hours have been configured', $content);
         $node = $client->getCrawler()->filter('select#user');
-        self::assertEquals(0, $node->count());
+        self::assertCount(0, $node);
     }
 
     public function testIndexActionWithWorkContract(): void
@@ -57,7 +57,7 @@ class ContractControllerTest extends AbstractControllerBaseTestCase
         self::assertNotFalse($content);
 
         $node = $client->getCrawler()->filter('table#working_times_details');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
         self::assertStringContainsString('7:00', $content);
         self::assertStringContainsString('8:00', $content);
         self::assertStringContainsString('5:30', $content);
@@ -71,9 +71,9 @@ class ContractControllerTest extends AbstractControllerBaseTestCase
         self::assertNotFalse($content);
         self::assertStringContainsString('No target hours have been configured', $content);
         $node = $client->getCrawler()->filter('select#user');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('a.alert-link');
-        self::assertEquals(0, $node->count());
+        self::assertCount(0, $node);
     }
 
     public function testAdminCanConfigureUser(): void
@@ -84,8 +84,8 @@ class ContractControllerTest extends AbstractControllerBaseTestCase
         self::assertNotFalse($content);
         self::assertStringContainsString('No target hours have been configured', $content);
         $node = $client->getCrawler()->filter('select#user');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
         $node = $client->getCrawler()->filter('a.alert-link');
-        self::assertEquals(1, $node->count());
+        self::assertCount(1, $node);
     }
 }

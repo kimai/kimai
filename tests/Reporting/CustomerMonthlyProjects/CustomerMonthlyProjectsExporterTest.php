@@ -132,7 +132,7 @@ class CustomerMonthlyProjectsExporterTest extends TestCase
         $sheet = $this->loadSheet($sut->export($this->getStats(), 'duration'));
 
         // customer + project + 2 activities * 3 + total
-        self::assertEquals('I', $sheet->getHighestColumn());
+        self::assertSame('I', $sheet->getHighestColumn());
 
         // header
         self::assertEquals('customer', $sheet->getCell('A1')->getValue());
@@ -172,18 +172,18 @@ class CustomerMonthlyProjectsExporterTest extends TestCase
         self::assertNull($sheet->getCell('F7')->getValue());
         self::assertNull($sheet->getCell('H7')->getValue());
         self::assertSame(0.5, $sheet->getCell('I7')->getValue());
-        self::assertEquals(7, $sheet->getHighestDataRow());
+        self::assertSame(7, $sheet->getHighestDataRow());
 
         // a line above every customer row, across the full width
         foreach (['A3', 'E3', 'I3', 'A6', 'I6'] as $cell) {
-            self::assertEquals(Border::BORDER_THIN, $sheet->getStyle($cell)->getBorders()->getTop()->getBorderStyle(), $cell);
+            self::assertSame(Border::BORDER_THIN, $sheet->getStyle($cell)->getBorders()->getTop()->getBorderStyle(), $cell);
         }
         foreach (['A4', 'B4', 'I5', 'B7'] as $cell) {
-            self::assertEquals(Border::BORDER_NONE, $sheet->getStyle($cell)->getBorders()->getTop()->getBorderStyle(), $cell);
+            self::assertSame(Border::BORDER_NONE, $sheet->getStyle($cell)->getBorders()->getTop()->getBorderStyle(), $cell);
         }
 
         // no quick filters
-        self::assertEquals('', $sheet->getAutoFilter()->getRange());
+        self::assertSame('', $sheet->getAutoFilter()->getRange());
 
         $merged = array_values($sheet->getMergeCells());
         sort($merged);
@@ -210,10 +210,10 @@ class CustomerMonthlyProjectsExporterTest extends TestCase
         self::assertSame(112.35, $sheet->getCell('E4')->getValue());
         self::assertSame(100.01, $sheet->getCell('D5')->getValue());
         self::assertSame(113.34, $sheet->getCell('I4')->getValue());
-        self::assertEquals('#,##0.00 "EUR"', $sheet->getStyle('D4')->getNumberFormat()->getFormatCode());
+        self::assertSame('#,##0.00 "EUR"', $sheet->getStyle('D4')->getNumberFormat()->getFormatCode());
 
         self::assertSame(10, $sheet->getCell('D7')->getValue());
-        self::assertEquals('#,##0.00 "USD"', $sheet->getStyle('D7')->getNumberFormat()->getFormatCode());
+        self::assertSame('#,##0.00 "USD"', $sheet->getStyle('D7')->getNumberFormat()->getFormatCode());
     }
 
     public function testExportInternalRate(): void
@@ -236,8 +236,8 @@ class CustomerMonthlyProjectsExporterTest extends TestCase
         self::assertEquals('project', $sheet->getCell('B1')->getValue());
         self::assertEquals('duration', $sheet->getCell('C1')->getValue());
         // the second header row only holds activity sub-headers, so it stays empty
-        self::assertEquals(1, $sheet->getHighestDataRow());
+        self::assertSame(1, $sheet->getHighestDataRow());
         // without activities there is nothing to filter
-        self::assertEquals('', $sheet->getAutoFilter()->getRange());
+        self::assertSame('', $sheet->getAutoFilter()->getRange());
     }
 }

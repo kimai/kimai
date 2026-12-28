@@ -115,7 +115,7 @@ class ApiFormExtensionTest extends TestCase
             $child = $builder->get($name);
             self::assertInstanceOf(CheckboxType::class, $child->getType()->getInnerType(), $name);
             self::assertEquals($name, $child->getOption('label'));
-            self::assertEquals($required, $child->getRequired());
+            self::assertSame($required, $child->getRequired());
             self::assertEquals([], $child->getOption('documentation'), $name);
         }
     }

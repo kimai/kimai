@@ -95,7 +95,7 @@ class ProjectDateRangeExporterTest extends TestCase
         $sut = $this->createExporter();
         $sheet = $this->loadSheet($sut->export($this->getEntries(), false, true));
 
-        self::assertEquals('F', $sheet->getHighestColumn());
+        self::assertSame('F', $sheet->getHighestColumn());
         self::assertEquals(['customer', 'project', 'duration', 'revenue', 'costs', 'profit'], $sheet->rangeToArray('A1:F1')[0]);
 
         // sorted by customer and project name, customer is repeated in every row
@@ -103,21 +103,21 @@ class ProjectDateRangeExporterTest extends TestCase
         self::assertEquals(['Customer A', 'Project A2', '01:00', 100, 40.25, 59.75], $this->getRow($sheet, 3));
         self::assertEquals(['Customer B', 'Project B1', '00:30', 50.5, 20, 30.5], $this->getRow($sheet, 4));
         self::assertEquals(['sum.total', null, '03:00', 162.84, 62.25, 100.59], $this->getRow($sheet, 5));
-        self::assertEquals(5, $sheet->getHighestDataRow());
+        self::assertSame(5, $sheet->getHighestDataRow());
 
         // durations are real Excel times, money values are numbers with the customer currency
         self::assertSame(0.0625, $sheet->getCell('C2')->getValue());
-        self::assertEquals('[hh]:mm', $sheet->getStyle('C2')->getNumberFormat()->getFormatCode());
-        self::assertEquals('#,##0.00 "EUR"', $sheet->getStyle('D2')->getNumberFormat()->getFormatCode());
-        self::assertEquals('#,##0.00 "EUR"', $sheet->getStyle('F5')->getNumberFormat()->getFormatCode());
+        self::assertSame('[hh]:mm', $sheet->getStyle('C2')->getNumberFormat()->getFormatCode());
+        self::assertSame('#,##0.00 "EUR"', $sheet->getStyle('D2')->getNumberFormat()->getFormatCode());
+        self::assertSame('#,##0.00 "EUR"', $sheet->getStyle('F5')->getNumberFormat()->getFormatCode());
 
         // totals row
         self::assertTrue($sheet->getStyle('A5')->getFont()->getBold());
-        self::assertEquals(Border::BORDER_THIN, $sheet->getStyle('B5')->getBorders()->getTop()->getBorderStyle());
+        self::assertSame(Border::BORDER_THIN, $sheet->getStyle('B5')->getBorders()->getTop()->getBorderStyle());
         self::assertFalse($sheet->getStyle('A4')->getFont()->getBold());
 
         // quick filter covers header and data, but not the totals row
-        self::assertEquals('A1:F4', $sheet->getAutoFilter()->getRange());
+        self::assertSame('A1:F4', $sheet->getAutoFilter()->getRange());
     }
 
     public function testExportGroupedByCustomer(): void
@@ -125,20 +125,20 @@ class ProjectDateRangeExporterTest extends TestCase
         $sut = $this->createExporter();
         $sheet = $this->loadSheet($sut->export($this->getEntries('USD'), true, true));
 
-        self::assertEquals('E', $sheet->getHighestColumn());
+        self::assertSame('E', $sheet->getHighestColumn());
         self::assertEquals(['customer', 'duration', 'revenue', 'costs', 'profit'], $sheet->rangeToArray('A1:E1')[0]);
 
         self::assertEquals(['Customer A', '02:30', 112.34, 42.25, 70.09], $this->getRow($sheet, 2, 'E'));
         self::assertEquals(['Customer B', '00:30', 50.5, 20, 30.5], $this->getRow($sheet, 3, 'E'));
         self::assertEquals(['sum.total', '03:00', 162.84, 62.25, 100.59], $this->getRow($sheet, 4, 'E'));
-        self::assertEquals(4, $sheet->getHighestDataRow());
+        self::assertSame(4, $sheet->getHighestDataRow());
 
-        self::assertEquals('#,##0.00 "EUR"', $sheet->getStyle('C2')->getNumberFormat()->getFormatCode());
-        self::assertEquals('#,##0.00 "USD"', $sheet->getStyle('C3')->getNumberFormat()->getFormatCode());
+        self::assertSame('#,##0.00 "EUR"', $sheet->getStyle('C2')->getNumberFormat()->getFormatCode());
+        self::assertSame('#,##0.00 "USD"', $sheet->getStyle('C3')->getNumberFormat()->getFormatCode());
         // mixed currencies: the totals have no currency
-        self::assertEquals('#,##0.00', $sheet->getStyle('C4')->getNumberFormat()->getFormatCode());
+        self::assertSame('#,##0.00', $sheet->getStyle('C4')->getNumberFormat()->getFormatCode());
 
-        self::assertEquals('A1:E3', $sheet->getAutoFilter()->getRange());
+        self::assertSame('A1:E3', $sheet->getAutoFilter()->getRange());
     }
 
     public function testExportWithoutRates(): void
@@ -146,7 +146,7 @@ class ProjectDateRangeExporterTest extends TestCase
         $sut = $this->createExporter();
         $sheet = $this->loadSheet($sut->export($this->getEntries(), false, false));
 
-        self::assertEquals('C', $sheet->getHighestColumn());
+        self::assertSame('C', $sheet->getHighestColumn());
         self::assertEquals(['customer', 'project', 'duration'], $sheet->rangeToArray('A1:C1')[0]);
         self::assertEquals(['Customer A', 'Project A1', '01:30'], $this->getRow($sheet, 2, 'C'));
         self::assertEquals(['sum.total', null, '03:00'], $this->getRow($sheet, 5, 'C'));
@@ -157,7 +157,7 @@ class ProjectDateRangeExporterTest extends TestCase
         $sut = $this->createExporter();
         $sheet = $this->loadSheet($sut->export($this->getEntries(), true, false));
 
-        self::assertEquals('B', $sheet->getHighestColumn());
+        self::assertSame('B', $sheet->getHighestColumn());
         self::assertEquals(['customer', 'duration'], $sheet->rangeToArray('A1:B1')[0]);
         self::assertEquals(['Customer B', '00:30'], $this->getRow($sheet, 3, 'B'));
         self::assertEquals(['sum.total', '03:00'], $this->getRow($sheet, 4, 'B'));
@@ -170,7 +170,7 @@ class ProjectDateRangeExporterTest extends TestCase
 
         self::assertEquals(['customer', 'project', 'duration', 'revenue', 'costs', 'profit'], $sheet->rangeToArray('A1:F1')[0]);
         self::assertEquals(['sum.total', null, '00:00', 0, 0, 0], $this->getRow($sheet, 2));
-        self::assertEquals(2, $sheet->getHighestDataRow());
+        self::assertSame(2, $sheet->getHighestDataRow());
     }
 
     /**
