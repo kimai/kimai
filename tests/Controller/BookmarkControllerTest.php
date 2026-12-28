@@ -105,7 +105,7 @@ class BookmarkControllerTest extends AbstractControllerBaseTestCase
         $this->assertSuccessResponse($client);
 
         $bookmark = $this->findBookmark($name);
-        self::assertNotNull($bookmark);
+        self::assertInstanceOf(Bookmark::class, $bookmark);
         self::assertEquals(['date' => true, 'description' => true], $bookmark->getContent());
 
         // the token is refreshed after each successful request

@@ -516,7 +516,7 @@ class SamlAuthenticatorTest extends TestCase
                     ->expects($this->once())
                     ->method('expiresAt')
                     ->willReturnCallback(function (?\DateTimeInterface $expiration) use (&$expiries, $item): ItemInterface {
-                        self::assertNotNull($expiration);
+                        self::assertInstanceOf(\DateTimeInterface::class, $expiration);
                         $expiries[] = $expiration->getTimestamp();
 
                         return $item;

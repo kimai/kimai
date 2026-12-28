@@ -66,7 +66,7 @@ return RectorConfig::configure()
         // tests
         // AssertComparisonToSpecificMethodRector::class,
         AssertCompareOnCountableWithMethodToAssertCountRector::class,
-        // AssertEmptyNullableObjectToAssertInstanceofRector::class,
+        AssertEmptyNullableObjectToAssertInstanceofRector::class,
         AssertEqualsToSameRector::class,
         // AssertNotOperatorRector::class,
         AssertTrueFalseToSpecificMethodRector::class,
