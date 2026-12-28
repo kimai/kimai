@@ -12,7 +12,6 @@ namespace App\Twig;
 use App\Utils\Pagination;
 use App\Utils\PaginationView;
 use Pagerfanta\Exception\InvalidArgumentException;
-use Pagerfanta\Pagerfanta;
 use Pagerfanta\Position\PagePosition;
 use Pagerfanta\Position\Position;
 use Pagerfanta\RouteGenerator\PositionRouteGeneratorDecorator;
