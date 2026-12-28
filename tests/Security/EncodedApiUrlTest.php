@@ -58,6 +58,7 @@ class EncodedApiUrlTest extends AbstractControllerBaseTestCase
     #[DataProvider('getPingUrls')]
     public function testDeprecatedApiPasswordIsRejected(string $url): void
     {
+        // this was supported in v2, we keep the test to make sure it doesn't come back with a wrong merge
         $client = self::createClient([], [
             'HTTP_X_AUTH_USER' => UserFixtures::USERNAME_USER,
             'HTTP_X_AUTH_TOKEN' => UserFixtures::DEFAULT_API_TOKEN,

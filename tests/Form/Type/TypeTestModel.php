@@ -23,4 +23,12 @@ class TypeTestModel extends \ArrayObject
     {
         return $this->offsetGet($name);
     }
+
+    /**
+     * Required by the Symfony PropertyAccessor, which checks isset() before it reads a magic property.
+     */
+    public function __isset(string $name): bool
+    {
+        return $this->offsetExists($name);
+    }
 }
