@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 class ClosestRoundingTest extends TestCase
 {
     #[DataProvider('getTestData')]
-    public function testCalculate($roundBegin, $roundEnd, $roundDuration, \DateTime $start, \DateTime $end, \DateTime $expectedStart, \DateTime $expectedEnd, $expectedDuration): void
+    public function testCalculate(int $roundBegin, int $roundEnd, int $roundDuration, \DateTime $start, \DateTime $end, \DateTime $expectedStart, \DateTime $expectedEnd, int $expectedDuration): void
     {
         $record = new Timesheet();
         $record->setBegin($start);

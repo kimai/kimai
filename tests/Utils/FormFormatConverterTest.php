@@ -31,7 +31,7 @@ class FormFormatConverterTest extends TestCase
     }
 
     #[DataProvider('getProblemPattern')]
-    public function testProblemPattern($format, $example): void
+    public function testProblemPattern(string $format, string $example): void
     {
         $sut = new FormFormatConverter();
         $format = $sut->convert($format);

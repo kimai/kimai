@@ -60,7 +60,7 @@ return RectorConfig::configure()
         AddArrayFunctionClosureParamTypeRector::class,
         AddArrowFunctionReturnTypeRector::class,
         AddClosureVoidReturnTypeWhereNoReturnRector::class,
-        // AddParamTypeBasedOnPHPUnitDataProviderRector::class,
+        AddParamTypeBasedOnPHPUnitDataProviderRector::class,
         ClosureReturnTypeRector::class,
         // NarrowObjectReturnTypeRector::class,
         OwnClassNameToSelfRector::class,

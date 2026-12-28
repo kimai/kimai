@@ -46,7 +46,7 @@ class OdsRendererTest extends TestCase
     }
 
     #[DataProvider('getTestModel')]
-    public function testRender(callable $invoiceModel, $expectedRate, $expectedRows, $expectedDescriptions, $expectedUser1, $expectedUser2, $expectedUser3): void
+    public function testRender(callable $invoiceModel, string $expectedRate, int $expectedRows, int $expectedDescriptions, int $expectedUser1, int $expectedUser2, int $expectedUser3): void
     {
         /** @var InvoiceModel $model */
         $model = $invoiceModel($this); // FIXME

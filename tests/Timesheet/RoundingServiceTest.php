@@ -31,7 +31,7 @@ class RoundingServiceTest extends TestCase
     }
 
     #[DataProvider('getTestData')]
-    public function testCalculate($rules, $start, $end, $expectedStart, $expectedEnd, $expectedDuration): void
+    public function testCalculate(?array $rules, $start, $end, $expectedStart, $expectedEnd, int $expectedDuration): void
     {
         $record = new Timesheet();
         $record->setBegin($start);
