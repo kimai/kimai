@@ -48,7 +48,7 @@ class UserSecuritySignatureSubscriberTest extends KernelTestCase
     {
         $sut = new UserSecuritySignatureSubscriber();
         $events = $sut->getSubscribedEvents();
-        self::assertTrue(\in_array(Events::onFlush, $events));
+        self::assertContainsEquals(Events::onFlush, $events);
     }
 
     /**

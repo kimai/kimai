@@ -89,7 +89,7 @@ class InvoiceDocumentRepositoryTest extends TestCase
         self::assertCount(\count(self::$defaultDocuments), $all);
 
         foreach ($all as $document) {
-            self::assertTrue(\in_array($document->getName(), self::$defaultDocuments), 'Missing template: ' . $document->getName());
+            self::assertContainsEquals($document->getName(), self::$defaultDocuments, 'Missing template: ' . $document->getName());
         }
 
         foreach (self::$defaultDocuments as $filename) {

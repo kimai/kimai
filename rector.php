@@ -69,7 +69,7 @@ return RectorConfig::configure()
         // AssertEmptyNullableObjectToAssertInstanceofRector::class,
         AssertEqualsToSameRector::class,
         // AssertNotOperatorRector::class,
-        // AssertTrueFalseToSpecificMethodRector::class,
+        AssertTrueFalseToSpecificMethodRector::class,
         CreateStubOverCreateMockArgRector::class,
         ExpressionCreateMockToCreateStubRector::class,
         GetMockBuilderGetMockToCreateMockRector::class,
