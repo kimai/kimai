@@ -166,7 +166,7 @@ final class Extensions extends AbstractExtension
             }
         }
 
-        $parts = array_map(function ($part) use ($indent): string {
+        $parts = array_map(function (string $part) use ($indent): string {
             return $indent . $part;
         }, $parts);
 

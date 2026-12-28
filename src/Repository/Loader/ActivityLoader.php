@@ -40,13 +40,13 @@ final class ActivityLoader implements LoaderInterface
             $activity->getProject()?->getName();
 
             return $activity->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 
         $projectIds = array_filter(array_unique(array_map(function (Activity $activity): ?int {
             return $activity->getProject()?->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         // global activities don't have projects
         if (\count($projectIds) > 0) {
@@ -68,7 +68,7 @@ final class ActivityLoader implements LoaderInterface
 
             $customerIds = array_filter(array_unique(array_map(function (Activity $activity): ?int {
                 return $activity->getProject()?->getCustomer()?->getId();
-            }, $results)), function ($value): bool { return $value !== null; });
+            }, $results)), function (?int $value): bool { return $value !== null; });
 
             if (\count($customerIds) > 0) {
                 $qb = $em->createQueryBuilder();

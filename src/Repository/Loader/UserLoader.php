@@ -40,7 +40,7 @@ final class UserLoader implements LoaderInterface
             $user->getDisplayName();
 
             return $user->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 

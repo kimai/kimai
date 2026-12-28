@@ -98,7 +98,7 @@ final class ThemeExtension implements RuntimeExtensionInterface
             'select.search.create' => ['select.add_new', 'messages'],
         ];
 
-        return array_map(function ($translation): string {
+        return array_map(function (array $translation): string {
             return $this->translator->trans($translation[0], [], $translation[1]);
         }, $translations);
     }

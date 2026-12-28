@@ -51,7 +51,7 @@ trait CustomerTrait
     {
         return array_filter(array_values(array_unique(array_map(function (Customer $customer): ?int {
             return $customer->getId();
-        }, $this->customers))), function ($id): bool {
+        }, $this->customers))), function (?int $id): bool {
             return $id !== null;
         });
     }

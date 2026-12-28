@@ -45,13 +45,13 @@ final class TimesheetLoader implements LoaderInterface
             $timesheet->getType();
 
             return $timesheet->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 
         $projectIds = array_filter(array_unique(array_map(function (Timesheet $timesheet): ?int {
             return $timesheet->getProject()?->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         if ($this->query !== null && $this->query->hasQueryHint(TimesheetQueryHint::PROJECT_META_FIELDS)) {
             $qb = $em->createQueryBuilder();
@@ -85,7 +85,7 @@ final class TimesheetLoader implements LoaderInterface
 
             $customerIds = array_filter(array_unique(array_map(function (Project $project): ?int {
                 return $project->getCustomer()?->getId();
-            }, $projects)), function ($value): bool { return $value !== null; });
+            }, $projects)), function (?int $value): bool { return $value !== null; });
 
             if (\count($customerIds) > 0) {
                 $qb = $em->createQueryBuilder();
@@ -110,7 +110,7 @@ final class TimesheetLoader implements LoaderInterface
 
         $activityIds = array_filter(array_unique(array_map(function (Timesheet $timesheet): ?int {
             return $timesheet->getActivity()?->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         if (\count($activityIds) > 0) {
             $qb = $em->createQueryBuilder();
@@ -134,7 +134,7 @@ final class TimesheetLoader implements LoaderInterface
 
         $userIds = array_filter(array_unique(array_map(function (Timesheet $timesheet): ?int {
             return $timesheet->getUser()?->getId();
-        }, $results)), function ($id): bool {
+        }, $results)), function (?int $id): bool {
             return $id !== null;
         });
 

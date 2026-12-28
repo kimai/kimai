@@ -45,7 +45,7 @@ final class ProjectLoader implements LoaderInterface
             $project->getCustomer()?->getName();
 
             return $project->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         $em = $this->entityManager;
 

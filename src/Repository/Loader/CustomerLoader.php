@@ -42,7 +42,7 @@ final class CustomerLoader implements LoaderInterface
             $customer->getName();
 
             return $customer->getId();
-        }, $results)), function ($value): bool { return $value !== null; });
+        }, $results)), function (?int $value): bool { return $value !== null; });
 
         $hydrateTeams = false;
         $hydrateTeamMembers = false;
