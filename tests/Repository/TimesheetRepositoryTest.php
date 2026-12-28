@@ -241,6 +241,49 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
         self::assertSame($expected, $descriptions);
     }
 
+    public function testCountActiveEntriesForEntity(): void
+    {
+        $em = $this->getEntityManager();
+        /** @var TimesheetRepository $repository */
+        $repository = $em->getRepository(Timesheet::class);
+        $user = $this->getUserByRole(User::ROLE_USER);
+
+        $entities = [];
+        foreach (['used', 'other'] as $name) {
+            $customer = new Customer($name);
+            $customer->setCountry('DE');
+            $customer->setTimezone('Europe/Berlin');
+            $project = new Project();
+            $project->setName($name);
+            $project->setCustomer($customer);
+            $activity = new Activity();
+            $activity->setName($name);
+            $activity->setProject($project);
+            $em->persist($customer);
+            $em->persist($project);
+            $em->persist($activity);
+            $entities[$name] = [$customer, $project, $activity];
+        }
+
+        foreach ([null, null, new \DateTime('2026-01-01 11:00:00')] as $end) {
+            $timesheet = new Timesheet();
+            $timesheet->setBegin(new \DateTime('2026-01-01 10:00:00'));
+            $timesheet->setEnd($end);
+            $timesheet->setUser($user);
+            $timesheet->setProject($entities['used'][1]);
+            $timesheet->setActivity($entities['used'][2]);
+            $em->persist($timesheet);
+        }
+        $em->flush();
+
+        foreach ($entities['used'] as $entity) {
+            self::assertEquals(2, $repository->countActiveEntriesForEntity($entity));
+        }
+        foreach ($entities['other'] as $entity) {
+            self::assertEquals(0, $repository->countActiveEntriesForEntity($entity));
+        }
+    }
+
     public function testSave(): void
     {
         $em = $this->getEntityManager();

@@ -396,6 +396,32 @@ class TimesheetRepository extends EntityRepository
     }
 
     /**
+     * Statistics only include stopped records, use this to find the running ones.
+     *
+     * @return int<0, max>
+     */
+    public function countActiveEntriesForEntity(Customer|Project|Activity $entity): int
+    {
+        $qb = $this->getEntityManager()->createQueryBuilder();
+
+        $qb->select($qb->expr()->count('t'))
+            ->from(Timesheet::class, 't')
+            ->andWhere($qb->expr()->isNull('t.end'))
+            ->setParameter('entity', $entity)
+        ;
+
+        if ($entity instanceof Customer) {
+            $qb->join('t.project', 'p')->andWhere('p.customer = :entity');
+        } elseif ($entity instanceof Project) {
+            $qb->andWhere('t.project = :entity');
+        } else {
+            $qb->andWhere('t.activity = :entity');
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult(); // @phpstan-ignore-line
+    }
+
+    /**
      * @return int<0, max>
      */
     public function countActiveUsers(?\DateTimeInterface $begin, ?\DateTimeInterface $end, ?bool $billable = null): int

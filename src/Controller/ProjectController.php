@@ -37,6 +37,7 @@ use App\Repository\Query\TeamQuery;
 use App\Repository\Query\TimesheetQuery;
 use App\Repository\Query\VisibilityInterface;
 use App\Repository\TeamRepository;
+use App\Repository\TimesheetRepository;
 use App\User\TeamService;
 use App\Utils\Context;
 use App\Utils\DataTable;
@@ -427,7 +428,7 @@ final class ProjectController extends AbstractController
     #[Route(path: '/{id}/delete', name: 'admin_project_delete', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'project')]
-    public function deleteAction(Project $project, Request $request, ProjectStatisticService $statisticService, ProjectService $projectService): Response
+    public function deleteAction(Project $project, Request $request, ProjectStatisticService $statisticService, ProjectService $projectService, TimesheetRepository $timesheetRepository): Response
     {
         $stats = $statisticService->getProjectStatistics($project);
 
@@ -466,6 +467,8 @@ final class ProjectController extends AbstractController
             'page_setup' => $this->createPageSetup(),
             'project' => $project,
             'stats' => $stats,
+            // running timesheets are deleted as well, but not included in the statistics
+            'counter' => $stats->getCounter() + $timesheetRepository->countActiveEntriesForEntity($project),
             'form' => $deleteForm->createView(),
         ]);
     }
