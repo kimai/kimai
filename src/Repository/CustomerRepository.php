@@ -45,7 +45,7 @@ class CustomerRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($customerIDs),
-            function ($value): bool {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );

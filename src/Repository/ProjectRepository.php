@@ -48,7 +48,7 @@ class ProjectRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($projectIds),
-            function ($value): bool {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );

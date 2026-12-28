@@ -36,7 +36,7 @@ class TeamRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($teamIds),
-            function ($value): bool {
+            function (int $value): bool {
                 return $value > 0;
             }
         );

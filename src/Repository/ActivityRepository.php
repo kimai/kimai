@@ -45,7 +45,7 @@ class ActivityRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($activityIds),
-            function ($value): bool {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );
