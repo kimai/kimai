@@ -1,0 +1,1 @@
+(Array.isArray(self.webpackChunkkimai)?self.webpackChunkkimai:self.webpackChunkkimai=[]).push([[872],{6110:function(){}},function(i){i(6110)}]);

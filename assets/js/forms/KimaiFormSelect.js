@@ -36,7 +36,8 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
                     const fields = event.target.querySelectorAll(this._selector);
                     for (let field of fields) {
                         if (field.tagName.toUpperCase() === 'SELECT') {
-                            field.dispatchEvent(new Event('data-reloaded'));
+                            // not silent, because related selects need to be reloaded as well
+                            this._syncSelection(field, false);
                         }
                     }
                 }, 10);
@@ -49,8 +50,9 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
      */
     activateSelectPickerByElement(node)
     {
-        // TODO cannot update tom-select to >= 2.6.0 due to https://github.com/orchidjs/tom-select/pull/993#issuecomment-4489286080
-        let plugins = ['change_listener'];
+        // do NOT use the "change_listener" plugin: it calls sync() after each selection, which removes
+        // the selected option from its optgroup, see https://github.com/orchidjs/tom-select/issues/1040
+        let plugins = [];
 
         const isMultiple = node.multiple !== undefined && node.multiple === true;
         const isRequired = node.required !== undefined && node.required === true;
@@ -70,11 +72,8 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
         }
 
         let options = {
-            // see https://github.com/orchidjs/tom-select/issues/543#issuecomment-1664342257
-            onItemAdd: function(){
-                // remove remaining characters from input after selecting an item
-                this.setTextboxValue('');
-            },
+            // remove remaining characters from input after selecting an item
+            clearAfterSelect: true,
             lockOptgroupOrder: true,
             allowEmptyOption: allowEmpty,
             hidePlaceholder: false,
@@ -142,15 +141,9 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
         }
 
         const select = new TomSelect(node, options);
-        node.addEventListener('data-reloaded', (event) => {
-            select.clear(true);
-            select.clearOptionGroups();
-            select.clearOptions();
-            select.sync();
-            select.setValue(event.detail);
-            select.refreshItems();
-            select.refreshOptions(false);
-        });
+
+        // support changing the selected value via javascript
+        node.addEventListener('change', () => this._syncSelection(node));
 
         // support reloading the list upon external event
         if (node.dataset['reload'] !== undefined) {
@@ -170,6 +163,32 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
                 node.dispatchEvent(new Event('change'));
             });
         }
+    }
+
+    /**
+     * Applies the selection of the original select to TomSelect, in case it was changed from outside.
+     *
+     * @param {HTMLSelectElement} node
+     * @param {boolean} silent whether the change event should be suppressed
+     * @private
+     */
+    _syncSelection(node, silent = true)
+    {
+        const select = node.tomselect;
+        if (select === undefined) {
+            return;
+        }
+
+        const values = [...node.selectedOptions]
+            .map(option => option.value)
+            .filter(value => select.options[value] !== undefined);
+
+        // nothing to do, if the change was triggered by TomSelect itself
+        if (values.length === select.items.length && values.every((value, index) => value === select.items[index])) {
+            return;
+        }
+
+        select.setValue(values, silent);
     }
 
     /**
@@ -237,7 +256,13 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
             }
         }
 
-        node.options.length = 0;
+        // sync() does not remove old options, so they need to be cleared upfront. This must happen before the
+        // options are replaced, because clear() writes to the original select, even if it is called silently
+        node.tomselect.clear(true);
+        node.tomselect.clearOptions();
+        node.tomselect.clearOptionGroups();
+
+        node.replaceChildren();
 
         if (emptyOption !== null) {
             node.appendChild(this._createOption(emptyOption.text, ''));
@@ -304,16 +329,18 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
                 }
             }
 
-            if (selectOption !== '') {
+            // explicitly select the empty option, otherwise the field would not be submitted
+            if (selectOption !== '' || (emptyOption !== null && !node.multiple)) {
                 node.value = selectOption;
             }
         }
 
         // this will update the attached javascript component
-        const reloadedValue = node.multiple ? [...node.selectedOptions].map(option => option.value) : node.value;
-        node.dispatchEvent(new CustomEvent('data-reloaded', {detail: reloadedValue}));
+        node.tomselect.sync();
+        node.tomselect.updateOriginalInput({silent: true});
         // if we don't trigger the change, the other selects won't reset
-        node.dispatchEvent(new Event('change'));
+        // it needs to bubble, because the listener for related selects is attached to the document
+        node.dispatchEvent(new Event('change', {bubbles: true}));
     }
 
     /**
@@ -381,7 +408,7 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
 
         select.options.add(option);
         if (select.tomselect !== undefined) {
-            select.tomselect.sync();
+            select.tomselect.addOption({...dataset, value: value, text: label, $option: option});
         }
     }
 

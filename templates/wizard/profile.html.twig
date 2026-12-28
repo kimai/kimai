@@ -14,14 +14,34 @@
 {% endblock %}
 
 {% block javascripts %}
+    {{ parent() }}
     <script type="text/javascript">
         window.addEventListener('load', function() {
+            {% if detect_timezone %}
+            const timezoneChooser = document.getElementById('form_timezone');
+            if (timezoneChooser !== null && window.Intl !== undefined) {
+                const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                // browsers might return legacy aliases (e.g. Asia/Calcutta), which are not part of the PHP list
+                const option = Array.from(timezoneChooser.options).find(element => element.value === browserTimezone);
+                if (option !== undefined && timezoneChooser.value !== browserTimezone) {
+                    timezoneChooser.value = browserTimezone;
+                    if (timezoneChooser.tomselect !== undefined) {
+                        timezoneChooser.tomselect.setValue(browserTimezone, true);
+                    }
+                }
+            }
+            {% endif %}
+
             const skinChooser = document.getElementById('form_skin');
             if (skinChooser !== null) {
                 skinChooser.addEventListener('change', () => {
+                    let isDark = skinChooser.value === 'dark';
+                    if (skinChooser.value === 'auto') {
+                        isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    }
                     document.querySelectorAll('[data-bs-theme]').forEach(
                         element => {
-                            element.dataset['bsTheme'] = (skinChooser.value === 'default' ? 'light' : 'dark');
+                            element.dataset['bsTheme'] = (isDark ? 'dark' : 'light');
                         }
                     );
                 });

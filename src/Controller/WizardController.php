@@ -9,6 +9,7 @@
 
 namespace App\Controller;
 
+use App\Configuration\SystemConfiguration;
 use App\Entity\User;
 use App\Entity\UserPreference;
 use App\Form\Type\SkinType;
@@ -88,9 +89,15 @@ final class WizardController extends AbstractController
     }
 
     #[Route(path: '/profile', name: 'wizard_profile', methods: ['GET', 'POST'])]
-    public function profile(Request $request, UserService $userService, WizardManager $wizardManager): Response
+    public function profile(Request $request, UserService $userService, WizardManager $wizardManager, SystemConfiguration $configuration): Response
     {
         $user = $this->getUser();
+
+        // Only suggest the browser timezone, if the user did not yet confirm the profile step (could have stepped back) and still uses
+        // the system default: a timezone deliberately chosen by the user or an administrator must not be replaced.
+        $timezone = $user->getPreferenceValue(UserPreference::TIMEZONE);
+        $defaultTimezone = $configuration->getUserDefaultTimezone() ?? date_default_timezone_get();
+        $detectTimezone = !$user->hasSeenWizard('profile') && ($timezone === null || $timezone === $defaultTimezone);
 
         $data = [
             UserPreference::LANGUAGE => $user->getPreferenceValue(UserPreference::LANGUAGE, $request->getLocale(), false),
@@ -135,7 +142,7 @@ final class WizardController extends AbstractController
         return $this->render(
             'wizard/profile.html.twig',
             array_merge(
-                ['form' => $form->createView()],
+                ['form' => $form->createView(), 'detect_timezone' => $detectTimezone],
                 $wizardManager->getNavigation($user, 'profile')
             )
         );
