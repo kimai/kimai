@@ -89,7 +89,7 @@ class LastLoginSubscriberTest extends TestCase
 
         $sut = new LastLoginSubscriber($repository);
 
-        $nonUser = $this->createMock(\Symfony\Component\Security\Core\User\UserInterface::class);
+        $nonUser = $this->createStub(\Symfony\Component\Security\Core\User\UserInterface::class);
         $authenticator = $this->createStub(AuthenticatorInterface::class);
         $passport = $this->createMock(Passport::class);
         $passport->method('getUser')->willReturn($nonUser);

@@ -77,7 +77,7 @@ class BaseQueryTest extends TestCase
     {
         $formBuilder = $this->getFormBuilder('form');
         $formBuilder->setCompound(true);
-        $formBuilder->setDataMapper($this->createMock(DataMapperInterface::class));
+        $formBuilder->setDataMapper($this->createStub(DataMapperInterface::class));
 
         $form = $formBuilder->getForm();
 

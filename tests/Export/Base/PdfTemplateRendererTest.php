@@ -67,7 +67,7 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
 
     public function testConfiguration(): void
     {
-        $sut = $this->getAbstractRenderer($this->createMock(Environment::class));
+        $sut = $this->getAbstractRenderer($this->createStub(Environment::class));
 
         self::assertEquals('test', $sut->getId());
         self::assertEquals('bar', $sut->getTitle());

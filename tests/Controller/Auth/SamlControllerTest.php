@@ -125,7 +125,7 @@ class SamlControllerTest extends TestCase
         $this->expectExceptionMessage('My test error');
 
         $request = new Request();
-        $request->setSession($this->createMock(SessionInterface::class));
+        $request->setSession($this->createStub(SessionInterface::class));
         $request->attributes->set(SecurityRequestAttributes::AUTHENTICATION_ERROR, new \Exception('My test error'));
 
         $factory = $this->createStub(SamlAuthFactory::class);

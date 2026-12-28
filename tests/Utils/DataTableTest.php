@@ -139,7 +139,7 @@ class DataTableTest extends TestCase
     {
         $sut = $this->createSut();
         $sut->addColumn('id', ['class' => 'my-id']);
-        $sut->setBatchForm($this->createMock(FormInterface::class));
+        $sut->setBatchForm($this->createStub(FormInterface::class));
 
         self::assertEquals(['id' => ['class' => 'my-id']], $sut->getColumns());
     }

@@ -116,7 +116,7 @@ class PasswordResetSubscriberTest extends TestCase
     public function testOnKernelRequestIgnoresNonUserToken(): void
     {
         $token = $this->createMock(TokenInterface::class);
-        $token->expects($this->once())->method('getUser')->willReturn($this->createMock(UserInterface::class));
+        $token->expects($this->once())->method('getUser')->willReturn($this->createStub(UserInterface::class));
 
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $security = $this->createMock(AuthorizationCheckerInterface::class);
