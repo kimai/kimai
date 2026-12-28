@@ -65,7 +65,7 @@ return RectorConfig::configure()
         // NarrowObjectReturnTypeRector::class,
         OwnClassNameToSelfRector::class,
         OwnClassTypeToSelfRector::class,
-        // ReturnIteratorInDataProviderRector::class,
+        ReturnIteratorInDataProviderRector::class,
         // ReturnTypeFromReturnNewRector::class,
         // TypedPropertyFromAssignsRector::class,
         // TypedPropertyFromDocblockSetUpDefinedRector::class,

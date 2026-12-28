@@ -20,7 +20,7 @@ use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 #[CoversClass(DurationType::class)]
 class DurationTypeTest extends TypeTestCase
 {
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         yield [4.5, 16200];
         yield ['4,5', 16200];

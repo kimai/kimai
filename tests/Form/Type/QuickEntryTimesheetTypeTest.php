@@ -38,7 +38,7 @@ class QuickEntryTimesheetTypeTest extends TypeTestCase
         ];
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         yield [4.5, 0, 16200];
         yield ['4,5', 0, 16200];

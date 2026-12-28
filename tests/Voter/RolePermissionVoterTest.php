@@ -30,7 +30,7 @@ class RolePermissionVoterTest extends AbstractVoterTestCase
         self::assertEquals($result, $actual, \sprintf('Failed voting "%s" for User with roles %s.', $attribute, implode(', ', $user->getRoles())));
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         $userNoRole = self::getUser(0, 'foo');
         $userStandard = self::getUser(1, User::ROLE_USER);
