@@ -24,15 +24,15 @@ class UserVoterTest extends AbstractVoterTestCase
     private const HIERARCHY_GUARDED_ATTRIBUTES = ['roles', 'password', 'api-token', 'edit'];
 
     #[DataProvider('getTestData')]
-    public function testVote(User $user, $subject, $attribute, $result): void
+    public function testVote(User $user, User|InvoiceTemplate|\stdClass|null $subject, string $attribute, int $result): void
     {
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getVoter(UserVoter::class);
 
-        self::assertEquals($result, $sut->vote($token, $subject, [$attribute]));
+        self::assertSame($result, $sut->vote($token, $subject, [$attribute]));
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         $user0 = self::getUser(0, null);
         $user1 = self::getUser(1, User::ROLE_USER);

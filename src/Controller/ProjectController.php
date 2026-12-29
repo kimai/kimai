@@ -45,6 +45,8 @@ use App\Utils\PageSetup;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -235,7 +237,7 @@ final class ProjectController extends AbstractController
 
     #[Route(path: '/{id}/comment_add', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'project_comment_add', methods: ['POST'])]
     #[IsGranted('comments', 'project')]
-    public function addCommentAction(Project $project, Request $request): Response
+    public function addCommentAction(Project $project, Request $request): RedirectResponse
     {
         $comment = new ProjectComment($project);
         $form = $this->getCommentForm($comment);
@@ -472,7 +474,7 @@ final class ProjectController extends AbstractController
 
     #[Route(path: '/export', name: 'project_export', methods: ['GET'])]
     #[IsGranted(new Expression("is_granted('listing', 'project')"))]
-    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter): Response
+    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter): BinaryFileResponse
     {
         $query = new ProjectQuery();
         $query->setCurrentUser($this->getUser());

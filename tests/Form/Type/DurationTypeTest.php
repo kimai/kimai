@@ -20,7 +20,7 @@ use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 #[CoversClass(DurationType::class)]
 class DurationTypeTest extends TypeTestCase
 {
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         yield [4.5, 16200];
         yield ['4,5', 16200];
@@ -29,7 +29,7 @@ class DurationTypeTest extends TypeTestCase
     }
 
     #[DataProvider('getTestData')]
-    public function testSubmitValidData($value, $expected): void
+    public function testSubmitValidData(float|string $value, int $expected): void
     {
         $data = ['duration' => $value];
         $model = new TypeTestModel(['duration' => 3600]);

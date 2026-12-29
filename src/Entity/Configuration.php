@@ -49,7 +49,7 @@ class Configuration
         return $this->name;
     }
 
-    public function setName(string $name): Configuration
+    public function setName(string $name): self
     {
         $this->name = $name;
 
@@ -60,7 +60,7 @@ class Configuration
      * Given $value will not be serialized before its stored,
      * so it should be a scalar type that can be casted to string.
      */
-    public function setValue(string|int|float|bool|null $value): Configuration
+    public function setValue(string|int|float|bool|null $value): self
     {
         if (null === $value) {
             $this->value = null;

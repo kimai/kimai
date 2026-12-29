@@ -148,7 +148,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
     }
 
     #[DataProvider('getCollectionTestData')]
-    public function testGetCollection($url, $project, $parameters, $expected): void
+    public function testGetCollection(string $url, ?int $project, array $parameters, array $expected): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
         $imports = $this->loadActivityTestData();

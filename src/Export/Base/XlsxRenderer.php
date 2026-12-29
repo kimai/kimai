@@ -17,7 +17,7 @@ use App\Export\Package\SpoutSpreadsheet;
 use App\Export\TemplateInterface;
 use App\Repository\Query\TimesheetQuery;
 use OpenSpout\Writer\XLSX\Writer;
-use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class XlsxRenderer extends AbstractSpreadsheetRenderer implements ExportRendererInterface
@@ -48,7 +48,7 @@ final class XlsxRenderer extends AbstractSpreadsheetRenderer implements ExportRe
     /**
      * @param ExportableItem[] $exportItems
      */
-    public function render(array $exportItems, TimesheetQuery $query): Response
+    public function render(array $exportItems, TimesheetQuery $query): BinaryFileResponse
     {
         return $this->getFileResponse(
             $this->renderFile($exportItems, $query),

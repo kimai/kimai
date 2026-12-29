@@ -19,6 +19,7 @@ use App\Form\UserPasswordType;
 use App\User\UserService;
 use App\Wizard\WizardManager;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -37,7 +38,7 @@ final class WizardController extends AbstractController
      * early when all steps are seen).
      */
     #[Route(path: '/next/', name: 'wizard_next', methods: ['GET'])]
-    public function next(WizardManager $wizardManager): Response
+    public function next(WizardManager $wizardManager): RedirectResponse
     {
         $user = $this->getUser();
         $step = $wizardManager->getFirstUnseenStep($user);
@@ -55,7 +56,7 @@ final class WizardController extends AbstractController
      * caller needing to know who comes before it.
      */
     #[Route(path: '/previous/{from}', name: 'wizard_previous', requirements: ['from' => '[a-zA-Z0-9_-]+'], methods: ['GET'])]
-    public function previous(string $from, WizardManager $wizardManager): Response
+    public function previous(string $from, WizardManager $wizardManager): RedirectResponse
     {
         $user = $this->getUser();
         $step = $wizardManager->getPreviousStep($user, $from);

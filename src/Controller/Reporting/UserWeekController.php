@@ -16,6 +16,7 @@ use App\Reporting\WeekByUser\WeekByUser;
 use App\Reporting\WeekByUser\WeekByUserForm;
 use Exception;
 use PhpOffice\PhpSpreadsheet\Reader\Html;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -36,7 +37,7 @@ final class UserWeekController extends AbstractUserReportController
     }
 
     #[Route(path: '/week_export', name: 'report_user_week_export', methods: ['GET', 'POST'])]
-    public function export(Request $request): Response
+    public function export(Request $request): BinaryFileResponse
     {
         $data = $this->getData($request, true);
 

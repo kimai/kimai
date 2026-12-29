@@ -46,13 +46,13 @@ class DurationStringToSecondsTransformerTest extends TestCase
     }
 
     #[DataProvider('getValidTestDataTransform')]
-    public function testTransform($expected, $transform): void
+    public function testTransform(?string $expected, string|int|null $transform): void
     {
         self::assertEquals($expected, $this->sut->transform($transform));
     }
 
     #[DataProvider('getInvalidTestDataTransform')]
-    public function testInvalidTransformThrowsException($transform): void
+    public function testInvalidTransformThrowsException(string $transform): void
     {
         $value = $this->sut->transform($transform);
         self::assertNull($value);
@@ -91,16 +91,18 @@ class DurationStringToSecondsTransformerTest extends TestCase
     }
 
     #[DataProvider('getValidTestDataReverseTransform')]
-    public function testReverseTransform($transform, $expected): void
+    public function testReverseTransform(string|int|float|null $transform, ?int $expected): void
     {
+        /* @phpstan-ignore argument.type */
         self::assertEquals($expected, $this->sut->reverseTransform($transform));
     }
 
     #[DataProvider('getInvalidTestDataReverseTransform')]
-    public function testInvalidReverseTransformThrowsException($transform): void
+    public function testInvalidReverseTransformThrowsException(string|int $transform): void
     {
         $this->expectException(TransformationFailedException::class);
 
+        /* @phpstan-ignore argument.type */
         $this->sut->reverseTransform($transform);
     }
 

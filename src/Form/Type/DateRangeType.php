@@ -49,7 +49,7 @@ final class DateRangeType extends AbstractType
 
     public static function formatQueryString(\DateTimeInterface $begin, \DateTimeInterface $end): string
     {
-        return $begin->format('Y-m-d') . DateRangeType::DATE_SPACER . $end->format('Y-m-d');
+        return $begin->format('Y-m-d') . self::DATE_SPACER . $end->format('Y-m-d');
     }
 
     public function configureOptions(OptionsResolver $resolver): void

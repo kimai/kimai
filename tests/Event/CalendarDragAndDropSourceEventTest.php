@@ -51,7 +51,7 @@ class CalendarDragAndDropSourceEventTest extends TestCase
 
 class TestDragAndDropSource implements DragAndDropSource
 {
-    private $title;
+    private string $title;
 
     public function __construct(string $title)
     {

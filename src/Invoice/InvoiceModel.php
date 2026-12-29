@@ -131,21 +131,21 @@ final class InvoiceModel
     /**
      * @param ExportableItem[] $entries
      */
-    public function addEntries(array $entries): InvoiceModel
+    public function addEntries(array $entries): self
     {
         $this->entries = array_merge($this->entries, $entries);
 
         return $this;
     }
 
-    public function addModelHydrator(InvoiceModelHydrator $hydrator): InvoiceModel
+    public function addModelHydrator(InvoiceModelHydrator $hydrator): self
     {
         $this->modelHydrator[] = $hydrator;
 
         return $this;
     }
 
-    public function addItemHydrator(InvoiceItemHydrator $hydrator): InvoiceModel
+    public function addItemHydrator(InvoiceItemHydrator $hydrator): self
     {
         $hydrator->setInvoiceModel($this);
 
@@ -195,7 +195,7 @@ final class InvoiceModel
         return $this->invoiceNumber;
     }
 
-    public function setNumberGenerator(NumberGeneratorInterface $generator): InvoiceModel
+    public function setNumberGenerator(NumberGeneratorInterface $generator): self
     {
         $this->generator = $generator;
         $this->generator->setModel($this);
@@ -203,7 +203,7 @@ final class InvoiceModel
         return $this;
     }
 
-    public function setCalculator(CalculatorInterface $calculator): InvoiceModel
+    public function setCalculator(CalculatorInterface $calculator): self
     {
         $this->calculator = $calculator;
         $this->calculator->setModel($this);
@@ -229,7 +229,7 @@ final class InvoiceModel
         return $this->user;
     }
 
-    public function setUser(User $user): InvoiceModel
+    public function setUser(User $user): self
     {
         $this->user = $user;
 
@@ -241,7 +241,7 @@ final class InvoiceModel
         return $this->formatter;
     }
 
-    public function setFormatter(InvoiceFormatter $formatter): InvoiceModel
+    public function setFormatter(InvoiceFormatter $formatter): self
     {
         $this->formatter = $formatter;
 

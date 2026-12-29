@@ -21,7 +21,7 @@ final class DateTimeFactory
 
     public static function createByUser(User $user): self
     {
-        return new DateTimeFactory(new \DateTimeZone($user->getTimezone()), $user->isFirstDayOfWeekSunday());
+        return new self(new \DateTimeZone($user->getTimezone()), $user->isFirstDayOfWeekSunday());
     }
 
     public function __construct(?DateTimeZone $timezone = null, bool $startOnSunday = false)

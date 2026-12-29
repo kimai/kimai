@@ -34,7 +34,7 @@ class VersionCommandTest extends KernelTestCase
     }
 
     #[DataProvider('getTestData')]
-    public function testVersion(array $options, $result): void
+    public function testVersion(array $options, string|int $result): void
     {
         $commandTester = $this->getCommandTester($options);
         $output = $commandTester->getDisplay();

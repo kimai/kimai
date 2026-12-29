@@ -65,7 +65,7 @@ final class ThemeExtension implements RuntimeExtensionInterface
         return (string) $themeEvent;
     }
 
-    public function actions(User $user, string $action, string $view, array $payload = []): ThemeEvent
+    public function actions(User $user, string $action, string $view, array $payload = []): PageActionsEvent
     {
         $themeEvent = new PageActionsEvent($user, $payload, $action, $view);
         $this->eventDispatcher->dispatch($themeEvent, $themeEvent->getEventName());

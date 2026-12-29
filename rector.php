@@ -30,6 +30,7 @@ use Rector\TypeDeclaration\Rector\Class_\TypedPropertyFromDocblockSetUpDefinedRe
 use Rector\TypeDeclaration\Rector\ClassLike\OwnClassNameToSelfRector;
 use Rector\TypeDeclaration\Rector\ClassLike\OwnClassTypeToSelfRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
@@ -60,15 +61,16 @@ return RectorConfig::configure()
         AddArrayFunctionClosureParamTypeRector::class,
         AddArrowFunctionReturnTypeRector::class,
         AddClosureVoidReturnTypeWhereNoReturnRector::class,
-        // AddParamTypeBasedOnPHPUnitDataProviderRector::class,
+        AddParamTypeBasedOnPHPUnitDataProviderRector::class,
+        AddVoidReturnTypeWhereNoReturnRector::class,
         ClosureReturnTypeRector::class,
-        // NarrowObjectReturnTypeRector::class,
-        // OwnClassNameToSelfRector::class,
-        // OwnClassTypeToSelfRector::class,
-        // ReturnIteratorInDataProviderRector::class,
-        // ReturnTypeFromReturnNewRector::class,
-        // TypedPropertyFromAssignsRector::class,
-        // TypedPropertyFromDocblockSetUpDefinedRector::class,
+        NarrowObjectReturnTypeRector::class,
+        OwnClassNameToSelfRector::class,
+        OwnClassTypeToSelfRector::class,
+        ReturnIteratorInDataProviderRector::class,
+        ReturnTypeFromReturnNewRector::class,
+        TypedPropertyFromAssignsRector::class,
+        TypedPropertyFromDocblockSetUpDefinedRector::class,
         // tests
         AssertComparisonToSpecificMethodRector::class,
         AssertCompareOnCountableWithMethodToAssertCountRector::class,

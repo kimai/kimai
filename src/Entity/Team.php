@@ -104,7 +104,7 @@ class Team
         return $this->id;
     }
 
-    public function setName(?string $name): Team
+    public function setName(?string $name): self
     {
         $this->name = $name;
 

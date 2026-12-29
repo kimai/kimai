@@ -31,7 +31,7 @@ class FormFormatConverterTest extends TestCase
     }
 
     #[DataProvider('getProblemPattern')]
-    public function testProblemPattern($format, $example): void
+    public function testProblemPattern(string $format, string $example): void
     {
         $sut = new FormFormatConverter();
         $format = $sut->convert($format);
@@ -86,7 +86,7 @@ class FormFormatConverterTest extends TestCase
         }
     }
 
-    public static function getProblemPattern()
+    public static function getProblemPattern(): \Iterator
     {
         yield ["yy-MM-dd HH 'h' mm", '2009-08-06 17 h 45'];
     }

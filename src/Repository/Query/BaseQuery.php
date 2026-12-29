@@ -351,7 +351,7 @@ class BaseQuery
      * @param T $query
      * @return T
      */
-    final public function copyTo(BaseQuery $query): BaseQuery
+    final public function copyTo(self $query): self
     {
         $query->setDefaults($this->defaults);
         if (null !== $this->getCurrentUser()) {
@@ -376,7 +376,7 @@ class BaseQuery
         return $query;
     }
 
-    protected function copyFrom(BaseQuery $query): void
+    protected function copyFrom(self $query): void
     {
     }
 

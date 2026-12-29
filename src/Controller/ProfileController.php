@@ -43,6 +43,7 @@ use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInte
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -59,7 +60,7 @@ final class ProfileController extends AbstractController
     private const SESSION_TOTP_SECRET = '_totp_pending_secret';
 
     #[Route(path: '/', name: 'my_profile', methods: ['GET'])]
-    public function profileAction(): Response
+    public function profileAction(): RedirectResponse
     {
         return $this->redirectToRoute('user_profile', ['username' => $this->getUser()->getUserIdentifier()]);
     }
@@ -600,7 +601,7 @@ final class ProfileController extends AbstractController
         User $profile,
         Request $request,
         UserService $userService
-    ): Response
+    ): RedirectResponse
     {
         if ($profile->hasTotpSecret()) {
             $form = $this->getTwoFactorDeactivationForm($profile);

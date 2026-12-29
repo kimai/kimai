@@ -43,7 +43,9 @@ use Exception;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -173,7 +175,7 @@ final class InvoiceController extends AbstractController
     #[Route(path: '/save-invoice/{customer}', requirements: ['customer' => Identifier::ROUTE_REQUIREMENT], name: 'invoice_create', methods: ['POST'])]
     #[IsGranted('create_invoice')]
     #[IsGranted('access', 'customer')]
-    public function createInvoiceAction(Customer $customer, Request $request, CustomerRepository $customerRepository, InvoiceService $invoiceService): Response
+    public function createInvoiceAction(Customer $customer, Request $request, CustomerRepository $customerRepository, InvoiceService $invoiceService): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('invoice.create', $this->getRequestToken($request))) {
             $this->flashError('action.csrf.error');
@@ -241,7 +243,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/change-status/{id}/{status}', name: 'admin_invoice_status', methods: ['POST'])]
     #[IsGranted('edit_invoice', 'invoice')]
-    public function changeStatusAction(Invoice $invoice, string $status, Request $request, CsrfTokenManagerInterface $csrfTokenManager, InvoiceService $invoiceService): Response
+    public function changeStatusAction(Invoice $invoice, string $status, Request $request, CsrfTokenManagerInterface $csrfTokenManager, InvoiceService $invoiceService): RedirectResponse
     {
         if (!$csrfTokenManager->isTokenValid(new CsrfToken('invoice.status', $this->getRequestToken($request)))) {
             $this->flashError('action.csrf.error');
@@ -287,7 +289,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/download/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_download', methods: ['GET'])]
     #[IsGranted('view_invoice', 'invoice')]
-    public function downloadAction(Invoice $invoice, InvoiceService $invoiceService): Response
+    public function downloadAction(Invoice $invoice, InvoiceService $invoiceService): BinaryFileResponse
     {
         $file = $invoiceService->getInvoiceFile($invoice);
 
@@ -363,7 +365,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/export', name: 'invoice_export', methods: ['GET'])]
     #[IsGranted('view_invoice')]
-    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter, InvoiceRepository $invoiceRepository): Response
+    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter, InvoiceRepository $invoiceRepository): BinaryFileResponse
     {
         $query = new InvoiceArchiveQuery();
         $query->setCurrentUser($this->getUser());
@@ -429,7 +431,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/document_download/{document}', name: 'admin_invoice_document_download', methods: ['GET'])]
     #[IsGranted('upload_invoice_template')]
-    public function downloadDocument(string $document, InvoiceService $invoiceService): Response
+    public function downloadDocument(string $document, InvoiceService $invoiceService): BinaryFileResponse
     {
         $event = new InvoiceDocumentsEvent($invoiceService->getDocuments(true));
         $this->dispatcher->dispatch($event);

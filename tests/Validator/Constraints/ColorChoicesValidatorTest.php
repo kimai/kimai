@@ -83,13 +83,8 @@ class ColorChoicesValidatorTest extends ConstraintValidatorTestCase
         yield ['#fffaaa,abcdefghijklmnopqrstu|#aaabbb', null, 'abcdefghijklmnopqrstu', '#aaabbb'];
     }
 
-    /**
-     * @param string|null $invalidColor
-     * @param string|null $invalidName
-     * @param string|null $invalidNameCode
-     */
     #[DataProvider('getInvalidColors')]
-    public function testValidationError(string $color, $invalidColor = null, $invalidName = null, $invalidNameCode = null): void
+    public function testValidationError(string $color, ?string $invalidColor = null, ?string $invalidName = null, ?string $invalidNameCode = null): void
     {
         $constraint = new ColorChoices();
 

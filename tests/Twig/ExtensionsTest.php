@@ -132,7 +132,7 @@ class ExtensionsTest extends TestCase
         return [
             ['    ', null, ['']],
             ['    ', '', ['']],
-            ['    ', 0, ['    0']],
+            ['    ', '0', ['    0']],
             ['    ', '1dfsdf
 sdfsdf' . PHP_EOL . "\n" .
 ' aksljdfh laksjd hflka sjhdf lakjhsdflak jsdfh' . "\n" .
@@ -157,7 +157,7 @@ sdfsdf' . PHP_EOL . "\n" .
     }
 
     #[DataProvider('getMultilineTestData')]
-    public function testMultilineIndent($indent, $string, $expected): void
+    public function testMultilineIndent(string $indent, ?string $string, array $expected): void
     {
         $sut = $this->getSut();
         self::assertSame(implode("\n", $expected), $sut->multilineIndent($string, $indent));
@@ -205,7 +205,7 @@ sdfsdf' . PHP_EOL . "\n" .
         self::assertSame(1, $sut->getIsoDayByName('sdfgsdf'));
     }
 
-    public static function getTestDataReplaceNewline()
+    public static function getTestDataReplaceNewline(): \Iterator
     {
         yield [',', new \stdClass(), new \stdClass()];
         yield [',', null, null];
@@ -217,7 +217,7 @@ sdfsdf' . PHP_EOL . "\n" .
     }
 
     #[DataProvider('getTestDataReplaceNewline')]
-    public function testReplaceNewline(string $replacer, $input, $expected): void
+    public function testReplaceNewline(string $replacer, \stdClass|string|null $input, \stdClass|string|null $expected): void
     {
         $sut = $this->getSut();
 
@@ -275,7 +275,7 @@ sdfsdf' . PHP_EOL . "\n" .
         self::assertTrue(\call_user_func($test->getCallable(), 1.0));
     }
 
-    private static function assertIsValidColor(string $color)
+    private static function assertIsValidColor(string $color): void
     {
         self::assertStringStartsWith('#', $color);
         self::assertSame(7, \strlen($color));

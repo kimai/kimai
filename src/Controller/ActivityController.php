@@ -40,6 +40,7 @@ use Exception;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -418,7 +419,7 @@ final class ActivityController extends AbstractController
 
     #[Route(path: '/export', name: 'activity_export', methods: ['GET'])]
     #[IsGranted(new Expression("is_granted('listing', 'activity')"))]
-    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter): Response
+    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter): BinaryFileResponse
     {
         $query = new ActivityQuery();
         $query->setCurrentUser($this->getUser());

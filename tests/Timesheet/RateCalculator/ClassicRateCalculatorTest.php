@@ -89,9 +89,9 @@ class ClassicRateCalculatorTest extends TestCase
     }
 
     /**
-     * @return array<int, array<float, int, >>|\Generator
+     * @return \Iterator<int, array{float|int, int, float|int}>
      */
-    public static function getRateCalculationData()
+    public static function getRateCalculationData(): \Iterator
     {
         yield [0, 0, 0];
         yield [1, 100, 0.0278];

@@ -168,7 +168,7 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
     }
 
     #[DataProvider('getTabTestData')]
-    public function testEditActionTabs($role, $username): void
+    public function testEditActionTabs(string $role, string $username): void
     {
         $client = $this->getClientForAuthenticatedUser($role);
         $this->request($client, '/profile/' . $username . '/edit');
@@ -844,7 +844,7 @@ class ProfileControllerTest extends AbstractControllerBaseTestCase
     }
 
     #[DataProvider('getPreferencesTestData')]
-    public function testPreferencesAction($role, $username, $hourlyRateOriginal, $hourlyRate, string $expectedLocale, float|null $expectedInternalRate, bool $withRateSettings): void
+    public function testPreferencesAction(string $role, string $username, int $hourlyRateOriginal, int|float $hourlyRate, string $expectedLocale, float|null $expectedInternalRate, bool $withRateSettings): void
     {
         $client = $this->getClientForAuthenticatedUser($role);
         $this->request($client, '/profile/' . $username . '/prefs');

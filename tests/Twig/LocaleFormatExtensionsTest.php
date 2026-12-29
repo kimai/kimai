@@ -278,10 +278,10 @@ class LocaleFormatExtensionsTest extends TestCase
     }
 
     #[DataProvider('getMoneyNoCurrencyData')]
-    public function testMoneyNoCurrency($result, $amount, $currency, $locale): void
+    public function testMoneyNoCurrency(string $result, int|float|null $amount, string $currency, string $locale): void
     {
         $sut = $this->getSut($locale, $this->localeEn);
-        self::assertEquals($result, $sut->money($amount, $currency, false));
+        self::assertSame($result, $sut->money($amount, $currency, false));
     }
 
     /**

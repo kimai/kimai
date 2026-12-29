@@ -38,24 +38,22 @@ class DurationTest extends TestCase
     }
 
     #[DataProvider('getParseDurationTestData')]
-    public function testParseDurationString($expected, $duration, $mode): void
+    public function testParseDurationString(int $expected, string $duration, string $mode): void
     {
         $sut = new Duration();
-        self::assertEquals($expected, $sut->parseDurationString($duration));
+        self::assertSame($expected, $sut->parseDurationString($duration));
     }
 
     #[DataProvider('getParseDurationTestData')]
-    public function testParseDuration($expected, $duration, $mode): void
+    public function testParseDuration(int $expected, string $duration, string $mode): void
     {
         $sut = new Duration();
-        self::assertEquals($expected, $sut->parseDuration($duration, $mode));
+        self::assertSame($expected, $sut->parseDuration($duration, $mode));
     }
 
     public static function getParseDurationTestData()
     {
         return [
-            [3600, 1, Duration::FORMAT_DECIMAL],
-            [5400, 1.5, Duration::FORMAT_DECIMAL],
             [3600, '1', Duration::FORMAT_DECIMAL],
             [5400, '1.5', Duration::FORMAT_DECIMAL],
             [5400, '1,5', Duration::FORMAT_DECIMAL],
@@ -77,7 +75,7 @@ class DurationTest extends TestCase
             [58140, '16.15', Duration::FORMAT_DECIMAL],
 
             [0, '', Duration::FORMAT_NATURAL],
-            [0, 0, Duration::FORMAT_NATURAL],
+            [0, '0', Duration::FORMAT_NATURAL],
 
             [99, '99s', Duration::FORMAT_NATURAL],
             [7200, '2h', Duration::FORMAT_NATURAL],
@@ -87,7 +85,7 @@ class DurationTest extends TestCase
             [9497, '1h96m137s', Duration::FORMAT_NATURAL],
 
             [0, '', Duration::FORMAT_COLON],
-            [0, 0, Duration::FORMAT_COLON],
+            [0, '0', Duration::FORMAT_COLON],
 
             [12420, '3:27', Duration::FORMAT_COLON],
             [12420, '3h27m', Duration::FORMAT_NATURAL],
@@ -109,11 +107,11 @@ class DurationTest extends TestCase
             ['13', Duration::FORMAT_COLON],
             ['13-13', Duration::FORMAT_COLON],
             ['13.13', Duration::FORMAT_COLON],
-            [1111, Duration::FORMAT_NATURAL],
+            ['1111', Duration::FORMAT_NATURAL],
 
             // invalid modes
-            [17, 'foo'],
-            [12, ''],
+            ['17', 'foo'],
+            ['12', ''],
 
             ['3127::00', Duration::FORMAT_COLON],
             ['00::', Duration::FORMAT_COLON],
@@ -125,7 +123,7 @@ class DurationTest extends TestCase
     }
 
     #[DataProvider('getParseDurationInvalidData')]
-    public function testParseDurationThrowsInvalidArgumentException($duration, $mode): void
+    public function testParseDurationThrowsInvalidArgumentException(string $duration, string $mode): void
     {
         $this->expectException(\InvalidArgumentException::class);
 

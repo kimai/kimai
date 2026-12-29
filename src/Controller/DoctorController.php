@@ -15,6 +15,7 @@ use App\Utils\PageSetup;
 use App\Utils\ReleaseVersion;
 use Composer\InstalledVersions;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -56,7 +57,7 @@ final class DoctorController extends AbstractController
     #[Route(path: '/flush-log', name: 'doctor_flush_log', methods: ['POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('system_configuration')]
-    public function deleteLogfileAction(Request $request): Response
+    public function deleteLogfileAction(Request $request): RedirectResponse
     {
         $form = $this->createFlushLogForm();
         $form->handleRequest($request);

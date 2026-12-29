@@ -43,7 +43,7 @@ final class CustomerMonthlyProjectsController extends AbstractController
     }
 
     #[Route(path: '/export', name: 'report_customer_monthly_projects_export', methods: ['GET', 'POST'])]
-    public function export(Request $request, CustomerMonthlyProjectsRepository $repository, UserRepository $userRepository, CustomerMonthlyProjectsExporter $exporter): Response
+    public function export(Request $request, CustomerMonthlyProjectsRepository $repository, UserRepository $userRepository, CustomerMonthlyProjectsExporter $exporter): BinaryFileResponse
     {
         $data = $this->getData($request, $repository, $userRepository);
 
