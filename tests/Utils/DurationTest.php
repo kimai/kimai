@@ -41,14 +41,14 @@ class DurationTest extends TestCase
     public function testParseDurationString(int $expected, string $duration, string $mode): void
     {
         $sut = new Duration();
-        self::assertEquals($expected, $sut->parseDurationString($duration));
+        self::assertSame($expected, $sut->parseDurationString($duration));
     }
 
     #[DataProvider('getParseDurationTestData')]
     public function testParseDuration(int $expected, string $duration, string $mode): void
     {
         $sut = new Duration();
-        self::assertEquals($expected, $sut->parseDuration($duration, $mode));
+        self::assertSame($expected, $sut->parseDuration($duration, $mode));
     }
 
     public static function getParseDurationTestData()

@@ -281,7 +281,7 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertInstanceOf(\DateTime::class, $timesheet->getBegin());
         self::assertInstanceOf(\DateTime::class, $timesheet->getEnd());
         self::assertEquals($expectedDuration, $timesheet->getDuration());
-        self::assertEquals($expectedEnd, $timesheet->getEnd()->format('Y-m-d H:i:s'));
+        self::assertSame($expectedEnd, $timesheet->getEnd()->format('Y-m-d H:i:s'));
         self::assertEquals('Testing is fun!', $timesheet->getDescription());
     }
 

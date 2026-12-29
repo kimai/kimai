@@ -61,8 +61,8 @@ class MonthTest extends AbstractTimesheetTestCase
     public function testAllowedMonths(string|int $init, string $month, int $number): void
     {
         $sut = new Month($init);
-        self::assertEquals($month, $sut->getMonth());
-        self::assertEquals($number, $sut->getMonthNumber());
+        self::assertSame($month, $sut->getMonth());
+        self::assertSame($number, $sut->getMonthNumber());
     }
 
     public static function getInvalidTestData(): \Iterator

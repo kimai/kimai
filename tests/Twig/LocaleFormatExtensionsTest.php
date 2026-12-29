@@ -281,7 +281,7 @@ class LocaleFormatExtensionsTest extends TestCase
     public function testMoneyNoCurrency(string $result, int|float|null $amount, string $currency, string $locale): void
     {
         $sut = $this->getSut($locale, $this->localeEn);
-        self::assertEquals($result, $sut->money($amount, $currency, false));
+        self::assertSame($result, $sut->money($amount, $currency, false));
     }
 
     /**
