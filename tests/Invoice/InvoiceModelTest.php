@@ -36,7 +36,6 @@ class InvoiceModelTest extends TestCase
         self::assertNotNull($sut->getQuery());
 
         self::assertFalse($sut->isPreview());
-        self::assertFalse($sut->isHideZeroTax());
         self::assertNull($sut->getCalculator());
         self::assertEmpty($sut->getEntries());
         self::assertIsArray($sut->getEntries());
@@ -51,9 +50,7 @@ class InvoiceModelTest extends TestCase
         self::assertEquals([], $sut->getOptions());
 
         $sut->setPreview(true);
-        $sut->setHideZeroTax(true);
         self::assertTrue($sut->isPreview());
-        self::assertTrue($sut->isHideZeroTax());
     }
 
     public function testEmptyObjectThrowsExceptionOnNumberGenerator(): void
@@ -82,7 +79,7 @@ class InvoiceModelTest extends TestCase
         $generator = new IncrementingNumberGenerator();
         self::assertInstanceOf(InvoiceModel::class, $sut->setNumberGenerator($generator));
         $number = $sut->getInvoiceNumber();
-        self::assertEquals($number, $sut->getInvoiceNumber());
+        self::assertSame($number, $sut->getInvoiceNumber());
 
         self::assertSame($template, $sut->getTemplate());
         self::assertInstanceOf(\DateTimeInterface::class, $sut->getDueDate());
@@ -117,13 +114,13 @@ class InvoiceModelTest extends TestCase
         self::assertNotNull($dueDays);
         $expected = new \DateTimeImmutable('+' . $dueDays . ' days');
 
-        self::assertEquals($expected->format('Y-m-d'), $dueDate->format('Y-m-d'));
+        self::assertSame($expected->format('Y-m-d'), $dueDate->format('Y-m-d'));
 
         $sut->setInvoiceDate(new \DateTimeImmutable('2022-05-23'));
         $template->setDueDays(14);
         $dueDate = $sut->getDueDate();
         $expected = new \DateTimeImmutable('2022-06-06');
-        self::assertEquals($expected->format('Y-m-d'), $dueDate->format('Y-m-d'));
+        self::assertSame($expected->format('Y-m-d'), $dueDate->format('Y-m-d'));
     }
 
     public function testGetInvoicePeriod(): void

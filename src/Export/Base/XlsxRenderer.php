@@ -17,11 +17,9 @@ use App\Export\Package\SpoutSpreadsheet;
 use App\Export\TemplateInterface;
 use App\Repository\Query\TimesheetQuery;
 use OpenSpout\Writer\XLSX\Writer;
-use Symfony\Component\DependencyInjection\Attribute\Exclude;
-use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-#[Exclude]
 final class XlsxRenderer extends AbstractSpreadsheetRenderer implements ExportRendererInterface
 {
     public function __construct(
@@ -50,7 +48,7 @@ final class XlsxRenderer extends AbstractSpreadsheetRenderer implements ExportRe
     /**
      * @param ExportableItem[] $exportItems
      */
-    public function render(array $exportItems, TimesheetQuery $query): Response
+    public function render(array $exportItems, TimesheetQuery $query): BinaryFileResponse
     {
         return $this->getFileResponse(
             $this->renderFile($exportItems, $query),

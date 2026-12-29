@@ -9,6 +9,7 @@
 
 namespace App\Controller;
 
+use App\Doctrine\Identifier;
 use App\Entity\User;
 use App\Event\PrepareUserEvent;
 use App\Event\UserPreferenceDisplayEvent;
@@ -26,6 +27,7 @@ use App\Utils\DataTable;
 use App\Utils\PageSetup;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -64,8 +66,7 @@ final class UserController extends AbstractController
         $event = new UserPreferenceDisplayEvent(UserPreferenceDisplayEvent::USERS);
         $this->dispatcher->dispatch($event);
 
-        $table = new DataTable('user_admin', $query);
-        $table->setPagination($entries);
+        $table = new DataTable('user_admin', $query, $entries);
         $table->setSearchForm($form);
         $table->setPaginationRoute('admin_user_paginated');
         $table->setReloadEvents('kimai.userUpdate');
@@ -135,7 +136,7 @@ final class UserController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/delete', name: 'admin_user_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/delete', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_user_delete', methods: ['GET', 'POST'])]
     #[IsGranted('delete', 'userToDelete')]
     public function deleteAction(User $userToDelete, Request $request, TimesheetRepository $repository, UserService $userService): Response
     {
@@ -183,7 +184,7 @@ final class UserController extends AbstractController
 
     #[Route(path: '/export', name: 'user_export', methods: ['GET'])]
     #[IsGranted('view_user')]
-    public function exportAction(Request $request, UserExporter $exporter): Response
+    public function exportAction(Request $request, UserExporter $exporter): BinaryFileResponse
     {
         $query = new UserQuery();
         $query->setCurrentUser($this->getUser());

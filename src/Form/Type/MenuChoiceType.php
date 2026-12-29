@@ -45,7 +45,6 @@ final class MenuChoiceType extends AbstractType
         $this->eventDispatcher->dispatch($event);
 
         $choices = $this->getChoicesFromMenu($event->getMenu(), $filter);
-        $choices += $this->getChoicesFromMenu($event->getAppsMenu(), $filter); // @phpstan-ignore-line
         $choices += $this->getChoicesFromMenu($event->getAdminMenu(), $filter);
         $choices += $this->getChoicesFromMenu($event->getSystemMenu(), $filter);
 
@@ -53,7 +52,6 @@ final class MenuChoiceType extends AbstractType
     }
 
     /**
-     * @param MenuItemModel $menu
      * @param array<string> $filter
      * @return array<string, string>
      */

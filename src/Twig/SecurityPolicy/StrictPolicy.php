@@ -40,8 +40,13 @@ final class StrictPolicy implements SecurityPolicyInterface
         'getlocale', 'getdefaultlocale', 'getpreferredlanguage', 'getlanguages', 'getscheme', 'gethost',
         'gethttphost', 'getport', 'getschemeandhttphost', 'getbasepath', 'getbaseurl', 'getpathinfo',
     ];
-    /** @var string[] */
-    private array $allowedTags = ['block', 'if', 'for', 'set', 'macro', 'import', 'extends', 'from'];
+    /**
+     * Never allow "extends" and "include" or the functions "parent" and "include":
+     * those give access to other templates.
+     *
+     * @var string[]
+     */
+    private array $allowedTags = ['block', 'if', 'for', 'set', 'macro', 'import', 'from'];
     /** @var string[] */
     private array $allowedFunctions = [
         // vendor/twig/twig/src/Extension/CoreExtension.php
@@ -210,12 +215,7 @@ final class StrictPolicy implements SecurityPolicyInterface
         }
 
         if ($obj instanceof User) {
-            if (str_contains($lcm, 'password')
-                || str_contains($lcm, 'totp')
-                || str_contains($lcm, 'api')
-                || str_contains($lcm, 'secret')
-                || str_contains($lcm, 'token')
-            ) {
+            if (str_contains($lcm, 'password') || str_contains($lcm, 'totp') || str_contains($lcm, 'secret')) {
                 throw new SecurityNotAllowedMethodError('Tried to access user secrets', User::class, $method);
             }
         }

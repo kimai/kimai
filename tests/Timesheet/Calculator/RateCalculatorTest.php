@@ -46,7 +46,7 @@ class RateCalculatorTest extends TestCase
 
         $sut = new RateCalculator($this->getRateService());
         $sut->calculate($record, []);
-        self::assertEquals($rate, $record->getRate());
+        self::assertSame($rate, $record->getRate());
     }
 
     public function testCalculateWithTimesheetHourlyRate(): void
@@ -73,7 +73,7 @@ class RateCalculatorTest extends TestCase
         self::assertEquals(10, $record->getRate());
     }
 
-    public static function getRateTestData()
+    public static function getRateTestData(): \Iterator
     {   //             expected, expInt, durat, userH,  userIn, timeH,  timeF,  actH,   actIn,  actF,    proH,   proIn,  proFi,   custH,  custIn, custF
         yield 'a0' => [0.0,     0.0,    0,      0,      0,      null,   null,   null,   null,   false,   null,   null,   false,   null,   null,   false];
         yield 'a2' => [0.0,     0.0,    0,      0,      null,   null,   null,   null,   null,   false,   null,   null,   false,   null,   null,   false];
@@ -130,7 +130,7 @@ class RateCalculatorTest extends TestCase
         ?float $customerRate,
         ?float $customerInternal,
         bool $customerIsFixed
-    ) {
+    ): void {
         $customer = new Customer('foo');
 
         $project = new Project();
@@ -182,7 +182,7 @@ class RateCalculatorTest extends TestCase
 
         $sut = new RateCalculator($this->getRateService([], $rates));
         $sut->calculate($timesheet, []);
-        self::assertEquals($expectedRate, $timesheet->getRate());
+        self::assertSame($expectedRate, $timesheet->getRate());
         self::assertEquals($expectedInternalRate, $timesheet->getInternalRate());
     }
 
@@ -237,7 +237,7 @@ class RateCalculatorTest extends TestCase
         $sut = new RateCalculator($this->getRateService($rules));
         $sut->calculate($record, []);
 
-        self::assertEquals($expectedRate, $record->getRate());
+        self::assertSame($expectedRate, $record->getRate());
     }
 
     public static function getRuleDefinitions(): array

@@ -33,10 +33,8 @@ final class CustomerFixtures implements TestFixture
 
     /**
      * Will be called prior to persisting the object.
-     *
-     * @param callable $callback
      */
-    public function setCallback(callable $callback): CustomerFixtures
+    public function setCallback(callable $callback): self
     {
         $this->callback = $callback;
 
@@ -48,14 +46,14 @@ final class CustomerFixtures implements TestFixture
         return $this->amount;
     }
 
-    public function setAmount(int $amount): CustomerFixtures
+    public function setAmount(int $amount): self
     {
         $this->amount = $amount;
 
         return $this;
     }
 
-    public function setIsVisible(bool $visible): CustomerFixtures
+    public function setIsVisible(bool $visible): self
     {
         $this->isVisible = $visible;
 

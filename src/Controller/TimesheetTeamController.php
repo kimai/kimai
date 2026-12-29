@@ -9,6 +9,7 @@
 
 namespace App\Controller;
 
+use App\Doctrine\Identifier;
 use App\Entity\Tag;
 use App\Entity\Team;
 use App\Entity\Timesheet;
@@ -65,7 +66,7 @@ final class TimesheetTeamController extends TimesheetAbstractController
      *
      * Includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
      */
-    #[Route(path: '/{id}/edit', name: 'admin_timesheet_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_timesheet_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit_other_timesheet')]
     #[IsGranted('edit', 'entry')]
     public function editAction(Timesheet $entry, Request $request): Response
@@ -77,7 +78,7 @@ final class TimesheetTeamController extends TimesheetAbstractController
      * Uses the same form as createAction(), which always shows the start/end/duration fields.
      * Therefore, the "duplicate" check is not enough: it is granted for own timesheets with "create_own_timesheet".
      */
-    #[Route(path: '/{id}/duplicate', name: 'admin_timesheet_duplicate', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/duplicate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_timesheet_duplicate', methods: ['GET', 'POST'])]
     #[IsGranted('create_other_timesheet')]
     #[IsGranted('duplicate', 'entry')]
     public function duplicateAction(Timesheet $entry, Request $request): Response
@@ -146,8 +147,8 @@ final class TimesheetTeamController extends TimesheetAbstractController
 
                 return $this->redirectToRoute($this->getTimesheetRoute());
             } catch (\Exception $ex) {
-                // FIXME I guess this will save timesheets for some users, but then fail only for single users
-                // FIXME we should run in a transaction or disallow to create running timesheets
+                // this might save timesheets for some users, but then fail only for single users
+                // if this ever raises a problem: run in a transaction or disallow to create running timesheets
                 $this->handleFormUpdateException($ex, $createForm);
             }
         }

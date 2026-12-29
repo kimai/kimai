@@ -65,7 +65,7 @@ class ActivityQuery extends BaseQuery implements VisibilityInterface
             $this->setCustomers($query->getCustomers());
         }
 
-        if ($query instanceof ActivityQuery) {
+        if ($query instanceof self) {
             $this->setActivityIds($query->getActivityIds());
             $this->setGlobalsOnly($query->isGlobalsOnly());
             $this->setExcludeGlobals($query->isExcludeGlobals());
@@ -80,10 +80,6 @@ class ActivityQuery extends BaseQuery implements VisibilityInterface
         return $this->globalsOnly;
     }
 
-    /**
-     * @param bool $globalsOnly
-     * @return self
-     */
     public function setGlobalsOnly(bool $globalsOnly): self
     {
         $this->globalsOnly = $globalsOnly;
@@ -134,9 +130,9 @@ class ActivityQuery extends BaseQuery implements VisibilityInterface
      */
     public function getProjectIds(): array
     {
-        return array_values(array_filter(array_unique(array_map(function (Project $project) {
+        return array_values(array_filter(array_unique(array_map(function (Project $project): ?int {
             return $project->getId();
-        }, $this->projects)), function ($id) {
+        }, $this->projects)), function (?int $id): bool {
             return $id !== null;
         }));
     }

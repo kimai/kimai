@@ -63,7 +63,7 @@ abstract class AbstractTrackingModeTestCase extends TestCase
 
         $sut->create($timesheet, $request);
 
-        self::assertEquals('2017-07-23', $timesheet->getBegin()->format('Y-m-d'));
+        self::assertSame('2017-07-23', $timesheet->getBegin()->format('Y-m-d'));
         self::assertNotEquals('10:00:00', $timesheet->getBegin()->format('H:i:s'));
         self::assertNull($timesheet->getEnd());
         self::assertEquals(0, $timesheet->getDuration());
@@ -84,9 +84,9 @@ abstract class AbstractTrackingModeTestCase extends TestCase
         self::assertNotNull($timesheet->getBegin());
         self::assertNotNull($timesheet->getEnd());
 
-        self::assertEquals('2017-07-23 10:00:00', $timesheet->getBegin()->format('Y-m-d H:i:s'));
-        self::assertEquals('2017-07-23 18:00:00', $timesheet->getEnd()->format('Y-m-d H:i:s'));
-        self::assertEquals(28800, $timesheet->getDuration());
+        self::assertSame('2017-07-23 10:00:00', $timesheet->getBegin()->format('Y-m-d H:i:s'));
+        self::assertSame('2017-07-23 18:00:00', $timesheet->getEnd()->format('Y-m-d H:i:s'));
+        self::assertSame(28800, $timesheet->getDuration());
     }
 
     public function testCreateIgnoresValidEndOnInvalidBeginDateFromRequest(): void
@@ -118,7 +118,7 @@ abstract class AbstractTrackingModeTestCase extends TestCase
 
         $sut->create($timesheet, $request);
 
-        self::assertEquals('2017-07-23', $timesheet->getBegin()->format('Y-m-d'));
+        self::assertSame('2017-07-23', $timesheet->getBegin()->format('Y-m-d'));
         self::assertNotEquals('10:00:00', $timesheet->getBegin()->format('H:i:s'));
         self::assertNull($timesheet->getEnd());
         self::assertEquals(0, $timesheet->getDuration());
@@ -135,7 +135,7 @@ abstract class AbstractTrackingModeTestCase extends TestCase
 
         $sut->create($timesheet, $request);
 
-        self::assertEquals('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
+        self::assertSame('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
         self::assertNull($timesheet->getEnd());
         self::assertEquals(0, $timesheet->getDuration());
     }
@@ -155,9 +155,9 @@ abstract class AbstractTrackingModeTestCase extends TestCase
         self::assertNotNull($timesheet->getBegin());
         self::assertNotNull($timesheet->getEnd());
 
-        self::assertEquals('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
-        self::assertEquals('2018-05-24 01:11:11', $timesheet->getEnd()->format('Y-m-d H:i:s'));
-        self::assertEquals(12196, $timesheet->getDuration());
+        self::assertSame('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
+        self::assertSame('2018-05-24 01:11:11', $timesheet->getEnd()->format('Y-m-d H:i:s'));
+        self::assertSame(12196, $timesheet->getDuration());
     }
 
     public function testCreateUseFromToDatetimeOverwritesBeginEndTatesFromRequest(): void
@@ -177,9 +177,9 @@ abstract class AbstractTrackingModeTestCase extends TestCase
         self::assertNotNull($timesheet->getBegin());
         self::assertNotNull($timesheet->getEnd());
 
-        self::assertEquals('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
-        self::assertEquals('2018-05-24 01:11:11', $timesheet->getEnd()->format('Y-m-d H:i:s'));
-        self::assertEquals(12196, $timesheet->getDuration());
+        self::assertSame('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
+        self::assertSame('2018-05-24 01:11:11', $timesheet->getEnd()->format('Y-m-d H:i:s'));
+        self::assertSame(12196, $timesheet->getDuration());
     }
 
     public function testCreateIgnoresValidToOnInvalidFromDatetimeFromRequest(): void
@@ -211,7 +211,7 @@ abstract class AbstractTrackingModeTestCase extends TestCase
 
         $sut->create($timesheet, $request);
 
-        self::assertEquals('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
+        self::assertSame('2018-05-23 21:47:55', $timesheet->getBegin()->format('Y-m-d H:i:s'));
         self::assertNull($timesheet->getEnd());
         self::assertEquals(0, $timesheet->getDuration());
     }

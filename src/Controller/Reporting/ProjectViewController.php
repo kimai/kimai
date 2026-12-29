@@ -18,6 +18,7 @@ use App\Reporting\ProjectView\ProjectViewQuery;
 use PhpOffice\PhpSpreadsheet\Reader\Html;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -41,8 +42,6 @@ final class ProjectViewController extends AbstractController
     }
 
     /**
-     * @param Request $request
-     * @param ProjectStatisticService $service
      * @return array{'entries': array<mixed>, 'form': FormView, 'now': \DateTimeInterface}
      */
     private function getData(Request $request, ProjectStatisticService $service): array
@@ -74,7 +73,7 @@ final class ProjectViewController extends AbstractController
     }
 
     #[Route(path: '/export', name: 'report_project_view_export', methods: ['GET', 'POST'])]
-    public function export(Request $request, ProjectStatisticService $service): Response
+    public function export(Request $request, ProjectStatisticService $service): BinaryFileResponse
     {
         $data = $this->getData($request, $service);
 

@@ -48,8 +48,8 @@ class ProjectTypePatternTypeTest extends TypeTestCase
 
     public function testGetParent(): void
     {
-        $sut = new ProjectTypePatternType($this->createMock(TranslatorInterface::class));
-        self::assertEquals(ChoiceOrderedType::class, $sut->getParent());
+        $sut = new ProjectTypePatternType($this->createStub(TranslatorInterface::class));
+        self::assertSame(ChoiceOrderedType::class, $sut->getParent());
     }
 
     public function testDefaultOptions(): void

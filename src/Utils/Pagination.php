@@ -21,6 +21,9 @@ use Pagerfanta\Pagerfanta;
  */
 final class Pagination extends Pagerfanta
 {
+    /**
+     * @param AdapterInterface<T> $adapter
+     */
     public function __construct(AdapterInterface $adapter, ?BaseQuery $query = null)
     {
         parent::__construct($adapter);

@@ -9,6 +9,7 @@
 
 namespace App\API\Authentication;
 
+use App\Entity\User;
 use App\Repository\AccessTokenRepository;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Http\AccessToken\AccessTokenHandlerInterface;
@@ -41,6 +42,6 @@ final class AccessTokenHandler implements AccessTokenHandlerInterface
             $this->accessTokenRepository->saveAccessToken($accessToken);
         }
 
-        return new UserBadge($accessToken->getUser()->getUserIdentifier(), fn (string $userIdentifier) => $accessToken->getUser());
+        return new UserBadge($accessToken->getUser()->getUserIdentifier(), fn (string $userIdentifier): User => $accessToken->getUser());
     }
 }

@@ -28,6 +28,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -109,14 +110,14 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
     }
 
     /**
-     * @param int[] $userIds
+     * @param array<int, string|int> $userIds
      * @return User[]
      */
     public function findByIds(array $userIds): array
     {
         $ids = array_filter(
             array_unique($userIds),
-            function ($value) {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );
@@ -165,7 +166,6 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
     }
 
     /**
-     * @param string $identifier
      * @return User
      * @throws UserNotFoundException
      */
@@ -215,7 +215,7 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
         $qb->andWhere($qb->expr()->eq('u.systemAccount', ':system'));
         $qb->setParameter('system', false, Types::BOOLEAN);
         $qb->addSelect("COALESCE(NULLIF(u.alias, ''), u.username) as HIDDEN userOrder");
-        $qb->orderBy('userOrder', 'ASC');
+        $qb->orderBy('userOrder', SortDirection::Ascending);
 
         $this->addPermissionCriteria($qb, $query->getUser(), $query->getTeams());
 
@@ -301,7 +301,7 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
             ->from(User::class, 'u')
         ;
 
-        foreach ($query->getOrderGroups() as $orderBy => $order) {
+        foreach ($query->getSortDirectionGroups() as $orderBy => $order) {
             switch ($orderBy) {
                 default:
                     $orderBy = 'u.' . $orderBy;
@@ -395,7 +395,6 @@ class UserRepository extends EntityRepository implements UserLoaderInterface, Us
     }
 
     /**
-     * @param UserQuery $query
      * @return User[]
      */
     public function getUsersForQuery(UserQuery $query): array

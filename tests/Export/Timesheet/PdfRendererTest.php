@@ -34,12 +34,15 @@ class PdfRendererTest extends AbstractRendererTestCase
     {
         $sut = new PDFRenderer(
             $this->createEmptyTemplateSandbox(),
-            $this->createMock(HtmlToPdfConverter::class),
-            $this->createMock(ProjectStatisticService::class)
+            $this->createStub(HtmlToPdfConverter::class),
+            $this->createStub(ProjectStatisticService::class),
+            'pdf',
+            'pdf',
+            'export/pdf-layout.html.twig'
         );
 
-        self::assertEquals('pdf', $sut->getId());
-        self::assertEquals('pdf', $sut->getTitle());
+        self::assertSame('pdf', $sut->getId());
+        self::assertSame('pdf', $sut->getTitle());
     }
 
     public function testRender(): void
@@ -54,12 +57,19 @@ class PdfRendererTest extends AbstractRendererTestCase
         $request->setLocale('en');
         $stack->push($request);
 
-        $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class));
+        $sut = new PDFRenderer(
+            $this->getTemplateSandbox(),
+            $converter,
+            $this->createStub(ProjectStatisticService::class),
+            'pdf',
+            'pdf',
+            'export/pdf-layout.html.twig'
+        );
 
         $response = $this->render($sut);
 
         $prefix = date('Ymd');
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $prefix . '-Customer_Name-project_name.pdf', $response->headers->get('Content-Disposition'));
 
         self::assertNotEmpty($response->getContent());

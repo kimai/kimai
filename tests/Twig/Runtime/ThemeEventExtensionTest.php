@@ -12,7 +12,6 @@ namespace App\Tests\Twig\Runtime;
 use App\Entity\User;
 use App\Event\ThemeEvent;
 use App\Tests\Configuration\TestConfigLoader;
-use App\Tests\Event\ThemeJavascriptTranslationsEventTest;
 use App\Tests\Mocks\SystemConfigurationFactory;
 use App\Twig\Runtime\ThemeExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,10 +54,10 @@ class ThemeEventExtensionTest extends TestCase
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
         $dispatcher->expects($hasListener ? $this->once() : $this->never())->method('dispatch');
 
-        $translator = $this->getMockBuilder(TranslatorInterface::class)->getMock();
+        $translator = $this->createMock(TranslatorInterface::class);
         $translator->method('trans')->willReturn('foo');
 
-        $security = $this->getMockBuilder(Security::class)->disableOriginalConstructor()->getMock();
+        $security = $this->createMock(Security::class);
         $security->method('getUser')->willReturn(null);
 
         $configs = [];
@@ -96,12 +95,12 @@ class ThemeEventExtensionTest extends TestCase
 
     public function testJavascriptTranslations(): void
     {
-        $sut = $this->getSut();
+        $sut = $this->getSut(false);
         $values = $sut->getJavascriptTranslations();
-        self::assertCount(ThemeJavascriptTranslationsEventTest::COUNTER, $values);
+        self::assertCount(17, $values);
     }
 
-    public static function getProgressbarColors()
+    public static function getProgressbarColors(): \Iterator
     {
         yield ['bg-red', 100, false];
         yield ['bg-red', 91, false];
@@ -139,12 +138,12 @@ class ThemeEventExtensionTest extends TestCase
     public function testProgressbarClass(string $expected, int $percent, ?bool $reverseColors = false): void
     {
         $sut = $this->getSut(false);
-        self::assertEquals($expected, $sut->getProgressbarClass($percent, $reverseColors));
+        self::assertSame($expected, $sut->getProgressbarClass($percent, $reverseColors));
     }
 
     public function testGetTitle(): void
     {
         $sut = $this->getSut(false);
-        self::assertEquals('Kimai', $sut->generateTitle());
+        self::assertSame('Kimai', $sut->generateTitle());
     }
 }

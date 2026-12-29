@@ -36,8 +36,6 @@ class WorkingTimeService
 {
     private const LATEST_APPROVAL_PREF = '_latest_approval';
     private const LATEST_APPROVAL_FORMAT = 'Y-m-d H:i:s';
-    /** @var array<string, WorkingTime|null> */
-    private array $latestApprovals = [];
 
     public function __construct(
         private readonly TimesheetRepository $timesheetRepository,
@@ -62,24 +60,6 @@ class WorkingTimeService
         $this->eventDispatcher->dispatch($summaryEvent);
 
         return $yearPerUserSummary;
-    }
-
-    /**
-     * @deprecated since 2.25.0 - kept for BC with old plugin versions
-     */
-    public function getLatestApproval(User $user): ?WorkingTime
-    {
-        if ($user->getId() === null) {
-            return null;
-        }
-
-        $key = 'u_' . $user->getId();
-
-        if (!\array_key_exists($key, $this->latestApprovals)) {
-            $this->latestApprovals[$key] = $this->workingTimeRepository->getLatestApproval($user);
-        }
-
-        return $this->latestApprovals[$key];
     }
 
     public function getLatestApprovalDate(User $user): ?\DateTimeInterface
@@ -135,7 +115,7 @@ class WorkingTimeService
             $yearDate,
             $until,
             $this->workingTimeRepository->findForYear($user, $yearDate),
-            fn () => $this->getYearStatistics($yearDate, $user)
+            fn (): array => $this->getYearStatistics($yearDate, $user)
         );
 
         $event = new WorkingTimeYearEvent($year, $until);
@@ -155,7 +135,7 @@ class WorkingTimeService
      */
     public function getYears(array $users, \DateTimeInterface $yearDate, \DateTimeInterface $until): array
     {
-        $users = array_filter($users, fn (User $user) => $user->getId() !== null);
+        $users = array_filter($users, fn (User $user): bool => $user->getId() !== null);
         if (\count($users) === 0) {
             return [];
         }
@@ -249,7 +229,6 @@ class WorkingTimeService
         return $year->getMonth($monthDate);
     }
 
-    // FIXME deprecated 3.0 remove $user, fetch from $month->getUser() instead
     public function approveMonth(User $user, Month $month, \DateTimeInterface $approvalDate, User $approvedBy): void
     {
         foreach ($month->getDays() as $day) {
@@ -263,7 +242,6 @@ class WorkingTimeService
             }
 
             $workingTime->setApprovedBy($approvedBy);
-            // FIXME see calling method
             $workingTime->setApprovedAt(\DateTimeImmutable::createFromInterface($approvalDate));
             $this->workingTimeRepository->scheduleWorkingTimeUpdate($workingTime);
         }
@@ -361,7 +339,7 @@ class WorkingTimeService
             ->andWhere($qb->expr()->in('t.user', ':users'))
             ->setParameter('begin', $begin->format('Y-m-d'))
             ->setParameter('end', $end->format('Y-m-d'))
-            ->setParameter('users', array_values(array_map(fn (User $user) => $user->getId(), $users)))
+            ->setParameter('users', array_values(array_map(fn (User $user): ?int => $user->getId(), $users)))
             ->addGroupBy('userId')
             ->addGroupBy('day')
         ;

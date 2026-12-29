@@ -8,7 +8,7 @@ includes:
     - %rootDir%/../phpstan/conf/bleedingEdge.neon
 
 parameters:
-    phpVersion: 80233
+    phpVersion: 80500
     featureToggles:
         skipCheckGenericClasses:
             - Symfony\Component\Form\AbstractType
@@ -45,9 +45,8 @@ parameters:
         containerXmlPath: %rootDir%/../../../var/cache/dev/App_KernelDevDebugContainer.xml
     ignoreErrors:
         - identifier: offsetAccess.notFound
+        - identifier: offsetAccess.invalidOffset
         - message: '#^Method .*\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
-        - message: '#^Call to deprecated method setApiToken\(\) of class App\\Entity\\User#'
-        - message: '#^Call to deprecated method getPlainApiToken\(\) of class App\\Entity\\User#'
         - message: '#^Access to constant on internal class Twig\\Extension\\SandboxExtension#'
         - message: '#^Call to method isSandboxed\(\) of internal class Twig\\Extension\\SandboxExtension from outside its root namespace Twig#'
 
@@ -56,6 +55,11 @@ parameters:
         - message: '#^Attribute references deprecated class OpenApi\\Attributes(.*)#'
         - message: '#^Call to method __construct\(\) of deprecated class OpenApi\\Attributes(.*)#'
         - message: '#^Instantiation of deprecated class OpenApi\\Attributes(.*)#'
+
+        # temporary to silence the DBAL 4.6 deprecations of mutable date types
+        - message: '#^Fetching deprecated class constant DATETIME_MUTABLE of class Doctrine\\DBAL\\Types\\Types#'
+        - message: '#^Class App\\Doctrine\\UTCDateTimeType extends deprecated class Doctrine\\DBAL\\Types\\DateTimeType#'
+        - message: '#^Call to method convertToDatabaseValue\(\) of deprecated class Doctrine\\DBAL\\Types\\DateTimeType#'
 
         -
             message: "#^Parameter \\#1 \\$name of method App\\\\Entity\\\\Activity\\:\\:getMetaField\\(\\) expects string, mixed given\\.$#"
@@ -169,11 +173,6 @@ parameters:
 
         -
             message: "#^Method App\\\\Command\\\\AbstractUserCommand\\:\\:askForPassword\\(\\) should return string but returns mixed\\.$#"
-            count: 1
-            path: src/Command/AbstractUserCommand.php
-
-        -
-            message: "#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#"
             count: 1
             path: src/Command/AbstractUserCommand.php
 
@@ -378,11 +377,6 @@ parameters:
             path: src/Command/PromoteUserCommand.php
 
         -
-            message: "#^Parameter \\#3 \\$length of function substr expects int\\|null, int\\<0, max\\>\\|false given\\.$#"
-            count: 1
-            path: src/Command/RegenerateLocalesCommand.php
-
-        -
             message: "#^Cannot call method find\\(\\) on Symfony\\\\Component\\\\Console\\\\Application\\|null\\.$#"
             count: 4
             path: src/Command/ReloadCommand.php
@@ -558,21 +552,6 @@ parameters:
             path: src/Configuration/SystemConfiguration.php
 
         -
-            message: "#^Method App\\\\Configuration\\\\SystemConfiguration\\:\\:offsetExists\\(\\) has parameter \\$offset with no type specified\\.$#"
-            count: 1
-            path: src/Configuration/SystemConfiguration.php
-
-        -
-            message: "#^Method App\\\\Configuration\\\\SystemConfiguration\\:\\:offsetGet\\(\\) has parameter \\$offset with no type specified\\.$#"
-            count: 1
-            path: src/Configuration/SystemConfiguration.php
-
-        -
-            message: "#^Parameter \\#1 \\$key of method App\\\\Configuration\\\\SystemConfiguration\\:\\:set\\(\\) expects string, mixed given\\.$#"
-            count: 1
-            path: src/Configuration/SystemConfiguration.php
-
-        -
             message: "#^Parameter \\#1 \\$string of function trim expects string, bool\\|float\\|int\\|string given\\.$#"
             count: 1
             path: src/Configuration/SystemConfiguration.php
@@ -721,26 +700,6 @@ parameters:
             message: "#^Parameter \\#3 \\$user of method App\\\\Controller\\\\Reporting\\\\AbstractUserReportController\\:\\:prepareReport\\(\\) expects App\\\\Entity\\\\User, App\\\\Entity\\\\User\\|null given\\.$#"
             count: 1
             path: src/Controller/Reporting/UserYearController.php
-
-        -
-            message: "#^Method App\\\\Controller\\\\Security\\\\SelfRegistrationController\\:\\:getTargetUrlFromSession\\(\\) should return string\\|null but returns mixed\\.$#"
-            count: 1
-            path: src/Controller/Security/SelfRegistrationController.php
-
-        -
-            message: "#^Parameter \\#1 \\$address of class Symfony\\\\Component\\\\Mime\\\\Address constructor expects string, string\\|null given\\.$#"
-            count: 1
-            path: src/Controller/Security/SelfRegistrationController.php
-
-        -
-            message: "#^Parameter \\#1 \\$email of method App\\\\User\\\\UserService\\:\\:findUserByEmail\\(\\) expects string, mixed given\\.$#"
-            count: 1
-            path: src/Controller/Security/SelfRegistrationController.php
-
-        -
-            message: "#^Parameter \\#1 \\$token of method App\\\\User\\\\UserService\\:\\:findUserByConfirmationToken\\(\\) expects string, string\\|null given\\.$#"
-            count: 1
-            path: src/Controller/Security/SelfRegistrationController.php
 
         -
             message: "#^Cannot call method getEntities\\(\\) on mixed\\.$#"
@@ -938,11 +897,6 @@ parameters:
             path: src/Entity/Team.php
 
         -
-            message: "#^Method App\\\\Entity\\\\Timesheet\\:\\:getCategory\\(\\) should return string but returns string\\|null\\.$#"
-            count: 1
-            path: src/Entity/Timesheet.php
-
-        -
             message: "#^Method App\\\\Entity\\\\Timesheet\\:\\:getMetaFields\\(\\) return type with generic interface Doctrine\\\\Common\\\\Collections\\\\Collection does not specify its types\\: TKey, T$#"
             count: 1
             path: src/Entity/Timesheet.php
@@ -1004,21 +958,6 @@ parameters:
 
         -
             message: "#^Method App\\\\Entity\\\\User\\:\\:removeRole\\(\\) has parameter \\$role with no type specified\\.$#"
-            count: 1
-            path: src/Entity/User.php
-
-        -
-            message: "#^Method App\\\\Entity\\\\User\\:\\:setConfirmationToken\\(\\) has parameter \\$confirmationToken with no type specified\\.$#"
-            count: 1
-            path: src/Entity/User.php
-
-        -
-            message: "#^Method App\\\\Entity\\\\User\\:\\:setPassword\\(\\) has parameter \\$password with no type specified\\.$#"
-            count: 1
-            path: src/Entity/User.php
-
-        -
-            message: "#^Method App\\\\Entity\\\\User\\:\\:setPlainPassword\\(\\) has parameter \\$password with no type specified\\.$#"
             count: 1
             path: src/Entity/User.php
 
@@ -1608,11 +1547,6 @@ parameters:
             path: src/Form/Type/DurationType.php
 
         -
-            message: "#^Method App\\\\Form\\\\Type\\\\EntityMetaDefinitionType\\:\\:buildForm\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Form/Type/EntityMetaDefinitionType.php
-
-        -
             message: "#^Parameter \\#1 \\$key of method Doctrine\\\\Common\\\\Collections\\\\ArrayCollection\\<int\\|string,App\\\\Entity\\\\MetaTableTypeInterface\\>\\:\\:set\\(\\) expects int\\|string, string\\|null given\\.$#"
             count: 1
             path: src/Form/Type/MetaFieldsCollectionType.php
@@ -1626,16 +1560,6 @@ parameters:
             message: "#^Cannot clone DateTime\\|null\\.$#"
             count: 1
             path: src/Form/Type/QuickEntryTimesheetType.php
-
-        -
-            message: "#^Method App\\\\Form\\\\Type\\\\SearchTermType\\:\\:buildForm\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Form/Type/SearchTermType.php
-
-        -
-            message: "#^Method App\\\\Form\\\\Type\\\\SystemConfigurationType\\:\\:buildForm\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Form/Type/SystemConfigurationType.php
 
         -
             message: "#^Parameter \\#1 \\$format of static method DateTime\\:\\:createFromFormat\\(\\) expects string, mixed given\\.$#"
@@ -2098,16 +2022,6 @@ parameters:
             path: src/Repository/Query/TimesheetQuery.php
 
         -
-            message: "#^Method App\\\\Repository\\\\RoleRepository\\:\\:deleteRole\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: src/Repository/RoleRepository.php
-
-        -
-            message: "#^Method App\\\\Repository\\\\RoleRepository\\:\\:saveRole\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: src/Repository/RoleRepository.php
-
-        -
             message: "#^Argument of an invalid type array\\<string\\>\\|string supplied for foreach, only iterables are supported\\.$#"
             count: 1
             path: src/Repository/TimesheetRepository.php
@@ -2234,23 +2148,13 @@ parameters:
 
         -
             message: "#^Parameter \\#1 \\$identifier of method App\\\\Entity\\\\User\\:\\:setUserIdentifier\\(\\) expects string, string\\|null given\\.$#"
-            count: 2
+            count: 1
             path: src/Saml/SamlProvider.php
 
         -
             message: "#^Parameter \\#1 \\$key of function array_key_exists expects int\\|string, mixed given\\.$#"
             count: 1
             path: src/Saml/SamlProvider.php
-
-        -
-            message: "#^Property App\\\\Saml\\\\Security\\\\SamlAuthenticationFailureHandler\\:\\:\\$defaultOptions has no type specified\\.$#"
-            count: 1
-            path: src/Saml/Security/SamlAuthenticationFailureHandler.php
-
-        -
-            message: "#^Property App\\\\Saml\\\\Security\\\\SamlAuthenticationSuccessHandler\\:\\:\\$defaultOptions has no type specified\\.$#"
-            count: 1
-            path: src/Saml/Security/SamlAuthenticationSuccessHandler.php
 
         -
             message: "#^Method App\\\\Security\\\\KimaiUserProvider\\:\\:getProviders\\(\\) return type has no value type specified in iterable type array\\.$#"
@@ -2358,29 +2262,19 @@ parameters:
             path: src/Twig/Context.php
 
         -
-            message: "#^Method App\\\\Twig\\\\DatatableExtensions\\:\\:checkInColumDefinition\\(\\) has parameter \\$columns with no value type specified in iterable type array\\.$#"
+            message: "#^Method App\\\\Twig\\\\Runtime\\\\DatatableExtensions\\:\\:checkInColumDefinition\\(\\) has parameter \\$columns with no value type specified in iterable type array\\.$#"
             count: 1
-            path: src/Twig/DatatableExtensions.php
+            path: src/Twig/Runtime/DatatableExtensions.php
 
         -
-            message: "#^Method App\\\\Twig\\\\DatatableExtensions\\:\\:getClass\\(\\) has parameter \\$class with no type specified\\.$#"
+            message: "#^Method App\\\\Twig\\\\Runtime\\\\DatatableExtensions\\:\\:getDatatableColumnClass\\(\\) should return string but returns bool\\|string\\.$#"
             count: 1
-            path: src/Twig/DatatableExtensions.php
+            path: src/Twig/Runtime/DatatableExtensions.php
 
         -
-            message: "#^Method App\\\\Twig\\\\DatatableExtensions\\:\\:getDatatableColumnClass\\(\\) should return string but returns bool\\|string\\.$#"
+            message: "#^Method App\\\\Twig\\\\Runtime\\\\DatatableExtensions\\:\\:initializeDatatable\\(\\) has parameter \\$defaultColumns with no value type specified in iterable type array\\.$#"
             count: 1
-            path: src/Twig/DatatableExtensions.php
-
-        -
-            message: "#^Method App\\\\Twig\\\\DatatableExtensions\\:\\:initializeDatatable\\(\\) has parameter \\$defaultColumns with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Twig/DatatableExtensions.php
-
-        -
-            message: "#^Property App\\\\Twig\\\\DatatableExtensions\\:\\:\\$tableNames type has no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Twig/DatatableExtensions.php
+            path: src/Twig/Runtime/DatatableExtensions.php
 
         -
             message: "#^Method App\\\\Twig\\\\Extensions\\:\\:replaceNewline\\(\\) has no return type specified\\.$#"
@@ -2413,21 +2307,6 @@ parameters:
             path: src/Twig/LocaleFormatExtensions.php
 
         -
-            message: "#^Method App\\\\Twig\\\\PaginationExtension\\:\\:createRouteGenerator\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Twig/PaginationExtension.php
-
-        -
-            message: "#^Method App\\\\Twig\\\\PaginationExtension\\:\\:renderPagination\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
-            count: 1
-            path: src/Twig/PaginationExtension.php
-
-        -
-            message: "#^Method App\\\\Twig\\\\PaginationExtension\\:\\:renderPagination\\(\\) has parameter \\$pager with generic class Pagerfanta\\\\Pagerfanta but does not specify its types\\: T$#"
-            count: 1
-            path: src/Twig/PaginationExtension.php
-
-        -
             message: "#^Method App\\\\Twig\\\\Runtime\\\\ThemeExtension\\:\\:actions\\(\\) has parameter \\$payload with no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Twig/Runtime/ThemeExtension.php
@@ -2456,11 +2335,6 @@ parameters:
             message: "#^Method App\\\\Utils\\\\Color\\:\\:getTimesheetColor\\(\\) should return string but returns string\\|null\\.$#"
             count: 3
             path: src/Utils/Color.php
-
-        -
-            message: "#^Class App\\\\Utils\\\\DataTable implements generic interface IteratorAggregate but does not specify its types\\: TKey, TValue$#"
-            count: 1
-            path: src/Utils/DataTable.php
 
         -
             message: "#^Method App\\\\Utils\\\\DataTable\\:\\:addColumn\\(\\) has parameter \\$column with no value type specified in iterable type array\\.$#"

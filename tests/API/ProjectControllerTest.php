@@ -157,7 +157,7 @@ class ProjectControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('ProjectCollection', $result[0], self::BUDGET_FIELDS);
     }
@@ -368,7 +368,7 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         $result = json_decode($content, true);
 
         self::assertIsArray($result);
-        self::assertEquals(\count($expected), \count($result), 'Found wrong amount of projects');
+        self::assertCount(\count($expected), $result, 'Found wrong amount of projects');
 
         // the fixture team of the current user covers this customer, so the
         // "time_team_project" permission of a ROLE_USER reveals the time budget
@@ -1264,34 +1264,6 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         self::assertNull($this->getEntityManager()->getRepository(ProjectComment::class)->find($commentId));
     }
 
-    #[Group('legacy')]
-    public function testPostDefaultTeamActionWasRemoved(): void
-    {
-        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
-
-        // the endpoint was removed: it fails for an existing as well as for an unknown project
-        foreach (['/api/projects/1/team', '/api/projects/' . PHP_INT_MAX . '/team'] as $url) {
-            $this->request($client, $url, 'POST');
-            $this->assertApiException($client->getResponse(), [
-                'code' => Response::HTTP_GONE,
-                'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
-            ]);
-        }
-    }
-
-    #[Group('legacy')]
-    public function testPostDefaultTeamActionWasRemovedForUserWithoutPermission(): void
-    {
-        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
-
-        // the permission checks were removed as well, so every caller learns that the endpoint is gone
-        $this->request($client, '/api/projects/1/team', 'POST');
-        $this->assertApiException($client->getResponse(), [
-            'code' => Response::HTTP_GONE,
-            'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
-        ]);
-    }
-
     public function testDuplicateIsSecure(): void
     {
         $this->assertRequestIsSecured(self::createClient(), '/api/projects/1/duplicate', 'POST');
@@ -1332,7 +1304,7 @@ class ProjectControllerTest extends APIControllerBaseTestCase
         self::assertNotEquals(1, $result['id'], 'the copy has to be a new project');
 
         $this->getEntityManager()->clear();
-        self::assertEquals($before + 1, $this->getEntityManager()->getRepository(Project::class)->count([]));
+        self::assertSame($before + 1, $this->getEntityManager()->getRepository(Project::class)->count([]));
     }
 
     public function testPostActionWithLockedUntil(): void

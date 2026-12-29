@@ -41,7 +41,7 @@ class PriceInvoiceCalculatorTest extends AbstractCalculatorTestCase
     {
         $customer = new Customer('foo');
         $template = new InvoiceTemplate();
-        $template->setVat(19);
+        $template->setTaxRate(19.0);
 
         $user = $this->getMockBuilder(User::class)->onlyMethods(['getId'])->disableOriginalConstructor()->getMock();
         $user->method('getId')->willReturn(1);
@@ -129,12 +129,12 @@ class PriceInvoiceCalculatorTest extends AbstractCalculatorTestCase
 
         // (325,53+111,11+1947,99+84)*1,19
 
-        self::assertEquals('price', $sut->getId());
-        self::assertEquals(2937.67, $sut->getTotal());
+        self::assertSame('price', $sut->getId());
+        self::assertSame(2937.67, $sut->getTotal());
         $this->assertTax($sut, 19);
-        self::assertEquals('EUR', $model->getCurrency());
-        self::assertEquals(2468.63, $sut->getSubtotal());
-        self::assertEquals(6596, $sut->getTimeWorked());
+        self::assertSame('EUR', $model->getCurrency());
+        self::assertSame(2468.63, $sut->getSubtotal());
+        self::assertSame(6596, $sut->getTimeWorked());
 
         $entries = $sut->getEntries();
         self::assertCount(4, $entries);

@@ -36,8 +36,8 @@ class DateRangeTest extends TestCase
         self::assertInstanceOf(\DateTime::class, $sut->getBegin());
         self::assertInstanceOf(\DateTime::class, $sut->getEnd());
 
-        self::assertEquals($begin->format('Y-m-d') . ' 00:00:00', $sut->getBegin()->format('Y-m-d H:i:s'));
-        self::assertEquals('2018-11-25 23:59:59', $sut->getEnd()->format('Y-m-d H:i:s'));
+        self::assertSame($begin->format('Y-m-d') . ' 00:00:00', $sut->getBegin()->format('Y-m-d H:i:s'));
+        self::assertSame('2018-11-25 23:59:59', $sut->getEnd()->format('Y-m-d H:i:s'));
     }
 
     public function testEquatableInterface(): void

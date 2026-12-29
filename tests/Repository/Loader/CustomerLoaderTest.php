@@ -26,7 +26,7 @@ class CustomerLoaderTest extends AbstractLoaderTestCase
 
         $sut = new CustomerLoader($em, $query);
 
-        $entity = $this->createMock(Customer::class);
+        $entity = $this->createStub(Customer::class);
 
         $sut->loadResults([$entity]);
     }
@@ -43,7 +43,7 @@ class CustomerLoaderTest extends AbstractLoaderTestCase
         $entity = $this->createMock(Customer::class);
         $entity->method('getId')->willReturn(1);
 
-        $entity2 = $this->createMock(Customer::class);
+        $entity2 = $this->createStub(Customer::class);
         $entity->method('getId')->willReturn(2);
 
         $sut->loadResults([$entity, $entity2]);

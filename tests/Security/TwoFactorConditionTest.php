@@ -88,7 +88,7 @@ class TwoFactorConditionTest extends TestCase
     public function testRememberedUserCanUnlockWithoutTwoFactor(): void
     {
         $user = $this->createUser('john');
-        $sut = $this->createSut(new RememberMeToken($user, 'secured_area', 'secret'));
+        $sut = $this->createSut(new RememberMeToken($user, 'secured_area'));
         $context = $this->createContext($user);
 
         self::assertFalse($sut->shouldPerformTwoFactorAuthentication($context));
@@ -96,7 +96,7 @@ class TwoFactorConditionTest extends TestCase
 
     public function testRememberedUserIsComparedByIdentifierNotByInstance(): void
     {
-        $sut = $this->createSut(new RememberMeToken($this->createUser('john'), 'secured_area', 'secret'));
+        $sut = $this->createSut(new RememberMeToken($this->createUser('john'), 'secured_area'));
         // a different object instance for the same user (e.g. re-loaded from the database)
         $context = $this->createContext($this->createUser('john'));
 
@@ -108,7 +108,7 @@ class TwoFactorConditionTest extends TestCase
      */
     public function testRememberedUserCannotSkipTwoFactorOfOtherUser(): void
     {
-        $sut = $this->createSut(new RememberMeToken($this->createUser('attacker'), 'secured_area', 'secret'));
+        $sut = $this->createSut(new RememberMeToken($this->createUser('attacker'), 'secured_area'));
         $context = $this->createContext($this->createUser('victim'));
 
         self::assertTrue($sut->shouldPerformTwoFactorAuthentication($context));
@@ -143,7 +143,7 @@ class TwoFactorConditionTest extends TestCase
     public function testRememberedUserCannotSkipTwoFactorWithLoginLink(): void
     {
         $user = $this->createUser('john');
-        $sut = $this->createSut(new RememberMeToken($user, 'secured_area', 'secret'));
+        $sut = $this->createSut(new RememberMeToken($user, 'secured_area'));
         $context = $this->createContext($user, '/en/auth/link/check', 'link_login_check');
 
         self::assertTrue($sut->shouldPerformTwoFactorAuthentication($context));

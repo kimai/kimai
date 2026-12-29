@@ -14,9 +14,9 @@ use Symfony\Component\Validator\Constraint;
 #[\Attribute(\Attribute::TARGET_PROPERTY)]
 final class MaxDuration extends Constraint
 {
-    public const MAX_DURATION_ERROR = '8b2f4a1c-7d3e-4f6b-9a05-1c8e2d7b3f49';
+    public const string MAX_DURATION_ERROR = '8b2f4a1c-7d3e-4f6b-9a05-1c8e2d7b3f49';
 
-    protected const ERROR_NAMES = [
+    protected const array ERROR_NAMES = [
         self::MAX_DURATION_ERROR => 'MAX_DURATION_ERROR',
     ];
 
@@ -24,18 +24,9 @@ final class MaxDuration extends Constraint
 
     /**
      * @param int $value the maximum allowed duration in seconds
-     * @param array<string>|null $groups
      */
-    public function __construct(
-        public int $value,
-        ?string $message = null,
-        ?array $groups = null,
-        mixed $payload = null,
-    ) {
-        parent::__construct([], $groups, $payload);
-
-        if ($message !== null) {
-            $this->message = $message;
-        }
+    public function __construct(public int $value)
+    {
+        parent::__construct();
     }
 }

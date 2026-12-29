@@ -37,6 +37,7 @@ use App\Timesheet\DateTimeFactory;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Query\Expr\Join;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -534,7 +535,7 @@ class ProjectStatisticService
             $start->setDate((int) $start->format('Y'), (int) $start->format('m'), 1);
             $start->setTime(0, 0, 0);
 
-            while ($start !== false && $start < $end) {
+            while ($start < $end) {
                 $year = $start->format('Y');
                 if (!\array_key_exists($year, $years)) {
                     $years[$year] = new Year($year);
@@ -641,7 +642,6 @@ class ProjectStatisticService
     }
 
     /**
-     * @param ProjectViewQuery $query
      * @return Project[]
      */
     public function findProjectsForView(ProjectViewQuery $query): array
@@ -672,7 +672,7 @@ class ProjectStatisticService
 
         if (!$query->isIncludeNoWork()) {
             $qb
-                ->leftJoin(Timesheet::class, 't', 'WITH', 'p.id = t.project')
+                ->leftJoin(Timesheet::class, 't', Join::ON, 'p.id = t.project')
                 ->andHaving($qb->expr()->gt('SUM(t.duration)', 0))
             ;
         }

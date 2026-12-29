@@ -148,7 +148,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
     }
 
     #[DataProvider('getCollectionTestData')]
-    public function testGetCollection($url, $project, $parameters, $expected): void
+    public function testGetCollection(string $url, ?int $project, array $parameters, array $expected): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
         $imports = $this->loadActivityTestData();
@@ -182,7 +182,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(\count($expected), \count($result));
+        self::assertCount(\count($expected), $result);
         for ($i = 0; $i < \count($result); $i++) {
             $activity = $result[$i];
             $hasProject = $expected[$i][0];
@@ -262,7 +262,7 @@ class ActivityControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(5, \count($result));
+        self::assertCount(5, $result);
 
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('ActivityCollection', $result[0], self::BUDGET_FIELDS);
@@ -826,34 +826,6 @@ class ActivityControllerTest extends APIControllerBaseTestCase
         $this->assertApiException($client->getResponse(), [
             'code' => Response::HTTP_NOT_FOUND,
             'message' => 'Not Found'
-        ]);
-    }
-
-    #[Group('legacy')]
-    public function testPostDefaultTeamActionWasRemoved(): void
-    {
-        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
-
-        // the endpoint was removed: it fails for an existing as well as for an unknown activity
-        foreach (['/api/activities/1/team', '/api/activities/' . PHP_INT_MAX . '/team'] as $url) {
-            $this->request($client, $url, 'POST');
-            $this->assertApiException($client->getResponse(), [
-                'code' => Response::HTTP_GONE,
-                'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
-            ]);
-        }
-    }
-
-    #[Group('legacy')]
-    public function testPostDefaultTeamActionWasRemovedForUserWithoutPermission(): void
-    {
-        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
-
-        // the permission checks were removed as well, so every caller learns that the endpoint is gone
-        $this->request($client, '/api/activities/1/team', 'POST');
-        $this->assertApiException($client->getResponse(), [
-            'code' => Response::HTTP_GONE,
-            'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
         ]);
     }
 

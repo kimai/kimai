@@ -24,12 +24,12 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 class EntityMultiRoleVoterTest extends AbstractVoterTestCase
 {
     #[DataProvider('getTestData')]
-    public function testVote(User $user, $subject, $attribute, $result): void
+    public function testVote(User $user, string $subject, string $attribute, int $result): void
     {
         $token = new UsernamePasswordToken($user, 'foo', $user->getRoles());
         $sut = $this->getVoter(EntityMultiRoleVoter::class);
 
-        self::assertEquals($result, $sut->vote($token, $subject, [$attribute]), 'Failed on permission "' . $attribute . '" for User ' . $user->getUserIdentifier());
+        self::assertSame($result, $sut->vote($token, $subject, [$attribute]), 'Failed on permission "' . $attribute . '" for User ' . $user->getUserIdentifier());
     }
 
     private function assertVote(User $user, mixed $subject, string $attribute, int $result, string $message): void
@@ -37,10 +37,10 @@ class EntityMultiRoleVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'foo', $user->getRoles());
         $sut = $this->getVoter(EntityMultiRoleVoter::class);
 
-        self::assertEquals($result, $sut->vote($token, $subject, [$attribute]), \sprintf('Failed on permission "%s": %s', $attribute, $message));
+        self::assertSame($result, $sut->vote($token, $subject, [$attribute]), \sprintf('Failed on permission "%s": %s', $attribute, $message));
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         $user0 = self::getUser(0, null);
         $user1 = self::getUser(1, User::ROLE_USER);

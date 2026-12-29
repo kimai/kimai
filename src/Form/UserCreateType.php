@@ -78,7 +78,7 @@ class UserCreateType extends UserEditType
         parent::configureOptions($resolver);
 
         $resolver->setDefaults([
-            'validation_groups' => ['UserCreate', 'Registration', 'Default'],
+            'validation_groups' => ['UserCreate', 'Default'],
             'include_roles' => false,
             'include_teams' => false,
             // creating users requires the create_user permission, so the admin flags can be shown

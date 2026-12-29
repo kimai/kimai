@@ -10,6 +10,7 @@
 namespace App\Controller;
 
 use App\Configuration\SystemConfiguration;
+use App\Doctrine\Identifier;
 use App\Entity\Customer;
 use App\Entity\Invoice;
 use App\Entity\InvoiceTemplate;
@@ -42,7 +43,9 @@ use Exception;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -131,7 +134,7 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/preview/{customer}/{token}', name: 'invoice_preview', methods: ['GET'])]
+    #[Route(path: '/preview/{customer}/{token}', requirements: ['customer' => Identifier::ROUTE_REQUIREMENT], name: 'invoice_preview', methods: ['GET'])]
     #[IsGranted('create_invoice')]
     #[IsGranted('access', 'customer')]
     public function previewAction(Customer $customer, string $token, Request $request, InvoiceService $invoiceService): Response
@@ -169,10 +172,10 @@ final class InvoiceController extends AbstractController
         return $this->redirectToRoute('invoice');
     }
 
-    #[Route(path: '/save-invoice/{customer}', name: 'invoice_create', methods: ['POST'])]
+    #[Route(path: '/save-invoice/{customer}', requirements: ['customer' => Identifier::ROUTE_REQUIREMENT], name: 'invoice_create', methods: ['POST'])]
     #[IsGranted('create_invoice')]
     #[IsGranted('access', 'customer')]
-    public function createInvoiceAction(Customer $customer, Request $request, CustomerRepository $customerRepository, InvoiceService $invoiceService): Response
+    public function createInvoiceAction(Customer $customer, Request $request, CustomerRepository $customerRepository, InvoiceService $invoiceService): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('invoice.create', $this->getRequestToken($request))) {
             $this->flashError('action.csrf.error');
@@ -220,7 +223,7 @@ final class InvoiceController extends AbstractController
      * Renders the invoice form with a pre-filled payment date, the record itself is
      * saved by the form (see admin_invoice_edit) and not by this route.
      */
-    #[Route(path: '/mark-paid/{id}', name: 'admin_invoice_paid', methods: ['GET'])]
+    #[Route(path: '/mark-paid/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_paid', methods: ['GET'])]
     #[IsGranted('edit_invoice', 'invoice')]
     public function markPaidAction(Invoice $invoice, InvoiceService $invoiceService): Response
     {
@@ -240,7 +243,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/change-status/{id}/{status}', name: 'admin_invoice_status', methods: ['POST'])]
     #[IsGranted('edit_invoice', 'invoice')]
-    public function changeStatusAction(Invoice $invoice, string $status, Request $request, CsrfTokenManagerInterface $csrfTokenManager, InvoiceService $invoiceService): Response
+    public function changeStatusAction(Invoice $invoice, string $status, Request $request, CsrfTokenManagerInterface $csrfTokenManager, InvoiceService $invoiceService): RedirectResponse
     {
         if (!$csrfTokenManager->isTokenValid(new CsrfToken('invoice.status', $this->getRequestToken($request)))) {
             $this->flashError('action.csrf.error');
@@ -258,7 +261,7 @@ final class InvoiceController extends AbstractController
         return $this->redirectToRoute('admin_invoice_list');
     }
 
-    #[Route(path: '/edit/{id}', name: 'admin_invoice_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/edit/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit_invoice', 'invoice')]
     public function editAction(Invoice $invoice, Request $request, InvoiceService $invoiceService): Response
     {
@@ -284,15 +287,15 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/download/{id}', name: 'admin_invoice_download', methods: ['GET'])]
+    #[Route(path: '/download/{id}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_download', methods: ['GET'])]
     #[IsGranted('view_invoice', 'invoice')]
-    public function downloadAction(Invoice $invoice, InvoiceService $invoiceService): Response
+    public function downloadAction(Invoice $invoice, InvoiceService $invoiceService): BinaryFileResponse
     {
         $file = $invoiceService->getInvoiceFile($invoice);
 
         if (null === $file) {
             throw $this->createNotFoundException(
-                \sprintf('Invoice file could not be found for invoice ID "%s"', $invoice->getId())
+                \sprintf('Invoice file "%s" could not be found for invoice ID "%s"', $invoice->getInvoiceFilename() ?? 'not set', $invoice->getId() ?? 'unknown')
             );
         }
 
@@ -324,8 +327,7 @@ final class InvoiceController extends AbstractController
         $entries = $invoiceRepository->getPagerfantaForQuery($query);
         $metaColumns = $this->findMetaColumns($query);
 
-        $table = new DataTable('invoices', $query);
-        $table->setPagination($entries);
+        $table = new DataTable('invoices', $query, $entries);
         $table->setSearchForm($form);
         $table->setPaginationRoute('admin_invoice_list');
         $table->setReloadEvents('kimai.invoiceUpdate');
@@ -363,7 +365,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/export', name: 'invoice_export', methods: ['GET'])]
     #[IsGranted('view_invoice')]
-    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter, InvoiceRepository $invoiceRepository): Response
+    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter, InvoiceRepository $invoiceRepository): BinaryFileResponse
     {
         $query = new InvoiceArchiveQuery();
         $query->setCurrentUser($this->getUser());
@@ -393,8 +395,7 @@ final class InvoiceController extends AbstractController
 
         $entries = $templateRepository->getPagerfantaForQuery($query);
 
-        $table = new DataTable('invoice_template', $query);
-        $table->setPagination($entries);
+        $table = new DataTable('invoice_template', $query, $entries);
         $table->setPaginationRoute('admin_invoice_template');
         $table->setReloadEvents('kimai.invoiceTemplateUpdate');
 
@@ -421,7 +422,7 @@ final class InvoiceController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/template/{id}/edit', name: 'admin_invoice_template_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/template/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_invoice_template_edit', methods: ['GET', 'POST'])]
     #[IsGranted('manage_invoice_template')]
     public function editTemplateAction(InvoiceTemplate $template, Request $request, InvoiceTemplateRepository $templateRepository): Response
     {
@@ -430,7 +431,7 @@ final class InvoiceController extends AbstractController
 
     #[Route(path: '/document_download/{document}', name: 'admin_invoice_document_download', methods: ['GET'])]
     #[IsGranted('upload_invoice_template')]
-    public function downloadDocument(string $document, InvoiceService $invoiceService): Response
+    public function downloadDocument(string $document, InvoiceService $invoiceService): BinaryFileResponse
     {
         $event = new InvoiceDocumentsEvent($invoiceService->getDocuments(true));
         $this->dispatcher->dispatch($event);
@@ -701,7 +702,6 @@ final class InvoiceController extends AbstractController
     }
 
     /**
-     * @param InvoiceArchiveQuery $query
      * @return MetaTableTypeInterface[]
      */
     private function findMetaColumns(InvoiceArchiveQuery $query): array

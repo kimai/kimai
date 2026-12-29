@@ -35,7 +35,7 @@ class InvoiceVoterTest extends AbstractVoterTestCase
         $token->method('getUser')->willReturn(null);
         $sut = $this->getVoter(InvoiceVoter::class);
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $sut->vote($token, $this->createInvoice(), ['view_invoice']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $sut->vote($token, $this->createInvoice(), ['view_invoice']));
     }
 
     public function testVoteDeniesIfInvoiceHasNoCustomer(): void
@@ -81,7 +81,7 @@ class InvoiceVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = new InvoiceVoter($this->getRolePermissionManager($permissions, true));
 
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $sut->vote($token, $this->createInvoice($customer), ['delete_invoice']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $sut->vote($token, $this->createInvoice($customer), ['delete_invoice']));
     }
 
     public static function getVoteData(): \Generator
@@ -125,7 +125,7 @@ class InvoiceVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getVoter(InvoiceVoter::class);
 
-        self::assertEquals($result, $sut->vote($token, $subject, [$attribute]));
+        self::assertSame($result, $sut->vote($token, $subject, [$attribute]));
     }
 
     private function createInvoice(?Customer $customer = null): Invoice

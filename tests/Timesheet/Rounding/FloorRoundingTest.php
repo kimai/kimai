@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 class FloorRoundingTest extends TestCase
 {
     #[DataProvider('getTestData')]
-    public function testCalculate($roundBegin, $roundEnd, $roundDuration, \DateTime $start, \DateTime $end, \DateTime $expectedStart, \DateTime $expectedEnd, $expectedDuration): void
+    public function testCalculate(int $roundBegin, int $roundEnd, int $roundDuration, \DateTime $start, \DateTime $end, \DateTime $expectedStart, \DateTime $expectedEnd, int $expectedDuration): void
     {
         $record = new Timesheet();
         $record->setBegin($start);
@@ -29,14 +29,14 @@ class FloorRoundingTest extends TestCase
         $record->setDuration($record->getEnd()->getTimestamp() - $record->getBegin()->getTimestamp());
 
         $sut = new FloorRounding();
-        self::assertEquals('floor', $sut->getId());
+        self::assertSame('floor', $sut->getId());
         $sut->roundBegin($record, $roundBegin);
         $sut->roundEnd($record, $roundEnd);
         $record->setDuration($record->getEnd()->getTimestamp() - $record->getBegin()->getTimestamp());
         $sut->roundDuration($record, $roundDuration);
 
-        self::assertEquals($expectedStart->getTimestamp(), $record->getBegin()->getTimestamp());
-        self::assertEquals($expectedEnd->getTimestamp(), $record->getEnd()->getTimestamp());
+        self::assertSame($expectedStart->getTimestamp(), $record->getBegin()->getTimestamp());
+        self::assertSame($expectedEnd->getTimestamp(), $record->getEnd()->getTimestamp());
         self::assertEquals($expectedDuration, $record->getDuration());
     }
 

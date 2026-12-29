@@ -86,7 +86,7 @@ class ProjectServiceTest extends TestCase
         $project->method('getId')->willReturn(1);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) use ($project) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) use ($project): ProjectUpdatePreEvent|ProjectUpdatePostEvent {
             if ($event instanceof ProjectUpdatePostEvent) {
                 self::assertSame($project, $event->getProject());
             } elseif ($event instanceof ProjectUpdatePreEvent) {
@@ -106,7 +106,7 @@ class ProjectServiceTest extends TestCase
     public function testCreateNewProjectDispatchesEvents(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event): ProjectMetaDefinitionEvent|ProjectCreateEvent {
             if (!$event instanceof ProjectMetaDefinitionEvent && !$event instanceof ProjectCreateEvent) {
                 $this->fail('Invalid event received');
             }
@@ -125,7 +125,7 @@ class ProjectServiceTest extends TestCase
     public function testSaveNewProjectDispatchesEvents(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function ($event): ProjectCreatePreEvent|ProjectCreatePostEvent {
             if (!$event instanceof ProjectCreatePreEvent && !$event instanceof ProjectCreatePostEvent) {
                 $this->fail('Invalid event received');
             }
@@ -142,7 +142,7 @@ class ProjectServiceTest extends TestCase
 
     public function testCreateNewProjectCopiesTeam(): void
     {
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher = $this->createStub(EventDispatcherInterface::class);
         $configuration = SystemConfigurationFactory::createStub(
             ['project' => ['copy_teams_on_create' => true]]
         );
@@ -185,10 +185,13 @@ class ProjectServiceTest extends TestCase
             ]
         ]);
 
+        $timezone = 'UTC';
+        $customer = new Customer('foo');
+        $customer->setTimezone($timezone);
+        // the project number uses the date in the customer timezone
+        $date = new \DateTimeImmutable('now', new \DateTimeZone($timezone));
         $sut = $this->getSut(null, null, $configuration);
-
-        $date = new \DateTimeImmutable();
-        $project = $sut->createNewProject();
+        $project = $sut->createNewProject($customer);
 
         self::assertEquals($expected($date), $project->getNumber());
     }

@@ -18,11 +18,7 @@ use PHPUnit\Framework\TestCase;
 class NumberGeneratorTest extends TestCase
 {
     /**
-     * @param string $format
      * @param array<mixed> $options
-     * @param string $expected
-     * @param int $startWith
-     * @return void
      */
     #[DataProvider('getTestData')]
     public function testGenerateNumber(string $format, array $options, string $expected, int $startWith): void
@@ -40,7 +36,7 @@ class NumberGeneratorTest extends TestCase
             return $originalFormat;
         });
 
-        self::assertEquals($expected, $sut->getNumber($startWith));
+        self::assertSame($expected, $sut->getNumber($startWith));
     }
 
     /**

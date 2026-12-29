@@ -24,7 +24,7 @@ class ProjectDateRangeQueryTest extends TestCase
         $date = new \DateTime();
         $sut = new ProjectDateRangeQuery($date, $user);
 
-        self::assertEquals($date->getTimestamp(), $sut->getMonth()->getTimestamp());
+        self::assertSame($date->getTimestamp(), $sut->getMonth()->getTimestamp());
         self::assertSame($user, $sut->getUser());
         self::assertNull($sut->getCustomer());
         self::assertFalse($sut->isIncludeNoWork());
@@ -46,17 +46,17 @@ class ProjectDateRangeQueryTest extends TestCase
         $sut->setCustomer($customer);
         $sut->setIncludeNoWork(false);
 
-        self::assertEquals($date->getTimestamp(), $sut->getMonth()->getTimestamp());
+        self::assertSame($date->getTimestamp(), $sut->getMonth()->getTimestamp());
         self::assertSame($customer, $sut->getCustomer());
         self::assertFalse($sut->isIncludeNoWork());
 
         $sut->setBudgetType('none');
-        self::assertEquals('none', $sut->getBudgetType());
+        self::assertSame('none', $sut->getBudgetType());
         self::assertTrue($sut->isIncludeNoBudget());
         self::assertFalse($sut->isBudgetTypeMonthly());
 
         $sut->setBudgetType('full');
-        self::assertEquals('full', $sut->getBudgetType());
+        self::assertSame('full', $sut->getBudgetType());
         self::assertFalse($sut->isBudgetTypeMonthly());
         self::assertFalse($sut->isIncludeNoBudget());
     }

@@ -29,7 +29,7 @@ class ActivityExporterTest extends TestCase
     public function testExport(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (ActivityMetaDisplayEvent $event) {
+        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (ActivityMetaDisplayEvent $event): ActivityMetaDisplayEvent {
             $event->addField((new ActivityMeta())->setName('foo meta')->setIsVisible(true));
             $event->addField((new ActivityMeta())->setName('hidden meta')->setIsVisible(false));
             $event->addField((new ActivityMeta())->setName('bar meta')->setIsVisible(true));
@@ -37,7 +37,7 @@ class ActivityExporterTest extends TestCase
             return $event;
         });
 
-        $spreadsheetExporter = new SpreadsheetExporter($this->createMock(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
+        $spreadsheetExporter = new SpreadsheetExporter($this->createStub(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
         $annotationExtractor = new AnnotationExtractor();
         $metaFieldExtractor = new MetaFieldExtractor($dispatcher);
 

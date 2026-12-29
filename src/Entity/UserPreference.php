@@ -9,9 +9,9 @@
 
 namespace App\Entity;
 
+use App\Audit\Loggable;
 use App\Form\Type\YesNoType;
 use App\Validator\Constraints as Constraints;
-use App\WorkingTime\Calculator\WorkingTimeCalculatorDay;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use JMS\Serializer\Annotation as Serializer;
@@ -26,6 +26,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity]
 #[ORM\ChangeTrackingPolicy('DEFERRED_EXPLICIT')]
 #[Serializer\ExclusionPolicy('all')]
+#[Loggable(ignoredProperties: ['user'], title: 'user')]
 class UserPreference
 {
     public const HOURLY_RATE = 'hourly_rate';
@@ -35,20 +36,6 @@ class UserPreference
     public const LOCALE = 'locale';
     public const TIMEZONE = 'timezone';
     public const FIRST_WEEKDAY = 'first_weekday';
-    /** @deprecated since 2.22*/
-    public const WORK_HOURS_MONDAY = WorkingTimeCalculatorDay::WORK_HOURS_MONDAY;
-    /** @deprecated since 2.22*/
-    public const WORK_HOURS_TUESDAY = WorkingTimeCalculatorDay::WORK_HOURS_TUESDAY;
-    /** @deprecated since 2.22*/
-    public const WORK_HOURS_WEDNESDAY = WorkingTimeCalculatorDay::WORK_HOURS_WEDNESDAY;
-    /** @deprecated since 2.22*/
-    public const WORK_HOURS_THURSDAY = WorkingTimeCalculatorDay::WORK_HOURS_THURSDAY;
-    /** @deprecated since 2.22*/
-    public const WORK_HOURS_FRIDAY = WorkingTimeCalculatorDay::WORK_HOURS_FRIDAY;
-    /** @deprecated since 2.22*/
-    public const WORK_HOURS_SATURDAY = WorkingTimeCalculatorDay::WORK_HOURS_SATURDAY;
-    /** @deprecated since 2.22*/
-    public const WORK_HOURS_SUNDAY = WorkingTimeCalculatorDay::WORK_HOURS_SUNDAY;
     public const PUBLIC_HOLIDAY_GROUP = 'public_holiday_group';
     public const HOLIDAYS_PER_YEAR = 'holidays';
     public const WORK_CONTRACT_TYPE = 'work_contract_type';
@@ -81,7 +68,6 @@ class UserPreference
     private array $constraints = [];
     /**
      * An array of options for the form element
-     * @var array
      */
     private array $options = [];
     private int $order = 1000;
@@ -98,7 +84,7 @@ class UserPreference
         return $this->id;
     }
 
-    public function setId(int $id): UserPreference
+    public function setId(int $id): self
     {
         $this->id = $id;
 
@@ -110,7 +96,7 @@ class UserPreference
         return $this->user;
     }
 
-    public function setUser(User $user): UserPreference
+    public function setUser(User $user): self
     {
         $this->user = $user;
 
@@ -154,7 +140,7 @@ class UserPreference
      *
      * @param mixed $value
      */
-    public function setValue($value): UserPreference
+    public function setValue($value): self
     {
         // unchecked checkboxes / false bool would save an empty string in the database
         // those cannot be searched in the database
@@ -180,7 +166,7 @@ class UserPreference
     /**
      * Sets the form type to edit that setting.
      */
-    public function setType(string $type): UserPreference
+    public function setType(string $type): self
     {
         $this->type = $type;
 
@@ -197,7 +183,7 @@ class UserPreference
         return $this->enabled;
     }
 
-    public function setEnabled(bool $enabled): UserPreference
+    public function setEnabled(bool $enabled): self
     {
         $this->enabled = $enabled;
 
@@ -220,7 +206,6 @@ class UserPreference
     /**
      * Adds a constraint which is used for validation of the value.
      *
-     * @param Constraint $constraint
      * @return $this
      */
     public function addConstraint(Constraint $constraint)
@@ -240,11 +225,8 @@ class UserPreference
 
     /**
      * Set an array of options for the FormType.
-     *
-     * @param array $options
-     * @return UserPreference
      */
-    public function setOptions(array $options): UserPreference
+    public function setOptions(array $options): self
     {
         $this->options = $options;
 
@@ -253,8 +235,6 @@ class UserPreference
 
     /**
      * Returns an array with options for the FormType.
-     *
-     * @return array
      */
     public function getOptions(): array
     {
@@ -275,14 +255,14 @@ class UserPreference
         return $this->order;
     }
 
-    public function setOrder(int $order): UserPreference
+    public function setOrder(int $order): self
     {
         $this->order = $order;
 
         return $this;
     }
 
-    public function setSection(string $section): UserPreference
+    public function setSection(string $section): self
     {
         $this->section = $section;
 

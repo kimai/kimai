@@ -31,7 +31,7 @@ class WorkContractPreferenceSubscriberTest extends TestCase
         $voter = $this->createMock(AuthorizationCheckerInterface::class);
         $voter->method('isGranted')->with('contract', self::isInstanceOf(User::class))->willReturn($isGranted);
 
-        return new WorkContractPreferenceSubscriber($voter, new WorkingTimeModeFactory([new WorkingTimeModeNone(), new WorkingTimeModeDay()], $this->createMock(LoggerInterface::class)));
+        return new WorkContractPreferenceSubscriber($voter, new WorkingTimeModeFactory([new WorkingTimeModeNone(), new WorkingTimeModeDay()], $this->createStub(LoggerInterface::class)));
     }
 
     public function testPreferencesRegisterConstraints(): void

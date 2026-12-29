@@ -18,15 +18,9 @@ final class Duration extends Regex
      */
     public bool $allowNegative = false;
 
-    /**
-     * @param array<string, mixed>|null $options
-     */
-    public function __construct(?array $options = null)
+    public function __construct(bool $allowNegative = false, ?string $message = null)
     {
-        $options ??= [];
-        $allowNegative = (bool) ($options['allowNegative'] ?? false);
-        unset($options['allowNegative']);
-
+        $this->allowNegative = $allowNegative;
         $negative = $allowNegative ? '-?' : '';
 
         $patterns = [
@@ -43,10 +37,7 @@ final class Duration extends Regex
             '[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}',
             '[0-9]{1,}[hH]{1}[0-9]{1,}[mM]{1}[0-9]{1,}[sS]{1}',
         ];
-        $options['pattern'] = '/^' . implode('$|^', $patterns) . '$/';
 
-        parent::__construct($options);
-
-        $this->allowNegative = $allowNegative;
+        parent::__construct(pattern: '/^' . implode('$|^', $patterns) . '$/', message: $message);
     }
 }

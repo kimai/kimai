@@ -28,7 +28,7 @@ class PluginCommandTest extends KernelTestCase
     public function testWithPlugins(): void
     {
         $plugin1 = $this->getMockBuilder(PluginInterface::class)->onlyMethods(['getName', 'getPath'])->getMock();
-        $plugin1->expects($this->any())->method('getName')->willReturn('TestBundle');
+        $plugin1->method('getName')->willReturn('TestBundle');
         $plugin1->expects($this->exactly(2))->method('getPath')->willReturn(__DIR__ . '/../Plugin/Fixtures/TestPlugin');
 
         $commandTester = $this->getCommandTester([$plugin1], []);
@@ -43,7 +43,7 @@ class PluginCommandTest extends KernelTestCase
         $projectDirectory = __DIR__ . '/../../';
         $kernel = self::bootKernel();
         $this->application = new Application($kernel);
-        $this->application->add(new PluginCommand(new PluginManager($plugins), new PackageManager($projectDirectory), $projectDirectory));
+        $this->application->addCommand(new PluginCommand(new PluginManager($plugins), new PackageManager($projectDirectory), $projectDirectory));
 
         $command = $this->application->find('kimai:plugins');
         $commandTester = new CommandTester($command);

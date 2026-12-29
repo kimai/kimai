@@ -18,8 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(TotalsActivity::class)]
 class TotalsActivityTest extends AbstractWidgetTestCase
 {
-    /** @var User */
-    private $user;
+    private User $user;
 
     protected function setUp(): void
     {
@@ -38,7 +37,7 @@ class TotalsActivityTest extends AbstractWidgetTestCase
     private function createWidget(int $results = 1): TotalsActivity
     {
         $repository = $this->createMock(ActivityRepository::class);
-        $repository->expects($this->any())->method('countActivitiesForQuery')->willReturn($results);
+        $repository->method('countActivitiesForQuery')->willReturn($results);
 
         $widget = new TotalsActivity($repository);
         $widget->setUser($this->user);
@@ -66,7 +65,7 @@ class TotalsActivityTest extends AbstractWidgetTestCase
         $user->setAlias('foo');
 
         $sut = $this->createWidget(99);
-        self::assertEquals('widget/widget-more.html.twig', $sut->getTemplateName());
+        self::assertSame('widget/widget-more.html.twig', $sut->getTemplateName());
         $sut->setUser($user);
 
         self::assertEquals(['view_activity', 'view_teamlead_activity', 'view_team_activity'], $sut->getPermissions());

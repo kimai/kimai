@@ -14,10 +14,7 @@ use App\Model\Statistic\BudgetStatistic;
 
 class ActivityStatistic extends BudgetStatistic implements \JsonSerializable
 {
-    /**
-     * @var Activity
-     */
-    private $activity;
+    private ?Activity $activity = null;
 
     public function getActivity(): ?Activity
     {
@@ -31,8 +28,6 @@ class ActivityStatistic extends BudgetStatistic implements \JsonSerializable
 
     /**
      * Added for simpler re-use in frontend (charts).
-     *
-     * @return string|null
      */
     public function getColor(): ?string
     {
@@ -45,8 +40,6 @@ class ActivityStatistic extends BudgetStatistic implements \JsonSerializable
 
     /**
      * Added for simpler re-use in frontend (charts).
-     *
-     * @return string|null
      */
     public function getName(): ?string
     {

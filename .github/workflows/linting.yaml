@@ -19,7 +19,7 @@ jobs:
 
         strategy:
             matrix:
-                php: ['8.3']
+                php: ['8.5']
 
         steps:
 

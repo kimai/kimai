@@ -63,7 +63,7 @@ class MailTestCommandTest extends KernelTestCase
 
     private function assertLogoIsEmbedded(Email $email): void
     {
-        $inline = array_values(array_filter($email->getAttachments(), fn (DataPart $part) => $part->getDisposition() === 'inline'));
+        $inline = array_values(array_filter($email->getAttachments(), fn (DataPart $part): bool => $part->getDisposition() === 'inline'));
         self::assertCount(1, $inline);
         self::assertEquals('image/png', $inline[0]->getContentType());
         self::assertStringContainsString('src="cid:' . $inline[0]->getContentId() . '"', (string) $email->getHtmlBody());
@@ -83,21 +83,21 @@ class MailTestCommandTest extends KernelTestCase
         $commandTester = $this->execute();
         $commandTester->assertCommandIsSuccessful();
 
-        self::assertEmailCount(1);
+        self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
         self::assertEquals([new Address('test@example.com')], $email->getTo());
-        self::assertEquals('Test email - Kimai', $email->getSubject());
+        self::assertSame('Test email - Kimai', $email->getSubject());
         self::assertEquals('This is a test email from your time-tracker', $email->getTextBody());
     }
 
     public function testUnknownTemplate(): void
     {
         $commandTester = $this->execute(['--template' => 'foo']);
-        self::assertEquals(Command::FAILURE, $commandTester->getStatusCode());
+        self::assertSame(Command::FAILURE, $commandTester->getStatusCode());
         self::assertStringContainsString('Unknown template "foo"', $commandTester->getDisplay());
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     /**
@@ -120,9 +120,9 @@ class MailTestCommandTest extends KernelTestCase
     {
         $commandTester = $this->execute(['--template' => $template]);
         $commandTester->assertCommandIsSuccessful();
-        self::assertStringContainsString(\sprintf('Sent template "%s" in language "en"', $template), $commandTester->getDisplay());
+        self::assertStringContainsString(\sprintf('Queued template "%s" in language "en"', $template), $commandTester->getDisplay());
 
-        self::assertEmailCount($count);
+        self::assertQueuedEmailCount($count);
         foreach (self::getMailerMessages() as $email) {
             self::assertInstanceOf(Email::class, $email);
             $this->assertEmail($email, $subject, $contains);
@@ -149,7 +149,7 @@ class MailTestCommandTest extends KernelTestCase
     {
         $commandTester = $this->execute(['--template' => $template, '--language' => 'de']);
         $commandTester->assertCommandIsSuccessful();
-        self::assertStringContainsString(\sprintf('Sent template "%s" in language "de"', $template), $commandTester->getDisplay());
+        self::assertStringContainsString(\sprintf('Queued template "%s" in language "de"', $template), $commandTester->getDisplay());
 
         self::assertNotEmpty(self::getMailerMessages());
         foreach (self::getMailerMessages() as $email) {
@@ -199,19 +199,19 @@ class MailTestCommandTest extends KernelTestCase
     public function testUnknownLanguage(): void
     {
         $commandTester = $this->execute(['--template' => 'email_changed', '--language' => 'xx']);
-        self::assertEquals(Command::FAILURE, $commandTester->getStatusCode());
+        self::assertSame(Command::FAILURE, $commandTester->getStatusCode());
         self::assertStringContainsString('Unknown language "xx"', $commandTester->getDisplay());
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testLanguageRequiresTemplate(): void
     {
         $commandTester = $this->execute(['--language' => 'de']);
-        self::assertEquals(Command::FAILURE, $commandTester->getStatusCode());
+        self::assertSame(Command::FAILURE, $commandTester->getStatusCode());
         self::assertStringContainsString('The "--language" option can only be used together with', $commandTester->getDisplay());
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testAllTemplatesAreTested(): void
@@ -230,8 +230,8 @@ class MailTestCommandTest extends KernelTestCase
             $this->execute(['--template' => $template])->assertCommandIsSuccessful();
         }
 
-        self::assertEquals($users, $em->getRepository(User::class)->count([]));
-        self::assertEquals($tokens, $em->getRepository(AccessToken::class)->count([]));
-        self::assertEquals(0, $em->getRepository(User::class)->count(['username' => 'test_user']));
+        self::assertSame($users, $em->getRepository(User::class)->count([]));
+        self::assertSame($tokens, $em->getRepository(AccessToken::class)->count([]));
+        self::assertSame(0, $em->getRepository(User::class)->count(['username' => 'test_user']));
     }
 }

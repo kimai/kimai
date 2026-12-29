@@ -12,6 +12,7 @@ namespace App\Tests\Invoice\Renderer;
 use App\Invoice\Renderer\AbstractTwigRenderer;
 use App\Invoice\Renderer\TwigRenderer;
 use App\Model\InvoiceDocument;
+use App\Tests\TemplateCheckTrait;
 use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -26,6 +27,7 @@ use Twig\Loader\FilesystemLoader;
 #[Group('integration')]
 class TwigRendererTest extends KernelTestCase
 {
+    use TemplateCheckTrait;
     use TemplateSandboxTrait;
     use RendererTestTrait;
     use TwigAppVariableTrait;
@@ -69,7 +71,7 @@ class TwigRendererTest extends KernelTestCase
         self::assertStringContainsString('<span contenteditable="true">a very *long* test invoice / template title with [ßpecial] chäracter</span>', $content);
         // 3 timesheets have a description and therefor do not render the activity
         // 2 timesheets have no description and the correct activity assigned
-        self::assertEquals(2, substr_count($content, 'activity description'));
+        self::assertSame(2, substr_count($content, 'activity description'));
         self::assertStringContainsString(nl2br("foo\n" .
     "foo\r\n" .
     'foo' . PHP_EOL .
@@ -167,11 +169,15 @@ class TwigRendererTest extends KernelTestCase
         $model = $this->getInvoiceModel();
 
         foreach ($allFiles as $filename) {
-            $document = new InvoiceDocument(new \SplFileInfo($filename));
+            $this->checkTemplate($filename, 'invoice', function () use ($sut, $filename, $model): void {
+                $document = new InvoiceDocument(new \SplFileInfo($filename));
 
-            $response = $sut->render($document, $model);
-            self::assertEquals('text/html; charset=UTF-8', $response->headers->get('Content-Type'));
-            self::assertNotEmpty($response->getContent());
+                $response = $sut->render($document, $model);
+                self::assertSame('text/html; charset=UTF-8', $response->headers->get('Content-Type'));
+                self::assertNotEmpty($response->getContent());
+            });
         }
+
+        $this->assertNoTemplateErrors();
     }
 }

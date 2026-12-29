@@ -33,6 +33,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Project>
@@ -47,7 +48,7 @@ class ProjectRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($projectIds),
-            function ($value) {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );
@@ -135,7 +136,7 @@ class ProjectRepository extends EntityRepository
         );
         $andX->add($orCustomer);
 
-        $ids = array_values(array_unique(array_map(function (Team $team) {
+        $ids = array_values(array_unique(array_map(function (Team $team): ?int {
             return $team->getId();
         }, $teams)));
 
@@ -155,8 +156,8 @@ class ProjectRepository extends EntityRepository
             ->select('p')
             ->from(Project::class, 'p')
             ->leftJoin('p.customer', 'c')
-            ->addOrderBy('c.name', 'ASC')
-            ->addOrderBy('p.name', 'ASC')
+            ->addOrderBy('c.name', SortDirection::Ascending)
+            ->addOrderBy('p.name', SortDirection::Ascending)
         ;
 
         if ($query->withCustomer()) {
@@ -223,7 +224,7 @@ class ProjectRepository extends EntityRepository
             $qb->andWhere($qb->expr()->in('p.id', ':id'))->setParameter('id', $query->getProjectIds());
         }
 
-        foreach ($query->getOrderGroups() as $orderBy => $order) {
+        foreach ($query->getSortDirectionGroups() as $orderBy => $order) {
             switch ($orderBy) {
                 case 'customer':
                     $orderBy = 'c.name';
@@ -435,8 +436,8 @@ class ProjectRepository extends EntityRepository
             ->select('comments')
             ->from(ProjectComment::class, 'comments')
             ->andWhere($qb->expr()->eq('comments.project', ':project'))
-            ->addOrderBy('comments.pinned', 'DESC')
-            ->addOrderBy('comments.createdAt', 'DESC')
+            ->addOrderBy('comments.pinned', SortDirection::Descending)
+            ->addOrderBy('comments.createdAt', SortDirection::Descending)
             ->setParameter('project', $project)
         ;
 

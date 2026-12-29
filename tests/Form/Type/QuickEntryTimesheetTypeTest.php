@@ -38,7 +38,7 @@ class QuickEntryTimesheetTypeTest extends TypeTestCase
         ];
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         yield [4.5, 0, 16200];
         yield ['4,5', 0, 16200];
@@ -61,7 +61,7 @@ class QuickEntryTimesheetTypeTest extends TypeTestCase
         self::assertTrue($form->isSynchronized());
         self::assertEquals($expectedDuration, $model->getDuration());
         self::assertEquals($expectedDuration, $model->getDuration(true));
-        self::assertEquals($break, $model->getBreak());
+        self::assertSame($break, $model->getBreak());
     }
 
     private function createDefaultModel(int $duration = 0, int $break = 0): Timesheet

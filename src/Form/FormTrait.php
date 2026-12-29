@@ -17,6 +17,7 @@ use App\Form\Type\CustomerType;
 use App\Form\Type\ProjectType;
 use App\Repository\ProjectRepository;
 use App\Repository\Query\ProjectFormTypeQuery;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
@@ -63,7 +64,7 @@ trait FormTrait
 
                 $event->getForm()->add('project', ProjectType::class, array_merge($options, [
                     'group_by' => null,
-                    'query_builder' => function (ProjectRepository $repo) use ($builder, $project, $customer, $isNew) {
+                    'query_builder' => function (ProjectRepository $repo) use ($builder, $project, $customer, $isNew): QueryBuilder {
                         // is there a better way to prevent starting a record with a hidden project ?
                         $customer = \is_string($customer) ? (int) $customer : $customer;
                         if ($isNew && $project instanceof Project) {

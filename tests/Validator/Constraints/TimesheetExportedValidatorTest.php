@@ -36,7 +36,7 @@ class TimesheetExportedValidatorTest extends ConstraintValidatorTestCase
         $auth = $this->createMock(Security::class);
         $auth->method('getUser')->willReturn(new User());
         $auth->method('isGranted')->willReturnCallback(
-            function ($attributes, $subject = null) use ($allowEdit) {
+            function ($attributes, $subject = null) use ($allowEdit): bool {
                 switch ($attributes) {
                     case 'edit_export':
                         return $allowEdit;
@@ -60,7 +60,7 @@ class TimesheetExportedValidatorTest extends ConstraintValidatorTestCase
     {
         $this->expectException(UnexpectedTypeException::class);
 
-        $this->validator->validate(new NotBlank(), new TimesheetExported(['message' => 'myMessage']));
+        $this->validator->validate(new NotBlank(), new TimesheetExported());
     }
 
     public function testTriggersOnMissingPermission(): void
@@ -123,6 +123,6 @@ class TimesheetExportedValidatorTest extends ConstraintValidatorTestCase
     public function testGetTargets(): void
     {
         $constraint = new TimesheetExported();
-        self::assertEquals('class', $constraint->getTargets());
+        self::assertSame('class', $constraint->getTargets());
     }
 }

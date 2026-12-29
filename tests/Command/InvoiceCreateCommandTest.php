@@ -66,7 +66,7 @@ class InvoiceCreateCommandTest extends KernelTestCase
         $this->application = new Application($kernel);
         $container = self::getContainer();
 
-        $this->application->add(new InvoiceCreateCommand(
+        $this->application->addCommand(new InvoiceCreateCommand(
             $container->get(InvoiceService::class), // @phpstan-ignore argument.type
             $container->get(CustomerRepository::class), // @phpstan-ignore argument.type
             $container->get(ProjectRepository::class), // @phpstan-ignore argument.type
@@ -88,9 +88,6 @@ class InvoiceCreateCommandTest extends KernelTestCase
      * Allowed option: by-customer
      * Allowed option: by-project
      * Allowed option: template-meta
-     *
-     * @param array $options
-     * @return CommandTester
      */
     protected function createInvoice(array $options = []): CommandTester
     {

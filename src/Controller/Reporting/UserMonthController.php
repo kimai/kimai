@@ -17,6 +17,7 @@ use App\Reporting\MonthByUser\MonthByUser;
 use App\Reporting\MonthByUser\MonthByUserForm;
 use Exception;
 use PhpOffice\PhpSpreadsheet\Reader\Html;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -28,8 +29,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class UserMonthController extends AbstractUserReportController
 {
     /**
-     * @param Request $request
-     * @return Response
      * @throws Exception
      */
     #[Route(path: '/month', name: 'report_user_month', methods: ['GET', 'POST'])]
@@ -39,7 +38,7 @@ final class UserMonthController extends AbstractUserReportController
     }
 
     #[Route(path: '/month_export', name: 'report_user_month_export', methods: ['GET', 'POST'])]
-    public function export(Request $request): Response
+    public function export(Request $request): BinaryFileResponse
     {
         $data = $this->getData($request, true);
 

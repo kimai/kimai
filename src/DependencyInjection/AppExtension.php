@@ -10,16 +10,17 @@
 namespace App\DependencyInjection;
 
 use App\Configuration\LocaleService;
-use App\Kernel;
+use App\Constants;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\HttpKernel\DependencyInjection\Extension;
+use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\Intl\Locales;
 
 /**
  * This class that loads and manages the Kimai configuration and container parameter.
  */
-final class AppExtension extends Extension
+final class AppExtension extends Extension implements PrependExtensionInterface
 {
     public function load(array $configs, ContainerBuilder $container): void
     {
@@ -46,7 +47,6 @@ final class AppExtension extends Extension
             $config['data_dir'] = $container->getParameter('kernel.project_dir') . '/var/data';
         }
         $container->setParameter('kimai.data_dir', $config['data_dir']);
-        $container->setParameter('kimai.plugin_dir', $container->getParameter('kernel.project_dir') . Kernel::PLUGIN_DIRECTORY);
 
         $this->setLanguageFormats($container);
 
@@ -110,8 +110,7 @@ final class AppExtension extends Extension
         $locales = $container->getParameter('kimai_locales');
         // the locale in the URL is the one used for translating the UI, so only translated locales are allowed.
         // the locales for formatting dates, times and money are configured in the user profile.
-        // @deprecated since 2.21.0 - only kept for (plugin) route requirements
-        $container->setParameter('app_locales', implode('|', $container->getParameter('kimai_translated_locales')));
+        $container->setParameter('app_locales', implode('|', $locales));
 
         $directory = $container->getParameter('kernel.project_dir');
         $settings = include $directory . DIRECTORY_SEPARATOR . 'config/locales.php';
@@ -139,9 +138,6 @@ final class AppExtension extends Extension
     /**
      * Performs some pre-compilation on the configured permissions from kimai.yaml
      * to save us from constant array lookups from during runtime.
-     *
-     * @param array $config
-     * @param ContainerBuilder $container
      */
     private function createPermissionParameter(array $config, ContainerBuilder $container): void
     {
@@ -219,5 +215,10 @@ final class AppExtension extends Extension
     public function getAlias(): string
     {
         return 'kimai';
+    }
+
+    public function prepend(ContainerBuilder $container): void
+    {
+        $container->setParameter('kimai.version', Constants::VERSION);
     }
 }

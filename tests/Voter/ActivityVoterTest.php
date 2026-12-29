@@ -25,7 +25,7 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 class ActivityVoterTest extends AbstractVoterTestCase
 {
     #[DataProvider('getTestData')]
-    public function testVote(User $user, $subject, $attribute, $result): void
+    public function testVote(User $user, Activity|\stdClass|User|null $subject, string $attribute, int $result): void
     {
         $this->assertVote($user, $subject, $attribute, $result);
     }
@@ -38,7 +38,7 @@ class ActivityVoterTest extends AbstractVoterTestCase
         self::assertEquals($result, $sut->vote($token, $subject, [$attribute]));
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         $user0 = self::getUser(0, null);
         $user1 = self::getUser(1, User::ROLE_USER);
@@ -434,6 +434,6 @@ class ActivityVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken(new InMemoryUser('anon', null), 'bar', []);
         $sut = $this->getVoter(ActivityVoter::class);
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $sut->vote($token, $activity, ['access']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $sut->vote($token, $activity, ['access']));
     }
 }

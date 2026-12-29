@@ -37,8 +37,8 @@ final class DurationType extends AbstractType
     {
         $resolver->setDefaults([
             'label' => 'duration',
-            'constraints' => function (Options $options) {
-                return [new DurationConstraint(['allowNegative' => $options['allow_negative']])];
+            'constraints' => function (Options $options): array {
+                return [new DurationConstraint(allowNegative: $options['allow_negative'])];
             },
             'preset_hours' => null,
             'preset_minutes' => null,
@@ -74,7 +74,7 @@ final class DurationType extends AbstractType
         }
         // allows the frontend to detect invalid values, using the same rules as the server-side validation
         if (!isset($view->vars['attr']['pattern'])) {
-            $view->vars['attr']['pattern'] = (new DurationConstraint(['allowNegative' => $options['allow_negative']]))->getHtmlPattern();
+            $view->vars['attr']['pattern'] = new DurationConstraint(allowNegative: (bool) $options['allow_negative'])->getHtmlPattern();
         }
         $view->vars['toggle'] = $options['toggle'];
 

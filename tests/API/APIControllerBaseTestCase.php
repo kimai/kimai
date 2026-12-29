@@ -321,8 +321,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     }
 
     /**
-     * @param Response $response
-     * @param array<int, string>|array<string, string> $failedFields
+     * @param array<int, string>|array<string, mixed> $failedFields
      * @param bool $extraFields test for the error "This form should not contain extra fields"
      * @param array<int, string>|array<string, mixed> $globalError
      */
@@ -339,9 +338,9 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
         }
 
         if (\count($globalError) > 0) {
-            self::assertArrayHasKey('errors', $result['errors']);
+            self::assertArrayHasKey('errors', $result['errors'], 'API response has no global errors, but expected ' . \count($globalError));
             foreach ($globalError as $err) {
-                self::assertTrue(\in_array($err, $result['errors']['errors']), 'Missing global validation error: ' . $err); // @phpstan-ignore binaryOp.invalid
+                self::assertContainsEquals($err, $result['errors']['errors'], 'Missing global validation error: ' . $err); // @phpstan-ignore binaryOp.invalid
             }
         }
 
@@ -373,6 +372,10 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
                 }
             }
 
+            if (!\is_string($fieldName)) {
+                $this->fail('Invalid field name given');
+            }
+
             while (stripos($fieldName, '.') !== false) {
                 $parts = explode('.', $fieldName);
                 $tmp = array_shift($parts);
@@ -385,7 +388,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
             }
 
             self::assertIsString($fieldName);
-            self::assertArrayHasKey($fieldName, $data, \sprintf('Could not find validation error for field "%s" in list: %s', $fieldName, implode(', ', $failedFields)));
+            self::assertArrayHasKey($fieldName, $data, \sprintf('Could not find validation error for field "%s" in list: %s', $fieldName, implode(', ', array_keys($failedFields))));
             self::assertArrayHasKey('errors', $data[$fieldName], \sprintf('Field %s has no validation problem', $fieldName));
             foreach ($messages as $i => $message) {
                 self::assertEquals($message, $data[$fieldName]['errors'][$i]);
@@ -395,7 +398,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
             }
         }
 
-        self::assertEquals(\count($failedFields), \count($foundErrors), 'Expected and actual validation error amount differs');
+        self::assertCount(\count($failedFields), $foundErrors, 'Expected and actual validation error amount differs');
     }
 
     protected static function getExpectedResponseStructure(string $type): array
@@ -452,11 +455,6 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
 
                 // embedded meta data
             case 'UserPreference':
-                return [
-                    'name' => 'string',
-                    'value' => '@string',
-                ];
-
             case 'InvoiceMeta':
             case 'CustomerMeta':
             case 'ProjectMeta':
@@ -464,7 +462,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
             case 'TimesheetMeta':
                 return [
                     'name' => 'string',
-                    'value' => 'string',
+                    'value' => '@string',
                 ];
 
                 // if a user is embedded in other objects
@@ -476,7 +474,6 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
                     'username' => 'string',
                     'email' => 'string',
                     'enabled' => 'bool',
-                    'apiToken' => 'bool',
                     'systemAccount' => 'bool',
                     'color' => '@string',
                     'color-safe' => 'string',
@@ -497,7 +494,6 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
                     'username' => 'string',
                     'email' => 'string',
                     'enabled' => 'bool',
-                    'apiToken' => 'bool',
                     'systemAccount' => 'bool',
                     'color' => '@string',
                     'color-safe' => 'string',
@@ -936,8 +932,6 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
     /**
      * The $type is either one of the types configured in config/packages/nelmio_api_doc.yaml or the class name.
      *
-     * @param string $type
-     * @param array $result
      * @param array<string> $removeFields fields which are not part of the response, eg. because a permission is missing
      * @throws \Exception
      */
@@ -957,9 +951,9 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
 
         self::assertEquals($expectedKeys, $actual, \sprintf('Structure for API response type "%s" does not match', $type));
 
-        self::assertEquals(
+        self::assertCount(
             \count($actual),
-            \count($expectedKeys),
+            $expectedKeys,
             \sprintf('Mismatch between expected and result keys for API response type "%s". Expected %s keys but found %s.', $type, \count($expected), \count($actual))
         );
 

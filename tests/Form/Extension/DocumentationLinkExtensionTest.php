@@ -48,7 +48,7 @@ class DocumentationLinkExtensionTest extends TestCase
     public function testBuildView(): void
     {
         $sut = new DocumentationLinkExtension();
-        $form = $this->createMock(FormInterface::class);
+        $form = $this->createStub(FormInterface::class);
 
         $view = new FormView();
         $sut->buildView($view, $form, ['docu_chapter' => null]);

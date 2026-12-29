@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -35,7 +35,7 @@ use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 #[Route(path: '/resetting')]
 final class PasswordResetController extends AbstractController
 {
-    public const CSRF_TOKEN = 'password_reset';
+    public const string CSRF_TOKEN = 'password_reset';
 
     public function __construct(
         private readonly SecurityNotificationMailer $mailer,
@@ -54,7 +54,7 @@ final class PasswordResetController extends AbstractController
         }
 
         // the login link is generated from the request host, which can only be trusted if TRUSTED_HOSTS is configured
-        if (\count(array_filter($this->trustedHosts, fn ($host) => $host !== '')) === 0) {
+        if (\count(array_filter($this->trustedHosts, fn (string $host): bool => $host !== '')) === 0) {
             // the message is not shown to users, but logged by Symfony with level critical (status code >= 500)
             throw new ServiceUnavailableHttpException(
                 null,
@@ -87,7 +87,7 @@ final class PasswordResetController extends AbstractController
         Request $request,
         CsrfTokenManagerInterface $csrfTokenManager,
         LoginLinkHandlerInterface $loginLinkHandler,
-        RateLimiterFactory $resetPasswordLimiter
+        RateLimiterFactoryInterface $resetPasswordLimiter
     ): Response
     {
         $this->checkIsEnabled();
@@ -123,7 +123,7 @@ final class PasswordResetController extends AbstractController
             }
 
             if (!$user->isPasswordRequestNonExpired($this->configuration->getPasswordResetRetryLifetime())) {
-                $loginLinkDetails = $loginLinkHandler->createLoginLink($user, $request, $this->configuration->getPasswordResetTokenLifetime()); // @phpstan-ignore-line
+                $loginLinkDetails = $loginLinkHandler->createLoginLink($user, $request, $this->configuration->getPasswordResetTokenLifetime());
                 $loginLink = $loginLinkDetails->getUrl();
                 // only this link requires a password change when used, see LoginLinkSuccessHandler
                 $user->markPasswordResetLink($loginLink);

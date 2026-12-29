@@ -18,10 +18,6 @@ final class AclDecisionManager
     {
     }
 
-    /**
-     * @param TokenInterface $token
-     * @return bool
-     */
     public function isFullyAuthenticated(TokenInterface $token): bool
     {
         if ($this->decisionManager->decide($token, ['IS_AUTHENTICATED_FULLY'])) {

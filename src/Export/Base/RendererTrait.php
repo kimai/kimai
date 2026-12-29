@@ -32,23 +32,26 @@ trait RendererTrait
             $projectId = 'none';
             $activityId = 'none';
             $userId = 'none';
-            $customer = null;
+            $project = $exportItem->getProject();
+            $customer = $project?->getCustomer();
+            $activity = $exportItem->getActivity();
+            $user = $exportItem->getUser();
             $currency = null;
 
-            if (null !== ($project = $exportItem->getProject())) {
+            if ($project !== null) {
                 $projectId = $project->getId();
-                $customer = $project->getCustomer();
-                if ($customer !== null) {
-                    $customerId = $customer->getId();
-                    $currency = $customer->getCurrency();
-                }
             }
 
-            if (null !== ($activity = $exportItem->getActivity())) {
-                $activityId = $exportItem->getActivity()->getId();
+            if ($customer !== null) {
+                $customerId = $customer->getId();
+                $currency = $customer->getCurrency();
             }
 
-            if (null !== ($user = $exportItem->getUser())) {
+            if ($activity !== null) {
+                $activityId = $activity->getId();
+            }
+
+            if ($user !== null) {
                 $userId = $user->getId();
             }
 
@@ -172,8 +175,6 @@ trait RendererTrait
 
     /**
      * @param ExportableItem[] $exportItems
-     * @param TimesheetQuery $query
-     * @param ProjectStatisticService $projectStatisticService
      * @return array<mixed>
      */
     protected function calculateProjectBudget(array $exportItems, TimesheetQuery $query, ProjectStatisticService $projectStatisticService): array
@@ -261,8 +262,6 @@ trait RendererTrait
 
     /**
      * @param ExportableItem[] $exportItems
-     * @param TimesheetQuery $query
-     * @param ActivityStatisticService $activityStatisticService
      * @return array<mixed>
      */
     protected function calculateActivityBudget(array $exportItems, TimesheetQuery $query, ActivityStatisticService $activityStatisticService): array

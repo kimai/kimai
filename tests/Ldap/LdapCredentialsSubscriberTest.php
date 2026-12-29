@@ -48,9 +48,9 @@ class LdapCredentialsSubscriberTest extends TestCase
             $badges[] = new LdapBadge();
         }
 
-        $passport = new Passport(new UserBadge($user->getUserIdentifier(), fn () => $user), $badges[0], \array_slice($badges, 1));
+        $passport = new Passport(new UserBadge($user->getUserIdentifier(), fn (): User => $user), $badges[0], \array_slice($badges, 1));
 
-        return new CheckPassportEvent($this->createMock(AuthenticatorInterface::class), $passport);
+        return new CheckPassportEvent($this->createStub(AuthenticatorInterface::class), $passport);
     }
 
     private function createLdapManager(bool $bind = true): LdapManager
@@ -70,7 +70,7 @@ class LdapCredentialsSubscriberTest extends TestCase
     {
         $validator = $this->createMock(ValidatorInterface::class);
         $validator->method('validateProperty')->willReturn(new ConstraintViolationList());
-        $sanitizer = new ExternalUserSanitizer($validator, $this->createMock(LoggerInterface::class));
+        $sanitizer = new ExternalUserSanitizer($validator, $this->createStub(LoggerInterface::class));
 
         return new LdapCredentialsSubscriber($ldapManager, $userService, $sanitizer, $logger ?? $this->createMock(LoggerInterface::class));
     }
@@ -114,17 +114,17 @@ class LdapCredentialsSubscriberTest extends TestCase
 
         $manager = $this->getMockBuilder(LdapManager::class)->disableOriginalConstructor()->onlyMethods(['bind', 'updateUser'])->getMock();
         $manager->method('bind')->willReturn(true);
-        $manager->method('updateUser')->willReturnCallback(function () use (&$calls) {
+        $manager->method('updateUser')->willReturnCallback(function () use (&$calls): void {
             $calls[] = 'updateUser';
         });
 
         $userService = $this->createUserService();
-        $userService->method('prepareNewUser')->willReturnCallback(function (User $user) use (&$calls) {
+        $userService->method('prepareNewUser')->willReturnCallback(function (User $user) use (&$calls): User {
             $calls[] = 'prepareNewUser';
 
             return $user;
         });
-        $userService->method('saveUser')->willReturnCallback(function (User $user) use (&$calls) {
+        $userService->method('saveUser')->willReturnCallback(function (User $user) use (&$calls): User {
             $calls[] = 'saveUser';
 
             return $user;
@@ -165,9 +165,9 @@ class LdapCredentialsSubscriberTest extends TestCase
         $userService->expects($this->once())->method('saveUser')->willReturnArgument(0);
 
         $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
-        $sanitizer = new ExternalUserSanitizer($validator, $this->createMock(LoggerInterface::class));
+        $sanitizer = new ExternalUserSanitizer($validator, $this->createStub(LoggerInterface::class));
 
-        $sut = new LdapCredentialsSubscriber($this->createLdapManager(), $userService, $sanitizer, $this->createMock(LoggerInterface::class));
+        $sut = new LdapCredentialsSubscriber($this->createLdapManager(), $userService, $sanitizer, $this->createStub(LoggerInterface::class));
         $sut->onCheckPassport($this->createEvent($user));
 
         self::assertNull($user->getAvatar());
@@ -196,7 +196,7 @@ class LdapCredentialsSubscriberTest extends TestCase
             $sut->onCheckPassport($this->createEvent($user));
             self::fail('Expected AuthenticationException was not thrown');
         } catch (AuthenticationException $ex) {
-            self::assertEquals('Failed creating or updating user "foobar": avatar: This value is not a valid URL.', $ex->getMessage());
+            self::assertSame('Failed creating or updating user "foobar": avatar: This value is not a valid URL.', $ex->getMessage());
         }
     }
 

@@ -31,7 +31,7 @@ class TimesheetStopAllCommandTest extends KernelTestCase
         parent::setUp();
         $kernel = self::bootKernel();
         $this->application = new Application($kernel);
-        $this->application->add(new TimesheetStopAllCommand($service));
+        $this->application->addCommand(new TimesheetStopAllCommand($service));
     }
 
     public function testCommandName(): void
@@ -50,6 +50,6 @@ class TimesheetStopAllCommandTest extends KernelTestCase
 
         self::assertStringContainsString('[OK] Stopped 0 timesheet records.', $result);
 
-        self::assertEquals(0, $commandTester->getStatusCode());
+        self::assertSame(0, $commandTester->getStatusCode());
     }
 }

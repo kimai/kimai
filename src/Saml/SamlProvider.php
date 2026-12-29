@@ -36,42 +36,45 @@ final class SamlProvider
     public function findUser(SamlLoginAttributes $token): User
     {
         $user = null;
+        $identifier = $token->getUserIdentifier();
 
-        try {
-            if ($token->getUserIdentifier() !== null) {
-                /** @var User $user */
-                $user = $this->userProvider->loadUserByIdentifier($token->getUserIdentifier());
-            }
-        } catch (UserNotFoundException $ex) {
-            // this is expected for new users
-            $this->logger->debug('User is not existing: ' . $token->getUserIdentifier());
+        if ($identifier === null) {
+            throw new AuthenticationException('Empty SAML token user-identifier given');
         }
 
-        if (null !== $user && !$this->isSameIdentity($user, (string) $token->getUserIdentifier())) {
+        try {
+            /** @var User $user */
+            $user = $this->userProvider->loadUserByIdentifier($identifier);
+        } catch (UserNotFoundException $ex) {
+            // this is expected for new users
+            $this->logger->debug('User is not existing: ' . $identifier);
+        }
+
+        if (null !== $user && !$this->isSameIdentity($user, $identifier)) {
             // the database collation (e.g. utf8mb4_unicode_ci) treats different strings as equal,
             // e.g. "admín@example.com" and "admin@example.com": such an account must not be taken over
             $this->logger->warning(
-                \sprintf('Rejected SAML login "%s", it does not exactly match the existing user "%s"', $token->getUserIdentifier(), $user->getUserIdentifier())
+                \sprintf('Rejected SAML login "%s", it does not exactly match the existing user "%s"', $identifier, $user->getUserIdentifier())
             );
             throw new AuthenticationException(
-                \sprintf('SAML identifier "%s" does not exactly match an existing user', $token->getUserIdentifier())
+                \sprintf('SAML identifier "%s" does not exactly match an existing user', $identifier)
             );
         }
 
         try {
             if (null === $user) {
                 $user = $this->userService->createNewUser();
-                $user->setUserIdentifier($token->getUserIdentifier());
+                $user->setUserIdentifier($identifier);
             }
             $this->hydrateUser($user, $token);
             $this->userService->saveUser($user);
         } catch (\Exception $ex) {
             $reason = $ex instanceof ValidationFailedException ? $ex->getViolationsAsString() : $ex->getMessage();
             $this->logger->error(
-                \sprintf('Failed creating or hydrating SAML user "%s": %s', $token->getUserIdentifier() ?? '*unknown*', $reason)
+                \sprintf('Failed creating or hydrating SAML user "%s": %s', $identifier, $reason)
             );
             throw new AuthenticationException(
-                \sprintf('Failed creating or hydrating user "%s": %s', $token->getUserIdentifier() ?? '*unknown*', $reason)
+                \sprintf('Failed creating or hydrating user "%s": %s', $identifier, $reason)
             );
         }
 

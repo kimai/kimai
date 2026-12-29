@@ -24,15 +24,15 @@ class UserVoterTest extends AbstractVoterTestCase
     private const HIERARCHY_GUARDED_ATTRIBUTES = ['roles', 'password', 'api-token', 'edit'];
 
     #[DataProvider('getTestData')]
-    public function testVote(User $user, $subject, $attribute, $result): void
+    public function testVote(User $user, User|InvoiceTemplate|\stdClass|null $subject, string $attribute, int $result): void
     {
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getVoter(UserVoter::class);
 
-        self::assertEquals($result, $sut->vote($token, $subject, [$attribute]));
+        self::assertSame($result, $sut->vote($token, $subject, [$attribute]));
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         $user0 = self::getUser(0, null);
         $user1 = self::getUser(1, User::ROLE_USER);
@@ -119,8 +119,8 @@ class UserVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getVoter(UserVoter::class);
 
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $sut->vote($token, $user, ['view_team_member']));
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $sut->vote($token, $userMock, ['view_team_member']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $sut->vote($token, $user, ['view_team_member']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $sut->vote($token, $userMock, ['view_team_member']));
     }
 
     /**
@@ -149,8 +149,8 @@ class UserVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($teamlead, 'bar', $teamlead->getRoles());
 
         // the role permission "view_other_profile" exists, but the team relation is missing
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $voter->vote($token, $foreignUser, ['view']));
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $voter->vote($token, $foreignUser, ['edit']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $foreignUser, ['view']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $foreignUser, ['edit']));
     }
 
     /**
@@ -176,8 +176,8 @@ class UserVoterTest extends AbstractVoterTestCase
 
         $token = new UsernamePasswordToken($teamlead, 'bar', $teamlead->getRoles());
 
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $member, ['view']));
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $member, ['edit']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $member, ['view']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $member, ['edit']));
     }
 
     /**
@@ -202,8 +202,8 @@ class UserVoterTest extends AbstractVoterTestCase
 
         $token = new UsernamePasswordToken($teamlead, 'bar', $teamlead->getRoles());
 
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $member, ['view']));
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $member, ['edit']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $member, ['view']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $member, ['edit']));
     }
 
     /**
@@ -225,8 +225,8 @@ class UserVoterTest extends AbstractVoterTestCase
 
         $token = new UsernamePasswordToken($teamlead, 'bar', $teamlead->getRoles());
 
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $lonelyUser, ['view']));
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $lonelyUser, ['edit']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $lonelyUser, ['view']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $lonelyUser, ['edit']));
     }
 
     /**
@@ -267,13 +267,13 @@ class UserVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($actor, 'bar', $actor->getRoles());
 
         foreach (self::HIERARCHY_GUARDED_ATTRIBUTES as $attribute) {
-            self::assertEquals($result, $voter->vote($token, $subject, [$attribute]), 'Attribute: ' . $attribute);
+            self::assertSame($result, $voter->vote($token, $subject, [$attribute]), 'Attribute: ' . $attribute);
         }
 
         // attributes without hierarchy guard must stay granted in every case,
         // proving the denial above is specific to the guarded attributes
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $subject, ['view']));
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $subject, ['preferences']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $subject, ['view']));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $subject, ['preferences']));
     }
 
     public static function getProfileManagementTestData(): \Generator
@@ -323,7 +323,7 @@ class UserVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
 
         foreach (self::HIERARCHY_GUARDED_ATTRIBUTES as $attribute) {
-            self::assertEquals(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $user, [$attribute]), 'Attribute: ' . $attribute);
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $user, [$attribute]), 'Attribute: ' . $attribute);
         }
     }
 
@@ -356,7 +356,7 @@ class UserVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($actor, 'bar', $actor->getRoles());
 
         foreach (self::HIERARCHY_GUARDED_ATTRIBUTES as $attribute) {
-            self::assertEquals(VoterInterface::ACCESS_DENIED, $voter->vote($token, $subject, [$attribute]), 'Attribute: ' . $attribute);
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $subject, [$attribute]), 'Attribute: ' . $attribute);
         }
     }
 
@@ -384,7 +384,7 @@ class UserVoterTest extends AbstractVoterTestCase
 
         $token = new UsernamePasswordToken($teamlead, 'bar', $teamlead->getRoles());
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $voter->vote($token, $member, ['view']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $member, ['view']));
     }
 
     /**
@@ -404,7 +404,7 @@ class UserVoterTest extends AbstractVoterTestCase
 
         $permissions = [$role => ['view_user', 'create_user', 'view_other_profile', 'edit_other_profile']];
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($actor, $subject, $permissions));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($actor, $subject, $permissions));
     }
 
     /**
@@ -416,7 +416,7 @@ class UserVoterTest extends AbstractVoterTestCase
         $user = self::getUser(110, $role);
         $user->initCanSeeAllData(true);
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($user, $user, [$role => ['delete_user']]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($user, $user, [$role => ['delete_user']]));
     }
 
     /**
@@ -443,7 +443,7 @@ class UserVoterTest extends AbstractVoterTestCase
             }
         }
 
-        self::assertEquals($result, $this->voteOnDelete($actor, $subject, [$actorRole => ['delete_user']]));
+        self::assertSame($result, $this->voteOnDelete($actor, $subject, [$actorRole => ['delete_user']]));
     }
 
     public static function getDeleteTestData(): \Generator
@@ -497,13 +497,13 @@ class UserVoterTest extends AbstractVoterTestCase
         $team = new Team('shared team');
         $team->addUser($subject);
         $team->addTeamlead($actor);
-        self::assertEquals($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor is teamlead of subject');
+        self::assertSame($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor is teamlead of subject');
 
         // access is given, because the actor can see all data
         $actor = self::getUser(162, $actorRole);
         $actor->initCanSeeAllData(true);
         $subject = self::getUser(163, $subjectRole);
-        self::assertEquals($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor can see all data');
+        self::assertSame($result, $this->voteOnDelete($actor, $subject, $permissions), 'Actor can see all data');
     }
 
     /**
@@ -516,7 +516,7 @@ class UserVoterTest extends AbstractVoterTestCase
         $subject = self::getUser(171, User::ROLE_ADMIN);
         $subject->addRole(User::ROLE_SUPER_ADMIN);
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($actor, $subject, [User::ROLE_ADMIN => ['delete_user']]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($actor, $subject, [User::ROLE_ADMIN => ['delete_user']]));
     }
 
     /**
@@ -531,7 +531,7 @@ class UserVoterTest extends AbstractVoterTestCase
         $team = new Team('foreign team');
         $team->addUser($subject);
 
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $this->voteOnDelete($actor, $subject, [User::ROLE_ADMIN => ['delete_user']]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voteOnDelete($actor, $subject, [User::ROLE_ADMIN => ['delete_user']]));
     }
 
     /**
@@ -547,7 +547,7 @@ class UserVoterTest extends AbstractVoterTestCase
         $team->addUser($subject);
         $team->addTeamlead($actor);
 
-        self::assertEquals(VoterInterface::ACCESS_GRANTED, $this->voteOnDelete($actor, $subject, [User::ROLE_TEAMLEAD => ['delete_user']]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voteOnDelete($actor, $subject, [User::ROLE_TEAMLEAD => ['delete_user']]));
     }
 
     /**
@@ -563,7 +563,7 @@ class UserVoterTest extends AbstractVoterTestCase
         $team->addUser($subject);
         $team->addTeamlead($actor);
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($actor, $subject, [User::ROLE_TEAMLEAD => ['delete_user']]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voteOnDelete($actor, $subject, [User::ROLE_TEAMLEAD => ['delete_user']]));
     }
 
     /**

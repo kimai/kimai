@@ -32,6 +32,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -49,7 +50,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
     private function getSentEmail(): Email
     {
-        self::assertEmailCount(1);
+        self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
 
@@ -59,16 +60,16 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
     public function testGetSubscribedEvents(): void
     {
         $mailer = new SecurityNotificationMailer(
-            $this->createMock(EventDispatcherInterface::class),
-            $this->createMock(TranslatorInterface::class),
-            $this->createMock(UrlGeneratorInterface::class),
+            $this->createStub(EventDispatcherInterface::class),
+            $this->createStub(TranslatorInterface::class),
+            $this->createStub(UrlGeneratorInterface::class),
             new RequestStack(),
             []
         );
-        $sut = new SecurityNotificationSubscriber($mailer, $this->createMock(LoggerInterface::class));
+        $sut = new SecurityNotificationSubscriber($mailer, $this->createStub(LoggerInterface::class));
         $events = $sut->getSubscribedEvents();
-        self::assertTrue(\in_array(Events::onFlush, $events));
-        self::assertTrue(\in_array(Events::postFlush, $events));
+        self::assertContainsEquals(Events::onFlush, $events);
+        self::assertContainsEquals(Events::postFlush, $events);
     }
 
     public function testChangedEmailIsSentToPreviousAndNewAddress(): void
@@ -81,12 +82,12 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEmail('changed@example.com');
         $this->save($user);
 
-        self::assertEmailCount(2);
+        self::assertQueuedEmailCount(2);
         $recipients = [];
         foreach (self::getMailerMessages() as $email) {
             self::assertInstanceOf(Email::class, $email);
             $recipients = array_merge($recipients, $email->getTo());
-            self::assertEquals('E-mail address changed', $email->getSubject());
+            self::assertSame('E-mail address changed', $email->getSubject());
             $html = (string) $email->getHtmlBody();
             self::assertStringContainsString('changed@example.com', $html);
             self::assertStringContainsString($previous, $html);
@@ -102,7 +103,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEmail(strtoupper((string) $user->getEmail()));
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testOtherUserChangesAreIgnored(): void
@@ -112,7 +113,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setAlias('Foo Bar');
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testChangedEmailOfDisabledUserIsIgnored(): void
@@ -123,7 +124,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEmail('changed@example.com');
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testChangedUsername(): void
@@ -137,7 +138,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $email = $this->getSentEmail();
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('Username changed', $email->getSubject());
+        self::assertSame('Username changed', $email->getSubject());
         $html = (string) $email->getHtmlBody();
         self::assertStringContainsString('from "' . $previous . '" to "renamed_user"', $html);
         self::assertStringContainsString('If you did not make this change', $html);
@@ -150,7 +151,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setUserIdentifier(strtoupper($user->getUserIdentifier()));
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testChangedUsernameAndEmailSendsBothNotifications(): void
@@ -161,8 +162,8 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEmail('changed@example.com');
         $this->save($user);
 
-        self::assertEmailCount(3);
-        $subjects = array_map(fn ($email) => $email instanceof Email ? $email->getSubject() : null, self::getMailerMessages());
+        self::assertQueuedEmailCount(3);
+        $subjects = array_map(fn (RawMessage $email): ?string => $email instanceof Email ? $email->getSubject() : null, self::getMailerMessages());
         self::assertEquals(['E-mail address changed', 'E-mail address changed', 'Username changed'], $subjects);
     }
 
@@ -178,7 +179,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $email = $this->getSentEmail();
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('Two-factor authentication activated', $email->getSubject());
+        self::assertSame('Two-factor authentication activated', $email->getSubject());
         $html = (string) $email->getHtmlBody();
         self::assertStringContainsString('Two-factor authentication (2FA) was activated', $html);
         self::assertStringNotContainsString('JBSWY3DPEHPK3PXP', $html);
@@ -191,16 +192,16 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setTotpSecret('JBSWY3DPEHPK3PXP');
         $user->enableTotpAuthentication();
         $this->save($user);
-        self::assertEmailCount(1);
+        self::assertQueuedEmailCount(1);
 
         $user->disableTotpAuthentication();
         $this->save($user);
 
-        self::assertEmailCount(2);
+        self::assertQueuedEmailCount(2);
         $email = self::getMailerMessage(1);
         self::assertInstanceOf(Email::class, $email);
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('Two-factor authentication deactivated', $email->getSubject());
+        self::assertSame('Two-factor authentication deactivated', $email->getSubject());
         self::assertStringContainsString('Two-factor authentication (2FA) was deactivated', (string) $email->getHtmlBody());
     }
 
@@ -211,7 +212,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setTotpSecret('JBSWY3DPEHPK3PXP');
         $this->save($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testChangedPassword(): void
@@ -226,7 +227,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $email = $this->getSentEmail();
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('Password changed', $email->getSubject());
+        self::assertSame('Password changed', $email->getSubject());
         $html = (string) $email->getHtmlBody();
         self::assertStringContainsString('was changed', $html);
         self::assertStringNotContainsString('a-new-secret-password-1234', $html);
@@ -241,7 +242,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $repository->upgradePassword($user, '$2y$13$changedchangedchangedchangedchangedchangedchangedchangedchg');
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testPasswordOfExternalUserIsIgnored(): void
@@ -255,7 +256,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setAuth(User::AUTH_LDAP);
         $userService->updateUser($user);
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testPasswordChangedEventSendsEmailToAffectedUser(): void
@@ -266,7 +267,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $user->setEnabled(true);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->once())->method('dispatch')->willReturnCallback(function (object $event) use ($user) {
+        $dispatcher->expects($this->once())->method('dispatch')->willReturnCallback(function (object $event) use ($user): UserEmailEvent {
             self::assertInstanceOf(UserEmailEvent::class, $event);
             self::assertSame($user, $event->getUser());
 
@@ -274,8 +275,8 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         });
 
         $sut = new SecurityNotificationSubscriber(
-            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
-            $this->createMock(LoggerInterface::class)
+            new SecurityNotificationMailer($dispatcher, $this->createStub(TranslatorInterface::class), $this->createStub(UrlGeneratorInterface::class), new RequestStack(), []),
+            $this->createStub(LoggerInterface::class)
         );
         $sut->onPasswordChanged(new UserPasswordChangedEvent($user));
     }
@@ -292,7 +293,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $logger->expects($this->once())->method('error')->with('Failed sending security notification: Missing email "from" address');
 
         $sut = new SecurityNotificationSubscriber(
-            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
+            new SecurityNotificationMailer($dispatcher, $this->createStub(TranslatorInterface::class), $this->createStub(UrlGeneratorInterface::class), new RequestStack(), []),
             $logger
         );
         $sut->onPasswordChanged(new UserPasswordChangedEvent($user));
@@ -309,7 +310,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $email = $this->getSentEmail();
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('A new API token was created', $email->getSubject());
+        self::assertSame('A new API token was created', $email->getSubject());
         $html = (string) $email->getHtmlBody();
         self::assertStringContainsString('Testing token', $html);
         self::assertStringNotContainsString('a-very-secret-token-value', $html);
@@ -323,16 +324,16 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $token = new AccessToken($user, 'a-very-secret-token-value');
         $token->setName('Testing token');
         $this->save($token);
-        self::assertEmailCount(1);
+        self::assertQueuedEmailCount(1);
 
         $this->getEntityManager()->remove($token);
         $this->getEntityManager()->flush();
 
-        self::assertEmailCount(2);
+        self::assertQueuedEmailCount(2);
         $email = self::getMailerMessage(1);
         self::assertInstanceOf(Email::class, $email);
         self::assertEquals([new Address((string) $user->getEmail())], $email->getTo());
-        self::assertEquals('An API token was deleted', $email->getSubject());
+        self::assertSame('An API token was deleted', $email->getSubject());
         self::assertStringContainsString('Testing token', (string) $email->getHtmlBody());
     }
 
@@ -352,7 +353,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $this->getEntityManager()->persist($token);
         $this->getEntityManager()->flush();
 
-        self::assertEmailCount(0);
+        self::assertQueuedEmailCount(0);
     }
 
     public function testFailingTransportIsLogged(): void
@@ -379,7 +380,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $logger->expects($this->once())->method('error')->with('Failed sending security notification: Missing email "from" address');
 
         $sut = new SecurityNotificationSubscriber(
-            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
+            new SecurityNotificationMailer($dispatcher, $this->createStub(TranslatorInterface::class), $this->createStub(UrlGeneratorInterface::class), new RequestStack(), []),
             $logger
         );
         $sut->onFlush(new OnFlushEventArgs($em));
@@ -404,7 +405,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
 
         $recipients = [];
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function (object $event) use (&$recipients) {
+        $dispatcher->expects($this->exactly(2))->method('dispatch')->willReturnCallback(function (object $event) use (&$recipients): EmailEvent {
             self::assertInstanceOf(EmailEvent::class, $event);
             $recipient = $event->getEmail()->getTo()[0]->getAddress();
             $recipients[] = $recipient;
@@ -419,7 +420,7 @@ class SecurityNotificationSubscriberTest extends KernelTestCase
         $logger->expects($this->once())->method('error')->with('Failed sending security notification: Recipient address rejected');
 
         $sut = new SecurityNotificationSubscriber(
-            new SecurityNotificationMailer($dispatcher, $this->createMock(TranslatorInterface::class), $this->createMock(UrlGeneratorInterface::class), new RequestStack(), []),
+            new SecurityNotificationMailer($dispatcher, $this->createStub(TranslatorInterface::class), $this->createStub(UrlGeneratorInterface::class), new RequestStack(), []),
             $logger
         );
         $sut->onFlush(new OnFlushEventArgs($em));

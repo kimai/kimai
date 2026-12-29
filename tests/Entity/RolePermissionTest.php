@@ -31,7 +31,7 @@ class RolePermissionTest extends TestCase
         $sut = new RolePermission();
 
         self::assertInstanceOf(RolePermission::class, $sut->setPermission('foo'));
-        self::assertEquals('foo', $sut->getPermission());
+        self::assertSame('foo', $sut->getPermission());
 
         $role = (new Role())->setName('sdfsd');
         self::assertInstanceOf(RolePermission::class, $sut->setRole($role));

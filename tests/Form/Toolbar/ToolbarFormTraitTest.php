@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\ChoiceList\View\ChoiceGroupView;
+use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
@@ -172,7 +173,9 @@ class ToolbarFormTraitTest extends KernelTestCase
         foreach ($view->vars['choices'] as $choice) {
             if ($choice instanceof ChoiceGroupView) {
                 foreach ($choice->choices as $child) {
-                    $values[] = $child->value;
+                    if ($child instanceof ChoiceView) {
+                        $values[] = $child->value;
+                    }
                 }
             } else {
                 $values[] = $choice->value;

@@ -107,7 +107,7 @@ class RateExclusionStrategyTest extends TestCase
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects(self::exactly(2))->method('isGranted')->willReturnCallback(
             function (string $attribute, Timesheet $timesheet) use ($mine): bool {
-                self::assertEquals('view_rate', $attribute);
+                self::assertSame('view_rate', $attribute);
 
                 return $timesheet === $mine;
             }
@@ -134,7 +134,7 @@ class RateExclusionStrategyTest extends TestCase
         self::assertTrue($sut->shouldSkipProperty(new PropertyMetadata(Timesheet::class, 'rate'), $this->createContext(null)));
 
         // not a serialization context
-        $deserialization = $this->createMock(DeserializationContext::class);
+        $deserialization = $this->createStub(DeserializationContext::class);
         self::assertTrue($sut->shouldSkipProperty(new PropertyMetadata(Timesheet::class, 'rate'), $deserialization));
     }
 }

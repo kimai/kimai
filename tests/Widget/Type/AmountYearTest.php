@@ -53,26 +53,26 @@ class AmountYearTest extends AbstractWidgetTypeTestCase
     {
         $sut = $this->createSut();
 
-        self::assertEquals('widget/widget-counter-money.html.twig', $sut->getTemplateName());
-        self::assertEquals('AmountYear', $sut->getId());
+        self::assertSame('widget/widget-counter-money.html.twig', $sut->getTemplateName());
+        self::assertSame('AmountYear', $sut->getId());
     }
 
     public function testUsesTheCalendarYear(): void
     {
         $repository = $this->createMock(TimesheetRepository::class);
         $repository->expects($this->once())->method('getRevenue')->willReturnCallback(
-            function (\DateTimeInterface $begin, \DateTimeInterface $end) {
-                self::assertEquals(date('Y') . '-01-01 00:00:00', $begin->format('Y-m-d H:i:s'));
-                self::assertEquals(date('Y') . '-12-31 23:59:59', $end->format('Y-m-d H:i:s'));
+            function (\DateTimeInterface $begin, \DateTimeInterface $end): array {
+                self::assertSame(date('Y') . '-01-01 00:00:00', $begin->format('Y-m-d H:i:s'));
+                self::assertSame(date('Y') . '-12-31 23:59:59', $end->format('Y-m-d H:i:s'));
 
                 return [];
             }
         );
 
-        $sut = new AmountYear($repository, $this->createMock(EventDispatcherInterface::class));
+        $sut = new AmountYear($repository, $this->createStub(EventDispatcherInterface::class));
         $sut->setUser(new User());
 
         self::assertEquals([], $sut->getData());
-        self::assertEquals('stats.amountYear', $sut->getTitle());
+        self::assertSame('stats.amountYear', $sut->getTitle());
     }
 }

@@ -30,6 +30,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Customer>
@@ -44,7 +45,7 @@ class CustomerRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($customerIDs),
-            function ($value) {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );
@@ -122,7 +123,7 @@ class CustomerRepository extends EntityRepository
         );
         $andX->add($or);
 
-        $ids = array_values(array_unique(array_map(function (Team $team) {
+        $ids = array_values(array_unique(array_map(function (Team $team): ?int {
             return $team->getId();
         }, $teams)));
 
@@ -140,7 +141,7 @@ class CustomerRepository extends EntityRepository
 
         $qb->select('c')
             ->from(Customer::class, 'c')
-            ->orderBy('c.name', 'ASC');
+            ->orderBy('c.name', SortDirection::Ascending);
 
         $mainQuery = $qb->expr()->andX();
 
@@ -187,7 +188,7 @@ class CustomerRepository extends EntityRepository
             $qb->andWhere($qb->expr()->eq('c.country', ':country'))->setParameter('country', $query->getCountry());
         }
 
-        foreach ($query->getOrderGroups() as $orderBy => $order) {
+        foreach ($query->getSortDirectionGroups() as $orderBy => $order) {
             switch ($orderBy) {
                 case 'vat_id':
                     $orderBy = 'c.vatId';
@@ -357,8 +358,8 @@ class CustomerRepository extends EntityRepository
             ->select('comments')
             ->from(CustomerComment::class, 'comments')
             ->andWhere($qb->expr()->eq('comments.customer', ':customer'))
-            ->addOrderBy('comments.pinned', 'DESC')
-            ->addOrderBy('comments.createdAt', 'DESC')
+            ->addOrderBy('comments.pinned', SortDirection::Descending)
+            ->addOrderBy('comments.createdAt', SortDirection::Descending)
             ->setParameter('customer', $customer)
         ;
 

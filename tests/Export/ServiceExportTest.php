@@ -108,12 +108,15 @@ class ServiceExportTest extends TestCase
         $renderer = new HtmlRenderer(
             new TemplateSandbox(new Environment(new ArrayLoader())),
             new EventDispatcher(),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class)
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class),
+            'html',
+            'print',
+            'export/print.html.twig',
         );
         $sut->addRenderer($renderer);
 
-        self::assertEquals(5, \count($sut->getRenderer()));
+        self::assertCount(5, $sut->getRenderer());
         self::assertSame($renderer, $sut->getRendererById('html'));
     }
 
@@ -121,18 +124,20 @@ class ServiceExportTest extends TestCase
     {
         $sut = $this->createSut();
 
-        self::assertEquals(4, \count($sut->getTimesheetExporter()));
+        self::assertCount(4, $sut->getTimesheetExporter());
 
         $exporter = new HtmlRenderer(
             new TemplateSandbox(new Environment(new ArrayLoader())),
             new EventDispatcher(),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class),
-            'print'
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class),
+            'print',
+            'print',
+            'export/print.html.twig',
         );
         $sut->addTimesheetExporter($exporter);
 
-        self::assertEquals(5, \count($sut->getTimesheetExporter()));
+        self::assertCount(5, $sut->getTimesheetExporter());
         self::assertSame($exporter, $sut->getTimesheetExporterById('print'));
     }
 

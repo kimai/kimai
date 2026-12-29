@@ -9,6 +9,7 @@
 
 namespace App\Controller;
 
+use App\Doctrine\Identifier;
 use App\Entity\Timesheet;
 use App\Event\TimesheetMetaDisplayEvent;
 use App\Export\ServiceExport;
@@ -51,14 +52,14 @@ final class TimesheetController extends TimesheetAbstractController
     /**
      * includes records of privileged users without team by design, see RolePermissionManager::checkTeamAccessTimesheet()
      */
-    #[Route(path: '/{id}/edit', name: 'timesheet_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'timesheet_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'entry')]
     public function editAction(Timesheet $entry, Request $request): Response
     {
         return $this->edit($entry, $request);
     }
 
-    #[Route(path: '/{id}/duplicate', name: 'timesheet_duplicate', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/duplicate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'timesheet_duplicate', methods: ['GET', 'POST'])]
     #[IsGranted('duplicate', 'entry')]
     public function duplicateAction(Timesheet $entry, Request $request): Response
     {

@@ -20,7 +20,7 @@ use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 #[CoversClass(DurationType::class)]
 class DurationTypeTest extends TypeTestCase
 {
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         yield [4.5, 16200];
         yield ['4,5', 16200];
@@ -29,7 +29,7 @@ class DurationTypeTest extends TypeTestCase
     }
 
     #[DataProvider('getTestData')]
-    public function testSubmitValidData($value, $expected): void
+    public function testSubmitValidData(float|string $value, int $expected): void
     {
         $data = ['duration' => $value];
         $model = new TypeTestModel(['duration' => 3600]);
@@ -217,8 +217,8 @@ class DurationTypeTest extends TypeTestCase
             'allow_negative' => true,
         ])->createView();
 
-        self::assertEquals((new DurationConstraint(['allowNegative' => true]))->getHtmlPattern(), $view->vars['attr']['pattern']);
-        self::assertNotEquals((new DurationConstraint())->getHtmlPattern(), $view->vars['attr']['pattern']);
+        self::assertEquals(new DurationConstraint(allowNegative: true)->getHtmlPattern(), $view->vars['attr']['pattern']);
+        self::assertNotEquals(new DurationConstraint()->getHtmlPattern(), $view->vars['attr']['pattern']);
     }
 
     public function testInvalidParseModeThrowsException(): void

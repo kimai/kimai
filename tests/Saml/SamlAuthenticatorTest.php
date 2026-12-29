@@ -516,7 +516,7 @@ class SamlAuthenticatorTest extends TestCase
                     ->expects($this->once())
                     ->method('expiresAt')
                     ->willReturnCallback(function (?\DateTimeInterface $expiration) use (&$expiries, $item): ItemInterface {
-                        self::assertNotNull($expiration);
+                        self::assertInstanceOf(\DateTimeInterface::class, $expiration);
                         $expiries[] = $expiration->getTimestamp();
 
                         return $item;
@@ -563,14 +563,14 @@ class SamlAuthenticatorTest extends TestCase
         $userService->expects($this->once())->method('saveUser')->with($user);
         $userService->expects($this->never())->method('createNewUser');
 
-        return new SamlProvider($userService, $userProvider, $configuration, $this->createUserSanitizer(), $this->createMock(LoggerInterface::class));
+        return new SamlProvider($userService, $userProvider, $configuration, $this->createUserSanitizer(), $this->createStub(LoggerInterface::class));
     }
 
     private function createUserSanitizer(): ExternalUserSanitizer
     {
         $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
 
-        return new ExternalUserSanitizer($validator, $this->createMock(LoggerInterface::class));
+        return new ExternalUserSanitizer($validator, $this->createStub(LoggerInterface::class));
     }
 
     private function createUnusedProvider(TestSamlConfiguration $configuration): SamlProvider
@@ -586,12 +586,12 @@ class SamlAuthenticatorTest extends TestCase
         $userService->expects($this->never())->method('createNewUser');
         $userService->expects($this->never())->method('saveUser');
 
-        return new SamlProvider($userService, $userProvider, $configuration, $this->createUserSanitizer(), $this->createMock(LoggerInterface::class));
+        return new SamlProvider($userService, $userProvider, $configuration, $this->createUserSanitizer(), $this->createStub(LoggerInterface::class));
     }
 
     private function createTokenForUser(User $user): TokenInterface
     {
-        $passport = new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), static fn () => $user));
+        $passport = new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), static fn (): User => $user));
 
         return $this->createSut($this->createConfiguration())->createToken($passport, 'secured_area');
     }
@@ -615,7 +615,7 @@ class SamlAuthenticatorTest extends TestCase
     private function createFailureHandler(array $rules = []): SamlAuthenticationFailureHandler
     {
         return new SamlAuthenticationFailureHandler(
-            $this->createMock(HttpKernelInterface::class),
+            $this->createStub(HttpKernelInterface::class),
             new HttpUtils($this->createUrlGenerator($rules))
         );
     }
@@ -625,9 +625,8 @@ class SamlAuthenticatorTest extends TestCase
      */
     private function createUrlGenerator(array $rules = []): UrlGeneratorInterface
     {
-        $urlGenerator = $this->getMockBuilder(UrlGeneratorInterface::class)->getMock();
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
         $urlGenerator
-            ->expects($this->any())
             ->method('generate')
             ->willReturnCallback(static function ($name) use ($rules): string {
                 if (\array_key_exists((string) $name, $rules)) {
@@ -646,9 +645,8 @@ class SamlAuthenticatorTest extends TestCase
      */
     private function createUrlMatcher(): UrlMatcherInterface
     {
-        $matcher = $this->getMockBuilder(UrlMatcherInterface::class)->getMock();
+        $matcher = $this->createMock(UrlMatcherInterface::class);
         $matcher
-            ->expects($this->any())
             ->method('match')
             ->willReturnCallback(static function (string $pathInfo): array {
                 return ['_route' => ltrim($pathInfo, '/')];

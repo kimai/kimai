@@ -27,17 +27,17 @@ class TagArrayToStringTransformerTest extends TestCase
             (new Tag())->setName('bar'),
         ];
 
-        $repository = $this->getMockBuilder(TagRepository::class)->disableOriginalConstructor()->getMock();
+        $repository = $this->createStub(TagRepository::class);
 
         $sut = new TagArrayToStringTransformer($repository, true);
 
-        self::assertEquals('', $sut->transform([]));
-        self::assertEquals('', $sut->transform(null));
-        self::assertEquals('', $sut->transform(new \stdClass())); // @phpstan-ignore argument.type
+        self::assertSame('', $sut->transform([]));
+        self::assertSame('', $sut->transform(null));
+        self::assertSame('', $sut->transform(new \stdClass())); // @phpstan-ignore argument.type
 
         $actual = $sut->transform($results); // @phpstan-ignore argument.type
 
-        self::assertEquals('foo,test,bar', $actual);
+        self::assertSame('foo,test,bar', $actual);
     }
 
     public function testTransformFails(): void
@@ -49,7 +49,7 @@ class TagArrayToStringTransformerTest extends TestCase
             (new Tag())->setName('bar'),
         ];
 
-        $repository = $this->getMockBuilder(TagRepository::class)->disableOriginalConstructor()->getMock();
+        $repository = $this->createStub(TagRepository::class);
 
         $sut = new TagArrayToStringTransformer($repository, true);
         $sut->transform($results); // @phpstan-ignore argument.type

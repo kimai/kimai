@@ -16,6 +16,7 @@ use App\Pdf\MPdfConverter;
 use App\Pdf\PdfRendererTrait;
 use App\Project\ProjectStatisticService;
 use App\Tests\Mocks\FileHelperFactory;
+use App\Tests\TemplateCheckTrait;
 use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -28,6 +29,7 @@ use Twig\Sandbox\SecurityError;
 #[Group('integration')]
 class PdfRendererTest extends AbstractRendererTestCase
 {
+    use TemplateCheckTrait;
     use TemplateSandboxTrait;
     use TwigAppVariableTrait;
 
@@ -35,12 +37,15 @@ class PdfRendererTest extends AbstractRendererTestCase
     {
         $sut = new PDFRenderer(
             $this->createEmptyTemplateSandbox(),
-            $this->createMock(HtmlToPdfConverter::class),
-            $this->createMock(ProjectStatisticService::class)
+            $this->createStub(HtmlToPdfConverter::class),
+            $this->createStub(ProjectStatisticService::class),
+            'pdf',
+            'pdf',
+            'export/pdf-layout.html.twig'
         );
 
-        self::assertEquals('pdf', $sut->getId());
-        self::assertEquals('pdf', $sut->getTitle());
+        self::assertSame('pdf', $sut->getId());
+        self::assertSame('pdf', $sut->getTitle());
         self::assertEquals([], $sut->getPdfOptions());
 
         $sut->setPdfOption('foo', 'bar');
@@ -57,12 +62,19 @@ class PdfRendererTest extends AbstractRendererTestCase
 
         $this->prepareTwigAppVariable();
 
-        $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class));
+        $sut = new PDFRenderer(
+            $this->getTemplateSandbox(),
+            $converter,
+            $this->createStub(ProjectStatisticService::class),
+            'pdf',
+            'pdf',
+            'export/pdf-layout.html.twig'
+        );
 
         $prefix = date('Ymd');
 
         $response = $this->render($sut);
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $prefix . '-Customer_Name-project_name.pdf', $response->headers->get('Content-Disposition'));
         self::assertNotEmpty($response->getContent());
     }
@@ -76,13 +88,20 @@ class PdfRendererTest extends AbstractRendererTestCase
 
         $this->prepareTwigAppVariable();
 
-        $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class));
+        $sut = new PDFRenderer(
+            $this->getTemplateSandbox(),
+            $converter,
+            $this->createStub(ProjectStatisticService::class),
+            'pdf',
+            'pdf',
+            'export/pdf-layout.html.twig'
+        );
 
         $prefix = date('Ymd');
 
         $sut->setDispositionInline(true);
         $response = $this->render($sut);
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertEquals('inline; filename=' . $prefix . '-Customer_Name-project_name.pdf', $response->headers->get('Content-Disposition'));
         self::assertNotEmpty($response->getContent());
     }
@@ -100,19 +119,24 @@ class PdfRendererTest extends AbstractRendererTestCase
 
         self::assertGreaterThanOrEqual(1, \count($templates));
 
-        foreach ($templates as $template => $filename) {
-            $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createMock(ProjectStatisticService::class), 'pdf', 'pdf', $template);
+        foreach ($templates as $filename => $template) {
+            $this->checkTemplate($filename, 'export', function () use ($converter, $template, $filename): void {
+                $sut = new PDFRenderer($this->getTemplateSandbox(), $converter, $this->createStub(ProjectStatisticService::class), 'pdf', 'pdf', $template);
 
-            try {
-                $response = $this->render($sut);
-            } catch (SecurityError $ex) {
-                self::assertTrue($this->isSecurityTemplate($filename), $template . ': ' . $ex->getMessage());
-                continue;
-            }
+                try {
+                    $response = $this->render($sut);
+                } catch (SecurityError $ex) {
+                    self::assertTrue($this->isSecurityTemplate($filename), $ex->getMessage());
 
-            self::assertEquals('application/pdf', $response->headers->get('Content-Type'), $template);
-            self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '', $template);
-            self::assertNotEmpty($response->getContent(), $template);
+                    return;
+                }
+
+                self::assertSame('application/pdf', $response->headers->get('Content-Type'));
+                self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '');
+                self::assertNotEmpty($response->getContent());
+            });
         }
+
+        $this->assertNoTemplateErrors();
     }
 }

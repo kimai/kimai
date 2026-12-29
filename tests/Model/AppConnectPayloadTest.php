@@ -25,7 +25,7 @@ class AppConnectPayloadTest extends TestCase
     {
         $sut = new AppConnectPayload('https://127.0.0.1:8000', '6ccc2932be3a7e8fa1dd2c254');
 
-        self::assertEquals(
+        self::assertSame(
             '{"type":"kimai","version":1,"url":"https://127.0.0.1:8000","token":"6ccc2932be3a7e8fa1dd2c254"}',
             $sut->toJson()
         );

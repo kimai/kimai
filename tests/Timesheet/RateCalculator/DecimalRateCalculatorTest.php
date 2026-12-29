@@ -24,7 +24,7 @@ class DecimalRateCalculatorTest extends TestCase
 
         $result = $sut->calculateRate($hourlyRate, $seconds);
 
-        $this->assertEquals($expected, $result);
+        $this->assertSame($expected, $result);
     }
 
     public static function provideRates(): array
@@ -102,13 +102,13 @@ class DecimalRateCalculatorTest extends TestCase
     public function testCalculateRates(float $hourlyRate, int $duration, float $expectedRate): void
     {
         $sut = new DecimalRateCalculator();
-        self::assertEquals($expectedRate, $sut->calculateRate($hourlyRate, $duration));
+        self::assertSame($expectedRate, $sut->calculateRate($hourlyRate, $duration));
     }
 
     /**
-     * @return array<int, array<float, int, >>|\Generator
+     * @return \Iterator<int, array{float|int, int, float|int}>
      */
-    public static function getRateCalculationData()
+    public static function getRateCalculationData(): \Iterator
     {
         yield [0.00, 0, 0.00];
         yield [10.00, 7260, 20.2];
@@ -159,8 +159,8 @@ class DecimalRateCalculatorTest extends TestCase
             }
         }
 
-        self::assertEquals(36000 * $repeat, $seconds);
-        self::assertEquals($totalExpected, $total);
+        self::assertSame(36000 * $repeat, $seconds);
+        self::assertSame($totalExpected, $total);
         self::assertEqualsWithDelta(1147.51 * $repeat, $total, 0.00001);
         self::assertEqualsWithDelta(149176.3, $total, 0.00001);
     }

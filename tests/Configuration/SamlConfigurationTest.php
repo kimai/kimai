@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SystemConfiguration::class)]
 class SamlConfigurationTest extends TestCase
 {
-    protected function getSut(array $settings)
+    protected function getSut(array $settings): SamlConfiguration
     {
         $systemConfig = SystemConfigurationFactory::create(new TestConfigLoader([]), ['saml' => $settings]);
 
@@ -54,12 +54,12 @@ class SamlConfigurationTest extends TestCase
     {
         $sut = $this->getSut([]);
         self::assertFalse($sut->isActivated());
-        self::assertEquals('', $sut->getTitle());
+        self::assertSame('', $sut->getTitle());
         self::assertEquals([], $sut->getConnection());
         self::assertEquals([], $sut->getRolesMapping());
         self::assertEquals('', $sut->getRolesAttribute());
         self::assertEquals([], $sut->getAttributeMapping());
-        self::assertFalse($sut->isRolesResetOnLogin());
+        self::assertTrue($sut->isRolesResetOnLogin());
     }
 
     public function testDefaultSettings(): void
@@ -67,8 +67,8 @@ class SamlConfigurationTest extends TestCase
         $sut = $this->getSut($this->getDefaultSettings());
         self::assertTrue($sut->isActivated());
         self::assertTrue($sut->isRolesResetOnLogin());
-        self::assertEquals('SAML title', $sut->getTitle());
-        self::assertEquals('google', $sut->getProvider());
+        self::assertSame('SAML title', $sut->getTitle());
+        self::assertSame('google', $sut->getProvider());
         self::assertEquals([
             'host' => '1.2.3.4',
         ], $sut->getConnection());
@@ -76,7 +76,7 @@ class SamlConfigurationTest extends TestCase
             ['saml' => 'Kimai - Admin', 'kimai' => 'ROLE_SUPER_ADMIN'],
             ['saml' => 'Management', 'kimai' => 'ROLE_TEAMLEAD'],
         ], $sut->getRolesMapping());
-        self::assertEquals('Roles', $sut->getRolesAttribute());
+        self::assertSame('Roles', $sut->getRolesAttribute());
         self::assertEquals([
             ['saml' => '$Email', 'kimai' => 'email'],
             ['saml' => '$FirstName $LastName', 'kimai' => 'alias'],

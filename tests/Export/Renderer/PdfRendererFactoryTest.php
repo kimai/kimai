@@ -28,8 +28,8 @@ class PdfRendererFactoryTest extends TestCase
         $renderer = $sut->create('foo', 'bar.pdf.twig');
 
         self::assertInstanceOf(PDFRenderer::class, $renderer);
-        self::assertEquals('foo', $renderer->getId());
-        self::assertFalse($renderer->isInternal());
+        self::assertSame('foo', $renderer->getId());
+        self::assertFalse($renderer->isInternal()); // @phpstan-ignore staticMethod.alreadyNarrowedType
     }
 
     public function testCreateFromTemplate(): void
@@ -41,7 +41,7 @@ class PdfRendererFactoryTest extends TestCase
         $renderer = $sut->createFromTemplate($template);
 
         self::assertInstanceOf(PdfTemplateRenderer::class, $renderer);
-        self::assertEquals('foo', $renderer->getId());
-        self::assertTrue($renderer->isInternal());
+        self::assertSame('foo', $renderer->getId());
+        self::assertTrue($renderer->isInternal()); // @phpstan-ignore staticMethod.alreadyNarrowedType
     }
 }

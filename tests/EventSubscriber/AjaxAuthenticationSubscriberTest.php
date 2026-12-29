@@ -66,7 +66,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $sut = $this->getSut();
 
         $exception = new AuthenticationExpiredException();
-        $kernel = $this->createMock(HttpKernelInterface::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
         $request = new Request();
         $request->initialize([], [], [], [], [], ['HTTP_X-Requested-With' => $requestedWith]);
 
@@ -77,7 +77,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $response = $event->getResponse();
         self::assertNotNull($response);
         self::assertEquals('Session expired', $response->getContent());
-        self::assertEquals(403, $response->getStatusCode());
+        self::assertSame(403, $response->getStatusCode());
         self::assertTrue($response->headers->has('Login-Required'));
         self::assertEquals('1', $response->headers->get('Login-Required'));
     }
@@ -88,7 +88,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $sut = $this->getSut();
 
         $exception = new AuthenticationException();
-        $kernel = $this->createMock(HttpKernelInterface::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
         $request = new Request();
         $request->initialize([], [], [], [], [], ['HTTP_X-Requested-With' => $requestedWith]);
 
@@ -99,7 +99,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $response = $event->getResponse();
         self::assertNotNull($response);
         self::assertEquals('Authentication problem', $response->getContent());
-        self::assertEquals(403, $response->getStatusCode());
+        self::assertSame(403, $response->getStatusCode());
         self::assertTrue($response->headers->has('Login-Required'));
         self::assertEquals('1', $response->headers->get('Login-Required'));
     }
@@ -110,7 +110,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $sut = $this->getSut();
 
         $exception = new AccessDeniedException();
-        $kernel = $this->createMock(HttpKernelInterface::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
         $request = new Request();
         $request->initialize([], [], [], [], [], ['HTTP_X-Requested-With' => $requestedWith]);
 
@@ -121,7 +121,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $response = $event->getResponse();
         self::assertNotNull($response);
         self::assertEquals('Access denied', $response->getContent());
-        self::assertEquals(403, $response->getStatusCode());
+        self::assertSame(403, $response->getStatusCode());
         self::assertTrue($response->headers->has('Login-Required'));
         self::assertEquals('1', $response->headers->get('Login-Required'));
     }
@@ -132,7 +132,7 @@ class AjaxAuthenticationSubscriberTest extends TestCase
         $sut = $this->getSut(true);
 
         $exception = new AccessDeniedException();
-        $kernel = $this->createMock(HttpKernelInterface::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
         $request = new Request();
         $request->initialize([], [], [], [], [], ['HTTP_X-Requested-With' => $requestedWith]);
 

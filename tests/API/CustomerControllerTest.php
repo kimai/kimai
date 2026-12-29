@@ -152,7 +152,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('CustomerCollection', $result[0], self::BUDGET_FIELDS);
     }
@@ -259,7 +259,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('CustomerCollectionFull', $result[0]);
     }
@@ -275,7 +275,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         // make sure that regular user cannot access detail fields
         self::assertApiResponseTypeStructure('CustomerCollection', $result[0], self::BUDGET_FIELDS);
@@ -293,7 +293,7 @@ class CustomerControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(1, \count($result));
+        self::assertCount(1, $result);
         self::assertIsArray($result[0]);
         self::assertApiResponseTypeStructure('CustomerCollection', $result[0], self::BUDGET_FIELDS);
     }
@@ -1139,33 +1139,5 @@ class CustomerControllerTest extends APIControllerBaseTestCase
         self::assertEmpty($client->getResponse()->getContent());
 
         self::assertNull($this->getEntityManager()->getRepository(CustomerComment::class)->find($commentId));
-    }
-
-    #[Group('legacy')]
-    public function testPostDefaultTeamActionWasRemoved(): void
-    {
-        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
-
-        // the endpoint was removed: it fails for an existing as well as for an unknown customer
-        foreach (['/api/customers/1/team', '/api/customers/' . PHP_INT_MAX . '/team'] as $url) {
-            $this->request($client, $url, 'POST');
-            $this->assertApiException($client->getResponse(), [
-                'code' => Response::HTTP_GONE,
-                'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
-            ]);
-        }
-    }
-
-    #[Group('legacy')]
-    public function testPostDefaultTeamActionWasRemovedForUserWithoutPermission(): void
-    {
-        $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);
-
-        // the permission checks were removed as well, so every caller learns that the endpoint is gone
-        $this->request($client, '/api/customers/1/team', 'POST');
-        $this->assertApiException($client->getResponse(), [
-            'code' => Response::HTTP_GONE,
-            'message' => 'This endpoint was removed, use "POST /api/teams/" instead.'
-        ]);
     }
 }

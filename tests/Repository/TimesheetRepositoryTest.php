@@ -50,13 +50,6 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
         self::assertFalse($query->hasQueryHint(TimesheetQueryHint::CUSTOMER_META_FIELDS));
         self::assertFalse($query->hasQueryHint(TimesheetQueryHint::PROJECT_META_FIELDS));
         self::assertFalse($query->hasQueryHint(TimesheetQueryHint::ACTIVITY_META_FIELDS));
-
-        $result = $repository->getTimesheetsForQuery($query, true);
-
-        self::assertTrue($query->hasQueryHint(TimesheetQueryHint::CUSTOMER_META_FIELDS));
-        self::assertTrue($query->hasQueryHint(TimesheetQueryHint::PROJECT_META_FIELDS));
-        self::assertTrue($query->hasQueryHint(TimesheetQueryHint::ACTIVITY_META_FIELDS));
-        self::assertIsArray($result);
     }
 
     public function testPaginationReturnsDistinctResultsWithIdenticalBegin(): void
@@ -235,7 +228,7 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
 
         /** @var TimesheetRepository $repository */
         $repository = $em->getRepository(Timesheet::class);
-        $descriptions = array_map(fn (Timesheet $timesheet) => $timesheet->getDescription(), $repository->getTimesheetResult($query)->getResults());
+        $descriptions = array_map(fn (Timesheet $timesheet): ?string => $timesheet->getDescription(), $repository->getTimesheetResult($query)->getResults());
         sort($descriptions);
 
         self::assertSame($expected, $descriptions);
@@ -299,14 +292,16 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
         self::assertNull($timesheet->getId());
         $repository->save($timesheet);
         self::assertNotNull($timesheet->getId());
-        self::assertEquals(2, $timesheet->getTags()->count());
+        self::assertCount(2, $timesheet->getTags());
+
         $firstTag = $timesheet->getTags()->get(0);
         self::assertInstanceOf(Tag::class, $firstTag);
-        self::assertEquals('Travel', $firstTag->getName());
+        self::assertSame('Travel', $firstTag->getName());
         self::assertNotNull($firstTag->getId());
+
         $secondTag = $timesheet->getTags()->get(1);
         self::assertInstanceOf(Tag::class, $secondTag);
-        self::assertEquals('Picture', $secondTag->getName());
+        self::assertSame('Picture', $secondTag->getName());
         self::assertNotNull($secondTag->getId());
     }
 
@@ -671,7 +666,7 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
         self::assertContains($visibleId, $ids);
         self::assertContains($restrictedId, $ids);
 
-        $ids = array_map(fn (Timesheet $t) => $t->getId(), $repository->getRecentActivities($member, null, 50));
+        $ids = array_map(fn (Timesheet $t): ?int => $t->getId(), $repository->getRecentActivities($member, null, 50));
         self::assertContains($visibleId, $ids);
         self::assertContains($restrictedId, $ids);
 
@@ -680,7 +675,7 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
         self::assertContains($visibleId, $ids);
         self::assertNotContains($restrictedId, $ids);
 
-        $ids = array_map(fn (Timesheet $t) => $t->getId(), $repository->getRecentActivities($member, null, 50, $teamlead));
+        $ids = array_map(fn (Timesheet $t): ?int => $t->getId(), $repository->getRecentActivities($member, null, 50, $teamlead));
         self::assertContains($visibleId, $ids);
         self::assertNotContains($restrictedId, $ids);
 
@@ -742,7 +737,7 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
      */
     private function getRateValues(array $rates): array
     {
-        $values = array_map(fn (RateInterface $rate) => $rate->getRate(), $rates);
+        $values = array_map(fn (RateInterface $rate): float => $rate->getRate(), $rates);
         sort($values);
 
         return $values;

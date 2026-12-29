@@ -21,16 +21,16 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 class RolePermissionVoterTest extends AbstractVoterTestCase
 {
     #[DataProvider('getTestData')]
-    public function testVote(User $user, $subject, $attribute, $result): void
+    public function testVote(User $user, $subject, int|string $attribute, int $result): void
     {
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getVoter(RolePermissionVoter::class);
 
         $actual = $sut->vote($token, $subject, [$attribute]);
-        self::assertEquals($result, $actual, \sprintf('Failed voting "%s" for User with roles %s.', $attribute, implode(', ', $user->getRoles())));
+        self::assertSame($result, $actual, \sprintf('Failed voting "%s" for User with roles %s.', $attribute, implode(', ', $user->getRoles())));
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         $userNoRole = self::getUser(0, 'foo');
         $userStandard = self::getUser(1, User::ROLE_USER);

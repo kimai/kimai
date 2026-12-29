@@ -25,16 +25,16 @@ class CsvRendererFactoryTest extends TestCase
 {
     public function testCreate(): void
     {
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher = $this->createStub(EventDispatcherInterface::class);
         $converter = new ColumnConverter(
             $dispatcher,
-            $this->createMock(Security::class),
-            $this->createMock(LoggerInterface::class)
+            $this->createStub(Security::class),
+            $this->createStub(LoggerInterface::class)
         );
         $sut = new CsvRendererFactory(
             $converter,
             $dispatcher,
-            $this->createMock(TranslatorInterface::class),
+            $this->createStub(TranslatorInterface::class),
         );
 
         $template = new Template('foo-id', 'bar-title');
@@ -43,8 +43,8 @@ class CsvRendererFactoryTest extends TestCase
         $renderer = $sut->create($template);
 
         self::assertInstanceOf(CsvRenderer::class, $renderer);
-        self::assertEquals('foo-id', $renderer->getId());
-        self::assertEquals('bar-title', $renderer->getTitle());
+        self::assertSame('foo-id', $renderer->getId());
+        self::assertSame('bar-title', $renderer->getTitle());
         self::assertTrue($renderer->isInternal());
     }
 }

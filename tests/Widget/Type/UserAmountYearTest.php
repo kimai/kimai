@@ -53,7 +53,7 @@ class UserAmountYearTest extends AbstractWidgetTypeTestCase
     {
         $sut = $this->createSut();
 
-        self::assertEquals('widget/widget-counter-money.html.twig', $sut->getTemplateName());
-        self::assertEquals('UserAmountYear', $sut->getId());
+        self::assertSame('widget/widget-counter-money.html.twig', $sut->getTemplateName());
+        self::assertSame('UserAmountYear', $sut->getId());
     }
 }

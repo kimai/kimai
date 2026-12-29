@@ -9,8 +9,8 @@
 
 namespace App\Tests\Invoice;
 
-use App\Entity\Tax;
 use App\Entity\TaxType;
+use App\Invoice\Tax;
 use App\Invoice\TaxRow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

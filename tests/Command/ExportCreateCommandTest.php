@@ -73,7 +73,7 @@ class ExportCreateCommandTest extends KernelTestCase
         $application = new Application($kernel);
         $container = self::getContainer();
 
-        $application->add(new ExportCreateCommand(
+        $application->addCommand(new ExportCreateCommand(
             $container->get(ServiceExport::class), // @phpstan-ignore argument.type
             $container->get(CustomerRepository::class), // @phpstan-ignore argument.type
             $container->get(ProjectRepository::class), // @phpstan-ignore argument.type
@@ -102,9 +102,6 @@ class ExportCreateCommandTest extends KernelTestCase
      * Allowed option: email
      * Allowed option: subject
      * Allowed option: body
-     *
-     * @param array $options
-     * @return CommandTester
      */
     protected function createExport(array $options = []): CommandTester
     {
@@ -183,7 +180,6 @@ class ExportCreateCommandTest extends KernelTestCase
     }
 
     /**
-     * @param \DateTime $start
      * @return array{0: Customer, 1: array<Project>}
      */
     private function prepareFixtures(\DateTime $start): array

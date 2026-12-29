@@ -172,7 +172,7 @@ class TimesheetProjectLockedValidatorTest extends ConstraintValidatorTestCase
 
     public function testErrorNameIsAvailable(): void
     {
-        self::assertEquals(
+        self::assertSame(
             'The project is locked until %date%, please choose a later date.',
             TimesheetProjectLocked::getErrorName(TimesheetProjectLocked::PERIOD_LOCKED)
         );
@@ -182,6 +182,6 @@ class TimesheetProjectLockedValidatorTest extends ConstraintValidatorTestCase
     {
         $sut = new TimesheetProjectLocked();
 
-        self::assertEquals(TimesheetProjectLocked::CLASS_CONSTRAINT, $sut->getTargets());
+        self::assertSame(TimesheetProjectLocked::CLASS_CONSTRAINT, $sut->getTargets());
     }
 }

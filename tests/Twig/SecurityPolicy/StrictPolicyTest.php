@@ -128,7 +128,7 @@ class StrictPolicyTest extends TestCase
         $user = new User();
         $user->setUserIdentifier('test-foo');
         $tokenStorage = new TokenStorage();
-        $tokenStorage->setToken(new RememberMeToken($user, 'main', 'test'));
+        $tokenStorage->setToken(new RememberMeToken($user, 'main'));
         $app = new AppVariable();
         $app->setRequestStack($requestStack);
         $app->setTokenStorage($tokenStorage);
@@ -144,6 +144,41 @@ class StrictPolicyTest extends TestCase
         $result = $sandbox->render('test');
 
         self::assertEquals($expected, $result);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string}>
+     */
+    public static function getOtherTemplateData(): iterable
+    {
+        yield 'extends' => ["{% extends 'other' %}", 'Tag "extends" is not allowed'];
+        yield 'extends with block' => ["{% extends 'other' %}{% block content %}foo{% endblock %}", 'Tag "extends" is not allowed'];
+        yield 'extends with variable' => ["{% set name = 'other' %}{% extends name %}", 'Tag "extends" is not allowed'];
+        yield 'extends with parent' => ["{% extends 'other' %}{% block content %}{{ parent() }}{% endblock %}", 'is not allowed'];
+        yield 'include tag' => ["{% include 'other' %}", 'Tag "include" is not allowed'];
+        yield 'include function' => ["{{ include('other') }}", 'Function "include" is not allowed'];
+        yield 'embed' => ["{% embed 'other' %}{% endembed %}", 'is not allowed'];
+        yield 'use' => ["{% use 'other' %}{{ block('content') }}", 'is not allowed'];
+        yield 'source' => ["{{ source('other') }}", 'Function "source" is not allowed'];
+        yield 'block function' => ["{{ block('content', 'other') }}", 'Function "block" is not allowed'];
+    }
+
+    #[DataProvider('getOtherTemplateData')]
+    public function testOtherTemplatesAreNotAccessible(string $template, string $expectedMessage): void
+    {
+        $sandbox = new TemplateSandbox(new Environment(new ArrayLoader(['test' => $template, 'other' => '{% block content %}secret{% endblock %}'])));
+
+        $this->expectException(SecurityError::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $sandbox->render('test');
+    }
+
+    public function testBlockTagIsAllowed(): void
+    {
+        $sandbox = new TemplateSandbox(new Environment(new ArrayLoader(['test' => '{% block content %}foo{% endblock %}'])));
+
+        self::assertSame('foo', $sandbox->render('test'));
     }
 
     public function testRenderReflectionChainOfEntityGetters(): void
@@ -259,10 +294,7 @@ class StrictPolicyTest extends TestCase
             [new User(), 'getPassword', 'Tried to access user secrets'],
             [new User(), 'getTotpSecret', 'Tried to access user secrets'],
             [new User(), 'getPlainPassword', 'Tried to access user secrets'],
-            [new User(), 'getConfirmationToken', 'Tried to access user secrets'],
             [new User(), 'getTotpAuthenticationConfiguration', 'Tried to access user secrets'],
-            [new User(), 'getPlainApiToken', 'Tried to access user secrets'],
-            [new User(), 'getApiToken', 'Tried to access user secrets'],
             [new ArrayCollection([1]), 'getValues'],
             [new ClassMetadata(User::class), 'getReflectionClass', 'Tried to access runtime internals'],
             [new ClassMetadata(User::class), 'getFieldValue', 'Tried to access runtime internals'],
@@ -272,7 +304,7 @@ class StrictPolicyTest extends TestCase
             [new \ReflectionExtension('Core'), 'getFunctions', 'Tried to access runtime internals'],
             [(new \ReflectionFunction('strlen'))->getReturnType(), 'getName', 'Tried to access runtime internals'],
             [new \ReflectionGenerator((static function () { yield 1; })()), 'getThis', 'Tried to access runtime internals'],
-            [new \ReflectionFiber(new \Fiber(static fn () => null)), 'getCallable', 'Tried to access runtime internals'],
+            [new \ReflectionFiber(new \Fiber(static fn (): null => null)), 'getCallable', 'Tried to access runtime internals'],
             [\ReflectionReference::fromArrayElement($values, 0), 'getId', 'Tried to access runtime internals'],
         ];
     }

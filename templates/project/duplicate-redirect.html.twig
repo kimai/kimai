@@ -6,6 +6,6 @@
             return;
         }
 
-        document.location = '{{ path('project_details', {'id': '__ID__'}) }}'.replace('__ID__', project.id);
+        document.location = '{{ path('project_details', {'id': '000'}) }}'.replace(/\/000(?=\/|$)/, '/' + project.id);
     });
 </script>

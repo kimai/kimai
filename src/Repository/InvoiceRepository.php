@@ -171,7 +171,7 @@ class InvoiceRepository extends EntityRepository
         );
         $qb->andWhere($orCustomer);
 
-        $ids = array_values(array_unique(array_map(function (Team $team) {
+        $ids = array_values(array_unique(array_map(function (Team $team): ?int {
             return $team->getId();
         }, $teams)));
 
@@ -234,7 +234,7 @@ class InvoiceRepository extends EntityRepository
                 break;
         }
 
-        $qb->addOrderBy($orderBy, $query->getOrder());
+        $qb->addOrderBy($orderBy, $query->getSortDirection());
 
         $this->addPermissionCriteria($qb, $query->getCurrentUser());
 
@@ -270,7 +270,6 @@ class InvoiceRepository extends EntityRepository
     }
 
     /**
-     * @param InvoiceArchiveQuery $query
      * @return Invoice[]
      */
     public function getInvoicesForQuery(InvoiceArchiveQuery $query): iterable

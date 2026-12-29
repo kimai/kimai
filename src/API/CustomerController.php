@@ -11,6 +11,7 @@ namespace App\API;
 
 use App\API\Serializer\BudgetExclusionStrategy;
 use App\Customer\CustomerService;
+use App\Doctrine\Identifier;
 use App\Entity\Customer;
 use App\Entity\CustomerComment;
 use App\Entity\CustomerRate;
@@ -30,7 +31,6 @@ use OpenApi\Attributes as OA;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -41,10 +41,10 @@ use Symfony\Component\Validator\Constraints;
 #[OA\Tag(name: 'Customer')]
 final class CustomerController extends BaseApiController
 {
-    private const GROUPS_COMMENT = ['Default', 'Not_Expanded'];
-    private const GROUPS_ENTITY = ['Default', 'Entity', 'Customer', 'Customer_Entity'];
-    private const GROUPS_COLLECTION = ['Default', 'Collection', 'Customer'];
-    private const GROUPS_RATE = ['Default', 'Entity', 'Customer_Rate'];
+    private const array GROUPS_COMMENT = ['Default', 'Not_Expanded'];
+    private const array GROUPS_ENTITY = ['Default', 'Entity', 'Customer', 'Customer_Entity'];
+    private const array GROUPS_COLLECTION = ['Default', 'Collection', 'Customer'];
+    private const array GROUPS_RATE = ['Default', 'Entity', 'Customer_Rate'];
 
     public function __construct(
         private readonly ViewHandlerInterface $viewHandler,
@@ -121,7 +121,7 @@ final class CustomerController extends BaseApiController
      * Fetch customer
      */
     #[OA\Response(response: 200, description: 'Returns one customer entity', content: new OA\JsonContent(ref: '#/components/schemas/CustomerEntity'))]
-    #[Route(methods: ['GET'], path: '/{id}', name: 'get_customer', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['GET'], path: '/{id}', name: 'get_customer', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     #[IsGranted('view', 'customer')]
     public function getAction(Customer $customer): Response
     {
@@ -165,7 +165,7 @@ final class CustomerController extends BaseApiController
     #[OA\Patch(description: 'Update an existing customer, you can pass all or just a subset of all attributes', responses: [new OA\Response(response: 200, description: 'Returns the updated customer', content: new OA\JsonContent(ref: '#/components/schemas/CustomerEntity'))])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/CustomerEditForm'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Customer ID to update', required: true)]
-    #[Route(methods: ['PATCH'], path: '/{id}', name: 'patch_customer', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['PATCH'], path: '/{id}', name: 'patch_customer', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function patchAction(Request $request, Customer $customer): Response
     {
         $this->customerService->loadMetaFields($customer);
@@ -197,7 +197,7 @@ final class CustomerController extends BaseApiController
     #[IsGranted('delete', 'customer')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one customer')])]
     #[OA\Parameter(name: 'id', description: 'Customer ID to delete', in: 'path', required: true)]
-    #[Route(path: '/{id}', name: 'delete_customer', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete_customer', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function deleteAction(Customer $customer): Response
     {
         $this->customerService->deleteCustomer($customer);
@@ -213,7 +213,7 @@ final class CustomerController extends BaseApiController
     #[IsGranted('edit', 'customer')]
     #[OA\Response(response: 200, description: 'Sets the value of an existing/configured meta-field. You cannot create unknown meta-fields, if the given name is not a configured meta-field, this will return an exception.', content: new OA\JsonContent(ref: '#/components/schemas/CustomerEntity'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Customer record ID to set the meta-field value for', required: true)]
-    #[Route(methods: ['PATCH'], path: '/{id}/meta', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['PATCH'], path: '/{id}/meta', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     #[Rest\RequestParam(name: 'name', requirements: [new Constraints\Type('string')], strict: true, nullable: false, description: 'The meta-field name')]
     #[Rest\RequestParam(name: 'value', strict: true, nullable: false, description: 'The meta-field value')]
     public function metaAction(Customer $customer, ParamFetcherInterface $paramFetcher, MetaFieldValidator $metaFieldValidator): Response
@@ -245,7 +245,7 @@ final class CustomerController extends BaseApiController
     #[IsGranted('edit', 'customer')]
     #[OA\Response(response: 200, description: 'Returns a collection of customer rate entities', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/CustomerRate')))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The customer whose rates will be returned', required: true)]
-    #[Route(methods: ['GET'], path: '/{id}/rates', name: 'get_customer_rates', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['GET'], path: '/{id}/rates', name: 'get_customer_rates', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function getRatesAction(Customer $customer): Response
     {
         $rates = $this->customerRateRepository->getRatesForCustomer($customer);
@@ -264,7 +264,7 @@ final class CustomerController extends BaseApiController
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Returns no content: 204 on successful delete')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The customer whose rate will be removed', required: true)]
     #[OA\Parameter(name: 'rateId', in: 'path', description: 'The rate to remove', required: true)]
-    #[Route(methods: ['DELETE'], path: '/{id}/rates/{rateId}', name: 'delete_customer_rate', requirements: ['id' => '\d+', 'rateId' => '\d+'])]
+    #[Route(methods: ['DELETE'], path: '/{id}/rates/{rateId}', name: 'delete_customer_rate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'rateId' => Identifier::ROUTE_REQUIREMENT])]
     public function deleteRateAction(Customer $customer, #[MapEntity(mapping: ['rateId' => 'id'])] CustomerRate $rate): Response
     {
         if ($rate->getCustomer() !== $customer) {
@@ -285,7 +285,7 @@ final class CustomerController extends BaseApiController
     #[OA\Post(responses: [new OA\Response(response: 200, description: 'Returns the new created rate', content: new OA\JsonContent(ref: '#/components/schemas/CustomerRate'))])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The customer to add the rate for', required: true)]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/CustomerRateForm'))]
-    #[Route(methods: ['POST'], path: '/{id}/rates', name: 'post_customer_rate', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['POST'], path: '/{id}/rates', name: 'post_customer_rate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function postRateAction(Customer $customer, Request $request): Response
     {
         $rate = new CustomerRate();
@@ -317,7 +317,7 @@ final class CustomerController extends BaseApiController
     #[IsGranted('comments', 'customer')]
     #[OA\Response(response: 200, description: 'Returns a collection of customer comments', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Comment')))]
     #[OA\Parameter(name: 'id', description: 'The customer whose comments will be returned', in: 'path', required: true)]
-    #[Route(path: '/{id}/comments', name: 'get_customer_comments', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route(path: '/{id}/comments', name: 'get_customer_comments', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['GET'])]
     public function getCommentsAction(#[MapEntity(mapping: ['id' => 'id'])] Customer $customer): Response
     {
         $comments = $this->repository->getComments($customer);
@@ -336,7 +336,7 @@ final class CustomerController extends BaseApiController
     #[OA\Post(responses: [new OA\Response(response: 200, description: 'Returns the newly created customer comment', content: new OA\JsonContent(ref: '#/components/schemas/Comment'))])]
     #[OA\Parameter(name: 'id', description: 'The customer to add the comment for', in: 'path', required: true)]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/CommentForm'))]
-    #[Route(path: '/{id}/comments', name: 'post_customer_comment', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(path: '/{id}/comments', name: 'post_customer_comment', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['POST'])]
     public function postCommentAction(#[MapEntity(mapping: ['id' => 'id'])] Customer $customer, Request $request): Response
     {
         $comment = new CustomerComment($customer);
@@ -372,7 +372,7 @@ final class CustomerController extends BaseApiController
     #[OA\Patch(responses: [new OA\Response(response: 200, description: 'Returns the updated customer comment', content: new OA\JsonContent(ref: '#/components/schemas/Comment'))])]
     #[OA\Parameter(name: 'id', description: 'The customer whose comment will be pinned or unpinned', in: 'path', required: true)]
     #[OA\Parameter(name: 'comment', description: 'The comment whose pinned status will be toggled', in: 'path', required: true)]
-    #[Route(path: '/{id}/comments/{comment}/pin', name: 'toggle_customer_comment_pin', requirements: ['id' => '\d+', 'comment' => '\d+'], methods: ['PATCH'])]
+    #[Route(path: '/{id}/comments/{comment}/pin', name: 'toggle_customer_comment_pin', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'comment' => Identifier::ROUTE_REQUIREMENT], methods: ['PATCH'])]
     public function toggleCommentPin(#[MapEntity(mapping: ['id' => 'id'])] Customer $customer, #[MapEntity(mapping: ['comment' => 'id'])] CustomerComment $comment): Response
     {
         if ($comment->getCustomer() !== $customer) {
@@ -397,7 +397,7 @@ final class CustomerController extends BaseApiController
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Returns no content: 204 on successful delete')])]
     #[OA\Parameter(name: 'id', description: 'The customer whose comment will be removed', in: 'path', required: true)]
     #[OA\Parameter(name: 'comment', description: 'The comment to remove', in: 'path', required: true)]
-    #[Route(path: '/{id}/comments/{comment}', name: 'delete_customer_comment', requirements: ['id' => '\d+', 'comment' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/{id}/comments/{comment}', name: 'delete_customer_comment', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'comment' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function deleteCommentAction(#[MapEntity(mapping: ['id' => 'id'])] Customer $customer, #[MapEntity(mapping: ['comment' => 'id'])] CustomerComment $comment): Response
     {
         if ($comment->getCustomer() !== $customer) {
@@ -407,18 +407,5 @@ final class CustomerController extends BaseApiController
         $this->repository->deleteComment($comment);
 
         return $this->viewHandler->handle(new View(null, Response::HTTP_NO_CONTENT));
-    }
-
-    /**
-     * Create team for customer
-     *
-     * REMOVED: this endpoint was removed, use `POST /api/teams/` instead.
-     */
-    #[OA\Post(description: 'REMOVED: this endpoint was removed, use `POST /api/teams/` instead.', responses: [new OA\Response(response: 410, description: 'This endpoint was removed')], deprecated: true)]
-    #[OA\Parameter(name: 'id', description: 'The customer to create a default team for', in: 'path', required: true)]
-    #[Route(path: '/{id}/team', name: 'post_customer_team', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function postDefaultTeamAction(): Response
-    {
-        throw new GoneHttpException('This endpoint was removed, use "POST /api/teams/" instead.');
     }
 }

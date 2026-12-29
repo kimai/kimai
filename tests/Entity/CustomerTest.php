@@ -44,9 +44,8 @@ class CustomerTest extends AbstractEntityTestCase
         self::assertNull($sut->getInvoiceEmail());
         self::assertNull($sut->getBuyerReference());
         self::assertNull($sut->getCountry());
-        self::assertEquals('en', $sut->getLanguage());
-        self::assertEquals('EUR', $sut->getCurrency());
-        self::assertEquals('EUR', Customer::DEFAULT_CURRENCY);
+        self::assertSame('en', $sut->getLanguage());
+        self::assertSame('EUR', $sut->getCurrency());
         self::assertNull($sut->getPhone());
         self::assertNull($sut->getFax());
         self::assertNull($sut->getMobile());
@@ -55,13 +54,13 @@ class CustomerTest extends AbstractEntityTestCase
         self::assertNull($sut->getTimezone());
 
         self::assertNull($sut->getColor());
-        self::assertEquals('#e135f4', $sut->getColorSafe());
+        self::assertSame('#e135f4', $sut->getColorSafe());
         self::assertFalse($sut->hasColor());
         self::assertInstanceOf(Collection::class, $sut->getMetaFields());
-        self::assertEquals(0, $sut->getMetaFields()->count());
+        self::assertCount(0, $sut->getMetaFields());
         self::assertNull($sut->getMetaField('foo'));
         self::assertInstanceOf(Collection::class, $sut->getTeams());
-        self::assertEquals(0, $sut->getTeams()->count());
+        self::assertCount(0, $sut->getTeams());
         self::assertTrue($sut->isNew());
         self::assertNull($sut->getInvoiceText());
         self::assertNull($sut->getInvoiceTemplate());
@@ -72,7 +71,7 @@ class CustomerTest extends AbstractEntityTestCase
         $sut = new Customer('foo');
         self::assertNull($sut->getInvoiceText());
         $sut->setInvoiceText('Some fancy long text to explain that tax should be handled by the receiving party');
-        self::assertEquals('Some fancy long text to explain that tax should be handled by the receiving party', $sut->getInvoiceText());
+        self::assertSame('Some fancy long text to explain that tax should be handled by the receiving party', $sut->getInvoiceText());
     }
 
     public function testInvoiceTemplate(): void
@@ -92,8 +91,8 @@ class CustomerTest extends AbstractEntityTestCase
     public function testSetterAndGetter(): void
     {
         $sut = new Customer('foo-bar');
-        self::assertEquals('foo-bar', $sut->getName());
-        self::assertEquals('foo-bar', (string) $sut);
+        self::assertSame('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', (string) $sut);
 
         $sut->setVisible(false);
         self::assertFalse($sut->isVisible());
@@ -104,11 +103,11 @@ class CustomerTest extends AbstractEntityTestCase
         self::assertTrue($sut->isVisible());
 
         $sut->setComment('hello world');
-        self::assertEquals('hello world', $sut->getComment());
+        self::assertSame('hello world', $sut->getComment());
 
         self::assertFalse($sut->hasColor());
         $sut->setColor('#fffccc');
-        self::assertEquals('#fffccc', $sut->getColor());
+        self::assertSame('#fffccc', $sut->getColor());
         self::assertTrue($sut->hasColor());
 
         $sut->setColor(Constants::DEFAULT_COLOR);
@@ -116,49 +115,49 @@ class CustomerTest extends AbstractEntityTestCase
         self::assertFalse($sut->hasColor());
 
         $sut->setCompany('test company');
-        self::assertEquals('test company', $sut->getCompany());
+        self::assertSame('test company', $sut->getCompany());
 
         $sut->setContact('test contact');
-        self::assertEquals('test contact', $sut->getContact());
+        self::assertSame('test contact', $sut->getContact());
 
         $sut->setPhone('0123456789');
         self::assertEquals('0123456789', $sut->getPhone());
 
         $sut->setFax('asdfghjkl');
-        self::assertEquals('asdfghjkl', $sut->getFax());
+        self::assertSame('asdfghjkl', $sut->getFax());
 
         $sut->setMobile('76576534');
         self::assertEquals('76576534', $sut->getMobile());
 
         $sut->setEmail('test@example.com');
-        self::assertEquals('test@example.com', $sut->getEmail());
+        self::assertSame('test@example.com', $sut->getEmail());
 
         $sut->setHomepage('https://www.example.com');
-        self::assertEquals('https://www.example.com', $sut->getHomepage());
+        self::assertSame('https://www.example.com', $sut->getHomepage());
 
         $sut->setVatId('ID 1234567890');
-        self::assertEquals('ID 1234567890', $sut->getVatId());
+        self::assertSame('ID 1234567890', $sut->getVatId());
 
         $sut->setCountry(null);
         self::assertNull($sut->getCountry());
 
         $sut->setLanguage('es');
-        self::assertEquals('es', $sut->getLanguage());
+        self::assertSame('es', $sut->getLanguage());
 
         $sut->setCurrency('USD');
-        self::assertEquals('USD', $sut->getCurrency());
+        self::assertSame('USD', $sut->getCurrency());
 
         $sut->setCurrency(null);
         self::assertNull($sut->getCurrency());
 
         $sut->setInvoiceEmail('invoice@example.com');
-        self::assertEquals('invoice@example.com', $sut->getInvoiceEmail());
+        self::assertSame('invoice@example.com', $sut->getInvoiceEmail());
 
         $sut->setInvoiceEmail(null);
         self::assertNull($sut->getInvoiceEmail());
 
         $sut->setBuyerReference('BR-876876876876');
-        self::assertEquals('BR-876876876876', $sut->getBuyerReference());
+        self::assertSame('BR-876876876876', $sut->getBuyerReference());
 
         $sut->setBuyerReference(null);
         self::assertNull($sut->getBuyerReference());
@@ -173,16 +172,16 @@ sdfsadf
 sdfarwt34
 786876 uitiutziuz');
 
-        self::assertEquals('address line 1', $sut->getAddressLine1());
-        self::assertEquals('address line 2', $sut->getAddressLine2());
-        self::assertEquals('address line 3', $sut->getAddressLine3());
-        self::assertEquals('looney toon', $sut->getCity());
-        self::assertEquals('zip 12345', $sut->getPostCode());
-        self::assertEquals('foo bar
+        self::assertSame('address line 1', $sut->getAddressLine1());
+        self::assertSame('address line 2', $sut->getAddressLine2());
+        self::assertSame('address line 3', $sut->getAddressLine3());
+        self::assertSame('looney toon', $sut->getCity());
+        self::assertSame('zip 12345', $sut->getPostCode());
+        self::assertSame('foo bar
 sdfsadf
 sdfarwt34
 786876 uitiutziuz', $sut->getAddress());
-        self::assertEquals('address line 1
+        self::assertSame('address line 1
 address line 2
 address line 3
 zip 12345 looney toon', $sut->getFormattedAddress());
@@ -209,25 +208,25 @@ zip 12345 looney toon', $sut->getFormattedAddress());
         $meta = new CustomerMeta();
         $meta->setName('foo')->setValue('bar2')->setType('test');
         self::assertInstanceOf(Customer::class, $sut->setMetaField($meta));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test', $result->getType());
+        self::assertSame('test', $result->getType());
         self::assertEquals('bar2', $result->getValue());
 
         $meta2 = new CustomerMeta();
         $meta2->setName('foo')->setValue('bar')->setType('test2');
         self::assertInstanceOf(Customer::class, $sut->setMetaField($meta2));
-        self::assertEquals(1, $sut->getMetaFields()->count());
+        self::assertCount(1, $sut->getMetaFields());
         self::assertCount(0, $sut->getVisibleMetaFields());
 
         $result = $sut->getMetaField('foo');
         self::assertSame($result, $meta);
-        self::assertEquals('test2', $result->getType());
+        self::assertSame('test2', $result->getType());
 
         $sut->setMetaField((new CustomerMeta())->setName('blub')->setIsVisible(true));
         $sut->setMetaField((new CustomerMeta())->setName('blab')->setIsVisible(true));
-        self::assertEquals(3, $sut->getMetaFields()->count());
+        self::assertCount(3, $sut->getMetaFields());
         self::assertCount(2, $sut->getVisibleMetaFields());
     }
 
@@ -337,10 +336,10 @@ zip 12345 looney toon', $sut->getFormattedAddress());
             $cloneMeta = $clone->getMetaField($metaField->getName());
             self::assertEquals($cloneMeta->getValue(), $metaField->getValue());
         }
-        self::assertEquals($clone->getBudget(), $sut->getBudget());
-        self::assertEquals($clone->getTimeBudget(), $sut->getTimeBudget());
+        self::assertSame($clone->getBudget(), $sut->getBudget());
+        self::assertSame($clone->getTimeBudget(), $sut->getTimeBudget());
         self::assertEquals($clone->getColor(), $sut->getColor());
-        self::assertEquals('DE-0123456789', $clone->getVatId());
-        self::assertEquals('mycustomer', $clone->getName());
+        self::assertSame('DE-0123456789', $clone->getVatId());
+        self::assertSame('mycustomer', $clone->getName());
     }
 }

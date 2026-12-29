@@ -28,7 +28,7 @@
     'actions':       {'class': 'actions alwaysVisible'},
 }) %}
 {% set tableName = 'project_daterange_reporting' %}
-{% set queryValue = app.request.query.get('view') %}
+{% set queryValue = form.view.vars.value %}
 
 {% block main_before %}
     {{ tables.data_table_column_modal(tableName, columns) }}
@@ -111,31 +111,31 @@
                         {% for entry in mapping.projects|sort((a, b) => a.entity.name <=> b.entity.name) %}
                             {% set project = entry.entity %}
                             <tr {{ widgets.project_row_attr(project, queryEnd) }}>
-                            {% for name, column_config in columns %}
-                                <td class="{{ tables.data_table_column_class(tableName, columns, name) }}">
-                                {% if name == 'name' %}
-                                    {{ widgets.label_project(project) }}
-                                {% elseif name == 'duration' %}
-                                    {{ entry.statistic.duration|duration }}
-                                {% elseif name == 'revenue' %}
-                                    {{ entry.statistic.rateBillable|money(currency) }}
-                                {% elseif name == 'costs' %}
-                                    {{ entry.statistic.internalRate|money(currency) }}
-                                {% elseif name == 'profit' %}
-                                    {{ (entry.statistic.rateBillable - entry.statistic.internalRate)|money(currency) }}
-                                {% elseif name == 'timeBudget' %}
-                                    {% if is_granted('time', project) %}
-                                        {{ progress.progressbar_timebudget(entry) }}
-                                    {% endif %}
-                                {% elseif name == 'budget' %}
-                                    {% if is_granted('budget', project) %}
-                                        {{ progress.progressbar_budget(entry, currency) }}
-                                    {% endif %}
-                                {% elseif name == 'actions' %}
-                                    {{ projectActions.project(project, 'custom', true, {'daterange': date_range(queryBegin, queryEnd)}) }}
-                                {% endif %}
-                                </td>
-                            {% endfor %}
+                                {% for name, column_config in columns %}
+                                    <td class="{{ tables.data_table_column_class(tableName, columns, name) }}">
+                                        {% if name == 'name' %}
+                                            {{ widgets.label_project(project) }}
+                                        {% elseif name == 'duration' %}
+                                            {{ entry.statistic.duration|duration }}
+                                        {% elseif name == 'revenue' %}
+                                            {{ entry.statistic.rateBillable|money(currency) }}
+                                        {% elseif name == 'costs' %}
+                                            {{ entry.statistic.internalRate|money(currency) }}
+                                        {% elseif name == 'profit' %}
+                                            {{ (entry.statistic.rateBillable - entry.statistic.internalRate)|money(currency) }}
+                                        {% elseif name == 'timeBudget' %}
+                                            {% if is_granted('time', project) %}
+                                                {{ progress.progressbar_timebudget(entry) }}
+                                            {% endif %}
+                                        {% elseif name == 'budget' %}
+                                            {% if is_granted('budget', project) %}
+                                                {{ progress.progressbar_budget(entry, currency) }}
+                                            {% endif %}
+                                        {% elseif name == 'actions' %}
+                                            {{ projectActions.project(project, 'custom', true, {'daterange': date_range(queryBegin, queryEnd)}) }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
                             </tr>
                         {% endfor %}
                     {% endfor %}

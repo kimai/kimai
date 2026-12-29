@@ -379,7 +379,7 @@ class TwoFactorLoginTest extends AbstractControllerBaseTestCase
         $link = $this->createLoginLinkParameters(UserFixtures::USERNAME_SUPER_ADMIN);
 
         // instead of opening the link (which requires the TOTP code), the attacker forges a remember-me cookie from it
-        $details = new RememberMeDetails(User::class, $link['user'], $link['expires'], $link['hash']);
+        $details = new RememberMeDetails($link['user'], $link['expires'], $link['hash']);
         $client->getCookieJar()->set(new Cookie(self::REMEMBER_ME_COOKIE, $details->toString()));
 
         $this->request($client, '/homepage');
@@ -529,7 +529,7 @@ class TwoFactorLoginTest extends AbstractControllerBaseTestCase
             ]);
             $this->assertIsRedirect($client, '/resetting/check-email');
 
-            self::assertEmailCount(1);
+            self::assertQueuedEmailCount(1);
             $email = self::getMailerMessage();
             self::assertInstanceOf(Email::class, $email);
             preg_match('#href="([^"]+/auth/link/check\?[^"]+)"#', (string) $email->getHtmlBody(), $matches);

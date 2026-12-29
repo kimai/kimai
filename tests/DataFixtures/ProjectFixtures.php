@@ -43,14 +43,14 @@ final class ProjectFixtures implements TestFixture
         return $this->amount;
     }
 
-    public function setAmount(int $amount): ProjectFixtures
+    public function setAmount(int $amount): self
     {
         $this->amount = $amount;
 
         return $this;
     }
 
-    public function setIsVisible(bool $visible): ProjectFixtures
+    public function setIsVisible(bool $visible): self
     {
         $this->isVisible = $visible;
 
@@ -59,9 +59,8 @@ final class ProjectFixtures implements TestFixture
 
     /**
      * @param Customer[] $customers
-     * @return ProjectFixtures
      */
-    public function setCustomers(array $customers): ProjectFixtures
+    public function setCustomers(array $customers): self
     {
         $this->customers = $customers;
 
@@ -70,11 +69,8 @@ final class ProjectFixtures implements TestFixture
 
     /**
      * Will be called prior to persisting the object.
-     *
-     * @param callable $callback
-     * @return ProjectFixtures
      */
-    public function setCallback(callable $callback): ProjectFixtures
+    public function setCallback(callable $callback): self
     {
         $this->callback = $callback;
 
@@ -82,7 +78,6 @@ final class ProjectFixtures implements TestFixture
     }
 
     /**
-     * @param ObjectManager $manager
      * @return Project[]
      */
     public function load(ObjectManager $manager): array

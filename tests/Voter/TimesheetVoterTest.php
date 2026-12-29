@@ -38,7 +38,7 @@ class TimesheetVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getVoter(TimesheetVoter::class);
 
-        self::assertEquals($result, $sut->vote($token, $subject, [$attribute]));
+        self::assertSame($result, $sut->vote($token, $subject, [$attribute]));
     }
 
     #[DataProvider('getTestData')]
@@ -47,7 +47,7 @@ class TimesheetVoterTest extends AbstractVoterTestCase
         $this->assertVote($user, $subject, $attribute, $result);
     }
 
-    public static function getTestData()
+    public static function getTestData(): \Iterator
     {
         $user0 = self::getTestUser(0, 'unknown');
         $user1 = self::getTestUser(1, User::ROLE_USER);
@@ -110,10 +110,10 @@ class TimesheetVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken($user, 'bar', $user->getRoles());
         $sut = $this->getLockdownVoter($lockdownBegin, $lockdownEnd, $lockdownGrace);
 
-        self::assertEquals($expected, $sut->vote($token, $timesheet, [$permission]));
+        self::assertSame($expected, $sut->vote($token, $timesheet, [$permission]));
     }
 
-    public static function getLockDownTestData()
+    public static function getLockDownTestData(): \Iterator
     {
         yield ['view', VoterInterface::ACCESS_GRANTED, '+1 days', 'first day of this month', 'last day of this month', '+10 days'];
         yield ['start', VoterInterface::ACCESS_DENIED, '+1 days', 'first day of this month', 'last day of this month', '+10 days'];

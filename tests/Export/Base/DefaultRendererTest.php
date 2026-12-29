@@ -20,6 +20,7 @@ use App\Tests\Mocks\Export\CsvRendererFactoryMock;
 use App\Tests\Mocks\Export\HtmlRendererFactoryMock;
 use App\Tests\Mocks\Export\PdfRendererFactoryMock;
 use App\Tests\Mocks\Export\XlsxRendererFactoryMock;
+use App\Tests\TemplateCheckTrait;
 use App\Tests\TemplateSandboxTrait;
 use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,6 +40,7 @@ use Twig\Loader\FilesystemLoader;
 #[Group('integration')]
 class DefaultRendererTest extends AbstractRendererTestCase
 {
+    use TemplateCheckTrait;
     use TemplateSandboxTrait;
 
     private function createServiceExport(Environment $environment, TemplateSandbox $sandbox): ServiceExport
@@ -48,7 +50,7 @@ class DefaultRendererTest extends AbstractRendererTestCase
         $logger = $this->createMock(LoggerInterface::class);
 
         return new ServiceExport(
-            $this->createMock(EventDispatcherInterface::class),
+            $this->createStub(EventDispatcherInterface::class),
             (new HtmlRendererFactoryMock($this))->create($sandbox),
             (new PdfRendererFactoryMock($this))->create($environment, $sandbox),
             (new CsvRendererFactoryMock($this))->create(),
@@ -74,19 +76,19 @@ class DefaultRendererTest extends AbstractRendererTestCase
 
         // make sure that the default templates do NOT violate the Twig SecurityPolicy
         $response = $this->render($renderer[0]);
-        self::assertEquals('text/csv', $response->headers->get('Content-Type'));
+        self::assertSame('text/csv', $response->headers->get('Content-Type'));
         self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '');
 
         $response = $this->render($renderer[1]);
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type') ?? '');
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type') ?? '');
         self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '');
 
         $response = $this->render($renderer[2]);
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type') ?? '');
+        self::assertSame('application/pdf', $response->headers->get('Content-Type') ?? '');
         self::assertStringContainsString('attachment; filename', $response->headers->get('Content-Disposition') ?? '');
 
         $response = $this->render($renderer[3]);
-        self::assertEquals('text/html', $response->headers->get('Content-Type') ?? '');
+        self::assertSame('text/html', $response->headers->get('Content-Type') ?? '');
         // HTML is attached to the body and twig is a mock in this setupo, so we just receive an empty string
     }
 
@@ -131,16 +133,28 @@ class DefaultRendererTest extends AbstractRendererTestCase
             return;
         }
 
-        $sut = $this->createServiceExport($twig, $this->getTemplateSandbox());
-        foreach ($dirs as $dir) {
-            $sut->addDirectory($dir);
+        $defaultRenderers = $this->createServiceExport($twig, $this->getTemplateSandbox())->getRenderer();
+        self::assertCount(4, $defaultRenderers);
+        foreach ($defaultRenderers as $renderer) {
+            $this->checkTemplate($renderer->getId(), 'export', function () use ($renderer): void {
+                self::assertInstanceOf(Response::class, $this->render($renderer));
+            });
         }
 
-        $renderers = $sut->getRenderer();
-        self::assertCount(4 + \count($files), $renderers);
-        foreach ($renderers as $renderer) {
-            $response = $this->render($renderer);
-            self::assertInstanceOf(Response::class, $response);
+        $amount = 0;
+        foreach ($dirs as $dir) {
+            $sut = $this->createServiceExport($twig, $this->getTemplateSandbox());
+            $sut->addDirectory($dir);
+
+            foreach (\array_slice($sut->getRenderer(), 4) as $renderer) {
+                $amount++;
+                $this->checkTemplate($dir . '/' . $renderer->getId(), 'export', function () use ($renderer): void {
+                    self::assertInstanceOf(Response::class, $this->render($renderer));
+                });
+            }
         }
+        self::assertCount($amount, $files);
+
+        $this->assertNoTemplateErrors();
     }
 }

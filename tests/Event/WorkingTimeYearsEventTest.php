@@ -26,7 +26,7 @@ class WorkingTimeYearsEventTest extends TestCase
         $sut = new WorkingTimeYearsEvent([$year1, $year2], clone $date);
 
         self::assertSame([$year1, $year2], $sut->getYears());
-        self::assertEquals('2023-02-10', $sut->getUntil()->format('Y-m-d'));
+        self::assertSame('2023-02-10', $sut->getUntil()->format('Y-m-d'));
     }
 
     public function testEmpty(): void

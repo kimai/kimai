@@ -39,7 +39,7 @@ class NoSpecialCharactersValidatorTest extends ConstraintValidatorTestCase
     public function testGetTargets(): void
     {
         $constraint = new NoSpecialCharacters();
-        self::assertEquals('property', $constraint->getTargets());
+        self::assertSame('property', $constraint->getTargets());
     }
 
     public static function getValidTestData(): array

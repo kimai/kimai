@@ -33,13 +33,13 @@ class DateTimeFactoryTest extends TestCase
     public function testGetTimezone(): void
     {
         $sut = $this->createDateTimeFactory(self::TEST_TIMEZONE);
-        self::assertEquals(self::TEST_TIMEZONE, $sut->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $sut->getTimezone()->getName());
     }
 
     public function testGetTimezoneWithFallbackTimezone(): void
     {
         $sut = $this->createDateTimeFactory();
-        self::assertEquals(date_default_timezone_get(), $sut->getTimezone()->getName());
+        self::assertSame(date_default_timezone_get(), $sut->getTimezone()->getName());
     }
 
     public function testGetStartOfMonth(): void
@@ -51,18 +51,18 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals(0, $dateTime->format('i'));
         self::assertEquals(0, $dateTime->format('s'));
         self::assertEquals(1, $dateTime->format('d'));
-        self::assertEquals($expected->format('m'), $dateTime->format('m'));
-        self::assertEquals($expected->format('Y'), $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame($expected->format('m'), $dateTime->format('m'));
+        self::assertSame($expected->format('Y'), $dateTime->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
 
         $dateTime = $sut->getStartOfMonth('now');
         self::assertEquals(0, $dateTime->format('H'));
         self::assertEquals(0, $dateTime->format('i'));
         self::assertEquals(0, $dateTime->format('s'));
         self::assertEquals(1, $dateTime->format('d'));
-        self::assertEquals($expected->format('m'), $dateTime->format('m'));
-        self::assertEquals($expected->format('Y'), $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame($expected->format('m'), $dateTime->format('m'));
+        self::assertSame($expected->format('Y'), $dateTime->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
 
         $expected = new DateTime('now', new DateTimeZone('Atlantic/Canary'));
         $dateTime = $sut->getStartOfMonth($expected);
@@ -70,46 +70,57 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals(0, $dateTime->format('i'));
         self::assertEquals(0, $dateTime->format('s'));
         self::assertEquals(1, $dateTime->format('d'));
-        self::assertEquals($expected->format('m'), $dateTime->format('m'));
-        self::assertEquals($expected->format('Y'), $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame($expected->format('m'), $dateTime->format('m'));
+        self::assertSame($expected->format('Y'), $dateTime->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
     }
 
     public function testGetEndOfMonth(): void
     {
+        $expected = new DateTime('2024-08-13', new DateTimeZone(self::TEST_TIMEZONE));
+        $sut = $this->createDateTimeFactory(self::TEST_TIMEZONE);
+        $dateTime = $sut->getEndOfMonth($expected);
+        self::assertEquals(23, $dateTime->format('H'));
+        self::assertEquals(59, $dateTime->format('i'));
+        self::assertEquals(59, $dateTime->format('s'));
+        self::assertEquals('31', $dateTime->format('d'));
+        self::assertEquals('08', $dateTime->format('m'));
+        self::assertEquals('2024', $dateTime->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+
         $expected = new DateTime('last day of this month', new DateTimeZone(self::TEST_TIMEZONE));
         $sut = $this->createDateTimeFactory(self::TEST_TIMEZONE);
         $dateTime = $sut->getEndOfMonth();
         self::assertEquals(23, $dateTime->format('H'));
         self::assertEquals(59, $dateTime->format('i'));
         self::assertEquals(59, $dateTime->format('s'));
-        self::assertEquals($expected->format('d'), $dateTime->format('d'));
-        self::assertEquals($expected->format('m'), $dateTime->format('m'));
-        self::assertEquals($expected->format('Y'), $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame($expected->format('d'), $dateTime->format('d'));
+        self::assertSame($expected->format('m'), $dateTime->format('m'));
+        self::assertSame($expected->format('Y'), $dateTime->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
 
         $sut = $this->createDateTimeFactory(self::TEST_TIMEZONE);
         $dateTime = $sut->getEndOfMonth('last day of this month');
         self::assertEquals(23, $dateTime->format('H'));
         self::assertEquals(59, $dateTime->format('i'));
         self::assertEquals(59, $dateTime->format('s'));
-        self::assertEquals($expected->format('d'), $dateTime->format('d'));
-        self::assertEquals($expected->format('m'), $dateTime->format('m'));
-        self::assertEquals($expected->format('Y'), $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame($expected->format('d'), $dateTime->format('d'));
+        self::assertSame($expected->format('m'), $dateTime->format('m'));
+        self::assertSame($expected->format('Y'), $dateTime->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
 
         $expected = new DateTime('last day of this month', new DateTimeZone('Atlantic/Canary'));
         $dateTime = $sut->getEndOfMonth($expected);
         self::assertEquals(23, $dateTime->format('H'));
         self::assertEquals(59, $dateTime->format('i'));
         self::assertEquals(59, $dateTime->format('s'));
-        self::assertEquals($expected->format('d'), $dateTime->format('d'));
-        self::assertEquals($expected->format('m'), $dateTime->format('m'));
-        self::assertEquals($expected->format('Y'), $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame($expected->format('d'), $dateTime->format('d'));
+        self::assertSame($expected->format('m'), $dateTime->format('m'));
+        self::assertSame($expected->format('Y'), $dateTime->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
     }
 
-    public static function getStartOfWeekData()
+    public static function getStartOfWeekData(): \Iterator
     {
         yield [self::createDateTimeFactory(self::TEST_TIMEZONE), 'Monday', 23, 1];
         yield [self::createDateTimeFactory(self::TEST_TIMEZONE, false), 'Monday', 23, 1];
@@ -128,10 +139,10 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals(0, $dateTime->format('s'));
         self::assertEquals($dayNum, $dateTime->format('d'));
         self::assertEquals($day, $dateTime->format('N'));
-        self::assertEquals($dayName, $dateTime->format('l'));
-        self::assertEquals($expected->format('m'), $dateTime->format('m'));
-        self::assertEquals($expected->format('Y'), $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame($dayName, $dateTime->format('l'));
+        self::assertSame($expected->format('m'), $dateTime->format('m'));
+        self::assertSame($expected->format('Y'), $dateTime->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
 
         $dateTime = $sut->getStartOfWeek();
 
@@ -139,12 +150,12 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals(0, $dateTime->format('i'));
         self::assertEquals(0, $dateTime->format('s'));
         self::assertEquals($day, $dateTime->format('N'));
-        self::assertEquals($dayName, $dateTime->format('l'));
+        self::assertSame($dayName, $dateTime->format('l'));
         // month and year can be different when the week started at the end of the month
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
     }
 
-    public static function getEndOfWeekData()
+    public static function getEndOfWeekData(): \Iterator
     {
         yield [self::createDateTimeFactory(self::TEST_TIMEZONE), 'Sunday', 29, 7];
         yield [self::createDateTimeFactory(self::TEST_TIMEZONE, false), 'Sunday', 29, 7];
@@ -163,10 +174,10 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals(59, $dateTime->format('s'));
         self::assertEquals($dayNum, $dateTime->format('d'));
         self::assertEquals($day, $dateTime->format('N'));
-        self::assertEquals($dayName, $dateTime->format('l'));
+        self::assertSame($dayName, $dateTime->format('l'));
         self::assertEquals('07', $dateTime->format('m'));
         self::assertEquals('2018', $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
 
         $dateTime = $sut->getEndOfWeek();
 
@@ -174,9 +185,9 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals(59, $dateTime->format('i'));
         self::assertEquals(59, $dateTime->format('s'));
         self::assertEquals($day, $dateTime->format('N'));
-        self::assertEquals($dayName, $dateTime->format('l'));
+        self::assertSame($dayName, $dateTime->format('l'));
         // month and year can be different when the week started at the end of the month
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
     }
 
     public function testCreateDateTime(): void
@@ -189,7 +200,7 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals('24', $dateTime->format('d'));
         self::assertEquals('07', $dateTime->format('m'));
         self::assertEquals('2015', $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
     }
 
     public function testCreateDateTimeWithDefaultValue(): void
@@ -200,7 +211,7 @@ class DateTimeFactoryTest extends TestCase
         $dateTime = $sut->createDateTime();
         $difference = $expected->getTimestamp() - $dateTime->getTimestamp();
         // poor test, but there shouldn't be more than 2 seconds between the creation of two DateTime objects
-        self::assertTrue(2 >= $difference);
+        self::assertGreaterThanOrEqual($difference, 2);
     }
 
     public function testCreateStartOfYear(): void
@@ -209,29 +220,29 @@ class DateTimeFactoryTest extends TestCase
 
         $now = $sut->createDateTime();
         $year = $sut->createStartOfYear();
-        self::assertEquals(self::TEST_TIMEZONE, $year->getTimezone()->getName());
-        self::assertEquals($now->format('Y'), $year->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $year->getTimezone()->getName());
+        self::assertSame($now->format('Y'), $year->format('Y'));
         self::assertEquals('01', $year->format('m'));
         self::assertEquals('01', $year->format('d'));
-        self::assertEquals('00:00:00', $year->format('H:i:s'));
+        self::assertSame('00:00:00', $year->format('H:i:s'));
         $now->setTime(0, 0, 0);
-        self::assertEquals($now->format('H:i:s'), $year->format('H:i:s'));
+        self::assertSame($now->format('H:i:s'), $year->format('H:i:s'));
 
         $begin = $sut->createDateTime('2017-12-31 23:59:59');
         $year = $sut->createStartOfYear($begin);
-        self::assertEquals(self::TEST_TIMEZONE, $year->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $year->getTimezone()->getName());
         self::assertEquals('2017', $year->format('Y'));
         self::assertEquals('01', $year->format('m'));
         self::assertEquals('01', $year->format('d'));
-        self::assertEquals('00:00:00', $year->format('H:i:s'));
+        self::assertSame('00:00:00', $year->format('H:i:s'));
 
         $begin = new \DateTime('2017-12-01 23:59:59', new DateTimeZone('Atlantic/Canary'));
         $year = $sut->createStartOfYear($begin);
-        self::assertEquals(self::TEST_TIMEZONE, $year->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $year->getTimezone()->getName());
         self::assertEquals('2017', $year->format('Y'));
         self::assertEquals('01', $year->format('m'));
         self::assertEquals('01', $year->format('d'));
-        self::assertEquals('00:00:00', $year->format('H:i:s'));
+        self::assertSame('00:00:00', $year->format('H:i:s'));
     }
 
     public function testCreateEndOfYear(): void
@@ -240,29 +251,29 @@ class DateTimeFactoryTest extends TestCase
 
         $now = $sut->createDateTime();
         $year = $sut->createEndOfYear();
-        self::assertEquals(self::TEST_TIMEZONE, $year->getTimezone()->getName());
-        self::assertEquals($now->format('Y'), $year->format('Y'));
+        self::assertSame(self::TEST_TIMEZONE, $year->getTimezone()->getName());
+        self::assertSame($now->format('Y'), $year->format('Y'));
         self::assertEquals('12', $year->format('m'));
         self::assertEquals('31', $year->format('d'));
-        self::assertEquals('23:59:59', $year->format('H:i:s'));
+        self::assertSame('23:59:59', $year->format('H:i:s'));
         $now->setTime(23, 59, 59);
-        self::assertEquals($now->format('H:i:s'), $year->format('H:i:s'));
+        self::assertSame($now->format('H:i:s'), $year->format('H:i:s'));
 
         $begin = $sut->createDateTime('2017-12-31 23:59:59');
         $year = $sut->createEndOfYear($begin);
-        self::assertEquals(self::TEST_TIMEZONE, $year->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $year->getTimezone()->getName());
         self::assertEquals('2017', $year->format('Y'));
         self::assertEquals('12', $year->format('m'));
         self::assertEquals('31', $year->format('d'));
-        self::assertEquals('23:59:59', $year->format('H:i:s'));
+        self::assertSame('23:59:59', $year->format('H:i:s'));
 
         $begin = new \DateTime('2017-12-01 23:59:59', new DateTimeZone('Atlantic/Canary'));
         $year = $sut->createEndOfYear($begin);
-        self::assertEquals(self::TEST_TIMEZONE, $year->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $year->getTimezone()->getName());
         self::assertEquals('2017', $year->format('Y'));
         self::assertEquals('12', $year->format('m'));
         self::assertEquals('31', $year->format('d'));
-        self::assertEquals('23:59:59', $year->format('H:i:s'));
+        self::assertSame('23:59:59', $year->format('H:i:s'));
     }
 
     public function testCreate(): void
@@ -275,7 +286,7 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals('22', $dateTime->format('d'));
         self::assertEquals('04', $dateTime->format('m'));
         self::assertEquals('2025', $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
     }
 
     public function testCreateFromFormat(): void
@@ -289,6 +300,6 @@ class DateTimeFactoryTest extends TestCase
         self::assertEquals('22', $dateTime->format('d'));
         self::assertEquals('04', $dateTime->format('m'));
         self::assertEquals('2025', $dateTime->format('Y'));
-        self::assertEquals(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
+        self::assertSame(self::TEST_TIMEZONE, $dateTime->getTimezone()->getName());
     }
 }

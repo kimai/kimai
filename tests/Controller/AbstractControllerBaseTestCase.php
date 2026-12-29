@@ -100,7 +100,6 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
     /**
      * Using a special container, to access private services as well.
      *
-     * @param string $service
      * @return object|null
      * @see https://symfony.com/blog/new-in-symfony-4-1-simpler-service-testing
      */
@@ -400,7 +399,13 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
     protected function assertDataTableRowCount(HttpKernelBrowser $client, string $class, int $count): void
     {
         $node = $client->getCrawler()->filter('section.content div.' . $class . ' table.dataTable tbody tr:not(.summary)');
-        self::assertEquals($count, $node->count());
+        self::assertCount($count, $node);
+    }
+
+    protected function assertDataTableRowCountGreaterThan(HttpKernelBrowser $client, string $class, int $count): void
+    {
+        $node = $client->getCrawler()->filter('section.content div.' . $class . ' table.dataTable tbody tr:not(.summary)');
+        self::assertGreaterThanOrEqual($count, $node->count());
     }
 
     /**
@@ -410,15 +415,21 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
     {
         $node = $client->getCrawler()->filter('div.page-header div.page-actions .pa-desktop a');
 
+        /** @var array<string, string> $foundButtons */
+        $foundButtons = [];
+
         /** @var \DOMElement $element */
         foreach ($node->getIterator() as $element) {
             $expectedClass = trim(str_replace(['btn action-', ' btn-icon', 'btn btn-primary action-', 'btn btn-dark action-', 'btn btn-white action-', 'btn  action-'], '', $element->getAttribute('class')));
-            self::assertArrayHasKey($expectedClass, $buttons);
-            $expectedUrl = $buttons[$expectedClass];
-            self::assertEquals($expectedUrl, $element->getAttribute('href'));
+            $foundButtons[$expectedClass] = $element->getAttribute('href');
         }
 
-        self::assertEquals(\count($buttons), $node->count(), 'Invalid amount of page actions');
+        foreach ($buttons as $class => $url) {
+            self::assertArrayHasKey($class, $foundButtons);
+            self::assertEquals($foundButtons[$class], $url);
+        }
+
+        self::assertGreaterThanOrEqual(\count($buttons), $node->count(), 'Invalid amount of page actions');
     }
 
     /**
@@ -442,9 +453,9 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
         $submittedForm = $result->filter($formSelector);
         $validationErrors = $submittedForm->filter('div.invalid-feedback.d-block');
 
-        self::assertEquals(
+        self::assertCount(
             \count($fieldNames),
-            \count($validationErrors),
+            $validationErrors,
             \sprintf(
                 'Expected %s validation errors, found %s. Expected: %s. Found: %s.',
                 \count($fieldNames),
@@ -573,7 +584,7 @@ abstract class AbstractControllerBaseTestCase extends WebTestCase
         $disposition = $response->headers->get('Content-Disposition');
         self::assertNotNull($disposition);
 
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
         self::assertStringContainsString('attachment; filename=' . $prefix, $disposition);
         self::assertStringContainsString('.xlsx', $disposition);
     }

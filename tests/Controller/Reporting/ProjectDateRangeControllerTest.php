@@ -93,7 +93,7 @@ class ProjectDateRangeControllerTest extends AbstractControllerBaseTestCase
         self::assertInstanceOf(BinaryFileResponse::class, $response);
         // temporary file is removed after sending
         self::assertFileDoesNotExist($response->getFile());
-        self::assertEquals('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
         self::assertMatchesRegularExpression('/attachment; filename=kimai-export-projects_\d{4}-\d{2}\.xlsx/', (string) $response->headers->get('Content-Disposition'));
 
         $file = tempnam(sys_get_temp_dir(), 'kimai-test-xlsx');
@@ -124,7 +124,7 @@ class ProjectDateRangeControllerTest extends AbstractControllerBaseTestCase
         $sheet = $this->assertExport($client, '/reporting/project_daterange/export?view=1');
 
         self::assertEquals(['Customer', 'Duration', 'Revenue', 'Costs', 'Profit'], $sheet->rangeToArray('A1:E1')[0]);
-        self::assertEquals('E', $sheet->getHighestColumn());
+        self::assertSame('E', $sheet->getHighestColumn());
         // header + one row per customer + totals
         $lastRow = $sheet->getHighestDataRow();
         self::assertGreaterThanOrEqual(3, $lastRow);

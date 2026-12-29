@@ -46,10 +46,10 @@ class ActivityStatisticTest extends AbstractTimesheetCountedStatisticTestCase
         self::assertNull($sut->getName());
 
         $activity->setName('FOO');
-        self::assertEquals('FOO', $sut->getName());
+        self::assertSame('FOO', $sut->getName());
 
         $activity->setColor('#000000');
-        self::assertEquals('#000000', $sut->getColor());
+        self::assertSame('#000000', $sut->getColor());
 
         $json = $sut->jsonSerialize();
         self::assertEquals('FOO', $json['name']);

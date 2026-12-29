@@ -45,7 +45,7 @@ class EnvironmentVoterTest extends AbstractVoterTestCase
     {
         $user = self::getUser(1, User::ROLE_SUPER_ADMIN);
 
-        self::assertEquals(VoterInterface::ACCESS_ABSTAIN, $this->vote($user, $subject, $attribute));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $this->vote($user, $subject, $attribute));
     }
 
     public static function getAbstainData(): \Generator
@@ -62,13 +62,13 @@ class EnvironmentVoterTest extends AbstractVoterTestCase
         $token = $this->createMock(TokenInterface::class);
         $token->method('getUser')->willReturn(null);
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->createVoter()->vote($token, null, ['upload_invoice_template']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->createVoter()->vote($token, null, ['upload_invoice_template']));
     }
 
     #[DataProvider('getUsersWithoutPermission')]
     public function testVoteDeniesWithoutRolePermission(User $user): void
     {
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $this->vote($user, null, 'upload_invoice_template'));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->vote($user, null, 'upload_invoice_template'));
     }
 
     public static function getUsersWithoutPermission(): \Generator
@@ -87,7 +87,7 @@ class EnvironmentVoterTest extends AbstractVoterTestCase
         // run this test with "php -d file_uploads=0" to cover the denied branch
         $expected = filter_var(\ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN) ? VoterInterface::ACCESS_GRANTED : VoterInterface::ACCESS_DENIED;
 
-        self::assertEquals($expected, $this->vote($user, null, 'upload_invoice_template'));
+        self::assertSame($expected, $this->vote($user, null, 'upload_invoice_template'));
     }
 
     private function vote(User $user, mixed $subject, string $attribute): int

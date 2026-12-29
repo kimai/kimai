@@ -20,6 +20,7 @@ use App\Utils\Pagination;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Tag>
@@ -66,7 +67,7 @@ class TagRepository extends EntityRepository
     {
         $qb = $this->createQueryBuilder('t');
 
-        $qb->addOrderBy('t.name', 'ASC');
+        $qb->addOrderBy('t.name', SortDirection::Ascending);
 
         $qb->andWhere($qb->expr()->eq('t.visible', ':visible'));
         $qb->setParameter('visible', true, ParameterType::BOOLEAN);
@@ -105,8 +106,7 @@ class TagRepository extends EntityRepository
      * - name
      * - amount
      *
-     * @param TagQuery $query
-     * @return Pagination<array<string, mixed>>
+     * @return Pagination<array{id: int, name: string, color: string, visible: bool, amount: int}>
      */
     public function getTagCount(TagQuery $query): Pagination
     {
@@ -123,7 +123,7 @@ class TagRepository extends EntityRepository
 
         $paginator = new QueryPaginator($qb1->getQuery(), $counter);
 
-        /** @var Pagination<array<string, mixed>> $pager */
+        /** @var Pagination<array{id: int, name: string, color: string, visible: bool, amount: int}> $pager */
         $pager = new Pagination($paginator);
         $pager->setMaxPerPage($query->getPageSize());
         $pager->setCurrentPage($query->getPage());
@@ -156,7 +156,7 @@ class TagRepository extends EntityRepository
             $qb->setParameter('visible', false, ParameterType::BOOLEAN);
         }
 
-        $qb->addOrderBy($orderBy, $query->getOrder());
+        $qb->addOrderBy($orderBy, $query->getSortDirection());
 
         if ($query->hasSearchTerm()) {
             $helper = new SearchHelper(new SearchConfiguration(['tag.name']));
@@ -170,7 +170,7 @@ class TagRepository extends EntityRepository
     {
         $qb = $this->createQueryBuilder('tag');
 
-        $qb->orderBy('tag.name', 'ASC');
+        $qb->orderBy('tag.name', SortDirection::Ascending);
         $qb->andWhere($qb->expr()->eq('tag.visible', ':visible'));
         $qb->setParameter('visible', true, ParameterType::BOOLEAN);
 

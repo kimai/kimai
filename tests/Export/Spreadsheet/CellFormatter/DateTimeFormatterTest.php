@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(DateTimeFormatter::class)]
 class DateTimeFormatterTest extends AbstractFormatterTestCase
 {
-    private $date;
+    private ?\DateTime $date = null;
 
     protected function getFormatter(): CellFormatterInterface
     {
@@ -50,6 +50,6 @@ class DateTimeFormatterTest extends AbstractFormatterTestCase
 
     public function assertCellStyle(Style $style): void
     {
-        self::assertEquals(DateTimeFormatter::DATETIME_FORMAT, $style->getNumberFormat()->getFormatCode());
+        self::assertSame(DateTimeFormatter::DATETIME_FORMAT, $style->getNumberFormat()->getFormatCode());
     }
 }

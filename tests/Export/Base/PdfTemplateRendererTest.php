@@ -43,9 +43,9 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
         $projectStatisticService = $this->createMock(ProjectStatisticService::class);
 
         $security = $this->createMock(Security::class);
-        $security->expects($this->any())->method('getUser')->willReturn(new User());
-        $security->expects($this->any())->method('isGranted')->willReturn(true);
-        $security->expects($this->any())->method('isGranted')->willReturn(true);
+        $security->method('getUser')->willReturn(new User());
+        $security->method('isGranted')->willReturn(true);
+        $security->method('isGranted')->willReturn(true);
 
         $dispatcher = new EventDispatcher();
         $dispatcher->addSubscriber(new MetaFieldColumnSubscriberMock());
@@ -67,18 +67,18 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
 
     public function testConfiguration(): void
     {
-        $sut = $this->getAbstractRenderer($this->createMock(Environment::class));
+        $sut = $this->getAbstractRenderer($this->createStub(Environment::class));
 
-        self::assertEquals('test', $sut->getId());
-        self::assertEquals('bar', $sut->getTitle());
-        self::assertEquals('pdf', $sut->getType());
-        self::assertTrue($sut->isInternal());
+        self::assertSame('test', $sut->getId());
+        self::assertSame('bar', $sut->getTitle());
+        self::assertSame('pdf', $sut->getType());
+        self::assertTrue($sut->isInternal()); // @phpstan-ignore staticMethod.alreadyNarrowedType
     }
 
     public function testDefaultTemplateRender(): void
     {
         $twig = $this->createMock(Environment::class);
-        $twig->expects(self::once())->method('render')->willReturnCallback(function (string $templateName, array $options) {
+        $twig->expects(self::once())->method('render')->willReturnCallback(function (string $templateName, array $options): string {
             if ($templateName !== 'export/renderer.pdf.twig') {
                 $this->fail('Wrong template given, expected "export/renderer.pdf.twig"');
             }
@@ -96,7 +96,7 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
                 'date',
                 'begin',
                 'end',
-                'duration',
+                'duration_decimal',
                 'currency',
                 'rate',
                 'internal_rate',
@@ -154,7 +154,7 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
         ]);
 
         $twig = $this->createMock(Environment::class);
-        $twig->expects(self::once())->method('render')->willReturnCallback(function (string $templateName, array $options) use ($template) {
+        $twig->expects(self::once())->method('render')->willReturnCallback(function (string $templateName, array $options) use ($template): string {
             if ($templateName !== 'export/renderer.pdf.twig') {
                 $this->fail('Wrong template given, expected "export/renderer.pdf.twig"');
             }
@@ -185,7 +185,7 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
         self::assertInstanceOf(Response::class, $response);
 
         $prefix = date('Ymd');
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $prefix . '-Customer_Name-project_name.pdf', $response->headers->get('Content-Disposition'));
 
         $content = $response->getContent();

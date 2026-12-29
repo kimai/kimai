@@ -40,7 +40,7 @@ class PdfRendererTest extends AbstractRendererTestCase
             $projectStatisticService,
             'foo',
             'bar',
-            'export/print.html.twig'
+            'export/pdf-layout.html.twig'
         );
     }
 
@@ -48,8 +48,8 @@ class PdfRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer();
 
-        self::assertEquals('foo', $sut->getId());
-        self::assertEquals('bar', $sut->getTitle());
+        self::assertSame('foo', $sut->getId());
+        self::assertSame('bar', $sut->getTitle());
         self::assertEquals([], $sut->getPdfOptions());
         $sut->setPdfOption('foo', 'bar');
         self::assertEquals(['foo' => 'bar'], $sut->getPdfOptions());
@@ -57,17 +57,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         self::assertEquals(['foo' => 'bar2'], $sut->getPdfOptions());
         $sut->setPdfOption('hello', 'world');
         self::assertEquals(['foo' => 'bar2', 'hello' => 'world'], $sut->getPdfOptions());
-        self::assertFalse($sut->isInternal());
-    }
-
-    #[Group('legacy')]
-    public function testLegacy(): void
-    {
-        $sut = $this->getAbstractRenderer();
-
-        $sut->setTemplate('some'); // @phpstan-ignore method.deprecated
-        $sut->setTitle('xxxxxx'); // @phpstan-ignore method.deprecated
-        self::assertEquals('xxxxxx', $sut->getTitle());
+        self::assertFalse($sut->isInternal()); // @phpstan-ignore staticMethod.alreadyNarrowedType
     }
 
     public function testRender(): void
@@ -78,7 +68,7 @@ class PdfRendererTest extends AbstractRendererTestCase
         self::assertInstanceOf(Response::class, $response);
 
         $prefix = date('Ymd');
-        self::assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        self::assertSame('application/pdf', $response->headers->get('Content-Type'));
         self::assertEquals('attachment; filename=' . $prefix . '-Customer_Name-project_name.pdf', $response->headers->get('Content-Disposition'));
 
         $content = $response->getContent();

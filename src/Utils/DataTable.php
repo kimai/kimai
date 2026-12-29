@@ -17,11 +17,10 @@ use Traversable;
 
 /**
  * @template T
+ * @implements \IteratorAggregate<array-key, T>
  */
 final class DataTable implements \Countable, \IteratorAggregate
 {
-    /** @var Pagination<T>|null */
-    private ?Pagination $pagination = null;
     private ?FormInterface $searchForm = null;
     /** @var FormInterface<MultiUpdateTableDTO>|null */
     private ?FormInterface $batchForm = null;
@@ -34,40 +33,36 @@ final class DataTable implements \Countable, \IteratorAggregate
     private ?string $paginationRoute = null;
     private ?string $title = null;
 
+    /**
+     * @param Pagination<T> $pagination
+     */
     public function __construct(
         private readonly string $tableName,
-        private readonly BaseQuery $query
+        private readonly BaseQuery $query,
+        private readonly Pagination $pagination
     )
     {
     }
 
     public function hasResults(): bool
     {
-        return $this->pagination !== null && $this->pagination->count() > 0;
+        return $this->pagination->count() > 0;
     }
 
     /**
-     * @return Pagination<T>|null
+     * @return Pagination<T>
      */
-    public function getResults(): ?iterable
+    public function getResults(): iterable
     {
         return $this->pagination;
     }
 
     /**
-     * @return Pagination<T>|null
+     * @return Pagination<T>
      */
-    public function getPagination(): ?Pagination
+    public function getPagination(): Pagination
     {
         return $this->pagination;
-    }
-
-    /**
-     * @param Pagination<T>|null $pagination
-     */
-    public function setPagination(?Pagination $pagination): void
-    {
-        $this->pagination = $pagination;
     }
 
     public function getTableName(): string
@@ -144,10 +139,6 @@ final class DataTable implements \Countable, \IteratorAggregate
      * - translation_domain
      * - orderBy (string|false)
      * - order (desc, asc)
-     *
-     * @param string $name
-     * @param array $column
-     * @return void
      */
     public function addColumn(string $name, array $column = []): void
     {
@@ -242,21 +233,16 @@ final class DataTable implements \Countable, \IteratorAggregate
         $this->title = $title;
     }
 
+    /**
+     * return \Traversable<array-key, T>
+     */
     public function getIterator(): Traversable
     {
-        if ($this->pagination === null) {
-            throw new \Exception('Must call setPagination() before getIterator()');
-        }
-
         return $this->pagination->getIterator();
     }
 
     public function count(): int
     {
-        if ($this->pagination === null) {
-            return 0;
-        }
-
         return $this->pagination->count();
     }
 }

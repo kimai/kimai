@@ -34,16 +34,15 @@ final class NoSpecialCharacters extends Constraint
      * @param string[]|null $character
      */
     public function __construct(
-        mixed $options = null,
         ?string $message = null,
         ?array $character = null,
         ?array $groups = null,
         mixed $payload = null
     )
     {
-        parent::__construct($options, $groups, $payload);
         $this->message = $message ?? $this->message;
         $this->characters = $character ?? $this->characters;
+        parent::__construct(groups: $groups, payload: $payload);
     }
 
     public function getTargets(): string

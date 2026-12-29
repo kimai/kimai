@@ -23,7 +23,6 @@ use App\Timesheet\TimesheetService;
 use App\Timesheet\TrackingModeService;
 use App\Validator\ValidationFailedException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -63,20 +62,6 @@ class TimesheetServiceTest extends TestCase
         $service = new TimesheetService($configuration, $repository, $service, $dispatcher, $authorizationChecker, $validator);
 
         return $service;
-    }
-
-    #[Group('legacy')]
-    public function testCannotSavePersistedTimesheetAsNew(): void
-    {
-        $timesheet = $this->createMock(Timesheet::class);
-        $timesheet->expects($this->once())->method('getId')->willReturn(1);
-
-        $sut = $this->getSut();
-
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot create timesheet, already persisted');
-
-        $sut->saveNewTimesheet($timesheet); // @phpstan-ignore method.deprecated
     }
 
     public function testCannotStartTimesheet(): void
@@ -147,10 +132,10 @@ class TimesheetServiceTest extends TestCase
         $timesheet = new Timesheet();
 
         $timesheet->setBegin($begin);
-        self::assertEquals('Africa/Casablanca', $timesheet->getTimezone());
+        self::assertSame('Africa/Casablanca', $timesheet->getTimezone());
 
         $timesheet->setUser($user);
-        self::assertEquals('Africa/Casablanca', $timesheet->getTimezone());
+        self::assertSame('Africa/Casablanca', $timesheet->getTimezone());
 
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->expects($this->once())->method('isGranted')->willReturn(true);
@@ -158,29 +143,7 @@ class TimesheetServiceTest extends TestCase
 
         $sut->saveTimesheet($timesheet);
 
-        self::assertEquals('Europe/Paris', $timesheet->getTimezone());
-    }
-
-    #[Group('legacy')]
-    public function testUpdateTimesheetFixesTimezone(): void
-    {
-        $user = new User();
-        $user->setTimezone('Europe/Paris');
-
-        $begin = new \DateTime('now', new \DateTimeZone('Africa/Casablanca'));
-        $timesheet = new Timesheet();
-
-        $timesheet->setBegin($begin);
-        self::assertEquals('Africa/Casablanca', $timesheet->getTimezone());
-
-        $timesheet->setUser($user);
-        self::assertEquals('Africa/Casablanca', $timesheet->getTimezone());
-
-        $sut = $this->getSut();
-
-        $sut->updateTimesheet($timesheet); // @phpstan-ignore method.deprecated
-
-        self::assertEquals('Europe/Paris', $timesheet->getTimezone());
+        self::assertSame('Europe/Paris', $timesheet->getTimezone());
     }
 
     public function testCannotRestartedPersistedTimesheet(): void
@@ -189,7 +152,7 @@ class TimesheetServiceTest extends TestCase
         $timesheet->expects($this->once())->method('getId')->willReturn(1);
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->method('dispatch')->willReturnCallback(function ($event) {
+        $dispatcher->method('dispatch')->willReturnCallback(function ($event): TimesheetRestartPreEvent {
             self::assertInstanceOf(TimesheetRestartPreEvent::class, $event);
 
             return $event;
@@ -205,7 +168,7 @@ class TimesheetServiceTest extends TestCase
 
     public function testRestartTimesheetDispatchesTwoEvents(): void
     {
-        $timesheet = $this->createMock(Timesheet::class);
+        $timesheet = $this->createStub(Timesheet::class);
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->expects($this->once())->method('isGranted')->willReturn(true);
 
@@ -280,7 +243,7 @@ class TimesheetServiceTest extends TestCase
         $timesheet = new Timesheet();
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->method('dispatch')->willReturnCallback(function ($event) use ($timesheet) {
+        $dispatcher->method('dispatch')->willReturnCallback(function ($event) use ($timesheet): TimesheetDeletePreEvent {
             self::assertInstanceOf(TimesheetDeletePreEvent::class, $event);
             /* @var TimesheetDeletePreEvent $event */
             self::assertSame($timesheet, $event->getTimesheet());
@@ -298,7 +261,7 @@ class TimesheetServiceTest extends TestCase
         $timesheets = [new Timesheet(), new Timesheet()];
 
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->method('dispatch')->willReturnCallback(function ($event) use ($timesheets) {
+        $dispatcher->method('dispatch')->willReturnCallback(function ($event) use ($timesheets): TimesheetDeleteMultiplePreEvent {
             self::assertInstanceOf(TimesheetDeleteMultiplePreEvent::class, $event);
             /* @var TimesheetDeleteMultiplePreEvent $event */
             self::assertSame($timesheets, $event->getTimesheets());

@@ -25,6 +25,7 @@ final class Extensions extends AbstractExtension
     public function getFilters(): array
     {
         return [
+            new TwigFilter('month_picker', [$this, 'formatMonthPicker']),
             new TwigFilter('report_date', [$this, 'formatReportDate']),
             new TwigFilter('docu_link', [$this, 'documentationLink']),
             new TwigFilter('multiline_indent', [$this, 'multilineIndent']),
@@ -92,6 +93,11 @@ final class Extensions extends AbstractExtension
         return $dateTime->format(self::REPORT_DATE);
     }
 
+    public function formatMonthPicker(\DateTimeInterface $dateTime): string
+    {
+        return $dateTime->format('Y-m');
+    }
+
     public function buildDateRange(\DateTimeInterface $begin, \DateTimeInterface $end): string
     {
         return DateRangeType::formatQueryString($begin, $end);
@@ -113,9 +119,6 @@ final class Extensions extends AbstractExtension
 
     /**
      * Returns null instead of the default color if $defaultColor is not set to true.
-     *
-     * @param EntityWithMetaFields $entity
-     * @return string|null
      */
     public function color(EntityWithMetaFields $entity, bool $defaultColor = false): ?string
     {
@@ -139,7 +142,6 @@ final class Extensions extends AbstractExtension
 
     /**
      * @param object $object
-     * @return null|string
      */
     public function getClassName($object): ?string
     {
@@ -164,7 +166,7 @@ final class Extensions extends AbstractExtension
             }
         }
 
-        $parts = array_map(function ($part) use ($indent) {
+        $parts = array_map(function (string $part) use ($indent): string {
             return $indent . $part;
         }, $parts);
 

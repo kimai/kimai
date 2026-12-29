@@ -57,7 +57,7 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(7, \count($result));
+        self::assertCount(7, $result);
         foreach ($result as $user) {
             self::assertIsArray($user);
             self::assertApiResponseTypeStructure('UserCollection', $user);
@@ -143,7 +143,7 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(7, \count($result));
+        self::assertCount(7, $result);
         foreach ($result as $user) {
             self::assertIsArray($user);
             self::assertApiResponseTypeStructure('UserEntity', $user);
@@ -181,7 +181,7 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(1, \count($result));
+        self::assertCount(1, $result);
         foreach ($result as $user) {
             self::assertIsArray($user);
             self::assertApiResponseTypeStructure('UserCollection', $user);
@@ -198,7 +198,7 @@ class UserControllerTest extends APIControllerBaseTestCase
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(8, \count($result));
+        self::assertCount(8, $result);
         foreach ($result as $user) {
             self::assertIsArray($user);
             self::assertApiResponseTypeStructure('UserCollection', $user);
@@ -519,7 +519,7 @@ class UserControllerTest extends APIControllerBaseTestCase
         $user = $this->loadUserFromDatabase(UserFixtures::USERNAME_USER);
         self::assertFalse($user->isSystemAccount());
         self::assertTrue($user->requiresPasswordReset());
-        self::assertEquals('Developer', $user->getTitle());
+        self::assertSame('Developer', $user->getTitle());
     }
 
     public function testPatchActionCannotChangeSystemAccountAndPasswordResetAsTeamlead(): void
@@ -665,7 +665,6 @@ class UserControllerTest extends APIControllerBaseTestCase
             'username' => '1',  // not existing in form
             'email' => '',
             'plainPassword' => '123456', // not existing in form
-            'plainApiToken' => '123456', // not existing in form
             'language' => 'xx',
             'timezone' => 'XXX/YYY',
             'roles' => [

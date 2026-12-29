@@ -39,21 +39,20 @@ abstract class AbstractCalculatorTestCase extends TestCase
     private function assertEmptyModel(CalculatorInterface $sut): void
     {
         $model = $this->getEmptyModel();
-        self::assertEquals('EUR', $model->getCurrency());
+        self::assertSame('EUR', $model->getCurrency());
 
         $sut->setModel($model);
 
         self::assertEquals(0, $sut->getTotal());
         self::assertEquals(0, $sut->getSubtotal());
-        self::assertEquals(0, $sut->getTimeWorked());
-        self::assertEquals(0, \count($sut->getEntries()));
+        self::assertSame(0, $sut->getTimeWorked());
+        self::assertCount(0, $sut->getEntries());
         self::assertEquals(0, $sut->getTax());
         self::assertTax($sut, 0);
     }
 
     protected function assertTax(CalculatorInterface $sut, int $rate): void
     {
-        self::assertEquals($rate, $sut->getVat()); // @phpstan-ignore method.deprecated
         $rows = $sut->getTaxRows();
         self::assertCount(1, $rows);
 
@@ -74,7 +73,7 @@ abstract class AbstractCalculatorTestCase extends TestCase
     {
         $customer = new Customer('foo');
         $template = new InvoiceTemplate();
-        $template->setVat(19);
+        $template->setTaxRate(19.0);
 
         $user = $this->getMockBuilder(User::class)->onlyMethods(['getId'])->disableOriginalConstructor()->getMock();
         $user->method('getId')->willReturn(1);
@@ -109,7 +108,7 @@ abstract class AbstractCalculatorTestCase extends TestCase
         $model->addEntries([$timesheet]);
 
         $sut->setModel($model);
-        self::assertEquals(1, \count($sut->getEntries()));
+        self::assertCount(1, $sut->getEntries());
 
         /** @var Timesheet $result */
         $result = $sut->getEntries()[0];

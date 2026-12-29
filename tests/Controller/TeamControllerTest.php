@@ -93,8 +93,8 @@ class TeamControllerTest extends AbstractControllerBaseTestCase
         $content = $client->getResponse()->getContent();
         self::assertStringContainsString('Grant access to customers', $content);
         self::assertStringContainsString('Grant access to projects', $content);
-        self::assertEquals(1, $client->getCrawler()->filter('form[name=team_customer_form]')->count());
-        self::assertEquals(1, $client->getCrawler()->filter('form[name=team_project_form]')->count());
+        self::assertCount(1, $client->getCrawler()->filter('form[name=team_customer_form]'));
+        self::assertCount(1, $client->getCrawler()->filter('form[name=team_project_form]'));
     }
 
     public function testEditAction(): void

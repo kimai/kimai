@@ -26,7 +26,7 @@ final class PageSetup
     private ?DataTable $dataTable = null;
     private ?FormInterface $paginationForm = null;
 
-    public function __construct(private string $title)
+    public function __construct(private readonly string $title)
     {
     }
 

@@ -43,7 +43,7 @@ class ExtensionsTest extends TestCase
 
     public function testGetFilters(): void
     {
-        $filters = ['report_date', 'docu_link', 'multiline_indent', 'color', 'font_contrast', 'default_color', 'nl2str'];
+        $filters = ['month_picker', 'report_date', 'docu_link', 'multiline_indent', 'color', 'font_contrast', 'default_color', 'nl2str'];
         $sut = $this->getSut();
         $twigFilters = $sut->getFilters();
         self::assertCount(\count($filters), $twigFilters);
@@ -51,7 +51,7 @@ class ExtensionsTest extends TestCase
 
         foreach ($twigFilters as $filter) {
             self::assertInstanceOf(TwigFilter::class, $filter);
-            self::assertEquals($filters[$i++], $filter->getName());
+            self::assertSame($filters[$i++], $filter->getName());
         }
 
         $id = array_search('nl2str', $filters);
@@ -72,7 +72,7 @@ class ExtensionsTest extends TestCase
         /** @var TwigFunction $filter */
         foreach ($twigFunctions as $filter) {
             self::assertInstanceOf(TwigFunction::class, $filter);
-            self::assertEquals($functions[$i++], $filter->getName());
+            self::assertSame($functions[$i++], $filter->getName());
         }
     }
 
@@ -88,7 +88,7 @@ class ExtensionsTest extends TestCase
         /** @var TwigTest $test */
         foreach ($twigTests as $test) {
             self::assertInstanceOf(TwigTest::class, $test);
-            self::assertEquals($tests[$i++], $test->getName());
+            self::assertSame($tests[$i++], $test->getName());
         }
     }
 
@@ -106,10 +106,10 @@ class ExtensionsTest extends TestCase
         $sut = $this->getSut();
         foreach ($data as $input => $expected) {
             $result = $sut->documentationLink($input);
-            self::assertEquals($expected, $result);
+            self::assertSame($expected, $result);
         }
 
-        self::assertEquals(
+        self::assertSame(
             'https://www.kimai.org/documentation/timesheet.html?utm_source=kimai&utm_medium=float-help',
             $sut->documentationLink('timesheet.html', 'float-help')
         );
@@ -118,13 +118,13 @@ class ExtensionsTest extends TestCase
     public function testGetClassName(): void
     {
         $sut = $this->getSut();
-        self::assertEquals('DateTime', $sut->getClassName(new \DateTime()));
-        self::assertEquals('stdClass', $sut->getClassName(new \stdClass()));
+        self::assertSame('DateTime', $sut->getClassName(new \DateTime()));
+        self::assertSame('stdClass', $sut->getClassName(new \stdClass()));
         /* @phpstan-ignore argument.type */
         self::assertNull($sut->getClassName(''));
         /* @phpstan-ignore argument.type */
         self::assertNull($sut->getClassName(null));
-        self::assertEquals('App\Entity\User', $sut->getClassName(new User()));
+        self::assertSame('App\Entity\User', $sut->getClassName(new User()));
     }
 
     public static function getMultilineTestData()
@@ -132,7 +132,7 @@ class ExtensionsTest extends TestCase
         return [
             ['    ', null, ['']],
             ['    ', '', ['']],
-            ['    ', 0, ['    0']],
+            ['    ', '0', ['    0']],
             ['    ', '1dfsdf
 sdfsdf' . PHP_EOL . "\n" .
 ' aksljdfh laksjd hflka sjhdf lakjhsdflak jsdfh' . "\n" .
@@ -157,10 +157,10 @@ sdfsdf' . PHP_EOL . "\n" .
     }
 
     #[DataProvider('getMultilineTestData')]
-    public function testMultilineIndent($indent, $string, $expected): void
+    public function testMultilineIndent(string $indent, ?string $string, array $expected): void
     {
         $sut = $this->getSut();
-        self::assertEquals(implode("\n", $expected), $sut->multilineIndent($string, $indent));
+        self::assertSame(implode("\n", $expected), $sut->multilineIndent($string, $indent));
     }
 
     /**
@@ -172,11 +172,11 @@ sdfsdf' . PHP_EOL . "\n" .
 
         $globalActivity = new Activity();
         self::assertNull($sut->color($globalActivity));
-        self::assertEquals(Constants::DEFAULT_COLOR, $sut->color($globalActivity, true));
+        self::assertSame(Constants::DEFAULT_COLOR, $sut->color($globalActivity, true));
 
         $globalActivity->setColor('#000001');
-        self::assertEquals('#000001', $sut->color($globalActivity));
-        self::assertEquals('#000001', $sut->color($globalActivity, true));
+        self::assertSame('#000001', $sut->color($globalActivity));
+        self::assertSame('#000001', $sut->color($globalActivity, true));
     }
 
     /**
@@ -186,26 +186,26 @@ sdfsdf' . PHP_EOL . "\n" .
     {
         $sut = $this->getSut();
 
-        self::assertEquals('#000000', $sut->calculateFontContrastColor('#ccc'));
+        self::assertSame('#000000', $sut->calculateFontContrastColor('#ccc'));
     }
 
     public function testIsoDayByName(): void
     {
         $sut = $this->getSut();
 
-        self::assertEquals(1, $sut->getIsoDayByName('MoNdAy'));
-        self::assertEquals(2, $sut->getIsoDayByName('tuesDAY'));
-        self::assertEquals(3, $sut->getIsoDayByName('wednesday'));
-        self::assertEquals(4, $sut->getIsoDayByName('thursday'));
-        self::assertEquals(5, $sut->getIsoDayByName('FRIday'));
-        self::assertEquals(6, $sut->getIsoDayByName('saturday'));
-        self::assertEquals(7, $sut->getIsoDayByName('SUNDAY'));
+        self::assertSame(1, $sut->getIsoDayByName('MoNdAy'));
+        self::assertSame(2, $sut->getIsoDayByName('tuesDAY'));
+        self::assertSame(3, $sut->getIsoDayByName('wednesday'));
+        self::assertSame(4, $sut->getIsoDayByName('thursday'));
+        self::assertSame(5, $sut->getIsoDayByName('FRIday'));
+        self::assertSame(6, $sut->getIsoDayByName('saturday'));
+        self::assertSame(7, $sut->getIsoDayByName('SUNDAY'));
         // invalid days will return 'monday'
-        self::assertEquals(1, $sut->getIsoDayByName(''));
-        self::assertEquals(1, $sut->getIsoDayByName('sdfgsdf'));
+        self::assertSame(1, $sut->getIsoDayByName(''));
+        self::assertSame(1, $sut->getIsoDayByName('sdfgsdf'));
     }
 
-    public static function getTestDataReplaceNewline()
+    public static function getTestDataReplaceNewline(): \Iterator
     {
         yield [',', new \stdClass(), new \stdClass()];
         yield [',', null, null];
@@ -217,7 +217,7 @@ sdfsdf' . PHP_EOL . "\n" .
     }
 
     #[DataProvider('getTestDataReplaceNewline')]
-    public function testReplaceNewline(string $replacer, $input, $expected): void
+    public function testReplaceNewline(string $replacer, \stdClass|string|null $input, \stdClass|string|null $expected): void
     {
         $sut = $this->getSut();
 
@@ -231,7 +231,7 @@ sdfsdf' . PHP_EOL . "\n" .
         $begin = new \DateTimeImmutable('2025-02-01 17:13:45');
         $end = new \DateTimeImmutable('2025-02-25 06:10:00');
 
-        self::assertEquals('2025-02-01 - 2025-02-25', $sut->buildDateRange($begin, $end));
+        self::assertSame('2025-02-01 - 2025-02-25', $sut->buildDateRange($begin, $end));
     }
 
     public function testFormatReportDate(): void
@@ -240,7 +240,7 @@ sdfsdf' . PHP_EOL . "\n" .
 
         $date = new \DateTimeImmutable('2024-07-23 17:13:45');
 
-        self::assertEquals('2024-07-23', $sut->formatReportDate($date));
+        self::assertSame('2024-07-23', $sut->formatReportDate($date));
     }
 
     public function testGetRandomColor(): void
@@ -251,17 +251,17 @@ sdfsdf' . PHP_EOL . "\n" .
 
         $fooColor = $sut->randomColor('foo-bar');
         self::assertIsValidColor($fooColor);
-        self::assertEquals($fooColor, $sut->randomColor('foo-bar'));
+        self::assertSame($fooColor, $sut->randomColor('foo-bar'));
     }
 
     public function testGetDefaultColor(): void
     {
         $sut = $this->getSut();
 
-        self::assertEquals('#123456', $sut->defaultColor('#123456'));
-        self::assertEquals(Constants::DEFAULT_COLOR, $sut->defaultColor(null));
-        self::assertEquals(Constants::DEFAULT_COLOR, $sut->defaultColor());
-        self::assertEquals('', $sut->defaultColor(''));
+        self::assertSame('#123456', $sut->defaultColor('#123456'));
+        self::assertSame(Constants::DEFAULT_COLOR, $sut->defaultColor(null));
+        self::assertSame(Constants::DEFAULT_COLOR, $sut->defaultColor());
+        self::assertSame('', $sut->defaultColor(''));
     }
 
     public function testIsNumeric(): void
@@ -275,9 +275,9 @@ sdfsdf' . PHP_EOL . "\n" .
         self::assertTrue(\call_user_func($test->getCallable(), 1.0));
     }
 
-    private static function assertIsValidColor(string $color)
+    private static function assertIsValidColor(string $color): void
     {
         self::assertStringStartsWith('#', $color);
-        self::assertEquals(7, \strlen($color));
+        self::assertSame(7, \strlen($color));
     }
 }

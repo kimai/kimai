@@ -9,7 +9,6 @@
 
 namespace App\Tests\Export;
 
-use App\Entity\User;
 use App\Export\DefaultTemplate;
 use App\Repository\Query\TimesheetQuery;
 use App\Tests\Mocks\MetaFieldColumnSubscriberMock;
@@ -23,17 +22,17 @@ class DefaultTemplateTest extends TestCase
 {
     public function testDefaultValues(): void
     {
-        $template = new DefaultTemplate($this->createMock(EventDispatcherInterface::class), 'foo');
-        self::assertEquals('foo', $template->getId());
-        self::assertEquals('default', $template->getTitle());
-        self::assertEquals('en', $template->getLocale());
+        $template = new DefaultTemplate($this->createStub(EventDispatcherInterface::class), 'foo');
+        self::assertSame('foo', $template->getId());
+        self::assertSame('default', $template->getTitle());
+        self::assertSame('en', $template->getLocale());
         self::assertEquals([], $template->getOptions());
 
         $columns = [
             'date',
             'begin',
             'end',
-            'duration',
+            'duration_decimal',
             'currency',
             'rate',
             'internal_rate',
@@ -59,21 +58,16 @@ class DefaultTemplateTest extends TestCase
         self::assertEquals($columns, $template->getColumns(new TimesheetQuery()));
     }
 
-    public function testFullConstructorWithDecimalDurationAndMetaColumns(): void
+    public function testFullConstructorWithMetaColumns(): void
     {
         $dispatcher = new EventDispatcher();
         $dispatcher->addSubscriber(new MetaFieldColumnSubscriberMock());
 
         $template = new DefaultTemplate($dispatcher, 'hello', null, 'world');
-        self::assertEquals('hello', $template->getId());
-        self::assertEquals('world', $template->getTitle());
+        self::assertSame('hello', $template->getId());
+        self::assertSame('world', $template->getTitle());
         self::assertNull($template->getLocale());
         self::assertEquals([], $template->getOptions());
-
-        $user = new User();
-        $user->setPreferenceValue('export_decimal', true);
-        $query = new TimesheetQuery();
-        $query->setCurrentUser($user);
 
         $columns = [
             'date',
@@ -109,6 +103,6 @@ class DefaultTemplateTest extends TestCase
             'activity.meta.activity-foo',
             'user.meta.mypref',
         ];
-        self::assertEquals($columns, $template->getColumns($query));
+        self::assertEquals($columns, $template->getColumns(new TimesheetQuery()));
     }
 }

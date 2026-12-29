@@ -9,6 +9,7 @@
 
 namespace App\Entity;
 
+use App\Audit\Loggable;
 use App\Doctrine\Behavior\CreatedAt;
 use App\Doctrine\Behavior\CreatedTrait;
 use App\Export\Annotation as Exporter;
@@ -34,6 +35,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[Exporter\Order(['id', 'name', 'project', 'budget', 'timeBudget', 'budgetType', 'color', 'visible', 'comment', 'billable', 'number'])]
 #[Exporter\Expose(name: 'project', label: 'project', exp: 'object.getProject() === null ? null : object.getProject().getName()')]
 #[Constraints\Activity]
+#[Loggable(ignoredProperties: ['createdAt'], title: 'activity')]
 class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
 {
     use BudgetTrait;
@@ -147,14 +149,14 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->project;
     }
 
-    public function setProject(?Project $project): Activity
+    public function setProject(?Project $project): self
     {
         $this->project = $project;
 
         return $this;
     }
 
-    public function setName(string $name): Activity
+    public function setName(string $name): self
     {
         $this->name = $name;
 
@@ -166,7 +168,7 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->name;
     }
 
-    public function setComment(?string $comment): Activity
+    public function setComment(?string $comment): self
     {
         $this->comment = $comment;
 
@@ -178,7 +180,7 @@ class Activity implements EntityWithMetaFields, EntityWithBudget, CreatedAt
         return $this->comment;
     }
 
-    public function setVisible(bool $visible): Activity
+    public function setVisible(bool $visible): self
     {
         $this->visible = $visible;
 

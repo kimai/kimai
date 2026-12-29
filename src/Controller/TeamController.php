@@ -9,6 +9,7 @@
 
 namespace App\Controller;
 
+use App\Doctrine\Identifier;
 use App\Entity\Team;
 use App\Form\TeamEditForm;
 use App\Form\Toolbar\TeamToolbarForm;
@@ -53,8 +54,7 @@ final class TeamController extends AbstractController
 
         $entries = $repository->getPagerfantaForQuery($query);
 
-        $table = new DataTable('admin_teams', $query);
-        $table->setPagination($entries);
+        $table = new DataTable('admin_teams', $query, $entries);
         $table->setSearchForm($form);
         $table->setPaginationRoute('admin_team_paginated');
         $table->setReloadEvents('kimai.teamUpdate');
@@ -85,7 +85,7 @@ final class TeamController extends AbstractController
         return $this->renderEditScreen($team, $request, true);
     }
 
-    #[Route(path: '/{id}/duplicate', name: 'team_duplicate', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/duplicate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'team_duplicate', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     #[IsGranted('edit', 'team')]
@@ -93,20 +93,20 @@ final class TeamController extends AbstractController
     {
         $newTeam = clone $team;
 
-        if ($team->getName() === null) {
+        if (($name = $team->getName()) === null) {
             throw new BadRequestHttpException('Team with empty name cannot be duplicated');
         }
 
         $i = 1;
         do {
-            $newName = \sprintf('%s (%s)', $team->getName(), $i++);
+            $newName = \sprintf('%s (%s)', $name, $i++);
         } while ($this->repository->count(['name' => $newName]) > 0 && $i < 10);
         $newTeam->setName($newName);
 
         return $this->renderEditScreen($newTeam, $request, true);
     }
 
-    #[Route(path: '/{id}/edit', name: 'admin_team_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_team_edit', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     public function editAction(Team $team, Request $request): Response
@@ -114,7 +114,7 @@ final class TeamController extends AbstractController
         return $this->renderEditScreen($team, $request);
     }
 
-    #[Route(path: '/{id}/edit_member', name: 'admin_team_member', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit_member', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_team_member', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('edit', 'team')]
     public function editMemberAction(Team $team, Request $request): Response

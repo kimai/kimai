@@ -85,7 +85,7 @@ class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
 
         // make sure the recording css class exist on tr for targeting running record rows
         $node = $client->getCrawler()->filter('section.content div.datatable_timesheet_admin table.dataTable tbody tr.recording');
-        self::assertEquals(3, $node->count());
+        self::assertCount(3, $node);
     }
 
     public function testIndexActionWithSearchTermQuery(): void
@@ -159,7 +159,7 @@ class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals('invoice_print', $body->getAttribute('class'));
 
         $result = $node->filter('section.invoice table.table tbody tr');
-        self::assertEquals(10, \count($result));
+        self::assertCount(10, $result);
     }
 
     public function testExporterNotFoundAction(): void
@@ -352,7 +352,7 @@ class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
         $client->followRedirect();
 
         $em->clear();
-        self::assertEquals(0, $em->getRepository(Timesheet::class)->count([]));
+        self::assertSame(0, $em->getRepository(Timesheet::class)->count([]));
     }
 
     public function testMultiUpdate(): void
@@ -459,7 +459,7 @@ class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
         /** @var Timesheet $timesheet */
         $timesheet = $em->getRepository(Timesheet::class)->find($newId++);
         self::assertInstanceOf(\DateTime::class, $timesheet->getBegin());
-        self::assertEquals('Europe/London', $timesheet->getBegin()->getTimezone()->getName());
+        self::assertSame('Europe/London', $timesheet->getBegin()->getTimezone()->getName());
         self::assertEquals('Testing is fun!', $timesheet->getDescription());
         self::assertEquals(2016, $timesheet->getRate());
         self::assertEquals(127, $timesheet->getHourlyRate());

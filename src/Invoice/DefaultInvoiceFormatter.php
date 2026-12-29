@@ -14,10 +14,7 @@ use App\Utils\LocaleFormatter;
 
 final class DefaultInvoiceFormatter implements InvoiceFormatter
 {
-    /**
-     * @var LocaleFormatter|null
-     */
-    private $formatter;
+    private ?LocaleFormatter $formatter = null;
 
     public function __construct(private LocaleService $localeService, private string $locale)
     {

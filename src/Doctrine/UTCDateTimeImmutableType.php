@@ -12,13 +12,11 @@ namespace App\Doctrine;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\DBAL\Types\DateTimeImmutableType;
+use Doctrine\DBAL\Types\Exception\InvalidFormat;
 use Doctrine\DBAL\Types\Types;
 
 final class UTCDateTimeImmutableType extends DateTimeImmutableType
 {
-    /**
-     * @var \DateTimeZone|null
-     */
     private static ?\DateTimeZone $utc = null;
 
     /**
@@ -68,8 +66,8 @@ final class UTCDateTimeImmutableType extends DateTimeImmutableType
             }
         }
 
-        throw ConversionException::conversionFailedFormat(
-            $value,
+        throw InvalidFormat::new(
+            \is_scalar($value) ? (string) $value : 'unknown',
             Types::DATETIME_IMMUTABLE,
             $platform->getDateTimeFormatString()
         );

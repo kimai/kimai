@@ -9,6 +9,8 @@
 
 namespace App\Entity;
 
+use App\Audit\Loggable;
+use App\Audit\SensitiveProperty;
 use App\Export\Annotation as Exporter;
 use App\Repository\UserRepository;
 use App\Utils\StringHelper;
@@ -48,32 +50,33 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[Exporter\Expose(name: 'last_login', label: 'lastLogin', type: 'datetime', exp: 'object.getLastLogin()')]
 #[Exporter\Expose(name: 'roles', label: 'roles', type: 'array', exp: 'object.getRoles()')]
 #[Exporter\Expose(name: 'active', label: 'active', type: 'boolean', exp: 'object.isEnabled()')]
-#[Constraints\User(groups: ['UserCreate', 'Registration', 'Default', 'Profile'])]
+#[Constraints\User(groups: ['UserCreate', 'Default', 'Profile'])]
+#[Loggable(ignoredProperties: ['lastLogin'], title: 'user')]
 class User implements UserInterface, EquatableInterface, ThemeUserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface
 {
-    public const PREFERENCE_PASSWORD_RESET = '__pw_reset__';
+    public const string PREFERENCE_PASSWORD_RESET = '__pw_reset__';
     /**
      * Hash of the login link that was created as password reset, see LoginLinkSuccessHandler
      */
-    public const PREFERENCE_PASSWORD_RESET_LINK = '__pw_reset_link__';
+    public const string PREFERENCE_PASSWORD_RESET_LINK = '__pw_reset_link__';
 
-    public const ROLE_USER = 'ROLE_USER';
-    public const ROLE_TEAMLEAD = 'ROLE_TEAMLEAD';
-    public const ROLE_ADMIN = 'ROLE_ADMIN';
-    public const ROLE_SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
+    public const string ROLE_USER = 'ROLE_USER';
+    public const string ROLE_TEAMLEAD = 'ROLE_TEAMLEAD';
+    public const string ROLE_ADMIN = 'ROLE_ADMIN';
+    public const string ROLE_SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
 
-    public const DEFAULT_ROLE = self::ROLE_USER;
-    public const DEFAULT_LANGUAGE = 'en';
-    public const DEFAULT_FIRST_WEEKDAY = 'monday';
+    public const string DEFAULT_ROLE = self::ROLE_USER;
+    public const string DEFAULT_LANGUAGE = 'en';
+    public const string DEFAULT_FIRST_WEEKDAY = 'monday';
 
-    public const AUTH_INTERNAL = 'kimai';
-    public const AUTH_LDAP = 'ldap';
-    public const AUTH_SAML = 'saml';
+    public const string AUTH_INTERNAL = 'kimai';
+    public const string AUTH_LDAP = 'ldap';
+    public const string AUTH_SAML = 'saml';
     /**
      * Methods that must never be called by the attribute mapping of an external user source.
      * Lowercase, because PHP method names are case-insensitive.
      */
-    private const EXTERNAL_MAPPING_ALLOWLIST = [
+    private const array EXTERNAL_MAPPING_ALLOWLIST = [
         'setemail',
         'setavatar',
         'setalias',
@@ -89,7 +92,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         'setuseridentifier',
     ];
 
-    public const WIZARDS = ['intro', 'profile'];
+    public const array WIZARDS = ['intro', 'profile'];
 
     /**
      * Unique User ID
@@ -131,24 +134,11 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
      * URL to the user avatar
      */
     #[ORM\Column(name: 'avatar', type: Types::STRING, length: 255, nullable: true)]
-    #[Assert\Url]
+    #[Assert\Url(requireTld: false)]
     #[Assert\Length(max: 255)]
     #[Serializer\Expose]
     #[Serializer\Groups(['Default'])]
     private ?string $avatar = null;
-    /**
-     * API token (password) for this user
-     * @deprecated since 2.55
-     */
-    #[ORM\Column(name: 'api_token', type: Types::STRING, length: 255, nullable: true)]
-    private ?string $apiToken = null;
-    /**
-     * @internal to be set via form, must not be persisted
-     * @deprecated since 2.55
-     */
-    #[Assert\NotBlank(groups: ['ApiTokenUpdate'])]
-    #[Assert\Length(min: 8, max: 60, groups: ['ApiTokenUpdate'])]
-    private ?string $plainApiToken = null;
     /**
      * User preferences
      *
@@ -189,17 +179,17 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
      */
     private ?bool $isAllowedToSeeAllData = null;
     #[ORM\Column(name: 'username', type: Types::STRING, length: 180, nullable: false)]
-    #[Assert\NotBlank(groups: ['Registration', 'UserCreate', 'Profile'])]
-    #[Assert\Regex(pattern: '/\//', match: false, groups: ['Registration', 'UserCreate', 'Profile'])]
-    #[Assert\Length(min: 2, max: 64, groups: ['Registration', 'UserCreate', 'Profile'])]
+    #[Assert\NotBlank(groups: ['UserCreate', 'Profile'])]
+    #[Assert\Regex(pattern: '/\//', match: false, groups: ['UserCreate', 'Profile'])]
+    #[Assert\Length(min: 2, max: 64, groups: ['UserCreate', 'Profile'])]
     #[Constraints\NoSpecialCharacters]
     #[Serializer\Expose]
     #[Serializer\Groups(['Default'])]
     private ?string $username = null;
     #[ORM\Column(name: 'email', type: Types::STRING, length: 180, nullable: false)]
-    #[Assert\NotBlank(groups: ['Registration', 'UserCreate', 'Profile'])]
+    #[Assert\NotBlank(groups: ['UserCreate', 'Profile'])]
     #[Assert\Length(min: 2, max: 180)]
-    #[Assert\Email(mode: 'html5', groups: ['Registration', 'UserCreate', 'Profile'])]
+    #[Assert\Email(mode: 'html5', groups: ['UserCreate', 'Profile'])]
     #[Serializer\Expose]
     #[Serializer\Groups(['Default'])]
     private ?string $email = null;
@@ -218,22 +208,21 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
      * Encrypted password. Must be persisted.
      */
     #[ORM\Column(name: 'password', type: Types::STRING, nullable: false)]
+    #[SensitiveProperty]
     private ?string $password = null;
     /**
      * Plain password. Used for model validation, not persisted.
      */
-    #[Assert\NotBlank(groups: ['Registration', 'PasswordUpdate', 'UserCreate'])]
-    #[Assert\Length(min: 8, max: 60, groups: ['Registration', 'PasswordUpdate', 'UserCreate', 'ResetPassword', 'ChangePassword'])]
-    #[Constraints\PasswordPolicy(groups: ['Registration', 'PasswordUpdate', 'UserCreate', 'ResetPassword', 'ChangePassword'])]
+    #[Assert\NotBlank(groups: ['PasswordUpdate', 'UserCreate'])]
+    #[Assert\Length(min: 8, max: 60, groups: ['PasswordUpdate', 'UserCreate', 'ResetPassword', 'ChangePassword'])]
+    #[Constraints\PasswordPolicy(groups: ['PasswordUpdate', 'UserCreate', 'ResetPassword', 'ChangePassword'])]
+    #[SensitiveProperty]
     private ?string $plainPassword = null;
+    /**
+     * See LastLoginSubscriber - updates the field immediately in the database
+     */
     #[ORM\Column(name: 'last_login', type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?DateTime $lastLogin = null;
-    /**
-     * Random string sent to the user email address in order to verify it.
-     */
-    #[ORM\Column(name: 'confirmation_token', type: Types::STRING, length: 180, unique: true, nullable: true)]
-    #[Assert\Length(max: 180)]
-    private ?string $confirmationToken = null;
     #[ORM\Column(name: 'password_requested_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $passwordRequestedAt = null;
     /**
@@ -250,6 +239,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
      * TODO reduce the length, which was initially forgotten and set to 255, as this is the default for MySQL with Doctrine (see migration Version20230126002049)
      */
     #[ORM\Column(name: 'totp_secret', type: Types::STRING, length: 255, nullable: true)]
+    #[SensitiveProperty]
     private ?string $totpSecret = null;
     #[ORM\Column(name: 'totp_enabled', type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
     private bool $totpEnabled = false;
@@ -257,12 +247,12 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     #[Serializer\Expose]
     #[Serializer\Groups(['Default'])]
     private bool $systemAccount = false;
-    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\ManyToOne(targetEntity: self::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     #[Serializer\Expose]
     #[Serializer\Groups(['User_Entity'])]
     #[OA\Property(ref: '#/components/schemas/User')]
-    private ?User $supervisor = null;
+    private ?self $supervisor = null;
     #[ORM\Column(name: 'signature_date', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $signatureDate = null;
 
@@ -285,14 +275,14 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->registeredAt;
     }
 
-    public function setRegisteredAt(DateTime $registeredAt): User
+    public function setRegisteredAt(DateTime $registeredAt): self
     {
         $this->registeredAt = $registeredAt;
 
         return $this;
     }
 
-    public function setAlias(?string $alias): User
+    public function setAlias(?string $alias): self
     {
         $this->alias = StringHelper::ensureMaxLength($alias, 60);
 
@@ -309,7 +299,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->title;
     }
 
-    public function setTitle(?string $title): User
+    public function setTitle(?string $title): self
     {
         $this->title = StringHelper::ensureMaxLength($title, 50);
 
@@ -321,57 +311,9 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->avatar;
     }
 
-    public function setAvatar(?string $avatar): User
+    public function setAvatar(?string $avatar): self
     {
         $this->avatar = $avatar;
-
-        return $this;
-    }
-
-    /**
-     * @deprecated since 2.57
-     */
-    public function getApiToken(): ?string
-    {
-        return $this->apiToken;
-    }
-
-    /**
-     * @deprecated since 2.57
-     */
-    public function setApiToken(?string $apiToken): User
-    {
-        $this->apiToken = $apiToken;
-
-        return $this;
-    }
-
-    /**
-     * @deprecated since 2.15
-     */
-    #[Serializer\VirtualProperty]
-    #[Serializer\SerializedName('apiToken')]
-    #[Serializer\Groups(['Default'])]
-    #[OA\Property(description: 'DEPRECATED - switch to API tokens instead', deprecated: true)]
-    public function hasApiToken(): bool
-    {
-        return $this->apiToken !== null;
-    }
-
-    /**
-     * @deprecated since 2.57
-     */
-    public function getPlainApiToken(): ?string
-    {
-        return $this->plainApiToken;
-    }
-
-    /**
-     * @deprecated since 2.57
-     */
-    public function setPlainApiToken(?string $plainApiToken): User
-    {
-        $this->plainApiToken = $plainApiToken;
 
         return $this;
     }
@@ -399,7 +341,6 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
             'login_initial_view',
             'update_browser_title',
             'daily_stats',
-            'export_decimal',
         ];
 
         $all = [];
@@ -430,7 +371,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
      *
      * @param iterable<UserPreference> $preferences
      */
-    public function setPreferences(iterable $preferences): User
+    public function setPreferences(iterable $preferences): self
     {
         foreach ($preferences as $preference) {
             if (($name = $preference->getName()) === null) {
@@ -492,7 +433,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     public function setLocale(?string $locale): void
     {
-        $this->setPreferenceValue(UserPreference::LOCALE, $locale ?? User::DEFAULT_LANGUAGE);
+        $this->setPreferenceValue(UserPreference::LOCALE, $locale ?? self::DEFAULT_LANGUAGE);
     }
 
     #[Serializer\VirtualProperty]
@@ -518,12 +459,12 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     #[OA\Property(type: 'string')]
     public function getLanguage(): string
     {
-        return (string) $this->getPreferenceValue(UserPreference::LANGUAGE, User::DEFAULT_LANGUAGE, false);
+        return (string) $this->getPreferenceValue(UserPreference::LANGUAGE, self::DEFAULT_LANGUAGE, false);
     }
 
     public function setLanguage(?string $language): void
     {
-        $this->setPreferenceValue(UserPreference::LANGUAGE, $language ?? User::DEFAULT_LANGUAGE);
+        $this->setPreferenceValue(UserPreference::LANGUAGE, $language ?? self::DEFAULT_LANGUAGE);
     }
 
     public function isFirstDayOfWeekSunday(): bool
@@ -533,15 +474,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     public function getFirstDayOfWeek(): string
     {
-        return $this->getPreferenceValue(UserPreference::FIRST_WEEKDAY, User::DEFAULT_FIRST_WEEKDAY, false);
-    }
-
-    /**
-     * @ deprecated since 2.40 - will be removed with 3.0
-     */
-    public function isExportDecimal(): bool
-    {
-        return (bool) $this->getPreferenceValue('export_decimal', false, false);
+        return $this->getPreferenceValue(UserPreference::FIRST_WEEKDAY, self::DEFAULT_FIRST_WEEKDAY, false);
     }
 
     public function getSkin(): string
@@ -558,10 +491,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     }
 
     /**
-     * @param string $name
      * @param bool|int|float|string|null $default
-     * @param bool $allowNull
-     * @return bool|int|float|string|null
      */
     public function getPreferenceValue(string $name, mixed $default = null, bool $allowNull = true): bool|int|float|string|null
     {
@@ -575,7 +505,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $allowNull ? $value : ($value ?? $default);
     }
 
-    public function addPreference(UserPreference $preference): User
+    public function addPreference(UserPreference $preference): self
     {
         if (null === $this->preferences) {
             $this->preferences = new ArrayCollection();
@@ -679,7 +609,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
     /**
      * Checks if the given user is a team member.
      */
-    public function hasTeamMember(User $user): bool
+    public function hasTeamMember(self $user): bool
     {
         foreach ($this->memberships as $membership) {
             if ($membership->getTeam() !== null && $membership->getTeam()->hasUser($user)) {
@@ -695,7 +625,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
      *
      * @deprecated since 2.57 use RolePermissionManager::checkUserAccess() or is_granted('access_user', user)
      */
-    public function canSeeUser(User $user): bool
+    public function canSeeUser(self $user): bool
     {
         if ($user->getId() === $this->getId()) {
             return true;
@@ -825,7 +755,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return false;
     }
 
-    public function isTeamleadOfUser(User $user): bool
+    public function isTeamleadOfUser(self $user): bool
     {
         foreach ($this->memberships as $membership) {
             if ($membership->isTeamlead() && $membership->getTeam() !== null && $membership->getTeam()->hasUser($user)) {
@@ -906,7 +836,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->auth;
     }
 
-    public function setAuth(string $auth): User
+    public function setAuth(string $auth): self
     {
         // a changed authentication invalidates the local password, so it cannot be used for the form login:
         // after switching back to the internal authentication, a new password has to be set manually
@@ -965,10 +895,9 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         }
     }
 
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
-        $this->plainPassword = null;
-        $this->plainApiToken = null; // @phpstan-ignore property.deprecated
     }
 
     public function hasUsername(): bool
@@ -991,7 +920,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     public function getUserIdentifier(): string
     {
-        return $this->getUsername();
+        return $this->getUsername(); // @phpstan-ignore return.type
     }
 
     public function getEmail(): ?string
@@ -1024,11 +953,6 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->lastLogin;
     }
 
-    public function getConfirmationToken(): ?string
-    {
-        return $this->confirmationToken;
-    }
-
     public function getRoles(): array
     {
         $roles = $this->roles;
@@ -1058,7 +982,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->hasRole(static::ROLE_SUPER_ADMIN);
     }
 
-    public function removeRole($role): User
+    public function removeRole($role): self
     {
         if (false !== $key = array_search(strtoupper($role), $this->roles, true)) {
             unset($this->roles[$key]);
@@ -1070,20 +994,22 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     /**
      * Alias for setUserIdentifier()
-     *
      * The visible username is setAlias())
+     *
+     * Cannot be deleted, referenced in SAML configurations and API.
      */
     public function setUsername(string $username): void
     {
+        // TODO trigger deprecation?
         $this->username = $username;
     }
 
     public function setUserIdentifier(string $identifier): void
     {
-        $this->setUsername($identifier);
+        $this->username = $identifier;
     }
 
-    public function setEmail(?string $email): User
+    public function setEmail(?string $email): self
     {
         $this->email = $email;
 
@@ -1095,41 +1021,25 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->enabled;
     }
 
-    public function setEnabled(bool $enabled): User
+    public function setEnabled(bool $enabled): self
     {
         $this->enabled = $enabled;
 
         return $this;
     }
 
-    public function setPassword(#[\SensitiveParameter] $password): User
+    public function setPassword(#[\SensitiveParameter] ?string $password): self
     {
         $this->password = $password;
 
         return $this;
     }
 
-    public function setPlainPassword(#[\SensitiveParameter] $password): User
+    public function setPlainPassword(#[\SensitiveParameter] ?string $password): self
     {
         $this->plainPassword = $password;
 
         return $this;
-    }
-
-    /**
-     * @internal
-     * @deprecated since 2.63 - internal field - method will be remove in 3.0
-     */
-    public function setLastLogin(?\DateTime $time = null): User
-    {
-        $this->lastLogin = $time;
-
-        return $this;
-    }
-
-    public function setConfirmationToken(#[\SensitiveParameter] $confirmationToken): void
-    {
-        $this->confirmationToken = $confirmationToken;
     }
 
     public function markPasswordRequested(): void
@@ -1148,7 +1058,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $date->getTimestamp() + $seconds > time();
     }
 
-    public function setRoles(array $roles): User
+    public function setRoles(array $roles): self
     {
         $this->roles = [];
 
@@ -1161,7 +1071,7 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     public function isEqualTo(UserInterface $user): bool
     {
-        if (!$user instanceof User) {
+        if (!$user instanceof self) {
             return false;
         }
 
@@ -1191,6 +1101,8 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
 
     public function __serialize(): array
     {
+        $this->plainPassword = null;
+
         return [
             'id' => $this->id,
             'username' => $this->username,
@@ -1423,62 +1335,6 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return new TotpConfiguration($secret, TotpConfiguration::ALGORITHM_SHA1, 30, 6);
     }
 
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function getWorkHoursMonday(): int
-    {
-        return (int) $this->getPreferenceValue(UserPreference::WORK_HOURS_MONDAY, 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function getWorkHoursTuesday(): int
-    {
-        return (int) $this->getPreferenceValue(UserPreference::WORK_HOURS_TUESDAY, 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function getWorkHoursWednesday(): int
-    {
-        return (int) $this->getPreferenceValue(UserPreference::WORK_HOURS_WEDNESDAY, 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function getWorkHoursThursday(): int
-    {
-        return (int) $this->getPreferenceValue(UserPreference::WORK_HOURS_THURSDAY, 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function getWorkHoursFriday(): int
-    {
-        return (int) $this->getPreferenceValue(UserPreference::WORK_HOURS_FRIDAY, 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function getWorkHoursSaturday(): int
-    {
-        return (int) $this->getPreferenceValue(UserPreference::WORK_HOURS_SATURDAY, 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function getWorkHoursSunday(): int
-    {
-        return (int) $this->getPreferenceValue(UserPreference::WORK_HOURS_SUNDAY, 0);
-    }
-
     public function getWorkStartingDay(): ?\DateTimeInterface
     {
         return $this->getPreferenceDate('work_start_day');
@@ -1529,62 +1385,6 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->getFormattedHoliday(is_numeric($holidays) ? $holidays : 0.0);
     }
 
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function setWorkHoursMonday(?int $seconds): void
-    {
-        $this->setPreferenceValue(UserPreference::WORK_HOURS_MONDAY, $seconds ?? 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function setWorkHoursTuesday(?int $seconds): void
-    {
-        $this->setPreferenceValue(UserPreference::WORK_HOURS_TUESDAY, $seconds ?? 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function setWorkHoursWednesday(?int $seconds): void
-    {
-        $this->setPreferenceValue(UserPreference::WORK_HOURS_WEDNESDAY, $seconds ?? 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function setWorkHoursThursday(?int $seconds): void
-    {
-        $this->setPreferenceValue(UserPreference::WORK_HOURS_THURSDAY, $seconds ?? 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function setWorkHoursFriday(?int $seconds): void
-    {
-        $this->setPreferenceValue(UserPreference::WORK_HOURS_FRIDAY, $seconds ?? 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function setWorkHoursSaturday(?int $seconds): void
-    {
-        $this->setPreferenceValue(UserPreference::WORK_HOURS_SATURDAY, $seconds ?? 0);
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function setWorkHoursSunday(?int $seconds): void
-    {
-        $this->setPreferenceValue(UserPreference::WORK_HOURS_SUNDAY, $seconds ?? 0);
-    }
-
     public function setPublicHolidayGroup(null|string $group = null): void
     {
         $this->setPreferenceValue(UserPreference::PUBLIC_HOLIDAY_GROUP, $group);
@@ -1609,42 +1409,9 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return (float) number_format((round($holidays * 2) / 2), 1);
     }
 
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function hasContractSettings(): bool
-    {
-        return $this->hasWorkHourConfiguration() || $this->getHolidaysPerYear() !== 0.0;
-    }
-
     public function hasWorkHourConfiguration(): bool
     {
         return $this->getWorkContractMode() !== WorkingTimeModeNone::ID;
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function getWorkHoursForDay(\DateTimeInterface $dateTime): int
-    {
-        return match ($dateTime->format('N')) {
-            '1' => $this->getWorkHoursMonday(),
-            '2' => $this->getWorkHoursTuesday(),
-            '3' => $this->getWorkHoursWednesday(),
-            '4' => $this->getWorkHoursThursday(),
-            '5' => $this->getWorkHoursFriday(),
-            '6' => $this->getWorkHoursSaturday(),
-            '7' => $this->getWorkHoursSunday(),
-            default => throw new \Exception('Unknown day: ' . $dateTime->format('Y-m-d'))
-        };
-    }
-
-    /**
-     * @deprecated since 2.22.0
-     */
-    public function isWorkDay(\DateTimeInterface $dateTime): bool
-    {
-        return $this->getWorkHoursForDay($dateTime) > 0;
     }
 
     public function hasSupervisor(): bool
@@ -1652,12 +1419,12 @@ class User implements UserInterface, EquatableInterface, ThemeUserInterface, Pas
         return $this->supervisor !== null;
     }
 
-    public function getSupervisor(): ?User
+    public function getSupervisor(): ?self
     {
         return $this->supervisor;
     }
 
-    public function setSupervisor(?User $supervisor): void
+    public function setSupervisor(?self $supervisor): void
     {
         $this->supervisor = $supervisor;
     }

@@ -26,9 +26,9 @@ class UserExporterTest extends TestCase
 {
     public function testExport(): void
     {
-        $spreadsheetExporter = new SpreadsheetExporter($this->createMock(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
+        $spreadsheetExporter = new SpreadsheetExporter($this->createStub(TranslatorInterface::class), (new AuthorizationCheckerFactory($this))->create());
         $annotationExtractor = new AnnotationExtractor();
-        $userPreferenceExtractor = new UserPreferenceExtractor($this->createMock(EventDispatcherInterface::class));
+        $userPreferenceExtractor = new UserPreferenceExtractor($this->createStub(EventDispatcherInterface::class));
 
         $user = new User();
         $user->setAccountNumber('F-747864');
@@ -58,7 +58,7 @@ class UserExporterTest extends TestCase
         self::assertEquals('de', $worksheet->getCell([7, 2])->getValue());
         self::assertEquals('Europe/Berlin', $worksheet->getCell([8, 2])->getValue());
         self::assertFalse($worksheet->getCell([9, 2])->getValue());
-        self::assertEquals($date->format('Y-m-d H:i'), $worksheet->getCell([10, 2])->getFormattedValue());
+        self::assertSame($date->format('Y-m-d H:i'), $worksheet->getCell([10, 2])->getFormattedValue());
         self::assertEquals('ROLE_TEAMLEAD;ROLE_USER', $worksheet->getCell([11, 2])->getValue());
         self::assertEquals('#ececec', $worksheet->getCell([12, 2])->getValue());
         self::assertEquals('F-747864', $worksheet->getCell([13, 2])->getValue());

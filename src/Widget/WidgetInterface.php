@@ -74,7 +74,6 @@ interface WidgetInterface
      * this one call.
      *
      * @param array<string, string|bool|int|null|array<string, mixed>> $options
-     * @return mixed|null
      */
     public function getData(array $options = []): mixed;
 

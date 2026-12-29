@@ -22,11 +22,10 @@ class PaginationExtensionTest extends TestCase
 {
     private function getUrlGenerator(): UrlGeneratorInterface
     {
-        $urlGenerator = $this->getMockBuilder(UrlGeneratorInterface::class)->getMock();
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
         $urlGenerator
-            ->expects($this->any())
             ->method('generate')
-            ->willReturnCallback(function ($name, $parameters = []) {
+            ->willReturnCallback(function ($name, $parameters = []): string {
                 $params = [];
                 foreach ($parameters as $k => $v) {
                     $params[] = $k . '=' . $v;
@@ -54,7 +53,7 @@ class PaginationExtensionTest extends TestCase
         /** @var TwigFunction $filter */
         foreach ($twigFunctions as $filter) {
             self::assertInstanceOf(TwigFunction::class, $filter);
-            self::assertEquals($functions[$i++], $filter->getName());
+            self::assertSame($functions[$i++], $filter->getName());
         }
     }
 
@@ -63,9 +62,9 @@ class PaginationExtensionTest extends TestCase
         $sut = $this->getSut();
 
         $values = array_fill(0, 151, 'blub');
-        $pagerfanta = new Pagination(new ArrayAdapter($values));
-        $pagerfanta->setMaxPerPage(10);
-        $result = $sut->renderPagination($pagerfanta, [
+        $pagination = new Pagination(new ArrayAdapter($values));
+        $pagination->setMaxPerPage(10);
+        $result = $sut->renderPagination($pagination, [
             'css_container_class' => 'pagination pagination-sm inline',
             'routeName' => 'project_activities',
             'routeParams' => ['id' => 137]
@@ -97,9 +96,9 @@ class PaginationExtensionTest extends TestCase
         $sut = $this->getSut();
 
         $values = array_fill(0, 151, 'blub');
-        $pagerfanta = new Pagination(new ArrayAdapter($values));
-        $pagerfanta->setMaxPerPage(10);
-        $result = $sut->renderPagination($pagerfanta, [
+        $pagination = new Pagination(new ArrayAdapter($values));
+        $pagination->setMaxPerPage(10);
+        $result = $sut->renderPagination($pagination, [
             'css_container_class' => 'pagination pagination-sm inline',
             'routeName' => 'project_activities',
             'routeParams' => ['id' => 137]
@@ -142,8 +141,8 @@ class PaginationExtensionTest extends TestCase
         $sut = $this->getSut();
 
         $values = array_fill(0, 151, 'blub');
-        $pagerfanta = new Pagination(new ArrayAdapter($values));
-        $result = $sut->renderPagination($pagerfanta, [
+        $pagination = new Pagination(new ArrayAdapter($values));
+        $result = $sut->renderPagination($pagination, [
             'css_container_class' => 'pagination pagination-sm inline',
             'routeName' => 'project_activities',
             'routeParams' => ['id' => 137]
@@ -154,7 +153,7 @@ class PaginationExtensionTest extends TestCase
             '<li class="page-item active"><a class="page-link pagination-link" href="project_activities?id=137&page=1">1</a></li>' .
             '<li class="page-item  disabled"><span class="page-link pagination-link"><i class="fas fa-chevron-right"></i></span></li></ul>';
 
-        self::assertEquals($expected, $result);
+        self::assertSame($expected, $result);
     }
 
     public function testRenderPaginationWithoutRouteName(): void
@@ -165,8 +164,8 @@ class PaginationExtensionTest extends TestCase
         $sut = $this->getSut();
 
         $values = array_fill(0, 151, 'blub');
-        $pagerfanta = new Pagination(new ArrayAdapter($values));
-        $result = $sut->renderPagination($pagerfanta, [
+        $pagination = new Pagination(new ArrayAdapter($values));
+        $result = $sut->renderPagination($pagination, [
             'css_container_class' => 'pagination pagination-sm inline',
             'routeParams' => ['id' => 137]
         ]);

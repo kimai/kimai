@@ -14,7 +14,7 @@ use App\Invoice\NumberGeneratorInterface;
 
 class IncrementingNumberGenerator implements NumberGeneratorInterface
 {
-    private $counter = 0;
+    private int $counter = 0;
 
     public function setModel(InvoiceModel $model): void
     {
@@ -22,7 +22,7 @@ class IncrementingNumberGenerator implements NumberGeneratorInterface
 
     public function getInvoiceNumber(): string
     {
-        return $this->counter++;
+        return (string) $this->counter++;
     }
 
     /**
@@ -30,8 +30,6 @@ class IncrementingNumberGenerator implements NumberGeneratorInterface
      *
      * Prefix it with your company name followed by a hyphen (e.g. "acme-"),
      * if this is a third-party generator.
-     *
-     * @return string
      */
     public function getId(): string
     {

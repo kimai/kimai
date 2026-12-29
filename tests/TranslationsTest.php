@@ -103,7 +103,7 @@ class TranslationsTest extends TestCase
                 }
 
                 $counter += \count($transLang);
-                self::assertEquals($expectedCounter, $counter, \sprintf('Missing replacer in "%s", did not find translation keys: %s', basename($file), implode(', ', array_keys($transLang))));
+                self::assertSame($expectedCounter, $counter, \sprintf('Missing replacer in "%s", did not find translation keys: %s', basename($file), implode(', ', array_keys($transLang))));
             }
         }
     }

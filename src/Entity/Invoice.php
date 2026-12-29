@@ -9,6 +9,7 @@
 
 namespace App\Entity;
 
+use App\Audit\Loggable;
 use App\Export\Annotation as Exporter;
 use App\Invoice\InvoiceModel;
 use App\Repository\InvoiceRepository;
@@ -35,6 +36,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[Exporter\Expose(name: 'dueDate', label: 'invoice.due_days', type: 'datetime', exp: 'object.getDueDate() === null ? null : object.getDueDate()')]
 #[Exporter\Expose(name: 'user', label: 'username', type: 'string', exp: 'object.getUser() === null ? null : object.getUser().getDisplayName()')]
 #[Exporter\Expose(name: 'paymentDate', label: 'invoice.payment_date', type: 'date', exp: 'object.getPaymentDate() === null ? null : object.getPaymentDate()')]
+#[Loggable(title: 'invoices')]
 class Invoice implements EntityWithMetaFields
 {
     public const STATUS_PENDING = 'pending';
@@ -223,14 +225,14 @@ class Invoice implements EntityWithMetaFields
         return $dueDate->getTimestamp() < (new \DateTime('now', new \DateTimeZone($this->timezone)))->getTimestamp();
     }
 
-    public function setFilename(string $filename): Invoice
+    public function setFilename(string $filename): self
     {
         $this->invoiceFilename = $filename;
 
         return $this;
     }
 
-    public function setModel(InvoiceModel $model): Invoice
+    public function setModel(InvoiceModel $model): self
     {
         $template = $model->getTemplate();
 
@@ -263,7 +265,7 @@ class Invoice implements EntityWithMetaFields
         return $this->status === self::STATUS_NEW;
     }
 
-    public function setIsNew(): Invoice
+    public function setIsNew(): self
     {
         $this->setPaymentDate(null);
         $this->status = self::STATUS_NEW;
@@ -276,7 +278,7 @@ class Invoice implements EntityWithMetaFields
         return $this->status === self::STATUS_PENDING;
     }
 
-    public function setIsPending(): Invoice
+    public function setIsPending(): self
     {
         $this->setPaymentDate(null);
         $this->status = self::STATUS_PENDING;
@@ -289,7 +291,7 @@ class Invoice implements EntityWithMetaFields
         return $this->status === self::STATUS_PAID;
     }
 
-    public function setIsPaid(): Invoice
+    public function setIsPaid(): self
     {
         $this->status = self::STATUS_PAID;
 
@@ -356,7 +358,7 @@ class Invoice implements EntityWithMetaFields
         return $this->paymentDate;
     }
 
-    public function setPaymentDate(?\DateTimeInterface $paymentDate): Invoice
+    public function setPaymentDate(?\DateTimeInterface $paymentDate): self
     {
         if ($paymentDate !== null) {
             $paymentDate = \DateTime::createFromInterface($paymentDate);

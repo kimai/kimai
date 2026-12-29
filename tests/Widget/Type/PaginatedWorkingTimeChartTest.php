@@ -36,8 +36,8 @@ class PaginatedWorkingTimeChartTest extends TestCase
     public function testDefaultValues(): void
     {
         $sut = $this->createSut();
-        self::assertEquals('PaginatedWorkingTimeChart', $sut->getId());
-        self::assertEquals('stats.yourWorkingHours', $sut->getTitle());
+        self::assertSame('PaginatedWorkingTimeChart', $sut->getId());
+        self::assertSame('stats.yourWorkingHours', $sut->getTitle());
     }
 
     public function testSetter(): void
@@ -65,7 +65,7 @@ class PaginatedWorkingTimeChartTest extends TestCase
         $project = $this->createMock(Project::class);
         $project->method('getId')->willReturn(4711);
 
-        $repository = $this->createMock(TimesheetRepository::class);
+        $repository = $this->createStub(TimesheetRepository::class);
 
         $expectedKeys = [
             'begin', 'end', 'dateYear', 'thisMonth', 'lastWeekInYear', 'lastWeekInLastYear', 'day', 'week', 'month', 'year'

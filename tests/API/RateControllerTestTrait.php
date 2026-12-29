@@ -173,7 +173,7 @@ trait RateControllerTestTrait
 
         self::assertIsArray($result);
         self::assertNotEmpty($result);
-        self::assertEquals(\count($expectedRates), \count($result));
+        self::assertCount(\count($expectedRates), $result);
 
         foreach ($result as $rate) {
             self::assertIsArray($rate);
@@ -214,7 +214,7 @@ trait RateControllerTestTrait
         $result = json_decode($content, true);
 
         self::assertIsArray($result);
-        self::assertEquals(\count($expectedRates) - 1, \count($result));
+        self::assertCount(\count($expectedRates) - 1, $result);
     }
 
     public function testDeleteRateEntityNotFound(): void

@@ -14,6 +14,7 @@ use App\Form\Helper\CustomerHelper;
 use App\Repository\CustomerRepository;
 use App\Repository\Query\CustomerFormTypeQuery;
 use App\Repository\Query\ProjectQuery;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormInterface;
@@ -69,8 +70,8 @@ final class CustomerType extends AbstractType
             'pre_select_customer' => false,
         ]);
 
-        $resolver->setDefault('query_builder', function (Options $options) {
-            return function (CustomerRepository $repo) use ($options) {
+        $resolver->setDefault('query_builder', function (Options $options): \Closure {
+            return function (CustomerRepository $repo) use ($options): QueryBuilder {
                 $query = new CustomerFormTypeQuery($options['customers']);
                 $query->setUser($options['user']);
 
@@ -86,7 +87,7 @@ final class CustomerType extends AbstractType
             };
         });
 
-        $resolver->setDefault('api_data', function (Options $options) {
+        $resolver->setDefault('api_data', function (Options $options): array {
             if (false !== $options['project_enabled']) {
                 $name = \is_string($options['project_enabled']) ? $options['project_enabled'] : 'customer';
                 $routeParams = [$name => '%' . $name . '%', 'visible' => $options['project_visibility']];

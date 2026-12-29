@@ -12,18 +12,15 @@ namespace App\Doctrine;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\DBAL\Types\DateTimeType;
+use Doctrine\DBAL\Types\Exception\InvalidFormat;
 use Doctrine\DBAL\Types\Types;
 
 final class UTCDateTimeType extends DateTimeType
 {
-    /**
-     * @var \DateTimeZone|null
-     */
     private static ?\DateTimeZone $utc = null;
 
     /**
      * @param T $value
-     * @param AbstractPlatform $platform
      * @return (T is null ? null : string)
      * @template T
      * @throws ConversionException
@@ -69,8 +66,8 @@ final class UTCDateTimeType extends DateTimeType
             }
         }
 
-        throw ConversionException::conversionFailedFormat(
-            $value,
+        throw InvalidFormat::new(
+            \is_scalar($value) ? (string) $value : 'unknown',
             Types::DATETIME_MUTABLE,
             $platform->getDateTimeFormatString()
         );

@@ -11,8 +11,8 @@ namespace App\Utils;
 
 final class SearchTerm
 {
+    private bool $hasSearchTerm = false;
     private string $originalTerm;
-    private string $term;
     /**
      * @var SearchTermPart[]
      */
@@ -25,20 +25,18 @@ final class SearchTerm
         if (!\is_array($terms)) {
             $terms = [];
         }
-        $finalTerm = [];
 
         foreach ($terms as $term) {
             $part = new SearchTermPart($term);
             $field = $part->getField();
-            if ($field === null) {
-                $finalTerm[] = $part->getTerm();
-            } elseif (!$this->isAllowedFieldName($field)) {
+            if (\is_string($field) && !$this->isAllowedFieldName($field)) {
                 continue;
+            }
+            if ($part->getField() === null) {
+                $this->hasSearchTerm = true;
             }
             $this->parts[] = $part;
         }
-
-        $this->term = implode(' ', $finalTerm);
     }
 
     /**
@@ -57,54 +55,6 @@ final class SearchTerm
     }
 
     /**
-     * @deprecated since 2.34.0
-     */
-    public function hasSearchField(string $name): bool
-    {
-        @trigger_error('The SearchTerm::hasSearchField() method is deprecated and will be removed with 3.0', E_USER_DEPRECATED);
-
-        foreach ($this->parts as $part) {
-            if ($part->getField() === $name) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @deprecated since 2.34.0
-     */
-    public function getSearchField(string $name): ?string
-    {
-        @trigger_error('The SearchTerm::getSearchField() method is deprecated and will be removed with 3.0', E_USER_DEPRECATED);
-
-        foreach ($this->parts as $part) {
-            if ($part->getField() === $name) {
-                return $part->getTerm();
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function getSearchFields(): array
-    {
-        // TODO deprecated 3.0 - all places that use this method should use the RepositorySearchTrait instead (soft deprecation for plugins)
-        $fields = [];
-        foreach ($this->parts as $part) {
-            if (($field = $part->getField()) !== null) {
-                $fields[$field] = $part->getTerm();
-            }
-        }
-
-        return $fields;
-    }
-
-    /**
      * @return SearchTermPart[]
      */
     public function getParts(): array
@@ -112,16 +62,9 @@ final class SearchTerm
         return $this->parts;
     }
 
-    public function getSearchTerm(): string
-    {
-        // TODO deprecated 3.0 - all places that use this method should use the RepositorySearchTrait instead (soft deprecation for plugins)
-        return $this->term;
-    }
-
     public function hasSearchTerm(): bool
     {
-        // TODO refactor and use the parts and check if any part has an emoty field name
-        return $this->term !== '';
+        return $this->hasSearchTerm;
     }
 
     public function getOriginalSearch(): string

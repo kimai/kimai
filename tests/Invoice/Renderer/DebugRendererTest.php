@@ -17,17 +17,16 @@ use App\Model\InvoiceDocument;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpFoundation\Response;
 
 #[CoversClass(DebugRenderer::class)]
 class DebugRendererTest extends TestCase
 {
     use RendererTestTrait;
 
-    public static function getTestModel()
+    public static function getTestModel(): \Iterator
     {
-        yield [static fn (self $testCase) => $testCase->getInvoiceModel(), '1,947.99', 5, 5, 1, 2, 2, true, [['entry.meta.foo-timesheet'], ['entry.meta.foo-timesheet', 'entry.meta.foo-timesheet2'], ['entry.meta.foo-timesheet'], ['entry.meta.foo-timesheet3']]];
-        yield [static fn (self $testCase) => $testCase->getInvoiceModelOneEntry(), '293.27', 1, 1, 0, 1, 0, false, []];
+        yield [static fn (self $testCase): InvoiceModel => $testCase->getInvoiceModel(), '1,947.99', 5, 5, 1, 2, 2, true, [['entry.meta.foo-timesheet'], ['entry.meta.foo-timesheet', 'entry.meta.foo-timesheet2'], ['entry.meta.foo-timesheet'], ['entry.meta.foo-timesheet3']]];
+        yield [static fn (self $testCase): InvoiceModel => $testCase->getInvoiceModelOneEntry(), '293.27', 1, 1, 0, 1, 0, false, []];
     }
 
     #[DataProvider('getTestModel')]
@@ -58,7 +57,6 @@ class DebugRendererTest extends TestCase
 
         $document = new InvoiceDocument(new \SplFileInfo(__DIR__ . '/DebugRenderer.php'));
         $sut = new DebugRenderer();
-        /** @var Response $response */
         $response = $sut->render($document, $model);
         $data = json_decode($response->getContent(), true);
 
@@ -68,7 +66,7 @@ class DebugRendererTest extends TestCase
         $this->assertModelStructure($data['model'], \count($model->getQuery()->getProjects()), \count($model->getQuery()->getActivities()));
         $rows = $data['entries'];
         self::assertIsArray($rows);
-        self::assertEquals($expectedRows, \count($rows));
+        self::assertCount($expectedRows, $rows);
 
         $i = 0;
         foreach ($rows as $row) {
@@ -376,6 +374,6 @@ class DebugRendererTest extends TestCase
         sort($givenKeys);
 
         self::assertEquals($expectedKeys, $givenKeys);
-        self::assertEquals(\count($keys), \count($givenKeys));
+        self::assertCount(\count($keys), $givenKeys);
     }
 }

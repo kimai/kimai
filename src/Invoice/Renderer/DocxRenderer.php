@@ -16,12 +16,12 @@ use PhpOffice\PhpWord\Escaper\Xml;
 use PhpOffice\PhpWord\Exception\Exception as OfficeException;
 use PhpOffice\PhpWord\Settings;
 use PhpOffice\PhpWord\TemplateProcessor;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\Stream;
-use Symfony\Component\HttpFoundation\Response;
 
 final class DocxRenderer extends AbstractRenderer implements RendererInterface
 {
-    public function render(InvoiceDocument $document, InvoiceModel $model): Response
+    public function render(InvoiceDocument $document, InvoiceModel $model): BinaryFileResponse
     {
         Settings::setOutputEscapingEnabled(false);
 

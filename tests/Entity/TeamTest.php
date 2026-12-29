@@ -32,18 +32,18 @@ class TeamTest extends TestCase
         self::assertIsArray($sut->getTeamleads());
         self::assertEmpty($sut->getTeamleads());
         self::assertInstanceOf(Collection::class, $sut->getCustomers());
-        self::assertEquals(0, $sut->getCustomers()->count());
+        self::assertCount(0, $sut->getCustomers());
         self::assertInstanceOf(Collection::class, $sut->getProjects());
-        self::assertEquals(0, $sut->getProjects()->count());
+        self::assertCount(0, $sut->getProjects());
         self::assertInstanceOf(Collection::class, $sut->getActivities());
-        self::assertEquals(0, $sut->getActivities()->count());
+        self::assertCount(0, $sut->getActivities());
     }
 
     public function testColor(): void
     {
         $sut = new Team('foo');
         self::assertNull($sut->getColor());
-        self::assertEquals('#e135f4', $sut->getColorSafe());
+        self::assertSame('#e135f4', $sut->getColorSafe());
         self::assertFalse($sut->hasColor());
 
         $sut->setColor(Constants::DEFAULT_COLOR);
@@ -51,7 +51,7 @@ class TeamTest extends TestCase
         self::assertFalse($sut->hasColor());
 
         $sut->setColor('#000000');
-        self::assertEquals('#000000', $sut->getColor());
+        self::assertSame('#000000', $sut->getColor());
         self::assertTrue($sut->hasColor());
     }
 
@@ -127,8 +127,8 @@ class TeamTest extends TestCase
     public function testSetterAndGetter(): void
     {
         $sut = new Team('foo-bar');
-        self::assertEquals('foo-bar', $sut->getName());
-        self::assertEquals('foo-bar', (string) $sut);
+        self::assertSame('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', (string) $sut);
 
         $user = $this->createMock(User::class);
         $user->method('getId')->willReturn(99);
@@ -164,15 +164,15 @@ class TeamTest extends TestCase
         $sut = new Team('foo');
         self::assertFalse($sut->hasCustomer($customer));
         $sut->addCustomer($customer);
-        self::assertEquals(1, $sut->getCustomers()->count());
+        self::assertCount(1, $sut->getCustomers());
         self::assertTrue($sut->hasCustomer($customer));
         $actual = $sut->getCustomers()[0];
         self::assertSame($actual, $customer);
         self::assertSame($sut, $customer->getTeams()[0]);
         $sut->removeCustomer(new Customer('foo'));
-        self::assertEquals(1, $sut->getCustomers()->count());
+        self::assertCount(1, $sut->getCustomers());
         $sut->removeCustomer($customer);
-        self::assertEquals(0, $sut->getCustomers()->count());
+        self::assertCount(0, $sut->getCustomers());
     }
 
     public function testProject(): void
@@ -184,15 +184,15 @@ class TeamTest extends TestCase
         $sut = new Team('foo');
         self::assertFalse($sut->hasProject($project));
         $sut->addProject($project);
-        self::assertEquals(1, $sut->getProjects()->count());
+        self::assertCount(1, $sut->getProjects());
         self::assertTrue($sut->hasProject($project));
         $actual = $sut->getProjects()[0];
         self::assertSame($actual, $project);
         self::assertSame($sut, $project->getTeams()[0]);
         $sut->removeProject(new Project());
-        self::assertEquals(1, $sut->getProjects()->count());
+        self::assertCount(1, $sut->getProjects());
         $sut->removeProject($project);
-        self::assertEquals(0, $sut->getProjects()->count());
+        self::assertCount(0, $sut->getProjects());
     }
 
     public function testActivities(): void
@@ -204,15 +204,15 @@ class TeamTest extends TestCase
         $sut = new Team('foo');
         self::assertFalse($sut->hasActivity($activity));
         $sut->addActivity($activity);
-        self::assertEquals(1, $sut->getActivities()->count());
+        self::assertCount(1, $sut->getActivities());
         self::assertTrue($sut->hasActivity($activity));
         $actual = $sut->getActivities()[0];
         self::assertSame($actual, $activity);
         self::assertSame($sut, $activity->getTeams()[0]);
         $sut->removeActivity(new Activity());
-        self::assertEquals(1, $sut->getActivities()->count());
+        self::assertCount(1, $sut->getActivities());
         $sut->removeActivity($activity);
-        self::assertEquals(0, $sut->getActivities()->count());
+        self::assertCount(0, $sut->getActivities());
     }
 
     public function testUsers(): void
@@ -267,10 +267,8 @@ class TeamTest extends TestCase
 
         $reflection = new \ReflectionClass($team);
         $property = $reflection->getProperty('id');
-        $property->setAccessible(true);
         $property->setValue($team, 99);
-        $property->setAccessible(false);
-        self::assertEquals(99, $team->getId());
+        self::assertSame(99, $team->getId());
 
         $sut = clone $team;
         self::assertNull($sut->getId());

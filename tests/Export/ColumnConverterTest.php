@@ -37,7 +37,7 @@ class ColumnConverterTest extends TestCase
     public function testDefaultValues(): void
     {
         $dispatcher = new EventDispatcher();
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::never())->method('warning');
 
@@ -51,7 +51,7 @@ class ColumnConverterTest extends TestCase
             'date',
             'begin',
             'end',
-            'duration',
+            'duration_decimal',
             'currency',
             'rate',
             'internal_rate',
@@ -81,7 +81,7 @@ class ColumnConverterTest extends TestCase
     public function testSkipsRate(): void
     {
         $user = new User();
-        $dispatcher = $this->createMock(EventDispatcher::class);
+        $dispatcher = $this->createStub(EventDispatcher::class);
         $security = $this->createMock(Security::class);
         $security->method('getUser')->willReturn($user);
         $security->method('isGranted')->willReturn(false);
@@ -99,7 +99,7 @@ class ColumnConverterTest extends TestCase
             'date',
             'begin',
             'end',
-            'duration',
+            'duration_decimal',
             'user.alias',
             'user.name',
             'user.email',
@@ -126,7 +126,7 @@ class ColumnConverterTest extends TestCase
         $user = new User();
 
         $dispatcher = $this->createMock(EventDispatcher::class);
-        $dispatcher->method('dispatch')->willReturnCallback(function (AbstractMetaDisplayEvent|UserPreferenceDisplayEvent $event) {
+        $dispatcher->method('dispatch')->willReturnCallback(function (AbstractMetaDisplayEvent|UserPreferenceDisplayEvent $event): AbstractMetaDisplayEvent|UserPreferenceDisplayEvent {
             if ($event instanceof CustomerMetaDisplayEvent) {
                 $event->addField((new CustomerMeta())->setName('foo_meta')->setIsVisible(true));
                 $event->addField((new CustomerMeta())->setName('bar_meta')->setIsVisible(true));
@@ -164,7 +164,7 @@ class ColumnConverterTest extends TestCase
             'date',
             'begin',
             'end',
-            'duration',
+            'duration_decimal',
             'user.alias',
             'user.name',
             'user.email',
@@ -200,7 +200,7 @@ class ColumnConverterTest extends TestCase
     {
         $user = new User();
 
-        $dispatcher = $this->createMock(EventDispatcher::class);
+        $dispatcher = $this->createStub(EventDispatcher::class);
         $security = $this->createMock(Security::class);
         $security->method('getUser')->willReturn($user);
         $security->method('isGranted')->willReturn(true);

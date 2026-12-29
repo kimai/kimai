@@ -27,16 +27,16 @@ class HtmlRendererFactoryTest extends TestCase
     {
         $sut = new HtmlRendererFactory(
             new TemplateSandbox(new Environment(new ArrayLoader())),
-            $this->createMock(EventDispatcherInterface::class),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class)
+            $this->createStub(EventDispatcherInterface::class),
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class)
         );
 
         $renderer = $sut->create('foo', 'bar.html.twig');
 
         self::assertInstanceOf(HtmlRenderer::class, $renderer);
-        self::assertEquals('foo', $renderer->getId());
-        self::assertEquals('print', $renderer->getTitle());
-        self::assertFalse($renderer->isInternal());
+        self::assertSame('foo', $renderer->getId());
+        self::assertSame('print', $renderer->getTitle());
+        self::assertFalse($renderer->isInternal()); // @phpstan-ignore staticMethod.alreadyNarrowedType
     }
 }

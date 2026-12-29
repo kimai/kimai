@@ -24,6 +24,7 @@ use App\Repository\Query\VisibilityInterface;
 use App\Utils\SearchTerm;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use SortDirection;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\DataMapperInterface;
 use Symfony\Component\Form\FormBuilder;
@@ -50,8 +51,8 @@ class BaseQueryTest extends TestCase
 
         $this->resetByFormError($sut, ['order', 'orderBy', 'page', 'size', 'searchTerm']);
 
-        self::assertEquals(1, $sut->getPage());
-        self::assertEquals(50, $sut->getPageSize());
+        self::assertSame(1, $sut->getPage());
+        self::assertSame(50, $sut->getPageSize());
         self::assertEquals($order, $sut->getOrder());
         self::assertEquals($orderBy, $sut->getOrderBy());
         self::assertNull($sut->getSearchTerm());
@@ -69,14 +70,14 @@ class BaseQueryTest extends TestCase
 
     private function getFormBuilder(string $name): FormBuilder
     {
-        return new FormBuilder($name, null, new EventDispatcher(), $this->createMock(FormFactoryInterface::class), []);
+        return new FormBuilder($name, null, new EventDispatcher(), $this->createStub(FormFactoryInterface::class), []);
     }
 
     protected function resetByFormError(BaseQuery $sut, array $invalidFields): void
     {
         $formBuilder = $this->getFormBuilder('form');
         $formBuilder->setCompound(true);
-        $formBuilder->setDataMapper($this->createMock(DataMapperInterface::class));
+        $formBuilder->setDataMapper($this->createStub(DataMapperInterface::class));
 
         $form = $formBuilder->getForm();
 
@@ -97,17 +98,25 @@ class BaseQueryTest extends TestCase
 
     protected function assertTeams(BaseQuery $sut): void
     {
+        $reflectionTeam = new \ReflectionClass(Team::class);
+        $teamIdProperty = $reflectionTeam->getProperty('id');
+
+        $team = new Team('foo');
+        $teamIdProperty->setValue($team, 1);
+
         self::assertEmpty($sut->getTeams());
 
-        self::assertInstanceOf(BaseQuery::class, $sut->addTeam(new Team('foo')));
-        self::assertEquals(1, \count($sut->getTeams()));
+        self::assertInstanceOf(BaseQuery::class, $sut->addTeam($team));
+        self::assertCount(1, $sut->getTeams());
 
         $sut->setTeams(null);
         self::assertEmpty($sut->getTeams());
         $sut->setTeams([]);
         self::assertEmpty($sut->getTeams());
 
-        $team = new Team('foo');
+        $team = new Team('foo2');
+        $teamIdProperty->setValue($team, 2);
+
         self::assertInstanceOf(BaseQuery::class, $sut->setTeams([$team]));
         self::assertCount(1, $sut->getTeams());
         self::assertSame($team, $sut->getTeams()[0]);
@@ -115,29 +124,29 @@ class BaseQueryTest extends TestCase
 
     protected function assertFilter(BaseQuery $sut): void
     {
-        self::assertEquals(0, $sut->countFilter());
+        self::assertSame(0, $sut->countFilter());
         $sut->setSearchTerm(new SearchTerm('sdfsdf'));
-        self::assertEquals(1, $sut->countFilter());
+        self::assertSame(1, $sut->countFilter());
         $sut->setPageSize(22);
-        self::assertEquals(2, $sut->countFilter());
+        self::assertSame(2, $sut->countFilter());
         $sut->setPage(2);
-        self::assertEquals(2, $sut->countFilter());
+        self::assertSame(2, $sut->countFilter());
         $sut->setOrderBy('foo');
-        self::assertEquals(3, $sut->countFilter());
+        self::assertSame(3, $sut->countFilter());
         $sut->setOrder(BaseQuery::ORDER_DESC);
-        self::assertEquals(4, $sut->countFilter());
+        self::assertSame(4, $sut->countFilter());
         $sut->setOrder(BaseQuery::ORDER_ASC);
-        self::assertEquals(3, $sut->countFilter());
+        self::assertSame(3, $sut->countFilter());
         $sut->setOrder(BaseQuery::ORDER_DESC);
-        self::assertEquals(4, $sut->countFilter());
+        self::assertSame(4, $sut->countFilter());
 
         self::assertTrue($sut->matchesFilter('page', 2));
         self::assertFalse($sut->isDefaultFilter('page'));
 
         $sut->resetFilter();
-        self::assertEquals(0, $sut->countFilter());
+        self::assertSame(0, $sut->countFilter());
 
-        self::assertEquals(1, $sut->getPage());
+        self::assertSame(1, $sut->getPage());
         self::assertTrue($sut->matchesFilter('page', 1));
         self::assertTrue($sut->isDefaultFilter('page'));
         self::assertFalse($sut->isDefaultFilter('foo'));
@@ -158,18 +167,18 @@ class BaseQueryTest extends TestCase
 
     protected function assertPage(BaseQuery $sut): void
     {
-        self::assertEquals(1, $sut->getPage());
+        self::assertSame(1, $sut->getPage());
 
         $sut->setPage(42);
-        self::assertEquals(42, $sut->getPage());
+        self::assertSame(42, $sut->getPage());
     }
 
     protected function assertPageSize(BaseQuery $sut): void
     {
-        self::assertEquals(BaseQuery::DEFAULT_PAGESIZE, $sut->getPageSize());
+        self::assertSame(BaseQuery::DEFAULT_PAGESIZE, $sut->getPageSize());
 
         $sut->setPageSize(100);
-        self::assertEquals(100, $sut->getPageSize());
+        self::assertSame(100, $sut->getPageSize());
     }
 
     protected function assertOrderBy(BaseQuery $sut, $column = 'id'): void
@@ -177,7 +186,7 @@ class BaseQueryTest extends TestCase
         self::assertEquals($column, $sut->getOrderBy());
 
         $sut->setOrderBy('foo');
-        self::assertEquals('foo', $sut->getOrderBy());
+        self::assertSame('foo', $sut->getOrderBy());
     }
 
     protected function assertOrder(BaseQuery $sut, $order = BaseQuery::ORDER_ASC): void
@@ -188,10 +197,39 @@ class BaseQueryTest extends TestCase
         self::assertEquals($order, $sut->getOrder());
 
         $sut->setOrder(BaseQuery::ORDER_ASC);
-        self::assertEquals(BaseQuery::ORDER_ASC, $sut->getOrder());
+        self::assertSame(BaseQuery::ORDER_ASC, $sut->getOrder());
+        self::assertSame(SortDirection::Ascending, $sut->getSortDirection());
 
         $sut->setOrder(BaseQuery::ORDER_DESC);
-        self::assertEquals(BaseQuery::ORDER_DESC, $sut->getOrder());
+        self::assertSame(BaseQuery::ORDER_DESC, $sut->getOrder());
+        self::assertSame(SortDirection::Descending, $sut->getSortDirection());
+    }
+
+    public function testOrderGroups(): void
+    {
+        $sut = new BaseQuery();
+        self::assertSame(['id' => BaseQuery::ORDER_ASC], $sut->getOrderGroups());
+        self::assertSame(['id' => SortDirection::Ascending], $sut->getSortDirectionGroups());
+
+        $sut->setOrderBy('name');
+        $sut->setOrder(BaseQuery::ORDER_DESC);
+        self::assertSame(['name' => SortDirection::Descending], $sut->getSortDirectionGroups());
+
+        $sut->addOrderGroup('visible', BaseQuery::ORDER_DESC);
+        $sut->addOrderGroup('customer', 'asc');
+        self::assertSame(['visible' => BaseQuery::ORDER_DESC, 'customer' => 'asc'], $sut->getOrderGroups());
+        self::assertSame(['visible' => SortDirection::Descending, 'customer' => SortDirection::Ascending], $sut->getSortDirectionGroups());
+    }
+
+    public function testInvalidOrderGroup(): void
+    {
+        $sut = new BaseQuery();
+        $sut->addOrderGroup('name', 'foo');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid sort direction "foo".');
+
+        $sut->getSortDirectionGroups();
     }
 
     protected function assertSearchTerm(BaseQuery $sut): void
@@ -205,7 +243,7 @@ class BaseQueryTest extends TestCase
         $sut->setSearchTerm($term);
 
         self::assertNotNull($sut->getSearchTerm());
-        self::assertEquals('foo bar', $term->getOriginalSearch());
+        self::assertSame('foo bar', $term->getOriginalSearch());
         self::assertSame($term, $sut->getSearchTerm());
     }
 
@@ -346,16 +384,16 @@ class BaseQueryTest extends TestCase
 
     protected function assertVisibility(VisibilityInterface $sut): void
     {
-        self::assertEquals(VisibilityInterface::SHOW_VISIBLE, $sut->getVisibility());
+        self::assertSame(VisibilityInterface::SHOW_VISIBLE, $sut->getVisibility());
 
         $sut->setVisibility(VisibilityInterface::SHOW_BOTH);
-        self::assertEquals(VisibilityInterface::SHOW_BOTH, $sut->getVisibility());
+        self::assertSame(VisibilityInterface::SHOW_BOTH, $sut->getVisibility());
 
         $sut->setVisibility(VisibilityInterface::SHOW_HIDDEN);
-        self::assertEquals(VisibilityInterface::SHOW_HIDDEN, $sut->getVisibility());
+        self::assertSame(VisibilityInterface::SHOW_HIDDEN, $sut->getVisibility());
 
         $sut->setVisibility(VisibilityInterface::SHOW_VISIBLE);
-        self::assertEquals(VisibilityInterface::SHOW_VISIBLE, $sut->getVisibility());
+        self::assertSame(VisibilityInterface::SHOW_VISIBLE, $sut->getVisibility());
     }
 
     public function testHasFullDateRangeWithoutDateRange(): void

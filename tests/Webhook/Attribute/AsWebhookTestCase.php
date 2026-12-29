@@ -22,9 +22,9 @@ class AsWebhookTestCase extends TestCase
     {
         $attribute = new AsWebhook('name', 'description', 'some payload');
 
-        self::assertEquals('name', $attribute->name);
-        self::assertEquals('description', $attribute->description);
-        self::assertEquals('some payload', $attribute->payload);
+        self::assertSame('name', $attribute->name);
+        self::assertSame('description', $attribute->description);
+        self::assertSame('some payload', $attribute->payload);
     }
 
     public function testUsage(): void

@@ -377,6 +377,6 @@ class ProjectVoterTest extends AbstractVoterTestCase
         $token = new UsernamePasswordToken(new InMemoryUser('anon', null), 'bar', []);
         $sut = $this->getVoter(ProjectVoter::class);
 
-        self::assertEquals(VoterInterface::ACCESS_DENIED, $sut->vote($token, $project, ['access']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $sut->vote($token, $project, ['access']));
     }
 }

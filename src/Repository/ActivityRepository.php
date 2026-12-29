@@ -30,6 +30,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Activity>
@@ -44,7 +45,7 @@ class ActivityRepository extends EntityRepository
     {
         $ids = array_filter(
             array_unique($activityIds),
-            function ($value) {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );
@@ -140,7 +141,7 @@ class ActivityRepository extends EntityRepository
             $andX->add($orCustomer);
         }
 
-        $ids = array_values(array_unique(array_map(function (Team $team) {
+        $ids = array_values(array_unique(array_map(function (Team $team): ?int {
             return $team->getId();
         }, $teams)));
 
@@ -158,8 +159,8 @@ class ActivityRepository extends EntityRepository
 
         $qb->select('a')
             ->from(Activity::class, 'a')
-            ->addOrderBy('a.project', 'DESC')
-            ->addOrderBy('a.name', 'ASC')
+            ->addOrderBy('a.project', SortDirection::Descending)
+            ->addOrderBy('a.name', SortDirection::Ascending)
         ;
 
         $mainQuery = $qb->expr()->andX();
@@ -264,7 +265,7 @@ class ActivityRepository extends EntityRepository
             $qb->andWhere($qb->expr()->in('a.id', ':id'))->setParameter('id', $query->getActivityIds());
         }
 
-        foreach ($query->getOrderGroups() as $orderBy => $order) {
+        foreach ($query->getSortDirectionGroups() as $orderBy => $order) {
             switch ($orderBy) {
                 case 'project':
                     $orderBy = 'p.name';

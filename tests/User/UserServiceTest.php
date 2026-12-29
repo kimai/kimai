@@ -40,12 +40,12 @@ class UserServiceTest extends TestCase
         $dispatcher = new EventDispatcher();
         $voter = $this->createMock(AuthorizationCheckerInterface::class);
         $voter->method('isGranted')->with('contract', self::isInstanceOf(User::class))->willReturn(true);
-        $dispatcher->addSubscriber(new WorkContractPreferenceSubscriber($voter, new WorkingTimeModeFactory([new WorkingTimeModeNone(), new WorkingTimeModeDay()], $this->createMock(LoggerInterface::class))));
+        $dispatcher->addSubscriber(new WorkContractPreferenceSubscriber($voter, new WorkingTimeModeFactory([new WorkingTimeModeNone(), new WorkingTimeModeDay()], $this->createStub(LoggerInterface::class))));
 
         $sut = new UserService(
-            $this->createMock(UserRepository::class),
+            $this->createStub(UserRepository::class),
             $dispatcher,
-            $this->createMock(ValidatorInterface::class),
+            $this->createStub(ValidatorInterface::class),
             SystemConfigurationFactory::createStub([
                 'defaults' => [
                     'user' => [
@@ -56,7 +56,7 @@ class UserServiceTest extends TestCase
                     ],
                 ],
             ]),
-            $this->createMock(UserPasswordHasherInterface::class)
+            $this->createStub(UserPasswordHasherInterface::class)
         );
 
         $user = $sut->createNewUser();

@@ -11,6 +11,7 @@ namespace App\Controller;
 
 use App\Customer\CustomerService;
 use App\Customer\CustomerStatisticService;
+use App\Doctrine\Identifier;
 use App\Entity\Customer;
 use App\Entity\CustomerComment;
 use App\Entity\CustomerRate;
@@ -41,6 +42,8 @@ use App\Utils\PageSetup;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -76,8 +79,7 @@ final class CustomerController extends AbstractController
         $dispatcher->dispatch($event);
         $metaColumns = $event->getFields();
 
-        $table = new DataTable('customer_admin', $query);
-        $table->setPagination($entries);
+        $table = new DataTable('customer_admin', $query, $entries);
         $table->setSearchForm($form);
         $table->setPaginationRoute('admin_customer_paginated');
         $table->setReloadEvents('kimai.customerUpdate kimai.customerDelete kimai.customerTeamUpdate');
@@ -138,7 +140,7 @@ final class CustomerController extends AbstractController
         return $this->renderCustomerForm($customer, $request, $customerService);
     }
 
-    #[Route(path: '/{id}/permissions', name: 'admin_customer_permissions', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/permissions', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_customer_permissions', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('permissions', 'customer')]
     public function teamPermissionsAction(Customer $customer, Request $request): Response
@@ -172,7 +174,7 @@ final class CustomerController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/team-create', name: 'customer_team_create', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/team-create', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'customer_team_create', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('create_team')]
     #[IsGranted('permissions', 'customer')]
@@ -207,9 +209,9 @@ final class CustomerController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/comment_add', name: 'customer_comment_add', methods: ['POST'])]
+    #[Route(path: '/{id}/comment_add', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'customer_comment_add', methods: ['POST'])]
     #[IsGranted('comments', 'customer')]
-    public function addCommentAction(Customer $customer, Request $request): Response
+    public function addCommentAction(Customer $customer, Request $request): RedirectResponse
     {
         $comment = new CustomerComment($customer);
         $form = $this->getCommentForm($comment);
@@ -227,7 +229,7 @@ final class CustomerController extends AbstractController
         return $this->redirectToRoute('customer_details', ['id' => $customer->getId()]);
     }
 
-    #[Route(path: '/{id}/projects/{page}', defaults: ['page' => 1], name: 'customer_projects', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/projects/{page}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'page' => '[1-9]\d*'], defaults: ['page' => 1], name: 'customer_projects', methods: ['GET', 'POST'])]
     #[IsGranted('view', 'customer')]
     public function projectsAction(Customer $customer, int $page, ProjectRepository $projectRepository): Response
     {
@@ -250,7 +252,7 @@ final class CustomerController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/details', name: 'customer_details', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/details', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'customer_details', methods: ['GET', 'POST'])]
     #[IsGranted('view', 'customer')]
     public function detailsAction(Customer $customer, TeamRepository $teamRepository, CustomerRateRepository $rateRepository, CustomerStatisticService $statisticService, CustomerService $customerService, EventDispatcherInterface $dispatcher): Response
     {
@@ -324,7 +326,7 @@ final class CustomerController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/rate/{rate}', name: 'admin_customer_rate_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/rate/{rate}', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'rate' => Identifier::ROUTE_REQUIREMENT], name: 'admin_customer_rate_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'customer')]
     public function editRateAction(Customer $customer, CustomerRate $rate, Request $request, CustomerRateRepository $repository): Response
     {
@@ -335,7 +337,7 @@ final class CustomerController extends AbstractController
         return $this->rateFormAction($customer, $rate, $request, $repository, $this->generateUrl('admin_customer_rate_edit', ['id' => $customer->getId(), 'rate' => $rate->getId()]));
     }
 
-    #[Route(path: '/{id}/rate', name: 'admin_customer_rate_add', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/rate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_customer_rate_add', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'customer')]
     public function addRateAction(Customer $customer, Request $request, CustomerRateRepository $repository): Response
     {
@@ -372,7 +374,7 @@ final class CustomerController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/edit', name: 'admin_customer_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/edit', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_customer_edit', methods: ['GET', 'POST'])]
     #[IsGranted('edit', 'customer')]
     public function editAction(Customer $customer, Request $request, CustomerService $customerService): Response
     {
@@ -381,7 +383,7 @@ final class CustomerController extends AbstractController
         return $this->renderCustomerForm($customer, $request, $customerService);
     }
 
-    #[Route(path: '/{id}/delete', name: 'admin_customer_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/delete', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], name: 'admin_customer_delete', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'customer')]
     public function deleteAction(Customer $customer, Request $request, CustomerStatisticService $statisticService, CustomerService $customerService): Response
@@ -428,7 +430,7 @@ final class CustomerController extends AbstractController
 
     #[Route(path: '/export', name: 'customer_export', methods: ['GET'])]
     #[IsGranted(new Expression("is_granted('listing', 'customer')"))]
-    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter): Response
+    public function exportAction(Request $request, EntityWithMetaFieldsExporter $exporter): BinaryFileResponse
     {
         $query = new CustomerQuery();
         $query->setCurrentUser($this->getUser());

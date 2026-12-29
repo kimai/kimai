@@ -26,7 +26,7 @@ class UserPreferenceExtractorTest extends TestCase
     public function testExtract(): void
     {
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
-        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (UserPreferenceDisplayEvent $event) {
+        $dispatcher->expects(self::once())->method('dispatch')->willReturnCallback(function (UserPreferenceDisplayEvent $event): UserPreferenceDisplayEvent {
             $event->addPreference(new UserPreference('foo'));
             $event->addPreference((new UserPreference('no'))->setEnabled(false));
             $event->addPreference(new UserPreference('bar'));
@@ -55,7 +55,7 @@ class UserPreferenceExtractorTest extends TestCase
 
     public function testCheckType(): void
     {
-        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher = $this->createStub(EventDispatcherInterface::class);
         $sut = new UserPreferenceExtractor($dispatcher);
 
         $this->expectException(ExtractorException::class);

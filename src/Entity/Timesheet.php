@@ -9,6 +9,7 @@
 
 namespace App\Entity;
 
+use App\Audit\Loggable;
 use App\Doctrine\Behavior\ModifiedAt;
 use App\Doctrine\Behavior\ModifiedTrait;
 use App\Repository\TimesheetRepository;
@@ -47,37 +48,16 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[Serializer\VirtualProperty('ProjectAsId', exp: 'object.getProject() === null ? null : object.getProject().getId()', options: [new Serializer\SerializedName('project'), new Serializer\Type(name: 'integer'), new Serializer\Groups(['Not_Expanded'])])]
 #[Serializer\VirtualProperty('UserAsId', exp: 'object.getUser().getId()', options: [new Serializer\SerializedName('user'), new Serializer\Type(name: 'integer'), new Serializer\Groups(['Not_Expanded'])])]
 #[Serializer\VirtualProperty('TagsAsArray', exp: 'object.getTagsAsArray()', options: [new Serializer\SerializedName('tags'), new Serializer\Type(name: 'array<string>'), new Serializer\Groups(['Default'])])]
-#[Constraints\Timesheet]
-#[Constraints\TimesheetDeactivated]
+#[Constraints\TimesheetAll]
+#[Loggable(ignoredProperties: ['category', 'date', 'modifiedAt'], title: 'timesheet')]
 class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
 {
     use ModifiedTrait;
 
-    /**
-     * @deprecated since 2.45
-     */
-    public const WORK = 'work';
-    /**
-     * @deprecated since 2.45
-     */
-    public const HOLIDAY = 'holiday';
-    /**
-     * @deprecated since 2.45
-     */
-    public const SICKNESS = 'sickness';
-    /**
-     * @deprecated since 2.45
-     */
-    public const PARENTAL = 'parental';
-    /**
-     * @deprecated since 2.45
-     */
-    public const OVERTIME = 'overtime';
-
-    public const BILLABLE_AUTOMATIC = 'auto';
-    public const BILLABLE_YES = 'yes';
-    public const BILLABLE_NO = 'no';
-    public const BILLABLE_DEFAULT = 'default';
+    public const string BILLABLE_AUTOMATIC = 'auto';
+    public const string BILLABLE_YES = 'yes';
+    public const string BILLABLE_NO = 'no';
+    public const string BILLABLE_DEFAULT = 'default';
 
     /**
      * Unique Timesheet ID
@@ -171,7 +151,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
      * Optional. Only included if the current user may see the rates of this record: `view_rate_own_timesheet` permission for own records, `view_rate_other_timesheet` for records of other users.
      */
     #[ORM\Column(name: 'rate', type: Types::FLOAT, nullable: false)]
-    #[Assert\GreaterThanOrEqual(0)]
+    #[Assert\GreaterThanOrEqual(value: 0)]
     #[Assert\NotNull]
     #[Serializer\Expose]
     #[Serializer\Groups(['Timesheet_Rate'])]
@@ -191,7 +171,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
      * Optional. Only included if the current user may see the rates of this record: `view_rate_own_timesheet` permission for own records, `view_rate_other_timesheet` for records of other users.
      */
     #[ORM\Column(name: 'fixed_rate', type: Types::FLOAT, nullable: true)]
-    #[Assert\GreaterThanOrEqual(0)]
+    #[Assert\GreaterThanOrEqual(value: 0)]
     #[Serializer\Expose]
     #[Serializer\Groups(['Timesheet_Entity_Rate'])]
     private ?float $fixedRate = null;
@@ -201,7 +181,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
      * Optional. Only included if the current user may see the rates of this record: `view_rate_own_timesheet` permission for own records, `view_rate_other_timesheet` for records of other users.
      */
     #[ORM\Column(name: 'hourly_rate', type: Types::FLOAT, nullable: true)]
-    #[Assert\GreaterThanOrEqual(0)]
+    #[Assert\GreaterThanOrEqual(value: 0)]
     #[Serializer\Expose]
     #[Serializer\Groups(['Timesheet_Entity_Rate'])]
     private ?float $hourlyRate = null;
@@ -228,9 +208,6 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
      */
     #[Assert\NotNull]
     private ?string $billableMode = self::BILLABLE_DEFAULT;
-    #[ORM\Column(name: 'category', type: Types::STRING, length: 10, nullable: false, options: ['default' => 'work'])]
-    #[Assert\NotNull]
-    private ?string $category = 'work';
     /**
      * Tags
      *
@@ -298,7 +275,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->begin;
     }
 
-    public function setBegin(DateTime $begin): Timesheet
+    public function setBegin(DateTime $begin): self
     {
         $this->begin = $begin;
         $this->timezone = $begin->getTimezone()->getName();
@@ -320,7 +297,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->end === null;
     }
 
-    public function setEnd(?DateTime $end): Timesheet
+    public function setEnd(?DateTime $end): self
     {
         $this->end = $end;
 
@@ -334,7 +311,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this;
     }
 
-    public function setDuration(?int $duration): Timesheet
+    public function setDuration(?int $duration): self
     {
         $this->duration = $duration;
 
@@ -373,7 +350,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         $this->break = $break ?? 0;
     }
 
-    public function setUser(?User $user): Timesheet
+    public function setUser(?User $user): self
     {
         $this->user = $user;
 
@@ -385,7 +362,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->user;
     }
 
-    public function setActivity(?Activity $activity): Timesheet
+    public function setActivity(?Activity $activity): self
     {
         $this->activity = $activity;
 
@@ -402,14 +379,14 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->project;
     }
 
-    public function setProject(?Project $project): Timesheet
+    public function setProject(?Project $project): self
     {
         $this->project = $project;
 
         return $this;
     }
 
-    public function setDescription(?string $description): Timesheet
+    public function setDescription(?string $description): self
     {
         $this->description = $description;
 
@@ -421,7 +398,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->description;
     }
 
-    public function setRate(float $rate): Timesheet
+    public function setRate(float $rate): self
     {
         $this->rate = $rate;
 
@@ -433,7 +410,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->rate;
     }
 
-    public function setInternalRate(?float $rate): Timesheet
+    public function setInternalRate(?float $rate): self
     {
         $this->internalRate = $rate;
 
@@ -445,7 +422,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->internalRate;
     }
 
-    public function addTag(Tag $tag): Timesheet
+    public function addTag(Tag $tag): self
     {
         if ($this->tags->contains($tag)) {
             return $this;
@@ -480,7 +457,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         $tags = $this->getTags()->toArray();
 
         return array_map(
-            function ($element) {
+            function (Tag $element): string {
                 return (string) $element->getName();
             },
             $tags
@@ -492,7 +469,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->exported;
     }
 
-    public function setExported(bool $exported): Timesheet
+    public function setExported(bool $exported): self
     {
         $this->exported = $exported;
 
@@ -510,7 +487,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
      *
      * @internal
      */
-    public function setTimezone(string $timezone): Timesheet
+    public function setTimezone(string $timezone): self
     {
         $this->timezone = $timezone;
 
@@ -532,16 +509,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
 
     public function getCategory(): string
     {
-        return $this->category;
-    }
-
-    public function setCategory(string $category): Timesheet
-    {
-        @trigger_error('Timesheet::setCategory() is deprecated.', E_USER_DEPRECATED);
-
-        $this->category = $category;
-
-        return $this;
+        return 'work';
     }
 
     public function isBillable(): bool
@@ -554,7 +522,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->billable;
     }
 
-    public function setBillable(bool $billable): Timesheet
+    public function setBillable(bool $billable): self
     {
         $this->billable = $billable;
 
@@ -576,7 +544,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->fixedRate;
     }
 
-    public function setFixedRate(?float $fixedRate): Timesheet
+    public function setFixedRate(?float $fixedRate): self
     {
         $this->fixedRate = $fixedRate;
 
@@ -588,7 +556,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this->hourlyRate;
     }
 
-    public function setHourlyRate(?float $hourlyRate): Timesheet
+    public function setHourlyRate(?float $hourlyRate): self
     {
         $this->hourlyRate = $hourlyRate;
 
@@ -624,7 +592,7 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         $this->setInternalRate(null);
         $this->setHourlyRate(null);
         $this->setFixedRate(null);
-        $this->setBillableMode(Timesheet::BILLABLE_AUTOMATIC);
+        $this->setBillableMode(self::BILLABLE_AUTOMATIC);
     }
 
     public function getMetaField(string $name): ?MetaTableTypeInterface
@@ -661,9 +629,9 @@ class Timesheet implements EntityWithMetaFields, ExportableItem, ModifiedAt
         return $this;
     }
 
-    public function createCopy(): Timesheet
+    public function createCopy(): self
     {
-        $timesheet = new Timesheet();
+        $timesheet = new self();
 
         $values = get_object_vars($this);
         foreach ($values as $k => $v) {

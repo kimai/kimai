@@ -47,7 +47,7 @@ class RolePermission
         return $this->role;
     }
 
-    public function setRole(Role $role): RolePermission
+    public function setRole(Role $role): self
     {
         $this->role = $role;
 
@@ -59,7 +59,7 @@ class RolePermission
         return $this->permission;
     }
 
-    public function setPermission(string $permission): RolePermission
+    public function setPermission(string $permission): self
     {
         $this->permission = $permission;
 
@@ -74,7 +74,7 @@ class RolePermission
         return $this->allowed;
     }
 
-    public function setAllowed(bool $allowed): RolePermission
+    public function setAllowed(bool $allowed): self
     {
         $this->allowed = $allowed;
 

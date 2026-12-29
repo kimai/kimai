@@ -320,8 +320,6 @@
 {% block javascripts %}
     {{ parent() }}
     <script type="text/javascript">
-        KimaiReloadPageWidget.create('kimai.exportTemplate', true);
-
         function updateTimesheetExportState(node, id)
         {
             /** @type {KimaiAlert} */
@@ -330,7 +328,7 @@
             const API = kimai.getPlugin('api');
 
             API.patch(
-                '{{ path('export_timesheet', {id: 1}) }}'.replace('1', id),
+                '{{ path('export_timesheet', {id: '000'}) }}'.replace(/\/000(?=\/|$)/, '/' + id),
                 {},
                 function(data) {
                     const table = node.closest('table')
@@ -345,6 +343,8 @@
         }
 
         document.addEventListener('kimai.initialized', function() {
+            KimaiReloadPageWidget.create('kimai.exportTemplate', true);
+
             document.addEventListener('click', function (event) {
                 const node = event.target;
                 if (node.matches('.exportBtn')) {

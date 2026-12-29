@@ -10,6 +10,7 @@
 namespace App\API;
 
 use App\API\Serializer\BudgetExclusionStrategy;
+use App\Doctrine\Identifier;
 use App\Entity\Project;
 use App\Entity\ProjectComment;
 use App\Entity\ProjectRate;
@@ -32,7 +33,6 @@ use OpenApi\Attributes as OA;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -43,10 +43,10 @@ use Symfony\Component\Validator\Constraints;
 #[OA\Tag(name: 'Project')]
 final class ProjectController extends BaseApiController
 {
-    private const GROUPS_COMMENT = ['Default', 'Not_Expanded'];
-    private const GROUPS_ENTITY = ['Default', 'Entity', 'Project', 'Project_Entity'];
-    private const GROUPS_COLLECTION = ['Default', 'Collection', 'Project'];
-    private const GROUPS_RATE = ['Default', 'Entity', 'Project_Rate'];
+    private const array GROUPS_COMMENT = ['Default', 'Not_Expanded'];
+    private const array GROUPS_ENTITY = ['Default', 'Entity', 'Project', 'Project_Entity'];
+    private const array GROUPS_COLLECTION = ['Default', 'Collection', 'Project'];
+    private const array GROUPS_RATE = ['Default', 'Entity', 'Project_Rate'];
 
     public function __construct(
         private readonly ViewHandlerInterface $viewHandler,
@@ -85,7 +85,7 @@ final class ProjectController extends BaseApiController
     #[IsGranted('create_activity')]
     #[OA\Post(description: 'Creates a copy of the project, including its teams, rates, meta fields and activities.', responses: [new OA\Response(response: 201, description: 'Returns the new project', content: new OA\JsonContent(ref: '#/components/schemas/ProjectEntity'))], x: ['internal' => true])]
     #[OA\Parameter(name: 'id', description: 'Project ID to duplicate', in: 'path', required: true)]
-    #[Route(path: '/{id}/duplicate', name: 'post_project_duplicate', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(path: '/{id}/duplicate', name: 'post_project_duplicate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['POST'])]
     public function duplicateAction(Project $project, ProjectDuplicationService $projectDuplicationService): Response
     {
         $newProject = $projectDuplicationService->duplicate($project, $project->getName() . ' [COPY]');
@@ -183,7 +183,7 @@ final class ProjectController extends BaseApiController
      * Fetch project
      */
     #[OA\Response(response: 200, description: 'Returns one project entity', content: new OA\JsonContent(ref: '#/components/schemas/ProjectEntity'))]
-    #[Route(methods: ['GET'], path: '/{id}', name: 'get_project', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['GET'], path: '/{id}', name: 'get_project', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     #[IsGranted('view', 'project')]
     public function getAction(Project $project): Response
     {
@@ -229,7 +229,7 @@ final class ProjectController extends BaseApiController
     #[OA\Patch(description: 'Update an existing project, you can pass all or just a subset of all attributes', responses: [new OA\Response(response: 200, description: 'Returns the updated project', content: new OA\JsonContent(ref: '#/components/schemas/ProjectEntity'))])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ProjectEditForm'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Project ID to update', required: true)]
-    #[Route(methods: ['PATCH'], path: '/{id}', name: 'patch_project', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['PATCH'], path: '/{id}', name: 'patch_project', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function patchAction(Request $request, Project $project): Response
     {
         $this->projectService->loadMetaFields($project);
@@ -263,7 +263,7 @@ final class ProjectController extends BaseApiController
     #[IsGranted('delete', 'project')]
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Delete one project')])]
     #[OA\Parameter(name: 'id', description: 'Project ID to delete', in: 'path', required: true)]
-    #[Route(path: '/{id}', name: 'delete_project', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete_project', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function deleteAction(Project $project): Response
     {
         $this->projectService->deleteProject($project);
@@ -279,7 +279,7 @@ final class ProjectController extends BaseApiController
     #[IsGranted('edit', 'project')]
     #[OA\Response(response: 200, description: 'Sets the value of an existing/configured meta-field. You cannot create unknown meta-fields, if the given name is not a configured meta-field, this will return an exception.', content: new OA\JsonContent(ref: '#/components/schemas/ProjectEntity'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'Project record ID to set the meta-field value for', required: true)]
-    #[Route(methods: ['PATCH'], path: '/{id}/meta', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['PATCH'], path: '/{id}/meta', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     #[Rest\RequestParam(name: 'name', requirements: [new Constraints\Type('string')], strict: true, nullable: false, description: 'The meta-field name')]
     #[Rest\RequestParam(name: 'value', strict: true, nullable: false, description: 'The meta-field value')]
     public function metaAction(Project $project, ParamFetcherInterface $paramFetcher, MetaFieldValidator $metaFieldValidator): Response
@@ -311,7 +311,7 @@ final class ProjectController extends BaseApiController
     #[IsGranted('edit', 'project')]
     #[OA\Response(response: 200, description: 'Returns a collection of project rate entities', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/ProjectRate')))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The project whose rates will be returned', required: true)]
-    #[Route(methods: ['GET'], path: '/{id}/rates', name: 'get_project_rates', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['GET'], path: '/{id}/rates', name: 'get_project_rates', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function getRatesAction(Project $project): Response
     {
         $rates = $this->projectRateRepository->getRatesForProject($project);
@@ -330,7 +330,7 @@ final class ProjectController extends BaseApiController
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Returns no content: 204 on successful delete')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The project whose rate will be removed', required: true)]
     #[OA\Parameter(name: 'rateId', in: 'path', description: 'The rate to remove', required: true)]
-    #[Route(methods: ['DELETE'], path: '/{id}/rates/{rateId}', name: 'delete_project_rate', requirements: ['id' => '\d+', 'rateId' => '\d+'])]
+    #[Route(methods: ['DELETE'], path: '/{id}/rates/{rateId}', name: 'delete_project_rate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'rateId' => Identifier::ROUTE_REQUIREMENT])]
     public function deleteRateAction(Project $project, #[MapEntity(mapping: ['rateId' => 'id'])] ProjectRate $rate): Response
     {
         if ($rate->getProject() !== $project) {
@@ -351,7 +351,7 @@ final class ProjectController extends BaseApiController
     #[OA\Post(responses: [new OA\Response(response: 200, description: 'Returns the new created rate', content: new OA\JsonContent(ref: '#/components/schemas/ProjectRate'))])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The project to add the rate for', required: true)]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ProjectRateForm'))]
-    #[Route(methods: ['POST'], path: '/{id}/rates', name: 'post_project_rate', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['POST'], path: '/{id}/rates', name: 'post_project_rate', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function postRateAction(Project $project, Request $request): Response
     {
         $rate = new ProjectRate();
@@ -383,7 +383,7 @@ final class ProjectController extends BaseApiController
     #[IsGranted('comments', 'project')]
     #[OA\Response(response: 200, description: 'Returns a collection of project comments', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Comment')))]
     #[OA\Parameter(name: 'id', description: 'The project whose comments will be returned', in: 'path', required: true)]
-    #[Route(path: '/{id}/comments', name: 'get_project_comments', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route(path: '/{id}/comments', name: 'get_project_comments', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['GET'])]
     public function getCommentsAction(#[MapEntity(mapping: ['id' => 'id'])] Project $project): Response
     {
         $comments = $this->repository->getComments($project);
@@ -402,7 +402,7 @@ final class ProjectController extends BaseApiController
     #[OA\Post(responses: [new OA\Response(response: 200, description: 'Returns the newly created project comment', content: new OA\JsonContent(ref: '#/components/schemas/Comment'))])]
     #[OA\Parameter(name: 'id', description: 'The project to add the comment for', in: 'path', required: true)]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/CommentForm'))]
-    #[Route(path: '/{id}/comments', name: 'post_project_comment', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(path: '/{id}/comments', name: 'post_project_comment', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['POST'])]
     public function postCommentAction(#[MapEntity(mapping: ['id' => 'id'])] Project $project, Request $request): Response
     {
         $comment = new ProjectComment($project);
@@ -438,7 +438,7 @@ final class ProjectController extends BaseApiController
     #[OA\Patch(responses: [new OA\Response(response: 200, description: 'Returns the updated project comment', content: new OA\JsonContent(ref: '#/components/schemas/Comment'))])]
     #[OA\Parameter(name: 'id', description: 'The project whose comment will be pinned or unpinned', in: 'path', required: true)]
     #[OA\Parameter(name: 'comment', description: 'The comment whose pinned status will be toggled', in: 'path', required: true)]
-    #[Route(path: '/{id}/comments/{comment}/pin', name: 'toggle_project_comment_pin', requirements: ['id' => '\d+', 'comment' => '\d+'], methods: ['PATCH'])]
+    #[Route(path: '/{id}/comments/{comment}/pin', name: 'toggle_project_comment_pin', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'comment' => Identifier::ROUTE_REQUIREMENT], methods: ['PATCH'])]
     public function toggleCommentPin(#[MapEntity(mapping: ['id' => 'id'])] Project $project, #[MapEntity(mapping: ['comment' => 'id'])] ProjectComment $comment): Response
     {
         if ($comment->getProject() !== $project) {
@@ -463,7 +463,7 @@ final class ProjectController extends BaseApiController
     #[OA\Delete(responses: [new OA\Response(response: 204, description: 'Returns no content: 204 on successful delete')])]
     #[OA\Parameter(name: 'id', description: 'The project whose comment will be removed', in: 'path', required: true)]
     #[OA\Parameter(name: 'comment', description: 'The comment to remove', in: 'path', required: true)]
-    #[Route(path: '/{id}/comments/{comment}', name: 'delete_project_comment', requirements: ['id' => '\d+', 'comment' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/{id}/comments/{comment}', name: 'delete_project_comment', requirements: ['id' => Identifier::ROUTE_REQUIREMENT, 'comment' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function deleteCommentAction(#[MapEntity(mapping: ['id' => 'id'])] Project $project, #[MapEntity(mapping: ['comment' => 'id'])] ProjectComment $comment): Response
     {
         if ($comment->getProject() !== $project) {
@@ -473,18 +473,5 @@ final class ProjectController extends BaseApiController
         $this->repository->deleteComment($comment);
 
         return $this->viewHandler->handle(new View(null, Response::HTTP_NO_CONTENT));
-    }
-
-    /**
-     * Create team for project
-     *
-     * REMOVED: this endpoint was removed, use `POST /api/teams/` instead.
-     */
-    #[OA\Post(description: 'REMOVED: this endpoint was removed, use `POST /api/teams/` instead.', responses: [new OA\Response(response: 410, description: 'This endpoint was removed')], deprecated: true)]
-    #[OA\Parameter(name: 'id', description: 'The project to create a default team for', in: 'path', required: true)]
-    #[Route(path: '/{id}/team', name: 'post_project_team', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function postDefaultTeamAction(): Response
-    {
-        throw new GoneHttpException('This endpoint was removed, use "POST /api/teams/" instead.');
     }
 }

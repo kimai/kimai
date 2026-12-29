@@ -105,9 +105,7 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
     #[DataProvider('getInvalidData')]
     public function testValidationError(string $input): void
     {
-        $constraint = new Duration([
-            'message' => 'myMessage',
-        ]);
+        $constraint = new Duration(message: 'myMessage');
 
         $this->validator->validate($input, $constraint);
 
@@ -122,9 +120,7 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
     public function testValidationErrorUpperCase(string $input): void
     {
         $input = strtoupper($input);
-        $constraint = new Duration([
-            'message' => 'myMessage',
-        ]);
+        $constraint = new Duration(message: 'myMessage');
 
         $this->validator->validate($input, $constraint);
 
@@ -140,15 +136,15 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
         $constraint = new Duration();
 
         self::assertFalse($constraint->allowNegative);
-        self::assertEquals(self::PATTERN, $constraint->pattern);
+        self::assertSame(self::PATTERN, $constraint->pattern);
     }
 
     public function testAllowNegativeOption(): void
     {
-        $constraint = new Duration(['allowNegative' => true]);
+        $constraint = new Duration(allowNegative: true);
 
         self::assertTrue($constraint->allowNegative);
-        self::assertEquals(self::PATTERN_NEGATIVE, $constraint->pattern);
+        self::assertSame(self::PATTERN_NEGATIVE, $constraint->pattern);
     }
 
     /**
@@ -170,9 +166,7 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
     #[DataProvider('getNegativeData')]
     public function testNegativeValuesRaiseViolationByDefault(string|int $input): void
     {
-        $constraint = new Duration([
-            'message' => 'myMessage',
-        ]);
+        $constraint = new Duration(message: 'myMessage');
 
         $this->validator->validate($input, $constraint);
 
@@ -186,7 +180,7 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
     #[DataProvider('getNegativeData')]
     public function testNegativeValuesWithAllowNegative(string|int $input): void
     {
-        $constraint = new Duration(['allowNegative' => true]);
+        $constraint = new Duration(allowNegative: true);
 
         $this->validator->validate($input, $constraint);
 
@@ -196,7 +190,7 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
     #[DataProvider('getValidData')]
     public function testValidDataWithAllowNegative(string|int|null $input): void
     {
-        $constraint = new Duration(['allowNegative' => true]);
+        $constraint = new Duration(allowNegative: true);
 
         $this->validator->validate($input, $constraint);
 
@@ -219,10 +213,7 @@ class DurationValidatorTest extends ConstraintValidatorTestCase
     #[DataProvider('getInvalidNegativeData')]
     public function testInvalidNegativeValuesWithAllowNegative(string $input): void
     {
-        $constraint = new Duration([
-            'message' => 'myMessage',
-            'allowNegative' => true,
-        ]);
+        $constraint = new Duration(allowNegative: true, message: 'myMessage');
 
         $this->validator->validate($input, $constraint);
 

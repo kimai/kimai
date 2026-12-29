@@ -19,7 +19,7 @@ class DurationFormatterTest extends TestCase
     public function testGetFormat(): void
     {
         $formatter = new DurationFormatter('[hh]:mm:ss');
-        self::assertEquals('[hh]:mm:ss', $formatter->getFormat());
+        self::assertSame('[hh]:mm:ss', $formatter->getFormat());
     }
 
     public function testFormatValueReturnsFormattedDurationQuiteLong(): void
@@ -27,7 +27,7 @@ class DurationFormatterTest extends TestCase
         $formatter = new DurationFormatter('[hh]:mm:ss');
         $result = $formatter->formatValue(701213);
         self::assertInstanceOf(\DateInterval::class, $result);
-        self::assertEquals('194:46:53', $result->format('%r%H:%I:%S'));
+        self::assertSame('194:46:53', $result->format('%r%H:%I:%S'));
     }
 
     public function testFormatValueReturnsFormattedDurationForNumericValue(): void
@@ -35,7 +35,7 @@ class DurationFormatterTest extends TestCase
         $formatter = new DurationFormatter('[hh]:mm:ss');
         $result = $formatter->formatValue(7213);
         self::assertInstanceOf(\DateInterval::class, $result);
-        self::assertEquals('02:00:13', $result->format('%r%H:%I:%S'));
+        self::assertSame('02:00:13', $result->format('%r%H:%I:%S'));
     }
 
     public function testFormatValueReturnsZeroForNonNumericValue(): void
@@ -43,7 +43,7 @@ class DurationFormatterTest extends TestCase
         $formatter = new DurationFormatter('[hh]:mm:ss');
         $result = $formatter->formatValue('not a number');
         self::assertInstanceOf(\DateInterval::class, $result);
-        self::assertEquals('00:00:00', $result->format('%r%H:%I:%S'));
+        self::assertSame('00:00:00', $result->format('%r%H:%I:%S'));
     }
 
     public function testFormatValueReturnsFormattedDurationForFloatValue(): void
@@ -51,7 +51,7 @@ class DurationFormatterTest extends TestCase
         $formatter = new DurationFormatter('[hh]:mm:ss');
         $result = $formatter->formatValue(4521.5);
         self::assertInstanceOf(\DateInterval::class, $result);
-        self::assertEquals('01:15:21', $result->format('%r%H:%I:%S'));
+        self::assertSame('01:15:21', $result->format('%r%H:%I:%S'));
     }
 
     public function testFormatValueReturnsZeroForNullValue(): void
@@ -59,7 +59,7 @@ class DurationFormatterTest extends TestCase
         $formatter = new DurationFormatter('[hh]:mm:ss');
         $result = $formatter->formatValue(null);
         self::assertInstanceOf(\DateInterval::class, $result);
-        self::assertEquals('00:00:00', $result->format('%r%H:%I:%S'));
+        self::assertSame('00:00:00', $result->format('%r%H:%I:%S'));
     }
 
     public function testFormatValueReturnsFormattedDurationForNegativeValue(): void
@@ -67,6 +67,6 @@ class DurationFormatterTest extends TestCase
         $formatter = new DurationFormatter('[hh]:mm:ss');
         $result = $formatter->formatValue(-3600);
         self::assertInstanceOf(\DateInterval::class, $result);
-        self::assertEquals('-01:00:00', $result->format('%r%H:%I:%S'));
+        self::assertSame('-01:00:00', $result->format('%r%H:%I:%S'));
     }
 }

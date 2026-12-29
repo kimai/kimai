@@ -20,17 +20,17 @@ class PackageTest extends TestCase
     public function testGetPackageFileReturnsCorrectFile(): void
     {
         $fileInfo = new \SplFileInfo('path/to/package.zip');
-        $metadata = $this->createMock(PluginMetadata::class);
-        $package = new Package($fileInfo, $metadata);
+        $metadata = $this->createStub(PluginMetadata::class);
+        $package = new Package($fileInfo->getPathname(), $metadata);
 
-        self::assertSame($fileInfo, $package->getPackageFile());
+        self::assertSame($fileInfo->getPathname(), $package->getPackagePath());
     }
 
     public function testGetMetadataReturnsCorrectMetadata(): void
     {
         $fileInfo = new \SplFileInfo('path/to/package.zip');
-        $metadata = $this->createMock(PluginMetadata::class);
-        $package = new Package($fileInfo, $metadata);
+        $metadata = $this->createStub(PluginMetadata::class);
+        $package = new Package($fileInfo->getPathname(), $metadata);
 
         self::assertSame($metadata, $package->getMetadata());
     }

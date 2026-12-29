@@ -42,15 +42,12 @@ final class CustomerFormTypeQuery extends BaseFormTypeQuery
         $this->allowCustomerPreselect = $allowCustomerPreselect;
     }
 
-    /**
-     * @return Customer|null
-     */
     public function getCustomerToIgnore(): ?Customer
     {
         return $this->customerToIgnore;
     }
 
-    public function setCustomerToIgnore(Customer $customerToIgnore): CustomerFormTypeQuery
+    public function setCustomerToIgnore(Customer $customerToIgnore): self
     {
         $this->customerToIgnore = $customerToIgnore;
 

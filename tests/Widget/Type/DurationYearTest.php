@@ -51,17 +51,17 @@ class DurationYearTest extends AbstractWidgetTypeTestCase
     {
         $sut = $this->createSut();
 
-        self::assertEquals('widget/widget-counter-duration.html.twig', $sut->getTemplateName());
-        self::assertEquals('DurationYear', $sut->getId());
+        self::assertSame('widget/widget-counter-duration.html.twig', $sut->getTemplateName());
+        self::assertSame('DurationYear', $sut->getId());
     }
 
     public function testUsesTheCalendarYear(): void
     {
         $repository = $this->createMock(TimesheetRepository::class);
         $repository->expects($this->once())->method('getDurationForTimeRange')->willReturnCallback(
-            function (\DateTimeInterface $begin, \DateTimeInterface $end) {
-                self::assertEquals(date('Y') . '-01-01 00:00:00', $begin->format('Y-m-d H:i:s'));
-                self::assertEquals(date('Y') . '-12-31 23:59:59', $end->format('Y-m-d H:i:s'));
+            function (\DateTimeInterface $begin, \DateTimeInterface $end): int {
+                self::assertSame(date('Y') . '-01-01 00:00:00', $begin->format('Y-m-d H:i:s'));
+                self::assertSame(date('Y') . '-12-31 23:59:59', $end->format('Y-m-d H:i:s'));
 
                 return 1234;
             }
@@ -71,6 +71,6 @@ class DurationYearTest extends AbstractWidgetTypeTestCase
         $sut->setUser(new User());
 
         self::assertEquals(1234, $sut->getData());
-        self::assertEquals('stats.durationYear', $sut->getTitle());
+        self::assertSame('stats.durationYear', $sut->getTitle());
     }
 }

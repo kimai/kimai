@@ -146,7 +146,7 @@ class LoginLinkSuccessHandlerTest extends TestCase
     {
         $user = $this->createUser();
 
-        $repository = $this->createMock(UserRepository::class);
+        $repository = $this->createStub(UserRepository::class);
 
         $request = $this->createRequest();
         $request->query->set('_target_path', '/en/timesheet/');

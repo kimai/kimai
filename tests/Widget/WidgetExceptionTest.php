@@ -19,6 +19,6 @@ class WidgetExceptionTest extends TestCase
     public function testConstruct(): void
     {
         $ex = new WidgetException('foo');
-        self::assertEquals('foo', $ex->getMessage());
+        self::assertSame('foo', $ex->getMessage());
     }
 }

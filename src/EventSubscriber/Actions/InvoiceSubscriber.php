@@ -54,7 +54,7 @@ final class InvoiceSubscriber extends AbstractActionsSubscriber
         }
 
         if ($allowView) {
-            $event->addAction('download', ['url' => $this->path('admin_invoice_download', ['id' => $invoice->getId()]), 'target' => '_blank']);
+            $event->addAction('download', ['title' => 'download', 'url' => $this->path('admin_invoice_download', ['id' => $invoice->getId()]), 'target' => '_blank']);
         }
 
         // status changes rely on the form token and javascript of the invoice listing and redirect back to it

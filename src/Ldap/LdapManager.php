@@ -189,10 +189,6 @@ class LdapManager
         $user->setPreferenceValue('ldap_dn', $ldapEntry['dn']);
     }
 
-    /**
-     * @param User $user
-     * @param array $entries
-     */
     public function hydrateRoles(User $user, array $entries): void
     {
         $roleParams = $this->config->getRoleParameters();
@@ -256,12 +252,6 @@ class LdapManager
                 $value = array_shift($ldapValue);
             } else {
                 $value = $ldapValue;
-            }
-
-            // BC layer for 2.0
-            if ($attr['user_method'] === 'setUsername') {
-                @trigger_error('Your LDAP configuration is deprecated: change the attribute mapping from "setUsername" to "setUserIdentifier".', E_USER_DEPRECATED);
-                $attr['user_method'] = 'setUserIdentifier';
             }
 
             if ($attr['user_method'] === 'setEmail') {

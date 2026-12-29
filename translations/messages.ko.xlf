@@ -62,14 +62,6 @@
         <source>user_profile</source>
         <target state="translated">내 프로필</target>
       </trans-unit>
-      <trans-unit id="T4nAM7X" resname="api_token">
-        <source>api_token</source>
-        <target state="translated">API 비밀번호</target>
-      </trans-unit>
-      <trans-unit id="aq59Sk8" resname="api_token_repeat">
-        <source>api_token_repeat</source>
-        <target state="translated">API 비밀번호 확인</target>
-      </trans-unit>
       <trans-unit id="UoOv6mx" resname="menu.homepage">
         <source>menu.homepage</source>
         <target state="translated">대시보드</target>
@@ -117,10 +109,6 @@
       <trans-unit id="hOZxcaK" resname="menu.plugin">
         <source>menu.plugin</source>
         <target state="translated">플러그인</target>
-      </trans-unit>
-      <trans-unit id="IXtkHRw" resname="menu.system_configuration">
-        <source>menu.system_configuration</source>
-        <target state="translated">설정</target>
       </trans-unit>
       <trans-unit id="l4wviUE" resname="tags">
         <source>tags</source>
@@ -982,10 +970,6 @@
         <source>action.add</source>
         <target state="translated">추가</target>
       </trans-unit>
-      <trans-unit id=".ndupSK" resname="registration.check_email">
-        <source>An e-mail has been sent to %email%. It contains a link you must click to activate your account.</source>
-        <target state="translated">이메일이 %email% 주소로 전송되었습니다. 계정을 활성화하는 링크가 이메일에 포함되어 있으니 링크를 클릭하세요.</target>
-      </trans-unit>
       <trans-unit id="BXBFJP8" resname="stats.workingTime" xml:space="preserve">
         <source>Working hours</source>
         <target>근무 시간</target>
@@ -1370,10 +1354,6 @@
         <source>Incapacity for work, medically necessary appointments, care leave, etc.</source>
         <target state="translated">일, 의료 필요한 약속, 배려 휴가, 등에 대 한 사용.</target>
       </trans-unit>
-      <trans-unit id="TCr2ArH" resname="api_password_deprecated" xml:space="preserve">
-        <source>api_password_deprecated</source>
-        <target state="translated">API 암호는 오래되었습니다: 대신 API 토큰을 사용하십시오.</target>
-      </trans-unit>
       <trans-unit id="cDOQMYv" resname="Beta" xml:space="preserve">
         <source>Beta</source>
         <target state="translated">아직 개발 중인 프리뷰 기능을 사용할 수 있습니다.</target>
@@ -1485,10 +1465,6 @@
       <trans-unit id="5NugIxO" resname="includeWithBudget" xml:space="preserve">
         <source>includeWithBudget</source>
         <target state="translated">예산으로 항목 표시</target>
-      </trans-unit>
-      <trans-unit id="QT8.BCN" resname="api_password.missing_title" xml:space="preserve">
-        <source>api_password.missing_title</source>
-        <target state="translated">API는 사용될 수 없습니다</target>
       </trans-unit>
       <trans-unit id="6Hip2aF" resname="created_at" xml:space="preserve">
         <source>created_at</source>

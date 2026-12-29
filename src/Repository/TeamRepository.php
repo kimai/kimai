@@ -21,6 +21,7 @@ use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Team>
@@ -28,14 +29,14 @@ use Doctrine\ORM\QueryBuilder;
 class TeamRepository extends EntityRepository
 {
     /**
-     * @param int[] $teamIds
+     * @param array<int, string|int> $teamIds
      * @return Team[]
      */
     public function findByIds(array $teamIds): array
     {
         $ids = array_filter(
             array_unique($teamIds),
-            function ($value) {
+            function (string|int $value): bool {
                 return $value > 0;
             }
         );
@@ -82,7 +83,7 @@ class TeamRepository extends EntityRepository
 
         $qb->select('t')
             ->from(Team::class, 't')
-            ->orderBy('t.name', 'ASC');
+            ->orderBy('t.name', SortDirection::Ascending);
 
         $this->addPermissionCriteria($qb, $query->getCurrentUser(), $query->getTeams());
 
@@ -194,7 +195,7 @@ class TeamRepository extends EntityRepository
             $qb->setParameter('user', $query->getUsers());
         }
 
-        $qb->addOrderBy($orderBy, $query->getOrder());
+        $qb->addOrderBy($orderBy, $query->getSortDirection());
 
         if (!empty($query->getSearchTerm())) {
             $qb->andWhere(

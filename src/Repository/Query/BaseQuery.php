@@ -15,6 +15,7 @@ use App\Entity\User;
 use App\Form\Model\DateRange;
 use App\Utils\EquatableInterface;
 use App\Utils\SearchTerm;
+use SortDirection;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormErrorIterator;
 
@@ -104,7 +105,6 @@ class BaseQuery
      * By setting the current user, you activate (team) permission checks.
      *
      * @param User $user
-     * @return self
      */
     public function setCurrentUser(?User $user): self
     {
@@ -172,6 +172,23 @@ class BaseQuery
         return $this->order;
     }
 
+    /**
+     * The same as getOrder(), but to be used with the Doctrine QueryBuilder.
+     */
+    public function getSortDirection(): SortDirection
+    {
+        return $this->convertToSortDirection($this->order);
+    }
+
+    private function convertToSortDirection(string $order): SortDirection
+    {
+        return match (strtoupper($order)) {
+            self::ORDER_ASC => SortDirection::Ascending,
+            self::ORDER_DESC => SortDirection::Descending,
+            default => throw new \InvalidArgumentException(\sprintf('Invalid sort direction "%s".', $order)),
+        };
+    }
+
     public function setOrder(?string $order): self
     {
         if ($order === null) {
@@ -197,6 +214,16 @@ class BaseQuery
         }
 
         return $this->orderGroups;
+    }
+
+    /**
+     * The same as getOrderGroups(), but to be used with the Doctrine QueryBuilder.
+     *
+     * @return array<string, SortDirection>
+     */
+    public function getSortDirectionGroups(): array
+    {
+        return array_map($this->convertToSortDirection(...), $this->getOrderGroups());
     }
 
     public function hasSearchTerm(): bool
@@ -261,7 +288,6 @@ class BaseQuery
      * You have to add ALL user facing form fields as default!
      *
      * @param array<string, string|int|null|bool|array<mixed>|DateRange> $defaults
-     * @return self
      */
     protected function setDefaults(array $defaults): self
     {
@@ -325,7 +351,7 @@ class BaseQuery
      * @param T $query
      * @return T
      */
-    final public function copyTo(BaseQuery $query): BaseQuery
+    final public function copyTo(self $query): self
     {
         $query->setDefaults($this->defaults);
         if (null !== $this->getCurrentUser()) {
@@ -350,7 +376,7 @@ class BaseQuery
         return $query;
     }
 
-    protected function copyFrom(BaseQuery $query): void
+    protected function copyFrom(self $query): void
     {
     }
 

@@ -44,7 +44,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
     protected function createValidator(): TimesheetMultiUpdateValidator
     {
         $security = $this->createMock(Security::class);
-        $security->method('getUser')->willReturnCallback(fn () => $this->user);
+        $security->method('getUser')->willReturnCallback(fn (): User => $this->user);
 
         $permissionService = $this->createMock(PermissionService::class);
         $permissionService->method('getPermissions')->willReturn([]);
@@ -71,7 +71,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
         $timesheet->setActivity($activity);
         $timesheet->setProject($project2);
 
-        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->buildViolation('Project mismatch, project specific activity and timesheet project are different.')
             ->atPath('property.path.project')
@@ -86,7 +86,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
             ->setProject(new Project())
         ;
 
-        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->buildViolation('You need to choose an activity, if the project should be changed.')
             ->atPath('property.path.activity')
@@ -101,7 +101,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
             ->setActivity((new Activity())->setProject(new Project()))
         ;
 
-        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->buildViolation('Missing project.')
             ->atPath('property.path.project')
@@ -115,7 +115,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
         $timesheet->setHourlyRate(10.12);
         $timesheet->setFixedRate(123.45);
 
-        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->buildViolation('Cannot set hourly rate and fixed rate at the same time.')
             ->atPath('property.path.fixedRate')
@@ -141,7 +141,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
         $timesheet->setActivity($activity);
         $timesheet->setProject($project);
 
-        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($timesheet, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->buildViolation('Cannot assign a disabled activity.')
             ->atPath('property.path.activity')
@@ -183,7 +183,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
         // the selected records would end up inside the locked period of the new project
         $dto = $this->createLockedProjectDto('2020-06-30 23:59:59', '2020-06-15 10:00:00');
 
-        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->buildViolation('The project is locked for the selected times.')
             ->atPath('property.path.project')
@@ -195,7 +195,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
     {
         $dto = $this->createLockedProjectDto('2020-06-30 23:59:59', '2020-07-01 00:00:00');
 
-        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->assertNoViolation();
     }
@@ -204,7 +204,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
     {
         $dto = $this->createLockedProjectDto(null, '2020-06-15 10:00:00');
 
-        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->assertNoViolation();
     }
@@ -219,7 +219,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
         $entities[] = $second;
         $dto->setEntities($entities);
 
-        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         self::assertCount(1, $this->context->getViolations());
     }
@@ -249,7 +249,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
         $dto->setProject($project);
         $dto->setActivity($activity);
 
-        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->buildViolation('You are not allowed to use this project.')
             ->atPath('property.path.project')
@@ -267,7 +267,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
         $dto = new TimesheetMultiUpdateDTO();
         $dto->setActivity($activity);
 
-        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->buildViolation('You are not allowed to use this activity.')
             ->atPath('property.path.activity')
@@ -284,7 +284,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
         $dto->setProject($project);
         $dto->setActivity($activity);
 
-        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->assertNoViolation();
     }
@@ -299,7 +299,7 @@ class TimesheetMultiUpdateValidatorTest extends ConstraintValidatorTestCase
         $dto->setProject($project);
         $dto->setActivity($activity);
 
-        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(['message' => 'myMessage']));
+        $this->validator->validate($dto, new TimesheetMultiUpdateConstraint(message: 'myMessage'));
 
         $this->assertNoViolation();
     }

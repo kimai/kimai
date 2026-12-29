@@ -9,6 +9,7 @@
 
 namespace App\Entity;
 
+use App\Audit\Loggable;
 use App\Repository\ConfigurationRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -20,6 +21,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: ConfigurationRepository::class)]
 #[ORM\ChangeTrackingPolicy('DEFERRED_EXPLICIT')]
 #[UniqueEntity('name')]
+#[Loggable(title: 'settings')]
 class Configuration
 {
     #[ORM\Id]
@@ -47,11 +49,7 @@ class Configuration
         return $this->name;
     }
 
-    /**
-     * @param string $name
-     * @return Configuration
-     */
-    public function setName(string $name): Configuration
+    public function setName(string $name): self
     {
         $this->name = $name;
 
@@ -62,7 +60,7 @@ class Configuration
      * Given $value will not be serialized before its stored,
      * so it should be a scalar type that can be casted to string.
      */
-    public function setValue(string|int|float|bool|null $value): Configuration
+    public function setValue(string|int|float|bool|null $value): self
     {
         if (null === $value) {
             $this->value = null;

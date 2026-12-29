@@ -104,7 +104,7 @@ class Team
         return $this->id;
     }
 
-    public function setName(?string $name): Team
+    public function setName(?string $name): self
     {
         $this->name = $name;
 
@@ -221,8 +221,6 @@ class Team
 
     /**
      * Removes the teamlead flag, but leaves the user within the team.
-     *
-     * @param User $user
      */
     public function demoteTeamlead(User $user): void
     {

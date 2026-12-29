@@ -30,7 +30,7 @@ class RuntimeExtensionsTest extends TestCase
 
         foreach ($twigFilters as $filter) {
             self::assertInstanceOf(TwigFilter::class, $filter);
-            self::assertEquals($expected[$i++], $filter->getName());
+            self::assertSame($expected[$i++], $filter->getName());
         }
     }
 
@@ -51,6 +51,8 @@ class RuntimeExtensionsTest extends TestCase
             'icon',
             'qr_code_data_uri',
             'user_shortcuts',
+            'initialize_datatable',
+            'datatable_column_class'
         ];
 
         $i = 0;
@@ -62,7 +64,7 @@ class RuntimeExtensionsTest extends TestCase
         /** @var TwigFunction $filter */
         foreach ($twigFunctions as $filter) {
             self::assertInstanceOf(TwigFunction::class, $filter);
-            self::assertEquals($expected[$i++], $filter->getName());
+            self::assertSame($expected[$i++], $filter->getName());
         }
     }
 

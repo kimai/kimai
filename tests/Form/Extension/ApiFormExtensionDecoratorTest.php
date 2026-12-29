@@ -32,14 +32,14 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
     public function testDelegatesToInnerExtension(): void
     {
         $type = new TextType();
-        $guesser = $this->createMock(FormTypeGuesserInterface::class);
+        $guesser = $this->createStub(FormTypeGuesserInterface::class);
 
         $inner = $this->createMock(FormExtensionInterface::class);
         $inner->expects($this->once())->method('getType')->with(TextType::class)->willReturn($type);
         $inner->expects($this->once())->method('hasType')->with(TextType::class)->willReturn(true);
         $inner->expects($this->once())->method('getTypeGuesser')->willReturn($guesser);
 
-        $sut = new ApiFormExtensionDecorator($inner, new ApiFormExtension($this->createMock(TranslatorInterface::class)));
+        $sut = new ApiFormExtensionDecorator($inner, new ApiFormExtension($this->createStub(TranslatorInterface::class)));
 
         self::assertSame($type, $sut->getType(TextType::class));
         self::assertTrue($sut->hasType(TextType::class));
@@ -48,7 +48,7 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
 
     public function testDoesNotExtendOtherTypes(): void
     {
-        $extension = $this->createMock(FormTypeExtensionInterface::class);
+        $extension = $this->createStub(FormTypeExtensionInterface::class);
 
         $inner = $this->createMock(FormExtensionInterface::class);
         $inner->method('getTypeExtensions')->willReturnMap([
@@ -60,7 +60,7 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
             [InvoiceEditForm::class, false],
         ]);
 
-        $sut = new ApiFormExtensionDecorator($inner, new ApiFormExtension($this->createMock(TranslatorInterface::class)));
+        $sut = new ApiFormExtensionDecorator($inner, new ApiFormExtension($this->createStub(TranslatorInterface::class)));
 
         self::assertSame([$extension], $sut->getTypeExtensions(TextType::class));
         self::assertTrue($sut->hasTypeExtensions(TextType::class));
@@ -72,8 +72,8 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
 
     public function testExtendsApiForms(): void
     {
-        $extension = $this->createMock(FormTypeExtensionInterface::class);
-        $apiFormExtension = new ApiFormExtension($this->createMock(TranslatorInterface::class));
+        $extension = $this->createStub(FormTypeExtensionInterface::class);
+        $apiFormExtension = new ApiFormExtension($this->createStub(TranslatorInterface::class));
 
         $inner = $this->createMock(FormExtensionInterface::class);
         $inner->method('getTypeExtensions')->willReturnMap([
@@ -102,12 +102,12 @@ class ApiFormExtensionDecoratorTest extends KernelTestCase
 
         foreach ([InvoiceApiEditForm::class => InvoiceEditForm::class, TagApiEditForm::class => TagEditForm::class] as $apiForm => $frontendForm) {
             $apiType = $registry->getType($apiForm);
-            $extensions = array_map(fn (FormTypeExtensionInterface $extension) => $extension::class, $apiType->getTypeExtensions());
+            $extensions = array_map(fn (FormTypeExtensionInterface $extension): string => $extension::class, $apiType->getTypeExtensions());
             self::assertContains(ApiFormExtension::class, $extensions, $apiForm);
             self::assertFalse($apiType->getOptionsResolver()->resolve()['csrf_protection'], $apiForm);
 
             $frontendType = $registry->getType($frontendForm);
-            $extensions = array_map(fn (FormTypeExtensionInterface $extension) => $extension::class, $frontendType->getTypeExtensions());
+            $extensions = array_map(fn (FormTypeExtensionInterface $extension): string => $extension::class, $frontendType->getTypeExtensions());
             self::assertNotContains(ApiFormExtension::class, $extensions, $frontendForm);
             self::assertTrue($frontendType->getOptionsResolver()->resolve()['csrf_protection'], $frontendForm);
         }

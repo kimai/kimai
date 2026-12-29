@@ -46,7 +46,7 @@ final class UserPreferenceExtractor implements ExtractorInterface
             $columns[] = new ColumnDefinition(
                 $field->getLabel(),
                 'string',
-                function (User $user) use ($field) {
+                function (User $user) use ($field): bool|int|float|string|null {
                     $meta = $user->getPreference($field->getName());
                     if (null === $meta) {
                         return null;

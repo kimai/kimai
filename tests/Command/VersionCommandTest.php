@@ -30,15 +30,15 @@ class VersionCommandTest extends KernelTestCase
         $kernel = self::bootKernel();
         $this->application = new Application($kernel);
 
-        $this->application->add(new VersionCommand());
+        $this->application->addCommand(new VersionCommand());
     }
 
     #[DataProvider('getTestData')]
-    public function testVersion(array $options, $result): void
+    public function testVersion(array $options, string|int $result): void
     {
         $commandTester = $this->getCommandTester($options);
         $output = $commandTester->getDisplay();
-        self::assertEquals($result . PHP_EOL, $output);
+        self::assertSame($result . PHP_EOL, $output);
     }
 
     public static function getTestData(): array // @phpstan-ignore missingType.iterableValue

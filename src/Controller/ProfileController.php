@@ -35,14 +35,15 @@ use App\Utils\PageSetup;
 use Doctrine\Common\Collections\ArrayCollection;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;
-use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
-use Endroid\QrCode\RoundBlockSizeMode\RoundBlockSizeModeMargin;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -59,7 +60,7 @@ final class ProfileController extends AbstractController
     private const SESSION_TOTP_SECRET = '_totp_pending_secret';
 
     #[Route(path: '/', name: 'my_profile', methods: ['GET'])]
-    public function profileAction(): Response
+    public function profileAction(): RedirectResponse
     {
         return $this->redirectToRoute('user_profile', ['username' => $this->getUser()->getUserIdentifier()]);
     }
@@ -217,7 +218,7 @@ final class ProfileController extends AbstractController
     #[Route(path: '/{username}/api-token', name: 'user_profile_api_token', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('api-token', 'profile')]
-    public function apiTokenAction(
+    public function accessTokenAction(
         #[MapEntity(mapping: ['username' => 'username'])]
         User $profile,
         Request $request,
@@ -416,7 +417,7 @@ final class ProfileController extends AbstractController
 
         /** @var \ArrayIterator<int, UserPreference> $iterator */
         $iterator = $profile->getPreferences()->getIterator();
-        $iterator->uasort(function ($a, $b) {
+        $iterator->uasort(function ($a, $b): int {
             return ($a->getOrder() < $b->getOrder()) ? -1 : 1;
         });
 
@@ -555,17 +556,21 @@ final class ProfileController extends AbstractController
                 return $this->redirectToRoute('user_profile_2fa', ['username' => $profile->getUserIdentifier()]);
             }
 
-            $qrCode = Builder::create()
-                ->writer(new PngWriter())
-                ->writerOptions([])
-                ->data($totpAuthenticator->getQRContent($data))
-                ->encoding(new Encoding('UTF-8'))
-                ->errorCorrectionLevel(new ErrorCorrectionLevelHigh())
-                ->size(200)
-                ->margin(0)
-                ->roundBlockSizeMode(new RoundBlockSizeModeMargin())
-                ->build();
+            $qrCodeContent = $totpAuthenticator->getQRContent($data);
 
+            $builder = new Builder(
+                new PngWriter(),
+                [],
+                false,
+                $qrCodeContent,
+                new Encoding('UTF-8'),
+                ErrorCorrectionLevel::High,
+                200,
+                0,
+                RoundBlockSizeMode::Margin
+            );
+
+            $qrCode = $builder->build();
             $secret = $data->getSecret();
         }
 
@@ -596,7 +601,7 @@ final class ProfileController extends AbstractController
         User $profile,
         Request $request,
         UserService $userService
-    ): Response
+    ): RedirectResponse
     {
         if ($profile->hasTotpSecret()) {
             $form = $this->getTwoFactorDeactivationForm($profile);

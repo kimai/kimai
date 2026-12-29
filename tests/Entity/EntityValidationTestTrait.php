@@ -18,7 +18,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 trait EntityValidationTestTrait
 {
     /**
-     * @param object $entity
      * @param array<string>|string $fieldNames
      */
     public function assertHasViolationForField(object $entity, array|string $fieldNames, $groups = null): void
@@ -53,7 +52,7 @@ trait EntityValidationTestTrait
         }
 
         self::assertEmpty($violatedFields, \sprintf('Unexpected violations found: %s', implode(', ', $violatedFields)));
-        self::assertEquals($expected, $countViolations, \sprintf('Expected %s violations, found %s in %s.', $expected, $actual, implode(', ', array_keys($violatedFields))));
+        self::assertSame($expected, $countViolations, \sprintf('Expected %s violations, found %s in %s.', $expected, $actual, implode(', ', array_keys($violatedFields))));
     }
 
     public function assertHasNoViolations($entity, $groups = null): void

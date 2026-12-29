@@ -10,6 +10,7 @@
 namespace App\API;
 
 use App\API\Serializer\UserEntityExclusionStrategy;
+use App\Doctrine\Identifier;
 use App\Entity\AccessToken;
 use App\Entity\Role;
 use App\Entity\User;
@@ -43,10 +44,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[OA\Tag(name: 'User')]
 final class UserController extends BaseApiController
 {
-    public const GROUPS_ENTITY = ['Default', 'Entity', 'User', 'User_Entity'];
-    public const GROUPS_FORM = ['Default', 'Entity', 'User', 'User_Entity'];
-    public const GROUPS_COLLECTION = ['Default', 'Collection', 'User'];
-    public const GROUPS_COLLECTION_FULL = ['Default', 'Collection', 'User', 'User_Entity'];
+    private const array GROUPS_ENTITY = ['Default', 'Entity', 'User', 'User_Entity'];
+    private const array GROUPS_FORM = ['Default', 'Entity', 'User', 'User_Entity'];
+    private const array GROUPS_COLLECTION = ['Default', 'Collection', 'User'];
+    private const array GROUPS_COLLECTION_FULL = ['Default', 'Collection', 'User', 'User_Entity'];
 
     public function __construct(
         private readonly ViewHandlerInterface $viewHandler,
@@ -135,7 +136,7 @@ final class UserController extends BaseApiController
     #[IsGranted('view', 'profile')]
     #[OA\Response(response: 200, description: 'Return one user entity.', content: new OA\JsonContent(ref: '#/components/schemas/UserEntity'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'User ID to fetch', required: true)]
-    #[Route(methods: ['GET'], path: '/{id}', name: 'get_user', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['GET'], path: '/{id}', name: 'get_user', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function getAction(User $profile, EventDispatcherInterface $dispatcher): Response
     {
         // we need to prepare the user preferences, which is done via an EventSubscriber
@@ -198,7 +199,7 @@ final class UserController extends BaseApiController
     #[OA\Patch(description: 'Update an existing user, you can pass all or just a subset of all attributes (passing roles will replace all existing ones). The field email is not available for your own account.', responses: [new OA\Response(response: 200, description: 'Returns the updated user', content: new OA\JsonContent(ref: '#/components/schemas/UserEntity'))])]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/UserEditForm'))]
     #[OA\Parameter(name: 'id', in: 'path', description: 'User ID to update', required: true)]
-    #[Route(methods: ['PATCH'], path: '/{id}', name: 'patch_user', requirements: ['id' => '\d+'])]
+    #[Route(methods: ['PATCH'], path: '/{id}', name: 'patch_user', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
     public function patchAction(Request $request, User $profile, EventDispatcherInterface $dispatcher, Security $security): Response
     {
         $dispatcher->dispatch(new PrepareUserEvent($profile));
@@ -237,7 +238,7 @@ final class UserController extends BaseApiController
     #[IsGranted('role_permissions')]
     #[OA\Delete(description: 'Deletes the role and removes it from every user owning it.', responses: [new OA\Response(response: 204, description: 'Empty')], x: ['internal' => true])]
     #[OA\Parameter(name: 'id', description: 'The role ID to delete', in: 'path', required: true)]
-    #[Route(path: '/roles/{id}', name: 'delete_user_role', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route(path: '/roles/{id}', name: 'delete_user_role', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['DELETE'])]
     public function deleteRole(Role $role, RoleRepository $roleRepository): Response
     {
         $name = $role->getName();
@@ -264,8 +265,8 @@ final class UserController extends BaseApiController
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[OA\Delete(responses: [new OA\Response(response: 200, description: 'Success if the token could be deleted.')])]
     #[OA\Parameter(name: 'id', in: 'path', description: 'The API token ID to remove', required: true)]
-    #[Route(methods: ['DELETE'], path: '/api-token/{id}', name: 'delete_api_token', requirements: ['id' => '\d+'])]
-    public function deleteApiToken(AccessToken $accessToken, AccessTokenRepository $accessTokenRepository): Response
+    #[Route(methods: ['DELETE'], path: '/api-token/{id}', name: 'delete_api_token', requirements: ['id' => Identifier::ROUTE_REQUIREMENT])]
+    public function deleteAccessToken(AccessToken $accessToken, AccessTokenRepository $accessTokenRepository): Response
     {
         $user = $this->getUser();
         if (!$this->isGranted('api-token', $user)) {
@@ -291,7 +292,7 @@ final class UserController extends BaseApiController
     #[OA\Response(response: 200, description: 'Sets the value of a configured preference. You cannot create unknown or update disabled preferences.', content: new OA\JsonContent(ref: '#/components/schemas/UserEntity'))]
     #[OA\Parameter(name: 'id', description: 'User ID to set the custom-field value for', in: 'path', required: true)]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(type: 'array', items: new OA\Items(new Model(type: UserPreference::class))))]
-    #[Route(path: '/{id}/preferences', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    #[Route(path: '/{id}/preferences', requirements: ['id' => Identifier::ROUTE_REQUIREMENT], methods: ['PATCH'])]
     public function updateUserPreference(User $profile, Request $request, EventDispatcherInterface $dispatcher, UserService $userService, MetaFieldValidator $metaFieldValidator): Response
     {
         $event = new PrepareUserEvent($profile, false);

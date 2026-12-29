@@ -38,7 +38,7 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         self::assertEmpty($sut->getOptions());
         self::assertFalse($sut->isVisible());
         self::assertFalse($sut->isRequired());
-        self::assertEquals(0, $sut->getOrder());
+        self::assertSame(0, $sut->getOrder());
         self::assertNull($sut->getSection());
         self::assertNull($sut->getFormTheme());
         self::assertNull($sut->getViewTheme());
@@ -48,12 +48,12 @@ abstract class AbstractMetaEntityTestCase extends TestCase
     {
         $sut = $this->getMetaEntity();
         self::assertInstanceOf(MetaTableTypeInterface::class, $sut->setName('foo-bar'));
-        self::assertEquals('foo-bar', $sut->getName());
+        self::assertSame('foo-bar', $sut->getName());
 
-        self::assertEquals('foo-bar', $sut->getLabel());
+        self::assertSame('foo-bar', $sut->getLabel());
         self::assertInstanceOf(MetaTableTypeInterface::class, $sut->setLabel('Wohoooo !!!!!'));
-        self::assertEquals('Wohoooo !!!!!', $sut->getLabel());
-        self::assertEquals('foo-bar', $sut->getName());
+        self::assertSame('Wohoooo !!!!!', $sut->getLabel());
+        self::assertSame('foo-bar', $sut->getName());
 
         self::assertInstanceOf(MetaTableTypeInterface::class, $sut->setisVisible(true));
         self::assertTrue($sut->isVisible());
@@ -71,14 +71,14 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         self::assertEquals(DateTimePickerType::class, $sut->getType());
 
         self::assertInstanceOf(MetaTableTypeInterface::class, $sut->setOrder(7));
-        self::assertEquals(7, $sut->getOrder());
+        self::assertSame(7, $sut->getOrder());
 
-        self::assertInstanceOf(MetaTableTypeInterface::class, $sut->addConstraint(new Length(['max' => 10])));
-        self::assertInstanceOf(MetaTableTypeInterface::class, $sut->addConstraint(new NotNull([])));
-        self::assertInstanceOf(MetaTableTypeInterface::class, $sut->addConstraint(new NotBlank([])));
+        self::assertInstanceOf(MetaTableTypeInterface::class, $sut->addConstraint(new Length(max: 10)));
+        self::assertInstanceOf(MetaTableTypeInterface::class, $sut->addConstraint(new NotNull()));
+        self::assertInstanceOf(MetaTableTypeInterface::class, $sut->addConstraint(new NotBlank()));
         self::assertCount(3, $sut->getConstraints());
 
-        self::assertInstanceOf(MetaTableTypeInterface::class, $sut->setConstraints([new Length(['min' => 2])]));
+        self::assertInstanceOf(MetaTableTypeInterface::class, $sut->setConstraints([new Length(min: 2)]));
         self::assertCount(1, $sut->getConstraints());
 
         self::assertInstanceOf(MetaTableTypeInterface::class, $sut->setOptions(['foo' => 'bar']));
@@ -89,7 +89,7 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         self::assertSame($entity, $sut->getEntity());
 
         $sut->setSection('foo');
-        self::assertEquals('foo', $sut->getSection());
+        self::assertSame('foo', $sut->getSection());
         $sut->setSection(null);
         self::assertNull($sut->getSection());
     }
@@ -107,11 +107,11 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         $meta1->setOptions(['foo' => 'bar', 'bar' => 'foo']);
         $meta1->setSection('hello');
 
-        self::assertEquals('foo', $meta1->getName());
+        self::assertSame('foo', $meta1->getName());
         self::assertEquals('bar', $meta1->getValue());
-        self::assertEquals('blub', $meta1->getType());
-        self::assertEquals('foo', $meta1->getLabel());
-        self::assertEquals('hello', $meta1->getSection());
+        self::assertSame('blub', $meta1->getType());
+        self::assertSame('foo', $meta1->getLabel());
+        self::assertSame('hello', $meta1->getSection());
         self::assertFalse($meta1->isRequired());
         self::assertFalse($meta1->isVisible());
         self::assertSame($entity1, $meta1->getEntity());
@@ -128,17 +128,17 @@ abstract class AbstractMetaEntityTestCase extends TestCase
         $meta2->setIsRequired(true);
         $meta2->setIsVisible(true);
         $meta2->setOrder(93);
-        $meta2->setConstraints([new NotBlank(), new Length(['min' => 1])]);
+        $meta2->setConstraints([new NotBlank(), new Length(min: 1)]);
         $meta2->setOptions(['foo1' => 'bar1']);
 
         self::assertInstanceOf(MetaTableTypeInterface::class, $meta1->merge($meta2));
 
-        self::assertEquals('foo', $meta1->getName());
+        self::assertSame('foo', $meta1->getName());
         self::assertEquals('bar', $meta1->getValue());
-        self::assertEquals('blub2', $meta1->getType());
-        self::assertEquals('TRALALA', $meta1->getLabel());
-        self::assertEquals('world', $meta1->getSection());
-        self::assertEquals(93, $meta1->getOrder());
+        self::assertSame('blub2', $meta1->getType());
+        self::assertSame('TRALALA', $meta1->getLabel());
+        self::assertSame('world', $meta1->getSection());
+        self::assertSame(93, $meta1->getOrder());
         self::assertTrue($meta1->isRequired());
         self::assertTrue($meta1->isVisible());
         self::assertSame($entity1, $meta1->getEntity());

@@ -76,7 +76,7 @@ class SecurityNotificationMailerTest extends TestCase
             $urlGenerator->method('generate')->willThrowException(new \RuntimeException('Untrusted host'));
         } else {
             $urlGenerator->method('generate')->willReturnCallback(function (string $route, array $parameters, int $referenceType) use ($host): string {
-                self::assertEquals(UrlGeneratorInterface::ABSOLUTE_URL, $referenceType);
+                self::assertSame(UrlGeneratorInterface::ABSOLUTE_URL, $referenceType);
 
                 return 'https://' . $host . '/' . $parameters['_locale'] . '/' . $route . '/' . $parameters['username'];
             });
@@ -133,9 +133,9 @@ class SecurityNotificationMailerTest extends TestCase
         self::assertEquals([new Address($recipient)], $email->getTo());
         self::assertCount(0, $email->getCc());
         self::assertCount(0, $email->getBcc());
-        self::assertEquals('email:email_changed.subject:de', $email->getSubject());
-        self::assertEquals('de', $email->getLocale());
-        self::assertEquals('emails/email-changed.html.twig', $email->getHtmlTemplate());
+        self::assertSame('email:email_changed.subject:de', $email->getSubject());
+        self::assertSame('de', $email->getLocale());
+        self::assertSame('emails/email-changed.html.twig', $email->getHtmlTemplate());
         self::assertSame($user, $email->getContext()['user']);
         self::assertEquals('old@example.com', $email->getContext()['previous_email']);
         self::assertEquals('new@example.com', $email->getContext()['new_email']);
@@ -232,7 +232,7 @@ class SecurityNotificationMailerTest extends TestCase
         self::assertInstanceOf(TemplatedEmail::class, $email);
         self::assertCount(0, $email->getTo());
         self::assertEquals('email:' . $translationPrefix . '.subject:de', $email->getSubject());
-        self::assertEquals('de', $email->getLocale());
+        self::assertSame('de', $email->getLocale());
         self::assertEquals($template, $email->getHtmlTemplate());
         self::assertSame($user, $email->getContext()['user']);
 
@@ -253,8 +253,8 @@ class SecurityNotificationMailerTest extends TestCase
         self::assertSame($user, $event->getUser());
         $email = $event->getEmail();
         self::assertInstanceOf(TemplatedEmail::class, $email);
-        self::assertEquals('email:access_token_created.subject:de', $email->getSubject());
-        self::assertEquals('emails/access-token-created.html.twig', $email->getHtmlTemplate());
+        self::assertSame('email:access_token_created.subject:de', $email->getSubject());
+        self::assertSame('emails/access-token-created.html.twig', $email->getHtmlTemplate());
         self::assertEquals('My token', $email->getContext()['token_name']);
         self::assertStringNotContainsString('secret-token', serialize($email->getContext()));
     }
@@ -273,8 +273,8 @@ class SecurityNotificationMailerTest extends TestCase
         self::assertSame($user, $event->getUser());
         $email = $event->getEmail();
         self::assertInstanceOf(TemplatedEmail::class, $email);
-        self::assertEquals('email:access_token_deleted.subject:de', $email->getSubject());
-        self::assertEquals('emails/access-token-deleted.html.twig', $email->getHtmlTemplate());
+        self::assertSame('email:access_token_deleted.subject:de', $email->getSubject());
+        self::assertSame('emails/access-token-deleted.html.twig', $email->getHtmlTemplate());
         self::assertEquals('My token', $email->getContext()['token_name']);
     }
 
@@ -293,9 +293,9 @@ class SecurityNotificationMailerTest extends TestCase
         $email = $event->getEmail();
         self::assertInstanceOf(TemplatedEmail::class, $email);
         self::assertEquals([new Address('new@example.com')], $email->getTo());
-        self::assertEquals('email:reset.subject:de', $email->getSubject());
-        self::assertEquals('de', $email->getLocale());
-        self::assertEquals('emails/password-reset.html.twig', $email->getHtmlTemplate());
+        self::assertSame('email:reset.subject:de', $email->getSubject());
+        self::assertSame('de', $email->getLocale());
+        self::assertSame('emails/password-reset.html.twig', $email->getHtmlTemplate());
         self::assertSame($user, $email->getContext()['user']);
         self::assertEquals('Super User', $email->getContext()['username']);
         self::assertEquals('https://www.example.com/login-link', $email->getContext()['confirmationUrl']);
@@ -357,7 +357,7 @@ class SecurityNotificationMailerTest extends TestCase
         $requestStack->push(new Request());
 
         // the host of the request could be manipulated
-        $this->getSut(null, $this->createUrlGenerator('kimai.example.com'), $requestStack, [''])->sendAccessTokenDeleted(new AccessToken($this->createUser(), 'secret-token'));
+        $this->getSut(null, $this->createUrlGenerator('kimai.example.com'), $requestStack, [])->sendAccessTokenDeleted(new AccessToken($this->createUser(), 'secret-token'));
 
         self::assertNull($this->getButtonUrl());
     }

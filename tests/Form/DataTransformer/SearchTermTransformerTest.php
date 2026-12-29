@@ -43,9 +43,7 @@ class SearchTermTransformerTest extends TestCase
         $term = $sut->reverseTransform('hello world:xxxxx foo bar test:1234');
 
         self::assertInstanceOf(SearchTerm::class, $term);
-        self::assertEquals('hello world:xxxxx foo bar test:1234', $term->getOriginalSearch());
-        self::assertEquals('hello foo bar', $term->getSearchTerm());
-        self::assertEquals(['world' => 'xxxxx', 'test' => '1234'], $term->getSearchFields());
+        self::assertSame('hello world:xxxxx foo bar test:1234', $term->getOriginalSearch());
         $expectedParts = [
             ['hello', null],
             ['xxxxx', 'world'],

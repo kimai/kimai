@@ -28,8 +28,8 @@ class YearTest extends TestCase
         $until = new \DateTimeImmutable('2020-09-25');
 
         self::assertSame($user, $sut->getUser());
-        self::assertEquals(0, $sut->getActualTime());
-        self::assertEquals(0, $sut->getExpectedTime($until));
+        self::assertSame(0, $sut->getActualTime());
+        self::assertSame(0, $sut->getExpectedTime($until));
     }
 
     public function testWithSummary(): void
@@ -42,8 +42,8 @@ class YearTest extends TestCase
         $until = new \DateTimeImmutable('2020-09-25');
 
         self::assertSame($user, $sut->getUser());
-        self::assertEquals(0, $sut->getActualTime());
-        self::assertEquals(0, $sut->getExpectedTime($until));
+        self::assertSame(0, $sut->getActualTime());
+        self::assertSame(0, $sut->getExpectedTime($until));
 
         $workingTime = new WorkingTime(new User(), new \DateTimeImmutable('2020-04-14'));
         $workingTime->setExpectedTime(54321);
@@ -51,8 +51,8 @@ class YearTest extends TestCase
         $day = $sut->getMonth(new \DateTimeImmutable('2020-04-25'))->getDays()[13];
         $day->setWorkingTime($workingTime);
 
-        self::assertEquals(12345, $sut->getActualTime());
-        self::assertEquals(54321, $sut->getExpectedTime($until));
+        self::assertSame(12345, $sut->getActualTime());
+        self::assertSame(54321, $sut->getExpectedTime($until));
 
         $workingTime = new WorkingTime(new User(), new \DateTimeImmutable('2020-06-20'));
         $workingTime->setExpectedTime(9843);
@@ -60,10 +60,10 @@ class YearTest extends TestCase
         $day = $sut->getMonth(new \DateTimeImmutable('2020-06-25'))->getDays()[19];
         $day->setWorkingTime($workingTime);
 
-        self::assertEquals(13122, $sut->getActualTime());
-        self::assertEquals(64164, $sut->getExpectedTime($until));
+        self::assertSame(13122, $sut->getActualTime());
+        self::assertSame(64164, $sut->getExpectedTime($until));
 
-        self::assertEquals(54321, $sut->getExpectedTime(new \DateTimeImmutable('2020-04-25')));
-        self::assertEquals(0, $sut->getExpectedTime(new \DateTimeImmutable('2020-03-25')));
+        self::assertSame(54321, $sut->getExpectedTime(new \DateTimeImmutable('2020-04-25')));
+        self::assertSame(0, $sut->getExpectedTime(new \DateTimeImmutable('2020-03-25')));
     }
 }

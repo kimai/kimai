@@ -20,13 +20,13 @@ class ValidationExceptionTest extends TestCase
     {
         $sut = new ValidationException();
         self::assertEquals(400, $sut->getCode());
-        self::assertEquals('Validation Failed', $sut->getMessage());
+        self::assertSame('Validation Failed', $sut->getMessage());
     }
 
     public function testConstruct(): void
     {
         $sut = new ValidationException('Something went wrong');
         self::assertEquals(400, $sut->getCode());
-        self::assertEquals('Something went wrong', $sut->getMessage());
+        self::assertSame('Something went wrong', $sut->getMessage());
     }
 }

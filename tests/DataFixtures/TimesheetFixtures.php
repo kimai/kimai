@@ -56,39 +56,35 @@ final class TimesheetFixtures implements TestFixture
     {
     }
 
-    public function setAllowEmptyDescriptions(bool $allowEmptyDescriptions): TimesheetFixtures
+    public function setAllowEmptyDescriptions(bool $allowEmptyDescriptions): self
     {
         $this->allowEmptyDescriptions = $allowEmptyDescriptions;
 
         return $this;
     }
 
-    public function setExported(bool $exported): TimesheetFixtures
+    public function setExported(bool $exported): self
     {
         $this->exported = $exported;
 
         return $this;
     }
 
-    public function setFixedRate(bool $fixedRate): TimesheetFixtures
+    public function setFixedRate(bool $fixedRate): self
     {
         $this->fixedRate = $fixedRate;
 
         return $this;
     }
 
-    public function setHourlyRate(bool $hourlyRate): TimesheetFixtures
+    public function setHourlyRate(bool $hourlyRate): self
     {
         $this->hourlyRate = $hourlyRate;
 
         return $this;
     }
 
-    /**
-     * @param string|\DateTime $date
-     * @return TimesheetFixtures
-     */
-    public function setStartDate(string|\DateTime $date): TimesheetFixtures
+    public function setStartDate(string|\DateTime $date): self
     {
         if (!($date instanceof \DateTime)) {
             $date = new \DateTime($date);
@@ -98,28 +94,28 @@ final class TimesheetFixtures implements TestFixture
         return $this;
     }
 
-    public function setFixedStartDate(\DateTime $date): TimesheetFixtures
+    public function setFixedStartDate(\DateTime $date): self
     {
         $this->fixedStartDate = $date;
 
         return $this;
     }
 
-    public function setAmountRunning(int $amount): TimesheetFixtures
+    public function setAmountRunning(int $amount): self
     {
         $this->running = $amount;
 
         return $this;
     }
 
-    public function setAmount(int $amount): TimesheetFixtures
+    public function setAmount(int $amount): self
     {
         $this->amount = $amount;
 
         return $this;
     }
 
-    public function setUser(User $user): TimesheetFixtures
+    public function setUser(User $user): self
     {
         $this->user = $user;
 
@@ -128,9 +124,8 @@ final class TimesheetFixtures implements TestFixture
 
     /**
      * @param Activity[] $activities
-     * @return TimesheetFixtures
      */
-    public function setActivities(array $activities): TimesheetFixtures
+    public function setActivities(array $activities): self
     {
         $this->activities = $activities;
 
@@ -139,9 +134,8 @@ final class TimesheetFixtures implements TestFixture
 
     /**
      * @param Project[] $projects
-     * @return TimesheetFixtures
      */
-    public function setProjects(array $projects): TimesheetFixtures
+    public function setProjects(array $projects): self
     {
         $this->projects = $projects;
 
@@ -150,9 +144,8 @@ final class TimesheetFixtures implements TestFixture
 
     /**
      * @param string[] $tags
-     * @return TimesheetFixtures
      */
-    public function setTags(array $tags): TimesheetFixtures
+    public function setTags(array $tags): self
     {
         $this->tags = $tags;
 
@@ -161,11 +154,8 @@ final class TimesheetFixtures implements TestFixture
 
     /**
      * Will be called prior to persisting the object.
-     *
-     * @param callable $callback
-     * @return TimesheetFixtures
      */
-    public function setCallback(callable $callback): TimesheetFixtures
+    public function setCallback(callable $callback): self
     {
         $this->callback = $callback;
 
@@ -173,7 +163,6 @@ final class TimesheetFixtures implements TestFixture
     }
 
     /**
-     * @param ObjectManager $manager
      * @return Timesheet[]
      */
     public function load(ObjectManager $manager): array

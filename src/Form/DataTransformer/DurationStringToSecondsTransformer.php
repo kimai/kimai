@@ -59,8 +59,13 @@ final class DurationStringToSecondsTransformer implements DataTransformerInterfa
             $value = (string) $value;
         }
 
+        $pattern = new DurationConstraint(allowNegative: $this->allowNegative)->pattern;
+        if ($pattern === null) {
+            throw new TransformationFailedException('Invalid duration pattern given');
+        }
+
         // we need this one here, because the data transformer is executed BEFORE the constraint is called
-        if (!preg_match((new DurationConstraint(['allowNegative' => $this->allowNegative]))->pattern, $value)) {
+        if (!preg_match($pattern, $value)) {
             throw new TransformationFailedException('Invalid duration format given');
         }
 

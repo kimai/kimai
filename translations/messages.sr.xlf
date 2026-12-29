@@ -1510,10 +1510,6 @@
         <source>api_password.intro</source>
         <target state="translated">Овде можете управљати својим API токенима, који се користе за аутентификацију ваше апликације према Kimai-ју.</target>
       </trans-unit>
-      <trans-unit id="QT8.BCN" resname="api_password.missing_title" xml:space="preserve">
-        <source>api_password.missing_title</source>
-        <target state="translated">API се не може користити</target>
-      </trans-unit>
       <trans-unit id="wYcx0So" resname="search.no_results" xml:space="preserve">
         <source>search.no_results</source>
         <target state="translated">Нема резултата за "%input%"</target>
@@ -1769,10 +1765,6 @@
       <trans-unit id="G8ZoGoA" resname="api_token_qr_hint" xml:space="preserve">
         <source>api_token_qr_hint</source>
         <target state="translated">Овај QR код можете скенирати мобилном апликацијом како бисте у једном кораку подесили URL сервера и токен. Не делите ову слику: она садржи ваш API токен.</target>
-      </trans-unit>
-      <trans-unit id="TCr2ArH" resname="api_password_deprecated" xml:space="preserve">
-        <source>api_password_deprecated</source>
-        <target state="translated">API лозинке су застареле: уместо њих користите API токене.</target>
       </trans-unit>
       <trans-unit id="2qbRs28" resname="hours_per_day" xml:space="preserve">
         <source>hours_per_day</source>

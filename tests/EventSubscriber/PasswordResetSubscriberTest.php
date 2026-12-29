@@ -44,8 +44,8 @@ class PasswordResetSubscriberTest extends TestCase
 
     public function testOnKernelRequestIgnoresSubRequest(): void
     {
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
-        $security = $this->createMock(AuthorizationCheckerInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
+        $security = $this->createStub(AuthorizationCheckerInterface::class);
         $storage = $this->createMock(TokenStorageInterface::class);
         $storage->expects($this->never())->method('getToken');
 
@@ -59,7 +59,7 @@ class PasswordResetSubscriberTest extends TestCase
 
     public function testOnKernelRequestIgnoresMissingToken(): void
     {
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects($this->never())->method('isGranted');
 
@@ -98,7 +98,7 @@ class PasswordResetSubscriberTest extends TestCase
         $token = $this->createMock(TokenInterface::class);
         $token->expects($this->never())->method('getUser');
 
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects($this->never())->method('isGranted');
 
@@ -116,9 +116,9 @@ class PasswordResetSubscriberTest extends TestCase
     public function testOnKernelRequestIgnoresNonUserToken(): void
     {
         $token = $this->createMock(TokenInterface::class);
-        $token->expects($this->once())->method('getUser')->willReturn($this->createMock(UserInterface::class));
+        $token->expects($this->once())->method('getUser')->willReturn($this->createStub(UserInterface::class));
 
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects($this->never())->method('isGranted');
 
@@ -141,7 +141,7 @@ class PasswordResetSubscriberTest extends TestCase
         $user = new User();
         $token = $this->createUserToken($user);
 
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $security = $this->createMock(AuthorizationCheckerInterface::class);
         $security->expects($this->once())->method('isGranted')->with('IS_AUTHENTICATED_REMEMBERED')->willReturn(false);
 
@@ -227,7 +227,7 @@ class PasswordResetSubscriberTest extends TestCase
         $security
             ->expects($this->once())
             ->method('isGranted')
-            ->willReturnCallback(fn (string $attribute) => $attribute === 'IS_AUTHENTICATED_REMEMBERED');
+            ->willReturnCallback(fn (string $attribute): bool => $attribute === 'IS_AUTHENTICATED_REMEMBERED');
 
         $storage = $this->createMock(TokenStorageInterface::class);
         $storage->expects($this->once())->method('getToken')->willReturn($token);

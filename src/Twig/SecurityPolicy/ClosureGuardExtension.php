@@ -27,6 +27,12 @@ use Twig\TwigFilter;
 
 final class ClosureGuardExtension extends AbstractExtension implements NodeVisitorInterface
 {
+    /**
+     * Functions that execute a given closure, but do not know whether they are called from a sandboxed template:
+     * Symfony evaluates closures passed to is_granted() with the ClosureVoter.
+     */
+    private const array CLOSURE_FUNCTIONS = ['is_granted'];
+
     private readonly TwigFilter $guard;
 
     public function __construct()
@@ -50,7 +56,7 @@ final class ClosureGuardExtension extends AbstractExtension implements NodeVisit
             $node->setNode('right', $this->wrap($node->getNode('right')));
         } elseif ($node instanceof FilterExpression || $node instanceof FunctionExpression || $node instanceof TestExpression) {
             $callable = $node->hasAttribute('twig_callable') ? $node->getAttribute('twig_callable') : null;
-            if (!$callable instanceof AbstractTwigCallable || $callable->needsIsSandboxed()) {
+            if (!$callable instanceof AbstractTwigCallable || $callable->needsIsSandboxed() || ($node instanceof FunctionExpression && \in_array($callable->getName(), self::CLOSURE_FUNCTIONS, true))) {
                 $arguments = $node->getNode('arguments');
                 foreach ($arguments as $name => $argument) {
                     $arguments->setNode((string) $name, $this->wrap($argument));

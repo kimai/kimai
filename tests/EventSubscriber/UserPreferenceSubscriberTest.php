@@ -35,7 +35,6 @@ class UserPreferenceSubscriberTest extends TestCase
         'calendar_initial_view',
         'login_initial_view',
         'daily_stats',
-        'export_decimal',
         'favorite_routes',
     ];
 
@@ -60,7 +59,7 @@ class UserPreferenceSubscriberTest extends TestCase
         }
 
         // the value of these is normalized in UserPreference::setValue()
-        self::assertEquals(['update_browser_title', 'daily_stats', 'export_decimal'], $withoutConstraints);
+        self::assertEquals(['update_browser_title', 'daily_stats'], $withoutConstraints);
     }
 
     public function testWithHourlyRateAllowed(): void
@@ -73,7 +72,7 @@ class UserPreferenceSubscriberTest extends TestCase
 
         $prefs = $sut->getDefaultPreferences($user);
         foreach ($prefs as $pref) {
-            self::assertTrue(\in_array($pref->getName(), self::EXPECTED_PREFERENCES), 'Unknown user preference: ' . $pref->getName());
+            self::assertContainsEquals($pref->getName(), self::EXPECTED_PREFERENCES, 'Unknown user preference: ' . $pref->getName());
         }
 
         self::assertCount(\count(self::EXPECTED_PREFERENCES), $prefs);
@@ -131,7 +130,7 @@ class UserPreferenceSubscriberTest extends TestCase
         $user->setLanguage('de');
         $sut->loadUserPreferences(new PrepareUserEvent($user));
 
-        self::assertEquals('de', $user->getLocale());
+        self::assertSame('de', $user->getLocale());
         self::assertEquals('de', $user->getPreferenceValue(UserPreference::LOCALE));
     }
 
@@ -144,7 +143,7 @@ class UserPreferenceSubscriberTest extends TestCase
         $user->setLocale('de_CH');
         $sut->loadUserPreferences(new PrepareUserEvent($user));
 
-        self::assertEquals('de_CH', $user->getLocale());
+        self::assertSame('de_CH', $user->getLocale());
     }
 
     protected function getSubscriber(bool $seeHourlyRate, ?string $defaultLocale = null): UserPreferenceSubscriber

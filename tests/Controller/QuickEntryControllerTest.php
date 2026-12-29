@@ -42,18 +42,18 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $node = $client->getCrawler()->filter('form[name=quick_entry_weekrange_form]');
-        self::assertEquals(1, $node->filter('div.btn-group.week-picker-btn-group')->count());
+        self::assertCount(1, $node->filter('div.btn-group.week-picker-btn-group'));
 
         $node = $client->getCrawler()->filter('section.content form[name=quick_entry_form]');
-        self::assertEquals(1, $node->filter('input.btn-primary[type=submit]')->count());
+        self::assertCount(1, $node->filter('input.btn-primary[type=submit]'));
 
         $addBtn = $node->filter('button.btn-success[type=button]');
-        self::assertEquals(1, $addBtn->count());
+        self::assertCount(1, $addBtn);
         self::assertNotNull($addBtn->attr('data-collection-prototype'));
         self::assertNotNull($addBtn->attr('data-collection-holder'));
 
         $rows = $client->getCrawler()->filter('section.content form[name=quick_entry_form] table.dataTable tbody tr:not(.summary)');
-        self::assertEquals(3, $rows->count());
+        self::assertCount(3, $rows);
         $validate = $rows->getIterator()[0];
         $columns = [];
         foreach ($validate->childNodes as $childNode) {
@@ -82,10 +82,10 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
         self::assertTrue($client->getResponse()->isSuccessful());
 
         $node = $client->getCrawler()->filter('form[name=quick_entry_form]');
-        self::assertEquals(1, $node->filter('input.btn-primary[type=submit]')->count());
+        self::assertCount(1, $node->filter('input.btn-primary[type=submit]'));
 
         $addBtn = $node->filter('button.btn-success[type=button]');
-        self::assertEquals(1, $addBtn->count());
+        self::assertCount(1, $addBtn);
         self::assertNotNull($addBtn->attr('data-collection-prototype'));
         self::assertNotNull($addBtn->attr('data-collection-holder'));
 
@@ -164,7 +164,7 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
             ->each(function ($node) {
                 return $node->attr('value');
             });
-        $metaValues = array_values(array_filter($metaValues, static fn ($value) => $value !== null && $value !== ''));
+        $metaValues = array_values(array_filter($metaValues, static fn (?string $value): bool => $value !== null && $value !== ''));
 
         // before the fix both timesheets were merged into a single row and one of the meta values
         // was lost - now each distinct meta value must be represented by its own row
@@ -216,7 +216,7 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
 
         $disabled = $client->getCrawler()
             ->filter('form[name=quick_entry_form] input[name$="[duration]"]')
-            ->each(fn ($node) => $node->attr('disabled') !== null);
+            ->each(fn ($node): bool => $node->attr('disabled') !== null);
 
         self::assertContains(true, $disabled, 'New timesheet cells must be disabled without create_other_timesheet');
     }

@@ -32,9 +32,9 @@ class HtmlRendererTest extends AbstractRendererTestCase
     {
         return new HtmlRenderer(
             $sandbox ?? $this->createEmptyTemplateSandbox(),
-            $this->createMock(EventDispatcherInterface::class),
-            $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class),
+            $this->createStub(EventDispatcherInterface::class),
+            $this->createStub(ProjectStatisticService::class),
+            $this->createStub(ActivityStatisticService::class),
             'foo',
             'bar',
             'export/print.html.twig'
@@ -45,20 +45,10 @@ class HtmlRendererTest extends AbstractRendererTestCase
     {
         $sut = $this->getAbstractRenderer();
 
-        self::assertEquals('foo', $sut->getId());
-        self::assertEquals('bar', $sut->getTitle());
-        self::assertEquals('html', $sut->getType());
-        self::assertFalse($sut->isInternal());
-    }
-
-    #[Group('legacy')]
-    public function testLegacy(): void
-    {
-        $sut = $this->getAbstractRenderer();
-
-        $sut->setTemplate('some'); // @phpstan-ignore method.deprecated
-        $sut->setId('xxxxxx'); // @phpstan-ignore method.deprecated
-        self::assertEquals('xxxxxx', $sut->getId());
+        self::assertSame('foo', $sut->getId());
+        self::assertSame('bar', $sut->getTitle());
+        self::assertSame('html', $sut->getType());
+        self::assertFalse($sut->isInternal()); // @phpstan-ignore staticMethod.alreadyNarrowedType
     }
 
     public function testRender(): void

@@ -48,8 +48,8 @@ class CustomerTypePatternTypeTest extends TypeTestCase
 
     public function testGetParent(): void
     {
-        $sut = new CustomerTypePatternType($this->createMock(TranslatorInterface::class));
-        self::assertEquals(ChoiceOrderedType::class, $sut->getParent());
+        $sut = new CustomerTypePatternType($this->createStub(TranslatorInterface::class));
+        self::assertSame(ChoiceOrderedType::class, $sut->getParent());
     }
 
     public function testDefaultOptions(): void

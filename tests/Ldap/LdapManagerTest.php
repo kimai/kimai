@@ -38,7 +38,7 @@ class LdapManagerTest extends TestCase
         $expected->setPlainPassword($user->getPlainPassword())->setPassword($user->getPassword());
     }
 
-    protected function getLdapManager(LdapDriver $driver, $roleConfig = null)
+    protected function getLdapManager(LdapDriver $driver, $roleConfig = null): LdapManager
     {
         if (null === $roleConfig) {
             $roleConfig = [
@@ -84,7 +84,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -106,7 +106,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -125,7 +125,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -144,7 +144,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -166,7 +166,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foo))', $filter);
 
@@ -185,7 +185,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->once())->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             self::assertEquals('ou=users, dc=kimai, dc=org', $baseDn);
             self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=trä\5cl=alß#aa=XY\5cZ0))', $filter);
 
@@ -203,7 +203,7 @@ class LdapManagerTest extends TestCase
         $user->setUserIdentifier('foobar');
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['bind'])->getMock();
-        $driver->expects($this->once())->method('bind')->willReturnCallback(function ($bindUser, $password) {
+        $driver->expects($this->once())->method('bind')->willReturnCallback(function ($bindUser, $password): true {
             self::assertEquals('foobar', $bindUser);
             self::assertEquals('a-very-secret-secret', $password);
 
@@ -232,7 +232,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             if ($baseDn === 'ou=users, dc=kimai, dc=org') {
                 self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foobar))', $filter);
 
@@ -272,7 +272,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             if ($baseDn === 'ou=users, dc=kimai, dc=org') {
                 self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foobar))', $filter);
 
@@ -308,7 +308,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected) {
+        $driver->expects($this->exactly(2))->method('search')->willReturnCallback(function ($baseDn, $filter) use ($expected): array {
             if ($baseDn === 'ou=users, dc=kimai, dc=org') {
                 self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=foobar))', $filter);
 
@@ -442,7 +442,7 @@ class LdapManagerTest extends TestCase
         ];
 
         $driver = $this->getMockBuilder(LdapDriver::class)->disableOriginalConstructor()->onlyMethods(['search'])->getMock();
-        $driver->expects($this->exactly(3))->method('search')->willReturnCallback(function ($baseDn, $filter, $attributes) use ($expectedUsers, $expectedGroups, $expectedGroupQuery, $expected) {
+        $driver->expects($this->exactly(3))->method('search')->willReturnCallback(function ($baseDn, $filter, $attributes) use ($expectedUsers, $expectedGroups, $expectedGroupQuery, $expected): array {
             if ($baseDn === 'ou=users, dc=kimai, dc=org') {
                 self::assertEquals('(&(&(objectClass=inetOrgPerson))(uid=Karl-Heinz))', $filter);
 
@@ -493,14 +493,14 @@ class LdapManagerTest extends TestCase
 
         $config = new LdapConfiguration($systemConfig);
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, ['dn' => 'blub', 'foo' => ['blub']]);
         self::assertInstanceOf(User::class, $user);
-        self::assertEquals('blub', $user->getUserIdentifier());
-        self::assertEquals('blub', $user->getUserIdentifier());
-        self::assertEquals('blub', $user->getEmail());
+        self::assertSame('blub', $user->getUserIdentifier());
+        self::assertSame('blub', $user->getUserIdentifier());
+        self::assertSame('blub', $user->getEmail());
         // a new user needs a plain password to pass the validation in UserService
         self::assertNotEmpty($user->getPlainPassword());
         self::assertEquals('', $user->getPassword());
@@ -526,7 +526,7 @@ class LdapManagerTest extends TestCase
 
         $config = new LdapConfiguration($systemConfig);
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, ['dn' => 'blub']);
@@ -566,18 +566,18 @@ class LdapManagerTest extends TestCase
             'dn' => 'blub',
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, $ldapEntry);
 
         self::assertInstanceOf(User::class, $user);
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
-        self::assertEquals('bar', $user->getAlias());
-        self::assertEquals('foo', $user->getTitle());
+        self::assertSame('Karl-Heinz', $user->getUserIdentifier());
+        self::assertSame('bar', $user->getAlias());
+        self::assertSame('foo', $user->getTitle());
         self::assertEquals(['ROLE_TEAMLEAD', 'ROLE_ADMIN', 'ROLE_USER'], $user->getRoles());
-        self::assertEquals('https://www.example.com', $user->getAvatar());
-        self::assertEquals('Karl-Heinz', $user->getEmail());
+        self::assertSame('https://www.example.com', $user->getAvatar());
+        self::assertSame('Karl-Heinz', $user->getEmail());
     }
 
     public function testHydrateIgnoresMappedPasswordAndAuth(): void
@@ -609,15 +609,15 @@ class LdapManagerTest extends TestCase
             'dn' => 'blub',
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, $ldapEntry);
 
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
+        self::assertSame('Karl-Heinz', $user->getUserIdentifier());
         self::assertEquals('', $user->getPassword());
         self::assertNotEquals('i-know-your-password', $user->getPlainPassword());
-        self::assertEquals(User::AUTH_LDAP, $user->getAuth());
+        self::assertSame(User::AUTH_LDAP, $user->getAuth());
     }
 
     public function testHydrateExistingLdapUserIgnoresMappedCredentials(): void
@@ -635,7 +635,6 @@ class LdapManagerTest extends TestCase
                     ['ldap_attr' => 'kimai_auth', 'user_method' => 'setAuth'],
                     ['ldap_attr' => 'secret', 'user_method' => 'SETPLAINPASSWORD'],
                     ['ldap_attr' => 'secret', 'user_method' => 'setPassword'],
-                    ['ldap_attr' => 'secret', 'user_method' => 'setApiToken'],
                     ['ldap_attr' => 'secret', 'user_method' => 'setTotpSecret'],
                     ['ldap_attr' => 'secret', 'user_method' => 'switchToInternalAuth'],
                 ]
@@ -657,14 +656,13 @@ class LdapManagerTest extends TestCase
         $user->setPassword('existing-hash');
         $user->setPlainPassword(null);
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $sut->hydrateUser($user, $ldapEntry);
 
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
-        self::assertEquals(User::AUTH_LDAP, $user->getAuth());
-        self::assertEquals('existing-hash', $user->getPassword());
+        self::assertSame('Karl-Heinz', $user->getUserIdentifier());
+        self::assertSame(User::AUTH_LDAP, $user->getAuth());
+        self::assertSame('existing-hash', $user->getPassword());
         self::assertNull($user->getPlainPassword());
-        self::assertNull($user->getApiToken()); // @phpstan-ignore method.deprecated
         self::assertNull($user->getTotpSecret());
     }
 
@@ -688,7 +686,7 @@ class LdapManagerTest extends TestCase
         $user->setUserIdentifier('Karl-Heinz');
         $user->setPassword('hash-of-the-internal-password');
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $sut->hydrateUser($user, ['uid' => ['Karl-Heinz'], 'dn' => 'blub']);
 
         self::assertTrue($user->isLdapUser());
@@ -719,58 +717,10 @@ class LdapManagerTest extends TestCase
             'foo' => ['count' => 1, 0 => 'bar'],
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
         $user = new User();
         $user->setEnabled(true);
         $sut->hydrateUser($user, $ldapEntry);
-    }
-
-    #[Group('legacy')]
-    public function testHydrateWithDeprecatedSetter(): void
-    {
-        $ldapConfig = [
-            'connection' => [
-                'host' => '1.1.1.1'
-            ],
-            'user' => [
-                'usernameAttribute' => 'foo',
-                'attributes' => [
-                    ['ldap_attr' => 'uid', 'user_method' => 'setUsername'], // use setUsername here for BC reasons!
-                    ['ldap_attr' => 'foo', 'user_method' => 'setAlias'],
-                    ['ldap_attr' => 'bar', 'user_method' => 'setTitle'],
-                    ['ldap_attr' => 'roles', 'user_method' => 'setRoles'],
-                    ['ldap_attr' => 'xxxxxxxx', 'user_method' => 'setAvatar'],
-                    ['ldap_attr' => 'blubXX', 'user_method' => 'setAvatar'],
-                ]
-            ],
-            'role' => [],
-        ];
-        $systemConfig = SystemConfigurationFactory::create(new TestConfigLoader([]), ['ldap' => $ldapConfig]);
-        $config = new LdapConfiguration($systemConfig);
-
-        $ldapEntry = [
-            'uid' => ['Karl-Heinz'],
-            'blub' => ['dfsdfsdf'],
-            'foo' => ['count' => 1, 0 => 'bar'],
-            'bar' => ['foo'],
-            'roles' => ['count' => 2, 0 => 'ROLE_TEAMLEAD', 1 => 'ROLE_ADMIN'],
-            'xxxxxxxx' => ['https://www.example.com'],
-            'blub1' => ['dfsdfsdf'],
-            'dn' => 'blub',
-        ];
-
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
-        $user = new User();
-        $user->setEnabled(true);
-        $sut->hydrateUser($user, $ldapEntry);
-
-        self::assertInstanceOf(User::class, $user);
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
-        self::assertEquals('bar', $user->getAlias());
-        self::assertEquals('foo', $user->getTitle());
-        self::assertEquals(['ROLE_TEAMLEAD', 'ROLE_ADMIN', 'ROLE_USER'], $user->getRoles());
-        self::assertEquals('https://www.example.com', $user->getAvatar());
-        self::assertEquals('Karl-Heinz', $user->getEmail());
     }
 
     public function testHydrateUser(): void
@@ -805,16 +755,16 @@ class LdapManagerTest extends TestCase
             'dn' => 'blub',
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create([]), new NullLogger());
 
         $user = new User();
         $user->setPassword('foobar');
         $sut->hydrateUser($user, $ldapEntry);
-        self::assertEquals('Karl-Heinz', $user->getUserIdentifier());
-        self::assertEquals('bar', $user->getAlias());
-        self::assertEquals('foo', $user->getTitle());
-        self::assertEquals('https://www.example.com', $user->getAvatar());
-        self::assertEquals('karl-heinz@example.com', $user->getEmail());
+        self::assertSame('Karl-Heinz', $user->getUserIdentifier());
+        self::assertSame('bar', $user->getAlias());
+        self::assertSame('foo', $user->getTitle());
+        self::assertSame('https://www.example.com', $user->getAvatar());
+        self::assertSame('karl-heinz@example.com', $user->getEmail());
 
         // make sure that the password was resetted in hydrate
         $pwdCheck = clone $user;
@@ -878,7 +828,7 @@ class LdapManagerTest extends TestCase
             'ROLE_SUPER_ADMIN',
         ];
 
-        $sut = new LdapManager($this->createMock(LdapDriver::class), $config, (new RoleServiceFactory($this))->create($roles), new NullLogger());
+        $sut = new LdapManager($this->createStub(LdapDriver::class), $config, (new RoleServiceFactory($this))->create($roles), new NullLogger());
 
         $user = new User();
         $sut->hydrateRoles($user, $ldapGroups);

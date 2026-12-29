@@ -12,7 +12,6 @@ namespace App\Utils;
 final class NumberGenerator
 {
     /**
-     * @param string $format
      * @param callable $patternReplacer (receives the parameters: string $originalFormat, string $format, int $increaseBy)
      */
     public function __construct(private string $format, private $patternReplacer)

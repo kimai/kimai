@@ -30,7 +30,7 @@ class UTCDateTimeImmutableTypeTest extends TestCase
         self::assertInstanceOf(UTCDateTimeImmutableType::class, $type);
         $utc = $type::getUtc();
         self::assertSame($utc, $type::getUtc());
-        self::assertEquals('UTC', $type::getUtc()->getName());
+        self::assertSame('UTC', $type::getUtc()->getName());
     }
 
     #[DataProvider('getPlatforms')]
@@ -47,7 +47,7 @@ class UTCDateTimeImmutableTypeTest extends TestCase
         $date = new \DateTimeImmutable('2019-01-17 13:30:00');
         $date = $date->setTimezone($berlinTz);
 
-        self::assertEquals('Europe/Berlin', $date->getTimezone()->getName());
+        self::assertSame('Europe/Berlin', $date->getTimezone()->getName());
 
         $expected = clone $date;
         $expected = $expected->setTimezone($type::getUtc());
@@ -71,10 +71,10 @@ class UTCDateTimeImmutableTypeTest extends TestCase
 
         $result = $type->convertToPHPValue('2019-01-17 13:30:00', $platform);
         self::assertInstanceOf(\DateTimeImmutable::class, $result);
-        self::assertEquals('UTC', $result->getTimezone()->getName());
+        self::assertSame('UTC', $result->getTimezone()->getName());
 
         $result = $result->format($platform->getDateTimeFormatString());
-        self::assertEquals('2019-01-17 13:30:00', $result);
+        self::assertSame('2019-01-17 13:30:00', $result);
     }
 
     #[DataProvider('getPlatforms')]

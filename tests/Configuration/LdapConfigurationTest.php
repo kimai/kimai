@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SystemConfiguration::class)]
 class LdapConfigurationTest extends TestCase
 {
-    protected function getSut(array $settings)
+    protected function getSut(array $settings): LdapConfiguration
     {
         $systemConfig = SystemConfigurationFactory::create(new TestConfigLoader([]), ['ldap' => $settings]);
 

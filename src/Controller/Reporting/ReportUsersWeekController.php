@@ -22,6 +22,7 @@ use App\Repository\UserRepository;
 use App\Timesheet\TimesheetStatisticService;
 use PhpOffice\PhpSpreadsheet\Reader\Html;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -41,7 +42,7 @@ final class ReportUsersWeekController extends AbstractController
     }
 
     #[Route(path: '/week_export', name: 'report_weekly_users_export', methods: ['GET', 'POST'])]
-    public function export(Request $request, TimesheetStatisticService $statisticService, UserRepository $userRepository): Response
+    public function export(Request $request, TimesheetStatisticService $statisticService, UserRepository $userRepository): BinaryFileResponse
     {
         $data = $this->getData($request, $statisticService, $userRepository);
 

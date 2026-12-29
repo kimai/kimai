@@ -19,8 +19,8 @@ class PluginTest extends TestCase
 {
     public function testEmptyObject(): void
     {
-        $plugin = new Plugin($this->createMock(PluginInterface::class));
-        self::assertEquals('', $plugin->getId());
-        self::assertEquals('', $plugin->getPath());
+        $plugin = new Plugin($this->createStub(PluginInterface::class));
+        self::assertSame('', $plugin->getId());
+        self::assertSame('', $plugin->getPath());
     }
 }

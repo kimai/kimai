@@ -41,11 +41,8 @@ final class ActivityFixtures implements TestFixture
 
     /**
      * Will be called prior to persisting the object.
-     *
-     * @param callable $callback
-     * @return ActivityFixtures
      */
-    public function setCallback(callable $callback): ActivityFixtures
+    public function setCallback(callable $callback): self
     {
         $this->callback = $callback;
 
@@ -57,21 +54,21 @@ final class ActivityFixtures implements TestFixture
         return $this->amount;
     }
 
-    public function setIsGlobal(bool $global): ActivityFixtures
+    public function setIsGlobal(bool $global): self
     {
         $this->isGlobal = $global;
 
         return $this;
     }
 
-    public function setIsVisible(bool $visible): ActivityFixtures
+    public function setIsVisible(bool $visible): self
     {
         $this->isVisible = $visible;
 
         return $this;
     }
 
-    public function setAmount(int $amount): ActivityFixtures
+    public function setAmount(int $amount): self
     {
         $this->amount = $amount;
 
@@ -80,9 +77,8 @@ final class ActivityFixtures implements TestFixture
 
     /**
      * @param Project[] $projects
-     * @return ActivityFixtures
      */
-    public function setProjects(array $projects): ActivityFixtures
+    public function setProjects(array $projects): self
     {
         $this->projects = $projects;
 
@@ -90,7 +86,6 @@ final class ActivityFixtures implements TestFixture
     }
 
     /**
-     * @param ObjectManager $manager
      * @return Activity[]
      */
     public function load(ObjectManager $manager): array

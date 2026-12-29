@@ -70,7 +70,7 @@ final class MailTestCommand extends Command
             InputOption::VALUE_REQUIRED,
             'The language of the email template, e.g. "de" (default: "' . User::DEFAULT_LANGUAGE . '")',
             null,
-            fn (): array => $this->localeService->getTranslatedLocales()
+            $this->localeService->getTranslatedLocales()
         );
     }
 
@@ -113,7 +113,7 @@ final class MailTestCommand extends Command
         }
 
         $this->sendTemplate($template, $to, $language);
-        $io->success(\sprintf('Sent template "%s" in language "%s" to %s', $template, $language, $to));
+        $io->success(\sprintf('Queued template "%s" in language "%s" to %s', $template, $language, $to));
 
         return Command::SUCCESS;
     }

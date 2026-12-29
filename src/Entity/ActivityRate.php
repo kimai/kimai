@@ -30,7 +30,7 @@ class ActivityRate implements RateInterface
     #[Assert\NotNull]
     private ?Activity $activity = null;
 
-    public function setActivity(?Activity $activity): ActivityRate
+    public function setActivity(?Activity $activity): self
     {
         $this->activity = $activity;
 

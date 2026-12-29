@@ -60,7 +60,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('You must configure the check path in your firewall.');
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration());
         $sut->assertionConsumerServiceAction();
@@ -99,13 +99,13 @@ class SamlControllerTest extends TestCase
 
         $oauth = $this->getAuth();
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createMock(SamlAuthFactory::class);
         $factory->expects($this->once())->method('create')->willReturn($oauth);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration());
         $result = $sut->metadataAction();
 
-        self::assertEquals('xml', $result->headers->get('Content-Type'));
+        self::assertSame('xml', $result->headers->get('Content-Type'));
 
         $expected = new \DOMDocument();
         $tmp = $expected->loadXML($expectedXmlString);
@@ -125,10 +125,10 @@ class SamlControllerTest extends TestCase
         $this->expectExceptionMessage('My test error');
 
         $request = new Request();
-        $request->setSession($this->createMock(SessionInterface::class));
+        $request->setSession($this->createStub(SessionInterface::class));
         $request->attributes->set(SecurityRequestAttributes::AUTHENTICATION_ERROR, new \Exception('My test error'));
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration());
         $sut->loginAction($request);
@@ -139,7 +139,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('SAML deactivated');
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration(false));
         $sut->loginAction(new Request());
@@ -150,7 +150,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('SAML deactivated');
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration(false));
         $sut->metadataAction();
@@ -161,7 +161,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('SAML deactivated');
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration(false));
         $sut->logoutAction();
@@ -172,7 +172,7 @@ class SamlControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('SAML deactivated');
 
-        $factory = $this->getMockBuilder(SamlAuthFactory::class)->disableOriginalConstructor()->getMock();
+        $factory = $this->createStub(SamlAuthFactory::class);
 
         $sut = $this->getSut($factory, $this->getSamlConfiguration(false));
         $sut->assertionConsumerServiceAction();

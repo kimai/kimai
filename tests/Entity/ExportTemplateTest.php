@@ -21,7 +21,7 @@ class ExportTemplateTest extends AbstractEntityTestCase
         self::assertNull($sut->getId());
         self::assertTrue($sut->isNew());
         self::assertNull($sut->getTitle());
-        self::assertEquals('csv', $sut->getRenderer());
+        self::assertSame('csv', $sut->getRenderer());
         self::assertNull($sut->getLanguage());
         self::assertEquals([], $sut->getColumns());
         self::assertEquals([], $sut->getOptions());
@@ -29,27 +29,27 @@ class ExportTemplateTest extends AbstractEntityTestCase
         self::assertNull($sut->getFont());
         self::assertNull($sut->getOrientation());
         self::assertNull($sut->getPageSize());
-        self::assertEquals(',', $sut->getSeparator());
+        self::assertSame(',', $sut->getSeparator());
         self::assertEquals([], $sut->getSummaryColumns());
     }
 
     public function testSetter(): void
     {
         $sut = new ExportTemplate();
-        self::assertEquals('New', (string) $sut);
+        self::assertSame('New', (string) $sut);
 
         $sut->setTitle('foo');
-        self::assertEquals('foo', $sut->getTitle());
-        self::assertEquals('foo', (string) $sut);
+        self::assertSame('foo', $sut->getTitle());
+        self::assertSame('foo', (string) $sut);
         $sut->setTitle(null);
         self::assertNull($sut->getTitle());
-        self::assertEquals('New', (string) $sut);
+        self::assertSame('New', (string) $sut);
 
         $sut->setRenderer('xlsx');
-        self::assertEquals('xlsx', $sut->getRenderer());
+        self::assertSame('xlsx', $sut->getRenderer());
 
         $sut->setLanguage('de');
-        self::assertEquals('de', $sut->getLanguage());
+        self::assertSame('de', $sut->getLanguage());
         $sut->setLanguage(null);
         self::assertNull($sut->getLanguage());
 
@@ -62,9 +62,9 @@ class ExportTemplateTest extends AbstractEntityTestCase
         $sut->setFont('Helvetica');
         $sut->setPageSize('Letter');
         $sut->setSummaryColumns(['customer', 'rate', 'duration_decimal']);
-        self::assertEquals('my name is funny', $sut->getName());
-        self::assertEquals('Helvetica', $sut->getFont());
-        self::assertEquals('Letter', $sut->getPageSize());
+        self::assertSame('my name is funny', $sut->getName());
+        self::assertSame('Helvetica', $sut->getFont());
+        self::assertSame('Letter', $sut->getPageSize());
         self::assertEquals(['customer', 'rate', 'duration_decimal'], $sut->getSummaryColumns());
 
         $sut->setOptions(['foo' => 1, 'bar' => true, 'WORLD' => 'HELLO']);
@@ -83,11 +83,11 @@ class ExportTemplateTest extends AbstractEntityTestCase
     public function testSeparator(): void
     {
         $sut = new ExportTemplate();
-        self::assertEquals(',', $sut->getSeparator());
+        self::assertSame(',', $sut->getSeparator());
         $sut->setSeparator(';');
-        self::assertEquals(';', $sut->getSeparator());
+        self::assertSame(';', $sut->getSeparator());
         $sut->setSeparator(',');
-        self::assertEquals(',', $sut->getSeparator());
+        self::assertSame(',', $sut->getSeparator());
 
         $this->expectException(\InvalidArgumentException::class);
         $sut->setSeparator('.');
@@ -98,11 +98,11 @@ class ExportTemplateTest extends AbstractEntityTestCase
         $sut = new ExportTemplate();
         self::assertNull($sut->getOrientation());
         $sut->setOrientation('landscape');
-        self::assertEquals('landscape', $sut->getOrientation());
+        self::assertSame('landscape', $sut->getOrientation());
         $sut->setOrientation('PORTRAIT');
-        self::assertEquals('portrait', $sut->getOrientation());
+        self::assertSame('portrait', $sut->getOrientation());
         $sut->setOrientation('LandScapE');
-        self::assertEquals('landscape', $sut->getOrientation());
+        self::assertSame('landscape', $sut->getOrientation());
 
         $this->expectException(\InvalidArgumentException::class);
         $sut->setOrientation('vertical');
@@ -113,9 +113,8 @@ class ExportTemplateTest extends AbstractEntityTestCase
         $sut = new ExportTemplate();
         $r = new \ReflectionObject($sut);
         $p = $r->getProperty('id');
-        $p->setAccessible(true);
         $p->setValue($sut, 13);
-        self::assertEquals(13, $sut->getId());
+        self::assertSame(13, $sut->getId());
         self::assertFalse($sut->isNew());
 
         $sut2 = clone $sut;

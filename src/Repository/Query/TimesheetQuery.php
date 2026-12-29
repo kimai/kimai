@@ -25,11 +25,6 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
     public const STATE_EXPORTED = 4;
     public const STATE_NOT_EXPORTED = 5;
 
-    /**
-     * @deprecated since 2.31.0
-     */
-    public const TIMESHEET_ORDER_ALLOWED = ['begin', 'end', 'duration', 'rate', 'hourlyRate', 'customer', 'project', 'activity', 'description', 'billable', 'exported'];
-
     private ?User $timesheetUser = null;
     /** @var array<Activity> */
     private array $activities = [];
@@ -65,7 +60,7 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
             'users' => [],
             'activities' => [],
         ]);
-        $this->setAllowedOrderColumns(self::TIMESHEET_ORDER_ALLOWED); // @phpstan-ignore-line
+        $this->setAllowedOrderColumns(['begin', 'end', 'duration', 'rate', 'hourlyRate', 'customer', 'project', 'activity', 'description', 'billable', 'exported']);
     }
 
     public function addQueryHint(TimesheetQueryHint $hint): void
@@ -82,7 +77,7 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
     {
         parent::copyFrom($query);
 
-        if ($query instanceof TimesheetQuery) {
+        if ($query instanceof self) {
             foreach ($this->getUsers() as $user) {
                 $this->addUser($user);
             }
@@ -161,7 +156,7 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
         return $this->activities;
     }
 
-    public function addActivity(Activity $activity): TimesheetQuery
+    public function addActivity(Activity $activity): self
     {
         $this->activities[] = $activity;
 
@@ -171,7 +166,7 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
     /**
      * @param array<Activity> $activities
      */
-    public function setActivities(array $activities): TimesheetQuery
+    public function setActivities(array $activities): self
     {
         $this->activities = $activities;
 
@@ -198,7 +193,7 @@ class TimesheetQuery extends ActivityQuery implements BillableInterface, DateRan
         return $this->state === self::STATE_STOPPED;
     }
 
-    public function setState(int $state): TimesheetQuery
+    public function setState(int $state): self
     {
         if (\in_array($state, [self::STATE_ALL, self::STATE_RUNNING, self::STATE_STOPPED], true)) {
             $this->state = $state;

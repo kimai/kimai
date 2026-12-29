@@ -29,11 +29,11 @@ class RoleTest extends TestCase
         $sut = new Role();
 
         $sut->setName('foo');
-        self::assertEquals('FOO', $sut->getName());
+        self::assertSame('FOO', $sut->getName());
         self::assertFalse($sut->isUser());
 
         $sut->setName('BAR');
-        self::assertEquals('BAR', $sut->getName());
+        self::assertSame('BAR', $sut->getName());
         self::assertFalse($sut->isUser());
 
         $sut->setName('ROLE_USER');

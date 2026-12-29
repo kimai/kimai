@@ -40,10 +40,10 @@ class SamlProviderTest extends TestCase
             ->setConstraintValidatorFactory(new ConstraintValidatorFactory([EmailValidator::class => new EmailValidator(Email::VALIDATION_MODE_HTML5)]))
             ->getValidator();
 
-        return new ExternalUserSanitizer($validator, $this->createMock(LoggerInterface::class));
+        return new ExternalUserSanitizer($validator, $this->createStub(LoggerInterface::class));
     }
 
-    protected function getSamlProvider(array $mapping = null, ?User $user = null): SamlProvider
+    protected function getSamlProvider(?array $mapping = null, ?User $user = null): SamlProvider
     {
         if (null === $mapping) {
             $mapping = [
@@ -67,15 +67,15 @@ class SamlProviderTest extends TestCase
         $userProvider = $this->getMockBuilder(UserProviderInterface::class)->disableOriginalConstructor();
         $userProvider->onlyMethods(['refreshUser', 'supportsClass', 'loadUserByIdentifier']);
         $userProvider = $userProvider->getMock();
-        $userService = $this->getMockBuilder(UserService::class)->disableOriginalConstructor()->getMock();
-        $userService->method('createNewUser')->willReturnCallback(fn () => new User());
+        $userService = $this->createMock(UserService::class);
+        $userService->method('createNewUser')->willReturnCallback(fn (): User => new User());
         if ($user !== null) {
             $userProvider->method('loadUserByIdentifier')->willReturn($user);
         } else {
             $userProvider->method('loadUserByIdentifier')->willThrowException(new UserNotFoundException());
         }
 
-        $provider = new SamlProvider($userService, $userProvider, $samlConfig, $this->createUserSanitizer(), $this->createMock(LoggerInterface::class));
+        $provider = new SamlProvider($userService, $userProvider, $samlConfig, $this->createUserSanitizer(), $this->createStub(LoggerInterface::class));
 
         return $provider;
     }
@@ -99,9 +99,9 @@ class SamlProviderTest extends TestCase
 
         self::assertSame($user, $tokenUser);
         self::assertTrue($tokenUser->isSamlUser());
-        self::assertEquals('foo1@example.com', $tokenUser->getUserIdentifier());
-        self::assertEquals('Tralalala', $tokenUser->getTitle());
-        self::assertEquals('foo@example.com', $tokenUser->getEmail());
+        self::assertSame('foo1@example.com', $tokenUser->getUserIdentifier());
+        self::assertSame('Tralalala', $tokenUser->getTitle());
+        self::assertSame('foo@example.com', $tokenUser->getEmail());
     }
 
     public function testFindUserCreatesNewUser(): void
@@ -117,9 +117,9 @@ class SamlProviderTest extends TestCase
         $tokenUser = $sut->findUser($token);
 
         self::assertTrue($tokenUser->isSamlUser());
-        self::assertEquals('foo2@example.com', $tokenUser->getUserIdentifier());
-        self::assertEquals('Tralalala', $tokenUser->getTitle());
-        self::assertEquals('foo@example.com', $tokenUser->getEmail());
+        self::assertSame('foo2@example.com', $tokenUser->getUserIdentifier());
+        self::assertSame('Tralalala', $tokenUser->getTitle());
+        self::assertSame('foo@example.com', $tokenUser->getEmail());
         // a new user needs a plain password to pass the validation in UserService
         self::assertNotEmpty($tokenUser->getPlainPassword());
         self::assertSame('', $tokenUser->getPassword());
@@ -168,7 +168,6 @@ class SamlProviderTest extends TestCase
                 ['saml' => '$kimai_auth', 'kimai' => 'auth'],
                 ['saml' => '$secret', 'kimai' => 'PlainPassword'],
                 ['saml' => '$secret', 'kimai' => 'password'],
-                ['saml' => '$secret', 'kimai' => 'apiToken'],
                 ['saml' => '$secret', 'kimai' => 'totpSecret'],
             ],
             'roles' => [
@@ -198,10 +197,9 @@ class SamlProviderTest extends TestCase
 
         self::assertSame($user, $tokenUser);
         self::assertTrue($tokenUser->isSamlUser());
-        self::assertEquals('foo@example.com', $tokenUser->getEmail());
-        self::assertEquals('existing-hash', $tokenUser->getPassword());
+        self::assertSame('foo@example.com', $tokenUser->getEmail());
+        self::assertSame('existing-hash', $tokenUser->getPassword());
         self::assertNull($tokenUser->getPlainPassword());
-        self::assertNull($tokenUser->getApiToken()); // @phpstan-ignore method.deprecated
         self::assertNull($tokenUser->getTotpSecret());
     }
 
@@ -282,7 +280,7 @@ class SamlProviderTest extends TestCase
         $sut = $this->getSamlProvider($mapping, $user);
         $tokenUser = $sut->findUser($token);
 
-        self::assertEquals('https://www.example.com/avatar.png', $tokenUser->getAvatar());
+        self::assertSame('https://www.example.com/avatar.png', $tokenUser->getAvatar());
     }
 
     public function testAuthenticateThrowsAuthenticationException(): void
@@ -332,8 +330,8 @@ class SamlProviderTest extends TestCase
         $tokenUser = $sut->findUser($token);
         self::assertSame($user, $tokenUser);
         self::assertTrue($tokenUser->isSamlUser());
-        self::assertEquals('foo@example.com', $tokenUser->getAlias());
-        self::assertEquals('I will not be overwritten', $tokenUser->getTitle());
+        self::assertSame('foo@example.com', $tokenUser->getAlias());
+        self::assertSame('I will not be overwritten', $tokenUser->getTitle());
     }
 
     /**

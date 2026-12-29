@@ -20,7 +20,6 @@ class RoleServiceFactory extends AbstractMockFactory
     /**
      * @param array<string>|null $roles
      * @param Role[]|null $repositoryRoles
-     * @return RoleService
      */
     public function create(?array $roles = null, ?array $repositoryRoles = []): RoleService
     {
