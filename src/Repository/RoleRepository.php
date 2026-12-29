@@ -15,17 +15,18 @@ use Doctrine\ORM\EntityRepository;
 /**
  * @extends EntityRepository<Role>
  * @method Role[] findAll()
+ * @final
  */
 class RoleRepository extends EntityRepository
 {
-    public function saveRole(Role $role)
+    public function saveRole(Role $role): void
     {
         $entityManager = $this->getEntityManager();
         $entityManager->persist($role);
         $entityManager->flush();
     }
 
-    public function deleteRole(Role $role)
+    public function deleteRole(Role $role): void
     {
         $em = $this->getEntityManager();
         $em->beginTransaction();

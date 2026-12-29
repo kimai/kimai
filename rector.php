@@ -98,8 +98,4 @@ return RectorConfig::configure()
             __DIR__ . '/tests/Saml/SamlProviderTest.php',
             __DIR__ . '/tests/Timesheet/TrackingMode/AbstractTrackingModeTestCase.php',
         ],
-        // public methods, plugins can extend the repository
-        AddVoidReturnTypeWhereNoReturnRector::class => [
-            __DIR__ . '/src/Repository/RoleRepository.php',
-        ],
     ]);

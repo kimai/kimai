@@ -2022,16 +2022,6 @@ parameters:
             path: src/Repository/Query/TimesheetQuery.php
 
         -
-            message: "#^Method App\\\\Repository\\\\RoleRepository\\:\\:deleteRole\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: src/Repository/RoleRepository.php
-
-        -
-            message: "#^Method App\\\\Repository\\\\RoleRepository\\:\\:saveRole\\(\\) has no return type specified\\.$#"
-            count: 1
-            path: src/Repository/RoleRepository.php
-
-        -
             message: "#^Argument of an invalid type array\\<string\\>\\|string supplied for foreach, only iterables are supported\\.$#"
             count: 1
             path: src/Repository/TimesheetRepository.php
