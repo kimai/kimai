@@ -29,7 +29,7 @@ class InvoiceTestUrlMetaFieldSubscriberMock implements EventSubscriberInterface
         $definition = (new InvoiceMeta())
             ->setName('homepage')
             ->setType(UrlType::class)
-            ->addConstraint(new Url())
+            ->addConstraint(new Url(requireTld: true))
             ->setIsVisible(true);
 
         $event->getEntity()->setMetaField($definition);

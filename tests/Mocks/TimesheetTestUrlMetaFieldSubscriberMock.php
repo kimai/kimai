@@ -29,7 +29,7 @@ class TimesheetTestUrlMetaFieldSubscriberMock implements EventSubscriberInterfac
         $definition = (new TimesheetMeta())
             ->setName('homepage')
             ->setType(UrlType::class)
-            ->addConstraint(new Url())
+            ->addConstraint(new Url(requireTld: true))
             ->setIsVisible(true);
 
         $event->getEntity()->setMetaField($definition);

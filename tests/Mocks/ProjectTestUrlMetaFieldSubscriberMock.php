@@ -29,7 +29,7 @@ class ProjectTestUrlMetaFieldSubscriberMock implements EventSubscriberInterface
         $definition = (new ProjectMeta())
             ->setName('homepage')
             ->setType(UrlType::class)
-            ->addConstraint(new Url())
+            ->addConstraint(new Url(requireTld: true))
             ->setIsVisible(true);
 
         $event->getEntity()->setMetaField($definition);
