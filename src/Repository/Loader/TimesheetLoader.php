@@ -40,12 +40,10 @@ final class TimesheetLoader implements LoaderInterface
             return;
         }
 
-        $ids = array_filter(array_unique(array_map(function (Timesheet $timesheet) {
+        foreach ($results as $timesheet) {
             // make sure that this potential doctrine proxy is initialized and filled with all data
             $timesheet->getType();
-
-            return $timesheet->getId();
-        }, $results)), function ($value) { return $value !== null; });
+        }
 
         $em = $this->entityManager;
 
@@ -162,7 +160,25 @@ final class TimesheetLoader implements LoaderInterface
             }
         }
 
-        $qb = $em->createQueryBuilder();
+        $this->loadTags($results);
+    }
+
+    /**
+     * @param Timesheet[] $timesheets
+     */
+    public function loadTags(array $timesheets): void
+    {
+        $ids = [];
+        foreach ($timesheets as $timesheet) {
+            if (null !== ($id = $timesheet->getId())) {
+                $ids[$id] = $id;
+            }
+        }
+        if ($ids === []) {
+            return;
+        }
+
+        $qb = $this->entityManager->createQueryBuilder();
         $qb->select('PARTIAL t.{id}', 'tags')
             ->from(Timesheet::class, 't')
             ->leftJoin('t.tags', 'tags')

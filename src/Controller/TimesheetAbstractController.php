@@ -327,16 +327,6 @@ abstract class TimesheetAbstractController extends AbstractController
                     $timesheet->setDescription($timesheet->getDescription() . PHP_EOL . $dto->getDescription());
                     $execute = true;
                 }
-                if ($dto->isReplaceTags()) {
-                    foreach ($timesheet->getTags() as $tag) {
-                        $timesheet->removeTag($tag);
-                    }
-                    $execute = true;
-                }
-                foreach ($dto->getTags() as $tag) {
-                    $timesheet->addTag($tag);
-                    $execute = true;
-                }
                 if (null !== $dto->getActivity()) {
                     $timesheet->setActivity($dto->getActivity());
                     $execute = true;
@@ -389,8 +379,25 @@ abstract class TimesheetAbstractController extends AbstractController
                 }
             }
 
-            if ($execute) {
+            $tags = iterator_to_array($dto->getTags(), false);
+            $updateTags = $dto->isReplaceTags() || $tags !== [];
+            if ($execute || $updateTags) {
                 try {
+                    // Validation also traverses the tags when only other fields have changed.
+                    $this->repository->loadTags($timesheets);
+                    if ($updateTags) {
+                        foreach ($timesheets as $timesheet) {
+                            if ($dto->isReplaceTags()) {
+                                foreach ($timesheet->getTags() as $tag) {
+                                    $timesheet->removeTag($tag);
+                                }
+                            }
+                            foreach ($tags as $tag) {
+                                $timesheet->addTag($tag);
+                            }
+                        }
+                    }
+
                     foreach ($timesheets as $timesheet) {
                         $this->service->validateTimesheet($timesheet);
                     }
