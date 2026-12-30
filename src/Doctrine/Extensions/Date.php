@@ -19,9 +19,12 @@ final class Date extends FunctionNode
 {
     private Node|string $value;
 
+    /**
+     * CAST() is the SQL standard, supported by MySQL, MariaDB and PostgreSQL.
+     */
     public function getSql(SqlWalker $sqlWalker): string
     {
-        return 'DATE(' . $sqlWalker->walkArithmeticPrimary($this->value) . ')';
+        return 'CAST(' . $sqlWalker->walkArithmeticPrimary($this->value) . ' AS DATE)';
     }
 
     public function parse(Parser $parser): void
