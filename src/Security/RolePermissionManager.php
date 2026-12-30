@@ -143,7 +143,7 @@ final class RolePermissionManager
      *
      * @param array<int, Team>|Collection<int, Team> $teams
      */
-    private function checkTeamLeadAccess(Collection|array $teams, User $user): bool
+    public function checkTeamLeadAccess(Collection|array $teams, User $user): bool
     {
         if ($user->canSeeAllData()) {
             return true;
@@ -203,6 +203,10 @@ final class RolePermissionManager
      */
     public function checkTeamAccessTimesheet(Timesheet $timesheet, User $user): bool
     {
+        if ($user->canSeeAllData()) {
+            return true;
+        }
+
         if ($user->getId() !== null && $user->getId() === $timesheet->getUser()?->getId()) {
             return true;
         }
