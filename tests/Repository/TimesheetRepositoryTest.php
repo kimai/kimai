@@ -28,6 +28,11 @@ use App\Repository\Query\TimesheetQueryHint;
 use App\Repository\TimesheetRepository;
 use App\Utils\Pagination;
 use App\Utils\SearchTerm;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Query;
+use Doctrine\ORM\Query\Expr;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\PersistentCollection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +62,36 @@ class TimesheetRepositoryTest extends AbstractRepositoryTestCase
         self::assertTrue($query->hasQueryHint(TimesheetQueryHint::PROJECT_META_FIELDS));
         self::assertTrue($query->hasQueryHint(TimesheetQueryHint::ACTIVITY_META_FIELDS));
         self::assertIsArray($result);
+    }
+
+    public function testSetExportedRethrowsDatabaseErrors(): void
+    {
+        $query = $this->createMock(Query::class);
+        $query->method('execute')->willThrowException(new \RuntimeException('database failed'));
+
+        $expr = $this->createMock(Expr::class);
+        $expr->method('in')->willReturn($this->createMock(Expr\Comparison::class));
+
+        $queryBuilder = $this->createMock(QueryBuilder::class);
+        $queryBuilder->method('update')->willReturnSelf();
+        $queryBuilder->method('set')->willReturnSelf();
+        $queryBuilder->method('where')->willReturnSelf();
+        $queryBuilder->method('setParameter')->willReturnSelf();
+        $queryBuilder->method('expr')->willReturn($expr);
+        $queryBuilder->method('getQuery')->willReturn($query);
+
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->expects(self::once())->method('beginTransaction');
+        $em->method('createQueryBuilder')->willReturn($queryBuilder);
+        $em->expects(self::once())->method('rollback');
+        $em->expects(self::never())->method('commit');
+
+        $repository = new TimesheetRepository($em, new ClassMetadata(Timesheet::class));
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('database failed');
+
+        $repository->setExported([1]);
     }
 
     public function testPaginationReturnsDistinctResultsWithIdenticalBegin(): void
