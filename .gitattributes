@@ -15,6 +15,7 @@ package.json export-ignore
 php-cs-fixer.sh export-ignore
 phpstan.neon export-ignore
 phpstan.sh export-ignore
+phpunit.sh export-ignore
 phpunit.xml.dist export-ignore
 webpack.config.js export-ignore
 yarn.lock export-ignore
