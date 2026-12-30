@@ -798,6 +798,24 @@ class ProjectControllerTest extends AbstractControllerBaseTestCase
         self::assertFalse($client->getResponse()->isSuccessful());
     }
 
+    public function testDeleteActionWarnsAboutRunningTimesheet(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);
+
+        $fixture = new TimesheetFixtures();
+        $fixture->setUser($this->getUserByRole(User::ROLE_USER));
+        $fixture->setAmountRunning(1);
+        $this->importFixture($fixture);
+
+        $this->request($client, '/admin/project/1/delete');
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $content = $client->getResponse()->getContent();
+        self::assertIsString($content);
+        self::assertStringContainsString('Currently 1 time-record exists', $content);
+        self::assertStringNotContainsString('This item can be safely deleted.', $content);
+    }
+
     public function testDeleteActionWithTimesheetEntriesAndReplacement(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_ADMIN);

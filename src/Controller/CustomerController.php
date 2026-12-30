@@ -35,6 +35,7 @@ use App\Repository\Query\TeamQuery;
 use App\Repository\Query\TimesheetQuery;
 use App\Repository\Query\VisibilityInterface;
 use App\Repository\TeamRepository;
+use App\Repository\TimesheetRepository;
 use App\User\TeamService;
 use App\Utils\DataTable;
 use App\Utils\PageSetup;
@@ -384,7 +385,7 @@ final class CustomerController extends AbstractController
     #[Route(path: '/{id}/delete', name: 'admin_customer_delete', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     #[IsGranted('delete', 'customer')]
-    public function deleteAction(Customer $customer, Request $request, CustomerStatisticService $statisticService, CustomerService $customerService): Response
+    public function deleteAction(Customer $customer, Request $request, CustomerStatisticService $statisticService, CustomerService $customerService, TimesheetRepository $timesheetRepository): Response
     {
         $stats = $statisticService->getCustomerStatistics($customer);
 
@@ -422,6 +423,8 @@ final class CustomerController extends AbstractController
             'page_setup' => $this->createPageSetup(),
             'customer' => $customer,
             'stats' => $stats,
+            // running timesheets are deleted as well, but not included in the statistics
+            'counter' => $stats->getCounter() + $timesheetRepository->countActiveEntriesForEntity($customer),
             'form' => $deleteForm->createView(),
         ]);
     }
