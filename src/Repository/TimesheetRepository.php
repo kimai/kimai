@@ -652,6 +652,15 @@ class TimesheetRepository extends EntityRepository
     }
 
     /**
+     * @param Timesheet[] $timesheets
+     */
+    public function loadTags(array $timesheets): void
+    {
+        $loader = new TimesheetLoader($this->getEntityManager());
+        $loader->loadTags($timesheets);
+    }
+
+    /**
      * @return Timesheet[]
      */
     private function getHydratedResultsByQuery(QueryBuilder $qb, ?TimesheetQuery $timesheetQuery = null): array

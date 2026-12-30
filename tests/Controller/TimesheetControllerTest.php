@@ -23,10 +23,12 @@ use App\Tests\DataFixtures\TagFixtures;
 use App\Tests\DataFixtures\TimesheetFixtures;
 use App\Tests\Mocks\TimesheetTestMetaFieldSubscriberMock;
 use App\Timesheet\DateTimeFactory;
+use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpKernel\HttpKernelBrowser;
+use Symfony\Component\HttpKernel\Profiler\Profile;
 
 #[Group('integration')]
 class TimesheetControllerTest extends AbstractControllerBaseTestCase
@@ -826,6 +828,86 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
             self::assertTrue($timesheet->isExported());
             self::assertEquals(13, $timesheet->getFixedRate());
         }
+    }
+
+    public static function getMultiUpdateTagData(): \Generator
+    {
+        foreach (['/timesheet/' => User::ROLE_SUPER_ADMIN, '/team/timesheet/' => User::ROLE_TEAMLEAD] as $path => $owner) {
+            foreach ([1, 10] as $count) {
+                $name = $path . ' ' . $count . ' ';
+                yield $name . 'append' => [$path, $owner, $count, false, true, null, ['old', 'existing', 'new'], 1];
+                yield $name . 'replace' => [$path, $owner, $count, true, true, null, ['existing', 'new'], 1];
+                yield $name . 'clear' => [$path, $owner, $count, true, false, null, [], 1];
+                yield $name . 'description only' => [$path, $owner, $count, false, false, 'Updated', ['old', 'existing'], 1];
+                yield $name . 'no changes' => [$path, $owner, $count, false, false, null, ['old', 'existing'], 0];
+            }
+        }
+    }
+
+    /**
+     * @param string[] $expectedTags
+     */
+    #[DataProvider('getMultiUpdateTagData')]
+    public function testMultiUpdateTagQueries(string $path, string $owner, int $count, bool $replace, bool $add, ?string $description, array $expectedTags, int $expectedQueries): void
+    {
+        $client = static::createClient(['debug' => true]);
+        $client->loginUser($this->getUserByRole(User::ROLE_SUPER_ADMIN), 'secured_area');
+
+        $tags = new TagFixtures();
+        $tags->setTagArray(['old', 'existing', 'new']);
+        [$old, $existing, $new] = $this->importFixture($tags);
+        $fixture = new TimesheetFixtures($this->getUserByRole($owner), $count);
+        $fixture->setCallback(static function (Timesheet $timesheet) use ($old, $existing): void {
+            $timesheet->setDescription('Original');
+            $timesheet->addTag($old);
+            $timesheet->addTag($existing);
+        });
+        $ids = [];
+        foreach ($this->importFixture($fixture) as $timesheet) {
+            $ids[] = $timesheet->getId();
+        }
+
+        $this->assertAccessIsGranted($client, $path);
+        $form = $client->getCrawler()->filter('form[name=multi_update_table]')->form();
+        $form->getFormNode()->setAttribute('action', $this->createUrl($path . 'multi-update'));
+        $client->submit($form, ['multi_update_table' => ['entities' => implode(',', $ids)]]);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $form = $client->getCrawler()->filter('form[name=timesheet_multi_update]')->form();
+        $values = $form->getPhpValues();
+        $values['timesheet_multi_update']['entities'] = implode(',', $ids) . ',99999999';
+        $values['timesheet_multi_update']['replaceTags'] = (int) $replace;
+        $values['timesheet_multi_update']['tags'] = $add ? [$existing->getId(), $new->getId()] : [];
+        if ($description !== null) {
+            $values['timesheet_multi_update']['replaceDescription'] = 1;
+            $values['timesheet_multi_update']['description'] = $description;
+        }
+        $client->enableProfiler();
+        $this->request($client, $path . 'multi-update', 'POST', $values);
+        $this->assertIsRedirect($client, $this->createUrl($path));
+
+        $profile = $client->getProfile();
+        self::assertInstanceOf(Profile::class, $profile);
+        $collector = $profile->getCollector('db');
+        self::assertInstanceOf(DoctrineDataCollector::class, $collector);
+        $reads = 0;
+        foreach ($collector->getQueries() as $queries) {
+            foreach ($queries as $query) {
+                if (str_starts_with($query['sql'], 'SELECT') && str_contains($query['sql'], 'kimai2_timesheet_tags')) {
+                    ++$reads;
+                }
+            }
+        }
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $timesheets = $em->getRepository(Timesheet::class)->findAll();
+        self::assertCount($count, $timesheets);
+        foreach ($timesheets as $timesheet) {
+            self::assertSame($description ?? 'Original', $timesheet->getDescription());
+            self::assertEqualsCanonicalizing($expectedTags, $timesheet->getTagsAsArray());
+        }
+        self::assertSame($expectedQueries, $reads);
     }
 
     /**
