@@ -54,7 +54,7 @@ final class QuickEntryTimesheetType extends AbstractType
         $builder->add('duration', DurationType::class, $durationOptions);
 
         // remembers whether the record was running when the form was rendered,
-        // so a record stopped after rendering is not deleted on submit (see QuickEntryController)
+        // so a record stopped after rendering is not deleted on submit
         $builder->add('was_running', HiddenType::class, [
             'mapped' => false,
             'data' => '0',
@@ -128,8 +128,11 @@ final class QuickEntryTimesheetType extends AbstractType
                     if (null === $duration && '1' === $event->getForm()->get('was_running')->getData()) {
                         // the record was running when the form was rendered and was submitted
                         // with an empty duration: it may have been stopped in the meantime,
-                        // restore its real values instead of clearing the duration and let
-                        // the controller skip it (was_running stays '1')
+                        // so restore the values loaded for this request instead of clearing
+                        // the duration, which would make the controller delete the record.
+                        // If it is still running, the original end is null and nothing is
+                        // restored, so the controller saves it like any running record and
+                        // project, activity and meta field changes are kept.
                         if (null !== $originalEnd) {
                             $data->setEnd($originalEnd);
                             $data->setDuration($originalDuration);

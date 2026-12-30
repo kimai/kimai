@@ -263,6 +263,71 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
     }
 
     /**
+     * A record that is still running on submit must keep project, activity and
+     * meta field changes made in the weekly form, like on main. The was_running
+     * protection must not skip saving it.
+     */
+    public function testStillRunningRecordKeepsActivityChange(): void
+    {
+        $user = $this->getUserByRole(User::ROLE_USER);
+
+        $customers = new CustomerFixtures();
+        $customers->setIsVisible(true);
+        $customers->setAmount(1);
+        $customers = $this->importFixture($customers);
+
+        $projects = new ProjectFixtures();
+        $projects->setCustomers($customers);
+        $projects->setIsVisible(true);
+        $projects->setAmount(1);
+        $projects = $this->importFixture($projects);
+
+        $activities = new ActivityFixtures();
+        $activities->setIsGlobal(true);
+        $activities->setIsVisible(true);
+        $activities->setAmount(2);
+        $activities = $this->importFixture($activities);
+
+        $timesheets = new TimesheetFixtures();
+        $timesheets->setUser($user);
+        $timesheets->setProjects($projects);
+        $timesheets->setActivities($activities);
+        $timesheets->setAmount(1);
+        $timesheets->setCallback(function (Timesheet $timesheet) use ($activities): void {
+            $timesheet->setActivity($activities[0]);
+            $timesheet->setBegin(new \DateTime('2020-05-11 10:00:00'));
+            $timesheet->setEnd(null);
+        });
+        $this->importFixture($timesheets);
+
+        $client = $this->getClientForAuthenticatedUser();
+        $url = '/quick_entry/?date=2020-05-11';
+        $this->request($client, $url);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $form = $client->getCrawler()->filter('form[name=quick_entry_form]')->form();
+        $values = $form->getPhpValues();
+
+        $changed = false;
+        foreach ($values['quick_entry_form']['rows'] as $row => $rowValues) {
+            foreach ($rowValues['timesheets'] as $cell) {
+                if (($cell['was_running'] ?? '0') === '1') {
+                    $values['quick_entry_form']['rows'][$row]['activity'] = (string) $activities[1]->getId();
+                    $changed = true;
+                }
+            }
+        }
+        self::assertTrue($changed, 'The running record must be rendered with was_running=1');
+
+        $client->request('POST', $this->createUrl($url), $values);
+
+        $timesheets = $this->findTimesheets($user);
+        self::assertCount(1, $timesheets);
+        self::assertNull($timesheets[0]->getEnd(), 'The record must still be running');
+        self::assertSame($activities[1]->getId(), $timesheets[0]->getActivity()?->getId());
+    }
+
+    /**
      * Control: deliberately clearing a stopped record (was_running=0) still deletes it.
      */
     public function testClearedStoppedRecordIsDeleted(): void

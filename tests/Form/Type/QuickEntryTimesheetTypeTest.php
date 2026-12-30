@@ -121,7 +121,7 @@ class QuickEntryTimesheetTypeTest extends TypeTestCase
         self::assertSame(3600, $model->getDuration(false));
     }
 
-    public function testStillRunningRecordStaysProtected(): void
+    public function testStillRunningRecordStaysRunning(): void
     {
         $model = new Timesheet();
         $model->setBegin(new \DateTime('2020-02-15 12:30:00'));
