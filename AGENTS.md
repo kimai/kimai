@@ -20,7 +20,7 @@ Use this file when working in the Kimai core repository.
 
 ## Scope
 
-- This guide applies to Kimai core only
+- This guide applies to Kimai core, and to plugins as described in "Plugin Development"
 - Work in `var/plugins/` is out of scope unless explicitly requested
 - Each subdirectory in `var/plugins/` is a separate Kimai plugin and its own Git repository
 - In fresh installations, `var/data/` and `var/plugins/` are empty
@@ -94,6 +94,8 @@ Use this file when working in the Kimai core repository.
 
 ## Validation
 
+These rules are for core changes, see "Plugin Development" for changes in `var/plugins/`.
+
 - Always run `./php-cs-fixer.sh core`
 - Run `./phpstan.sh core` for changes in `src/`
 - Run `./phpstan.sh test` for changes in `tests/`
@@ -101,6 +103,48 @@ Use this file when working in the Kimai core repository.
 - Use `composer tests-unit` for broader validation without expensive end-to-end coverage
 - Use `composer tests` when the change justifies running the full suite
 - If tests fail, remove stale cache with `rm -r ./var/cache/test/` to cause a rebuild of the service container
+
+## Plugin Development
+
+These rules apply to every change in a plugin (also called bundle) below `var/plugins/`.
+The examples use the `DemoBundle` in `var/plugins/DemoBundle/`, replace the name with the plugin you work on.
+Run all commands from the Kimai root directory. The helper scripts expect the plugin name without the `Bundle` suffix.
+
+### Plugin tests
+
+- Every change needs tests: extend the existing test, or create a new test file if the changed component has none
+- Use the existing test directory of the plugin (`Tests/` or `tests/`), create `Tests/` if there is none
+- Map `var/plugins/DemoBundle/<directory>/<ClassName>.php` to `var/plugins/DemoBundle/Tests/<directory>/<ClassName>Test.php`
+- While working, run only the affected tests: `vendor/bin/phpunit var/plugins/DemoBundle/Tests/<directory>/<ClassName>Test.php`
+- When the change is complete, run the full test suite of the plugin: `vendor/bin/phpunit var/plugins/DemoBundle/Tests/`
+
+### Plugin validation
+
+- Run `./php-cs-fixer.sh Demo` to fix the code style
+- Run `./phpstan.sh Demo` for static analysis and fix all reported issues
+
+### Plugin version
+
+1. Read the current version from the `version` field in `var/plugins/DemoBundle/composer.json`
+2. Check if a Git tag exists for it in the plugin repository: `git -C var/plugins/DemoBundle tag --list '<version>'`
+3. No tag: the version is unreleased, keep it
+4. Tag exists: the version is released, increase the minor version by one, reset the patch version to zero (e.g. `2.10.1` becomes `2.11.0`) and write it to `composer.json`
+
+### Plugin changelog
+
+- `var/plugins/DemoBundle/CHANGELOG.md` needs an entry for the current version at the top of the file
+- If the entry exists, add your change to its list, otherwise create it in the same format as the entries below it:
+
+```markdown
+## Version <version>
+
+Compatibility: requires minimum Kimai <kimai-version>
+
+- <change>
+```
+
+- `<kimai-version>` is the value of `extra.kimai.require` in the plugin's `composer.json`, e.g. `24400` is `2.44.0`
+- If the change needs a newer Kimai version, update both places
 
 ## Git Rules
 
