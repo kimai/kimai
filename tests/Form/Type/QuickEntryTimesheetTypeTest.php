@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormExtensionInterface;
+use Symfony\Component\Form\Forms;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
 
@@ -76,6 +77,34 @@ class QuickEntryTimesheetTypeTest extends TypeTestCase
         $model->setBreak($break);
 
         return $model;
+    }
+
+    public function testSubmitDescription(): void
+    {
+        $model = $this->createDefaultModel();
+
+        $form = $this->factory->create(QuickEntryTimesheetType::class, $model);
+        $form->submit(['duration' => '1:30', 'description' => 'Issue #123']);
+
+        self::assertTrue($form->isSynchronized());
+        self::assertEquals('Issue #123', $model->getDescription());
+        self::assertEquals(5400, $model->getDuration());
+    }
+
+    public function testDescriptionIsDisabledWithoutEditPermission(): void
+    {
+        $auth = $this->createMock(Security::class);
+        $auth->method('getUser')->willReturn(new User());
+        $auth->method('isGranted')->willReturn(false);
+
+        $factory = Forms::createFormFactoryBuilder()
+            ->addExtension(new PreloadedExtension([new QuickEntryTimesheetType($auth)], []))
+            ->getFormFactory();
+
+        $form = $factory->create(QuickEntryTimesheetType::class, $this->createDefaultModel());
+
+        self::assertTrue($form->get('description')->isDisabled());
+        self::assertTrue($form->get('duration')->isDisabled());
     }
 
     public function testPresetPopulatesView(): void

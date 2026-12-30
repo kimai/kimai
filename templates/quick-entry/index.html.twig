@@ -6,6 +6,26 @@
     {% from "macros/widgets.html.twig" import actions as action_links %}
     {% set event = actions(app.user, 'quick_entry_links', 'index', {user: user, query: query}) %}
     {{ action_links(event.actions, {button_class: '', large: false}) }}
+    <div class="dropdown ms-3" id="qe-view-dropdown">
+        <button type="button" class="btn dropdown-toggle text-nowrap" data-bs-toggle="dropdown" aria-expanded="false" title="{{ 'quick_entry.view'|trans }}">
+            {{ icon('comment', true) }} <span id="qe-view-label">{{ 'quick_entry.view_default'|trans }}</span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+            <h6 class="dropdown-header">{{ 'quick_entry.view'|trans }}</h6>
+            <label class="dropdown-item">
+                <input class="form-check-input m-0 me-2 qe-view-option" type="radio" value="default" autocomplete="off" checked>
+                <span>{{ 'quick_entry.view_default'|trans }}</span>
+            </label>
+            <label class="dropdown-item">
+                <input class="form-check-input m-0 me-2 qe-view-option" type="radio" value="compact" autocomplete="off">
+                <span>{{ 'quick_entry.view_compact'|trans }}</span>
+            </label>
+            <label class="dropdown-item">
+                <input class="form-check-input m-0 me-2 qe-view-option" type="radio" value="comments" autocomplete="off">
+                <span>{{ 'quick_entry.view_comments'|trans }}</span>
+            </label>
+        </div>
+    </div>
 {% endblock %}
 
 {% block main %}
@@ -70,6 +90,19 @@
             </table>
         {% endblock %}
     {% endembed %}
+    {% embed '@theme/embeds/modal.html.twig' %}
+        {% block modal_id %}qe-comment-modal{% endblock %}
+        {% block modal_size %}{% endblock %}
+        {% block modal_title %}{{ 'comment'|trans }}{% endblock %}
+        {% block modal_body %}
+            <p class="text-secondary mb-2" id="qe-comment-modal-context"></p>
+            <textarea class="form-control" id="qe-comment-modal-input" rows="4" aria-labelledby="qe-comment-modal_label"></textarea>
+        {% endblock %}
+        {% block modal_footer %}
+            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">{{ 'action.close'|trans }}</button>
+            <button type="button" class="btn btn-primary" id="qe-comment-modal-apply">{{ 'quick_entry.apply_comment'|trans }}</button>
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% block javascripts %}
@@ -85,6 +118,36 @@
             if (window.matchMedia("(max-width: 1360px)").matches) {
                 document.querySelector('form[name=quick_entry_form] div.maybe-table-responsive').classList.replace('maybe-table-responsive', 'table-responsive');
             }
+
+            const quickEntriesForm = document.getElementById('quick-entries-form');
+            const quickEntryBox = document.getElementById('quick_entry_box');
+
+            // one color rule for the comment dot (default view) and the comment field (comment view):
+            // comment without hours = blue, hours without comment = red, everything else = normal
+            const updateCommentWarnings = () => {
+                quickEntriesForm.querySelectorAll('.qe-entry-cell').forEach(cell => {
+                    const durationInput = cell.querySelector('.duration-input');
+                    const commentInput = cell.querySelector('.qe-comment-input');
+                    if (durationInput === null || commentInput === null) {
+                        return;
+                    }
+                    const hasComment = commentInput.value.trim() !== '';
+                    const hasHours = DATES.getSecondsFromDurationString(durationInput.value, durationInput.dataset.durationMode) > 0;
+                    const missingComment = hasHours && !hasComment;
+                    const missingHours = hasComment && !hasHours;
+
+                    cell.classList.toggle('qe-comment-warn', missingComment);
+                    cell.classList.toggle('qe-comment-orphan', missingHours);
+
+                    const badge = cell.querySelector('.qe-comment-badge');
+                    if (badge !== null) {
+                        badge.classList.toggle('d-none', !hasComment && !hasHours);
+                        badge.classList.toggle('bg-danger', missingComment);
+                        badge.classList.toggle('bg-primary', missingHours);
+                        badge.classList.toggle('bg-secondary', hasComment && hasHours);
+                    }
+                });
+            };
 
             const recalculateTotals = () => {
                 const allFields = document.getElementsByClassName('duration-input');
@@ -111,11 +174,106 @@
                     }
                     qeWeekRow.getElementsByClassName('qe-totals-row')[0].innerText = DATES.formatSeconds(totalsRow);
                 }
+
+                updateCommentWarnings();
             };
             recalculateTotals();
 
-            document.getElementById('quick-entries-form').addEventListener('click', recalculateTotals);
-            document.getElementById('quick-entries-form').addEventListener('change', recalculateTotals);
+            quickEntriesForm.addEventListener('click', recalculateTotals);
+            quickEntriesForm.addEventListener('change', recalculateTotals);
+            quickEntriesForm.addEventListener('input', updateCommentWarnings);
+
+            // three views: "default" (no comments), "compact" (comment icon per cell) and "comments" (all comment fields visible),
+            // remembered across reloads in this browser
+            const viewStorageKey = 'kimai.quickEntry.view';
+            const viewLabel = document.getElementById('qe-view-label');
+            const viewOptions = document.querySelectorAll('#qe-view-dropdown .qe-view-option');
+
+            const setView = (view) => {
+                if (view !== 'compact' && view !== 'comments') {
+                    view = 'default';
+                }
+                viewOptions.forEach(option => {
+                    option.checked = option.value === view;
+                    if (option.checked) {
+                        viewLabel.textContent = option.nextElementSibling.textContent;
+                    }
+                });
+                quickEntryBox.classList.toggle('qe-view-compact', view === 'compact');
+                quickEntryBox.classList.toggle('qe-comments-visible', view === 'comments');
+                updateCommentWarnings();
+            };
+
+            setView(window.localStorage.getItem(viewStorageKey));
+
+            viewOptions.forEach(option => option.addEventListener('change', (changeEvent) => {
+                // the dropdown lives in the week-selection form, which auto-submits onchange - never let it bubble there
+                changeEvent.stopPropagation();
+                window.localStorage.setItem(viewStorageKey, option.value);
+                setView(option.value);
+            }));
+
+            // edit a single comment in a modal, the value is written back into the (maybe hidden) textarea of the cell
+            // and persisted together with the hours by the regular "save" button
+            const commentModal = document.getElementById('qe-comment-modal');
+            const commentModalInput = document.getElementById('qe-comment-modal-input');
+            const commentModalContext = document.getElementById('qe-comment-modal-context');
+            const commentModalApply = document.getElementById('qe-comment-modal-apply');
+            let activeCommentInput = null;
+
+            // bootstrap modals must not live inside the scrollable table container
+            document.body.appendChild(commentModal);
+
+            const getSelectedText = (row, nameSuffix) => {
+                const select = row.querySelector('select[name$="[' + nameSuffix + ']"]');
+                if (select === null || select.selectedIndex < 0) {
+                    return '';
+                }
+                return select.options[select.selectedIndex].text.trim();
+            };
+
+            commentModal.addEventListener('show.bs.modal', (showEvent) => {
+                const cell = showEvent.relatedTarget ? showEvent.relatedTarget.closest('.qe-entry-cell') : null;
+                activeCommentInput = cell !== null ? cell.querySelector('.qe-comment-input') : null;
+                if (activeCommentInput === null) {
+                    showEvent.preventDefault();
+                    return;
+                }
+
+                const td = cell.closest('td');
+                const row = td.closest('tr');
+                const header = quickEntryBox.querySelectorAll('thead th')[td.cellIndex];
+                commentModalContext.textContent = [getSelectedText(row, 'project'), getSelectedText(row, 'activity'), header ? header.textContent.trim() : '']
+                    .filter(part => part !== '')
+                    .join(' · ');
+
+                const readOnly = activeCommentInput.disabled;
+                commentModalInput.value = activeCommentInput.value;
+                commentModalInput.readOnly = readOnly;
+                commentModalApply.classList.toggle('d-none', readOnly);
+            });
+
+            commentModal.addEventListener('shown.bs.modal', () => {
+                commentModalInput.focus();
+            });
+
+            const applyComment = () => {
+                if (activeCommentInput === null || activeCommentInput.disabled) {
+                    return;
+                }
+                activeCommentInput.value = commentModalInput.value;
+                activeCommentInput.dispatchEvent(new Event('input', {bubbles: true}));
+                activeCommentInput.dispatchEvent(new Event('change', {bubbles: true}));
+                commentModal.querySelector('[data-bs-dismiss="modal"]').click();
+            };
+
+            commentModalApply.addEventListener('click', applyComment);
+            commentModalInput.addEventListener('keydown', (keyEvent) => {
+                if (keyEvent.key === 'Enter' && (keyEvent.ctrlKey || keyEvent.metaKey)) {
+                    keyEvent.preventDefault();
+                    applyComment();
+                }
+            });
 
             {% if form.children.rows.vars.allow_add %}
             const addFormToCollection = function(e) {

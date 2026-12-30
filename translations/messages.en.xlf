@@ -742,6 +742,26 @@
         <source>daily_stats</source>
         <target>Show daily stats in timesheet</target>
       </trans-unit>
+      <trans-unit id="qeView01" resname="quick_entry.view">
+        <source>quick_entry.view</source>
+        <target>View</target>
+      </trans-unit>
+      <trans-unit id="qeViewDf" resname="quick_entry.view_default">
+        <source>quick_entry.view_default</source>
+        <target>Default view</target>
+      </trans-unit>
+      <trans-unit id="qeViewCp" resname="quick_entry.view_compact">
+        <source>quick_entry.view_compact</source>
+        <target>Small comments</target>
+      </trans-unit>
+      <trans-unit id="qeViewCm" resname="quick_entry.view_comments">
+        <source>quick_entry.view_comments</source>
+        <target>All comments</target>
+      </trans-unit>
+      <trans-unit id="qeApplCm" resname="quick_entry.apply_comment">
+        <source>quick_entry.apply_comment</source>
+        <target>Apply</target>
+      </trans-unit>
       <trans-unit id="dherSTU" resname="export_decimal">
         <source>export_decimal</source>
         <target>Use decimal duration in export</target>

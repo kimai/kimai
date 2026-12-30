@@ -52,6 +52,15 @@ final class QuickEntryTimesheetType extends AbstractType
 
         $builder->add('duration', DurationType::class, $durationOptions);
 
+        $builder->add('description', DescriptionType::class, [
+            'label' => false,
+            'required' => false,
+            'attr' => [
+                'class' => 'qe-comment-input',
+                'rows' => 2,
+            ],
+        ]);
+
         $builder->addEventListener(
             FormEvents::POST_SET_DATA,
             function (FormEvent $event) use ($durationOptions): void {
@@ -81,6 +90,15 @@ final class QuickEntryTimesheetType extends AbstractType
                 if ($disable) {
                     // do not call $event->getForm()->remove() this would change the field order
                     $event->getForm()->add('duration', DurationType::class, array_merge(['disabled' => true], $durationOptions));
+                    $event->getForm()->add('description', DescriptionType::class, [
+                        'label' => false,
+                        'required' => false,
+                        'disabled' => true,
+                        'attr' => [
+                            'class' => 'qe-comment-input',
+                            'rows' => 2,
+                        ],
+                    ]);
 
                     $mainForm = $event->getForm()->getParent()?->getParent();
                     if ($mainForm === null) {
