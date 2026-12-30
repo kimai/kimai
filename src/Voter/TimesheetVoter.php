@@ -226,6 +226,7 @@ final class TimesheetVoter extends Voter
 
     /**
      * Timesheets within a locked project period cannot be changed by anyone, admins included.
+     * But: Timesheets can still be exported, which is necessary for bookkeeping.
      */
     private function isProjectLocked(Timesheet $timesheet, ?\DateTimeInterface $begin): bool
     {

@@ -8,7 +8,7 @@ includes:
     - %rootDir%/../phpstan-deprecation-rules/rules.neon
 
 parameters:
-    phpVersion: 80233
+    phpVersion: 80300
     level: 9
     paths:
         - .

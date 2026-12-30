@@ -214,7 +214,7 @@ class FullAuthenticationRoutesTest extends KernelTestCase
 
     private function requiresFullAuthentication(string $controller): bool
     {
-        $method = new \ReflectionMethod($controller);
+        $method = \ReflectionMethod::createFromMethodName($controller);
 
         $attributes = array_merge(
             $method->getDeclaringClass()->getAttributes(IsGranted::class),

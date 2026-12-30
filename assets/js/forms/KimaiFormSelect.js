@@ -52,6 +52,14 @@ export default class KimaiFormSelect extends KimaiFormTomselectPlugin {
     {
         // do NOT use the "change_listener" plugin: it calls sync() after each selection, which removes
         // the selected option from its optgroup, see https://github.com/orchidjs/tom-select/issues/1040
+        //
+        // TODO once a tom-select release fixes that issue for "single" AND "multi" mode (without "keepOrder",
+        //      which would break the order of sorted selections), the workaround can be replaced:
+        //      - use the "change_listener" plugin again and remove our own "change" listener below
+        //      These parts are NOT related to that issue and need to stay:
+        //      - _syncSelection() for the form "reset"
+        //      - clearing TomSelect before the options are replaced in _updateOptions()
+        //      - the bubbling "change" event in _updateOptions()
         let plugins = [];
 
         const isMultiple = node.multiple !== undefined && node.multiple === true;
