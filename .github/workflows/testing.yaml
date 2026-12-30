@@ -32,83 +32,82 @@ jobs:
                 php: ['8.3', '8.4', '8.5']
 
         steps:
+            - name: Clone Kimai
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            -   name: Clone Kimai
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
+            - name: Setup PHP
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: ${{ matrix.php }}
+                  coverage: pcov
+                  extensions: ctype, gd, iconv, intl, ldap, mbstring, mysql, xml, zip
+                  tools: cs2pr, symfony-cli
+              env:
+                  fail-fast: true
 
-            -   name: Setup PHP
-                uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
-                with:
-                    php-version: ${{ matrix.php }}
-                    coverage: pcov
-                    extensions: ctype, gd, iconv, intl, ldap, mbstring, mysql, xml, zip
-                    tools: cs2pr, symfony-cli
-                env:
-                    fail-fast: true
+            - name: Determine software versions
+              run: mysql --version && php --version
 
-            -   name: Determine software versions
-                run: mysql --version && php --version
+            - name: Determine composer cache directory
+              id: composer-cache
+              run: echo "composer_cache_directory=$(composer config cache-dir)" >> $GITHUB_ENV
 
-            -   name: Determine composer cache directory
-                id: composer-cache
-                run: echo "composer_cache_directory=$(composer config cache-dir)" >> $GITHUB_ENV
+            - name: Cache Composer dependencies
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: "${{ env.composer_cache_directory }}"
+                  key: ${{ runner.os }}-${{ matrix.php }}-${{ hashFiles('**/composer.lock') }}
 
-            -   name: Cache Composer dependencies
-                uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-                with:
-                    path: "${{ env.composer_cache_directory }}"
-                    key: ${{ runner.os }}-${{ matrix.php }}-${{ hashFiles('**/composer.lock') }}
+            - name: Install dependencies
+              run: composer install
 
-            -   name: Install dependencies
-                run: composer install
+            - name: Install LDAP package (for tests)
+              run: composer require laminas/laminas-ldap
 
-            -   name: Install LDAP package (for tests)
-                run: composer require laminas/laminas-ldap
+            - name: Setup problem matchers (for PHPUnit)
+              # zizmor: ignore[template-injection] coming from the https://github.com/marketplace/actions/setup-php-action
+              run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
 
-            -   name: Setup problem matchers (for PHPUnit)
-                # zizmor: ignore[template-injection] coming from the https://github.com/marketplace/actions/setup-php-action
-                run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
+            - name: Run quick unit-tests
+              run: composer tests-unit
+              env:
+                  DATABASE_URL: mysql://root:kimai@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/kimai?charset=utf8mb4&serverVersion=8.4.13
+                  APP_ENV: test
+                  MAILER_URL: null://localhost
 
-            -   name: Run quick unit-tests
-                run: composer tests-unit
-                env:
-                    DATABASE_URL: mysql://root:kimai@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/kimai?charset=utf8mb4&serverVersion=8.0.35
-                    APP_ENV: test
-                    MAILER_URL: null://localhost
+            - name: Full test-suite
+              if: matrix.php != '8.5'
+              run: vendor/bin/phpunit tests/
+              env:
+                  DATABASE_URL: mysql://root:kimai@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/kimai?charset=utf8mb4&serverVersion=8.4.13
+                  APP_ENV: test
+                  MAILER_URL: null://localhost
 
-            -   name: Full test-suite
-                if: matrix.php != '8.5'
-                run: vendor/bin/phpunit tests/
-                env:
-                    DATABASE_URL: mysql://root:kimai@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/kimai?charset=utf8mb4&serverVersion=8.0.35
-                    APP_ENV: test
-                    MAILER_URL: null://localhost
+            - name: Full test-suite with coverage
+              if: matrix.php == '8.5'
+              run: vendor/bin/phpunit tests/ --coverage-clover=coverage.xml
+              env:
+                  DATABASE_URL: mysql://root:kimai@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/kimai?charset=utf8mb4&serverVersion=8.4.13
+                  APP_ENV: dev
+                  MAILER_URL: null://localhost
 
-            -   name: Full test-suite with coverage
-                if: matrix.php == '8.5'
-                run: vendor/bin/phpunit tests/ --coverage-clover=coverage.xml
-                env:
-                    DATABASE_URL: mysql://root:kimai@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/kimai?charset=utf8mb4&serverVersion=8.0.35
-                    APP_ENV: dev
-                    MAILER_URL: null://localhost
+            - name: Upload code coverage
+              if: matrix.php == '8.5'
+              uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+              with:
+                  token: ${{ secrets.CODECOV_TOKEN }}
+                  files: ./coverage.xml
+                  fail_ci_if_error: true
 
-            -   name: Upload code coverage
-                if: matrix.php == '8.5'
-                uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
-                with:
-                    token: ${{ secrets.CODECOV_TOKEN }}
-                    files: ./coverage.xml
-                    fail_ci_if_error: true
-
-            -   name: Run migrations on MySQL
-                run: |
-                    bin/console doctrine:database:drop --if-exists --force -n
-                    bin/console doctrine:database:create --if-not-exists -n
-                    bin/console doctrine:migrations:migrate -n
-                    bin/console doctrine:migrations:migrate first -n
-                env:
-                    DATABASE_URL: mysql://root:kimai@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/kimai?charset=utf8mb4&serverVersion=8.0.35
-                    APP_ENV: dev
-                    MAILER_URL: null://localhost
+            - name: Run migrations on MySQL
+              run: |
+                  bin/console doctrine:database:drop --if-exists --force -n
+                  bin/console doctrine:database:create --if-not-exists -n
+                  bin/console doctrine:migrations:migrate -n
+                  bin/console doctrine:migrations:migrate first -n
+              env:
+                  DATABASE_URL: mysql://root:kimai@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/kimai?charset=utf8mb4&serverVersion=8.4.13
+                  APP_ENV: dev
+                  MAILER_URL: null://localhost
