@@ -27,4 +27,24 @@ if (isset($_ENV['BOOTSTRAP_RESET_DATABASE']) && (bool) $_ENV['BOOTSTRAP_RESET_DA
     if ($exitCode !== 0) {
         throw new \Exception('Failed to setup test database: ' . PHP_EOL . implode(PHP_EOL, $output));
     }
+
+    // vendor/kimai/kimai/tests/Plugin/ => plugin directory
+    $config = dirname(__DIR__, 5) . '/migrations/doctrine_migrations.yaml';
+    if (!is_file($config)) {
+        $config = dirname(__DIR__, 5) . '/Migrations/doctrine_migrations.yaml';
+    }
+
+    if (is_file($config)) {
+        $output = [];
+        exec(sprintf(
+            '%s %s doctrine:migrations:migrate --no-interaction --allow-no-migration --configuration=%s 2>&1',
+            escapeshellarg(PHP_BINARY),
+            escapeshellarg(__DIR__ . '/console.php'),
+            escapeshellarg($config)
+        ), $output, $exitCode);
+
+        if ($exitCode !== 0) {
+            throw new \Exception('Failed to setup plugin database: ' . PHP_EOL . implode(PHP_EOL, $output));
+        }
+    }
 }
