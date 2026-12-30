@@ -1,0 +1,5 @@
+test_bundle:
+    path: /test-bundle
+    controller: Symfony\Bundle\FrameworkBundle\Controller\RedirectController::redirectAction
+    defaults:
+        route: homepage
