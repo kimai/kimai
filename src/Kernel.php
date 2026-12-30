@@ -18,6 +18,7 @@ use App\DependencyInjection\Compiler\WidgetCompilerPass;
 use App\Ldap\FormLoginLdapFactory;
 use App\Plugin\PluginInterface;
 use App\Plugin\PluginMetadata;
+use Composer\InstalledVersions;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\DependencyInjection\SecurityExtension;
 use Symfony\Component\Config\Loader\LoaderInterface;
@@ -144,6 +145,8 @@ class Kernel extends BaseKernel
 
         $container->setParameter('container.autowiring.strict_mode', true);
         $container->setParameter('.container.dumper.inline_class_loader', true);
+        // do not hardcode the vendor directory: it is located elsewhere if Kimai is installed as dependency (plugin tests)
+        $container->setParameter('kimai.tabler_dir', realpath((string) InstalledVersions::getInstallPath('kevinpapst/tabler-bundle')));
         $confDir = $this->getProjectDir() . '/config';
 
         // using this one instead of $loader->load($confDir . '/packages/*' . self::CONFIG_EXTS, 'glob');

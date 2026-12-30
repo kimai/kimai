@@ -74,7 +74,7 @@ Use this file when working in the Kimai core repository.
 - Doctrine entity changes affecting the schema require a migration file
 - Generate migration with `bin/console doctrine:migrations:diff`
 - Prefer `Doctrine\DBAL\Schema` in migrations over inline SQL
-- Activate `<env name="BOOTSTRAP_RESET_DATABASE" value="true"/>` in `phpunit.xml` when running tests that require a database change 
+- Activate `<env name="BOOTSTRAP_RESET_DATABASE" value="true"/>` in `phpunit.xml` when running tests that require a database change
 
 ## Frontend and Translation Rules
 
@@ -116,19 +116,26 @@ Run all commands from the Kimai root directory. The helper scripts expect the pl
 - Use the existing test directory of the plugin (`Tests/` or `tests/`), create `Tests/` if there is none
 - Map `var/plugins/DemoBundle/<directory>/<ClassName>.php` to `var/plugins/DemoBundle/Tests/<directory>/<ClassName>Test.php`
 - While working, run only the affected tests: `vendor/bin/phpunit var/plugins/DemoBundle/Tests/<directory>/<ClassName>Test.php`
-- When the change is complete, run the full test suite of the plugin: `vendor/bin/phpunit var/plugins/DemoBundle/Tests/`
+- When the change is complete, run the full test suite of the plugin: `./phpunit.sh Demo`
 
 ### Plugin validation
 
 - Run `./php-cs-fixer.sh Demo` to fix the code style
 - Run `./phpstan.sh Demo` for static analysis and fix all reported issues
 
+### Plugin dependencies
+
+- Never ignore single security advisories in a plugin (e.g. `policy.advisories.ignore-id` in `composer.json`): the CI job only creates a release, all dependencies are always installed through Kimai
+- If an advisory blocks `composer install` in the CI, turn off the blocking for the whole job in the workflow file, see `var/plugins/DemoBundle/.github/workflows/linting.yaml`
+- Advisories are handled in Kimai core: report them to the maintainer
+
 ### Plugin version
 
-1. Read the current version from the `version` field in `var/plugins/DemoBundle/composer.json`
-2. Check if a Git tag exists for it in the plugin repository: `git -C var/plugins/DemoBundle tag --list '<version>'`
-3. No tag: the version is unreleased, keep it
-4. Tag exists: the version is released, increase the minor version by one, reset the patch version to zero (e.g. `2.10.1` becomes `2.11.0`) and write it to `composer.json`
+1. Always run `git -C var/plugins/DemoBundle fetch --tags` first: release tags are created on GitHub, so the local repository may not know them yet. If the fetch fails, stop and report it instead of relying on local tags
+2. Read the current version from the `version` field in `var/plugins/DemoBundle/composer.json`
+3. Check if a Git tag exists for it in the plugin repository: `git -C var/plugins/DemoBundle tag --list '<version>'`
+4. No tag: the version is unreleased, keep it
+5. Tag exists: the version is released, increase the minor version by one, reset the patch version to zero (e.g. `2.10.1` becomes `2.11.0`) and write it to `composer.json`
 
 ### Plugin changelog
 
