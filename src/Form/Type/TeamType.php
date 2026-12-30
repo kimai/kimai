@@ -11,10 +11,13 @@ namespace App\Form\Type;
 
 use App\Entity\Team;
 use App\Entity\User;
+use App\Form\EventListener\PreserveHiddenTeamsListener;
 use App\Repository\Query\TeamQuery;
 use App\Repository\TeamRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -23,6 +26,21 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class TeamType extends AbstractType
 {
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $currentUser = $options['user'] ?? null;
+
+        // admins see every team, so there is nothing that could be hidden from them
+        if ($options['multiple'] !== true || !$currentUser instanceof User || $currentUser->canSeeAllData()) {
+            return;
+        }
+
+        $listener = new PreserveHiddenTeamsListener($currentUser, $options['teamlead_only'] === true);
+
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, [$listener, 'collectHiddenTeams']);
+        $builder->addEventListener(FormEvents::POST_SUBMIT, [$listener, 'restoreHiddenTeams']);
+    }
+
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
