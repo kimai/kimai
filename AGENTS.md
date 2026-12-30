@@ -113,9 +113,9 @@ Run all commands from the Kimai root directory. The helper scripts expect the pl
 ### Plugin tests
 
 - Every change needs tests: extend the existing test, or create a new test file if the changed component has none
-- Use the existing test directory of the plugin (`Tests/` or `tests/`), create `Tests/` if there is none
-- Map `var/plugins/DemoBundle/<directory>/<ClassName>.php` to `var/plugins/DemoBundle/Tests/<directory>/<ClassName>Test.php`
-- While working, run only the affected tests: `vendor/bin/phpunit var/plugins/DemoBundle/Tests/<directory>/<ClassName>Test.php`
+- Tests live in the directory `tests/` (lowercase), with the namespace `KimaiPlugin\DemoBundle\Tests`
+- Map `var/plugins/DemoBundle/<directory>/<ClassName>.php` to `var/plugins/DemoBundle/tests/<directory>/<ClassName>Test.php`
+- While working, run only the affected tests: `vendor/bin/phpunit var/plugins/DemoBundle/tests/<directory>/<ClassName>Test.php`
 - When the change is complete, run the full test suite of the plugin: `./phpunit.sh Demo`
 
 ### Plugin validation
