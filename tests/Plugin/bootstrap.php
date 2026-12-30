@@ -29,7 +29,10 @@ if (isset($_ENV['BOOTSTRAP_RESET_DATABASE']) && (bool) $_ENV['BOOTSTRAP_RESET_DA
     }
 
     // vendor/kimai/kimai/tests/Plugin/ => plugin directory
-    $config = dirname(__DIR__, 5) . '/Migrations/doctrine_migrations.yaml';
+        $config = dirname(__DIR__, 5) . '/migrations/doctrine_migrations.yaml';
+    if (!is_file($config)) {
+        $config = dirname(__DIR__, 5) . '/Migrations/doctrine_migrations.yaml';
+    }
 
     if (is_file($config)) {
         $output = [];

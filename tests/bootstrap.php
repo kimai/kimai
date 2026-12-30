@@ -22,7 +22,7 @@ if (isset($_ENV['BOOTSTRAP_RESET_DATABASE']) && (bool) $_ENV['BOOTSTRAP_RESET_DA
     }
 
     // the reset only creates the Kimai tables, installed plugins need theirs as well
-    foreach (glob(__DIR__ . '/../var/plugins/*/Migrations/doctrine_migrations.yaml') ?: [] as $config) {
+    foreach (glob(__DIR__ . '/../var/plugins/*/{m,M}igrations/doctrine_migrations.yaml', \GLOB_BRACE) ?: [] as $config) {
         $output = [];
         exec(sprintf(
             'APP_ENV=test php "%s/../bin/console" doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration --configuration=%s 2>&1',
