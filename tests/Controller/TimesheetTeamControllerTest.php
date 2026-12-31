@@ -12,12 +12,14 @@ namespace App\Tests\Controller;
 use App\Entity\Timesheet;
 use App\Entity\TimesheetMeta;
 use App\Entity\User;
+use App\Event\TimesheetQueryEvent;
 use App\Form\Type\TagsType;
 use App\Tests\DataFixtures\TagFixtures;
 use App\Tests\DataFixtures\TimesheetFixtures;
 use App\Timesheet\DateTimeFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 #[Group('integration')]
 class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
@@ -160,6 +162,22 @@ class TimesheetTeamControllerTest extends AbstractControllerBaseTestCase
 
         $result = $node->filter('section.invoice table.table tbody tr');
         self::assertEquals(10, \count($result));
+    }
+
+    public function testIndexActionDispatchesQueryEvent(): void
+    {
+        $client = $this->getClientForAuthenticatedUser(User::ROLE_TEAMLEAD);
+
+        $names = [];
+        /** @var EventDispatcher $dispatcher */
+        $dispatcher = self::getContainer()->get('event_dispatcher');
+        $dispatcher->addListener(TimesheetQueryEvent::class, function (TimesheetQueryEvent $event) use (&$names): void {
+            $names[] = $event->getQuery()->getName();
+        });
+
+        $this->request($client, '/team/timesheet/');
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertSame(['TeamTimesListing'], $names);
     }
 
     public function testExporterNotFoundAction(): void

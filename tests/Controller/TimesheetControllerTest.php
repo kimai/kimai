@@ -17,6 +17,7 @@ use App\Entity\Team;
 use App\Entity\Timesheet;
 use App\Entity\TimesheetMeta;
 use App\Entity\User;
+use App\Event\TimesheetQueryEvent;
 use App\Form\Type\TagsType;
 use App\Tests\DataFixtures\ActivityFixtures;
 use App\Tests\DataFixtures\TagFixtures;
@@ -205,6 +206,38 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
 
         $result = $node->filter('section.invoice table.table tbody tr');
         self::assertEquals(5, \count($result));
+    }
+
+    public function testIndexActionDispatchesQueryEvent(): void
+    {
+        $client = $this->getClientForAuthenticatedUser();
+
+        $names = [];
+        /** @var EventDispatcher $dispatcher */
+        $dispatcher = self::getContainer()->get('event_dispatcher');
+        $dispatcher->addListener(TimesheetQueryEvent::class, function (TimesheetQueryEvent $event) use (&$names): void {
+            $names[] = $event->getQuery()->getName();
+        });
+
+        $this->request($client, '/timesheet/');
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertSame(['MyTimesListing'], $names);
+    }
+
+    public function testExportActionDispatchesQueryEvent(): void
+    {
+        $client = $this->getClientForAuthenticatedUser();
+
+        $names = [];
+        /** @var EventDispatcher $dispatcher */
+        $dispatcher = self::getContainer()->get('event_dispatcher');
+        $dispatcher->addListener(TimesheetQueryEvent::class, function (TimesheetQueryEvent $event) use (&$names): void {
+            $names[] = $event->getQuery()->getName();
+        });
+
+        $this->request($client, '/timesheet/export/print');
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertSame(['MyTimesListing'], $names);
     }
 
     public function testExporterNotFoundAction(): void

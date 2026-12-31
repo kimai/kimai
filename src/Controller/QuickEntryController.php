@@ -13,6 +13,7 @@ use App\Configuration\SystemConfiguration;
 use App\Entity\MetaTableTypeInterface;
 use App\Entity\Timesheet;
 use App\Event\QuickEntryMetaDisplayEvent;
+use App\Event\TimesheetQueryEvent;
 use App\Form\QuickEntryForm;
 use App\Form\WeekByUserForm;
 use App\Model\QuickEntryWeek;
@@ -123,6 +124,7 @@ final class QuickEntryController extends AbstractController
             $query->setCurrentUser($this->getUser());
         }
 
+        $this->dispatcher->dispatch(new TimesheetQueryEvent($query));
         $result = $this->repository->getTimesheetResult($query);
 
         // find additional meta-fields exclusively for QuickEntry view
