@@ -46,6 +46,8 @@ class SamlLogoutTest extends AbstractControllerBaseTestCase
         $this->setSystemConfiguration('saml.connection.idp.entityId', self::IDP_ENTITY_ID);
         $this->setSystemConfiguration('saml.connection.idp.singleSignOnService.url', 'https://idp.example.com/sso');
         $this->setSystemConfiguration('saml.connection.idp.singleLogoutService.url', $idpLogoutUrl);
+        // php-saml refuses a configuration without certificate, it is not used for the unsigned messages of these tests
+        $this->setSystemConfiguration('saml.connection.idp.x509cert', 'MIICertificateOfTheIdentityProvider');
         $this->setSystemConfiguration('saml.connection.sp.entityId', 'https://kimai.example.com/auth/saml/metadata');
         $this->setSystemConfiguration('saml.connection.sp.assertionConsumerService.url', 'https://kimai.example.com/auth/saml/acs');
         $this->setSystemConfiguration('saml.connection.sp.singleLogoutService.url', 'https://kimai.example.com/auth/saml/logout');
