@@ -37,15 +37,14 @@ use Twig\Environment;
 #[Group('integration')]
 class PdfTemplateRendererTest extends AbstractRendererTestCase
 {
-    protected function getAbstractRenderer(Environment $twig, ?TemplateInterface $template = null, ?LocaleSwitcher $localeSwitcher = null): PdfTemplateRenderer
+    protected function getAbstractRenderer(Environment $twig, ?TemplateInterface $template = null, ?LocaleSwitcher $localeSwitcher = null, bool $isGranted = true): PdfTemplateRenderer
     {
         $htmlConverter = $this->createMock(HtmlToPdfConverter::class);
         $projectStatisticService = $this->createMock(ProjectStatisticService::class);
 
         $security = $this->createMock(Security::class);
         $security->expects($this->any())->method('getUser')->willReturn(new User());
-        $security->expects($this->any())->method('isGranted')->willReturn(true);
-        $security->expects($this->any())->method('isGranted')->willReturn(true);
+        $security->expects($this->any())->method('isGranted')->willReturn($isGranted);
 
         $dispatcher = new EventDispatcher();
         $dispatcher->addSubscriber(new MetaFieldColumnSubscriberMock());
@@ -61,7 +60,8 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
             $projectStatisticService,
             $converter,
             $localeSwitcher ?? $this->createMock(LocaleSwitcher::class),
-            $template
+            $template,
+            $security
         );
     }
 
@@ -190,6 +190,21 @@ class PdfTemplateRendererTest extends AbstractRendererTestCase
 
         $content = $response->getContent();
         self::assertIsString($content);
+    }
+
+    public function testRenderRemovesRatesFromSummaryWithoutPermission(): void
+    {
+        $template = new Template('test_id', 'My title');
+        $template->setOptions(['summary_columns' => 'internal_rate,duration,rate,project_budget_money']);
+
+        $twig = $this->createMock(Environment::class);
+        $twig->expects(self::once())->method('render')->willReturnCallback(function (string $templateName, array $options): string {
+            self::assertSame(['duration', 'project_budget_money'], $options['summary']);
+
+            return '';
+        });
+
+        $this->render($this->getAbstractRenderer($twig, $template, null, false));
     }
 
     public static function getRestoreLocaleData(): array

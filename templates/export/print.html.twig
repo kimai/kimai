@@ -3,6 +3,7 @@
 {% from "macros/meta_fields.html.twig" import meta_field_value, form_type_value %}
 {% set storageItemName = 'kimai_html_export' %}
 {% set decimal = decimal|default(false) %}
+{% set showRates = show_rates ?? is_granted('view_rate_other_timesheet') %}
 {% set columnTitles = {} %}
 {% set columns = {
     'date': true,
@@ -38,13 +39,19 @@
     {% set columnTitles = columnTitles|merge({ ('u_' ~ field.name): (field.label)}) %}
 {% endfor %}
 
-{% set columns = columns|merge({
-    'hourlyRate': false,
-    'fixedRate': false,
-    'duration': 'duration',
-    'internalRate': 'internalRate',
-    'rate': 'rate',
-}) %}
+{% if showRates %}
+    {% set columns = columns|merge({
+        'hourlyRate': false,
+        'fixedRate': false,
+    }) %}
+{% endif %}
+{% set columns = columns|merge({'duration': 'duration'}) %}
+{% if showRates %}
+    {% set columns = columns|merge({
+        'internalRate': 'internalRate',
+        'rate': 'rate',
+    }) %}
+{% endif %}
 
 {% set formItemClass = "d-inline-block w-auto text-nowrap me-2" %}
 <head>
@@ -163,18 +170,20 @@
                                 {{ 'duration'|trans }}
                             </label>
                         </div>
-                        <div class="{{ formItemClass }}">
-                            <label for="summary-internalRate">
-                                <input type="checkbox" id="summary-internalRate" name="summary-internalRate" checked>
-                                {{ 'internalRate'|trans }}
-                            </label>
-                        </div>
-                        <div class="{{ formItemClass }}">
-                            <label for="summary-rate">
-                                <input type="checkbox" id="summary-rate" name="summary-rate" checked>
-                                {{ 'rate'|trans }}
-                            </label>
-                        </div>
+                        {% if showRates %}
+                            <div class="{{ formItemClass }}">
+                                <label for="summary-internalRate">
+                                    <input type="checkbox" id="summary-internalRate" name="summary-internalRate" checked>
+                                    {{ 'internalRate'|trans }}
+                                </label>
+                            </div>
+                            <div class="{{ formItemClass }}">
+                                <label for="summary-rate">
+                                    <input type="checkbox" id="summary-rate" name="summary-rate" checked>
+                                    {{ 'rate'|trans }}
+                                </label>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -223,8 +232,10 @@
                             <th class="center export-timeBudget">{{ 'timeBudget'|trans }}</th>
                             <th class="center export-budget">{{ 'budget'|trans }}</th>
                             <th class="duration summary-duration">{{ 'duration'|trans }}</th>
-                            <th class="cost summary-internalRate">{{ 'internalRate'|trans }}</th>
-                            <th class="cost summary-rate">{{ 'rate'|trans }}</th>
+                            {% if showRates %}
+                                <th class="cost summary-internalRate">{{ 'internalRate'|trans }}</th>
+                                <th class="cost summary-rate">{{ 'rate'|trans }}</th>
+                            {% endif %}
                         </tr>
                         </thead>
                         <tbody>
@@ -248,8 +259,10 @@
                                     <td class="totals duration summary-duration">
                                         <span class="duration-format" data-duration-decimal="{{ durationDecimal }}" data-duration="{{ durationNormal }}">{{ decimal ? durationDecimal : durationNormal }}</span>
                                     </td>
-                                    <td class="totals cost summary-internalRate">{{ customerInternalRate|money(customerCurrency) }}</td>
-                                    <td class="totals cost summary-rate">{{ customerRate|money(customerCurrency) }}</td>
+                                    {% if showRates %}
+                                        <td class="totals cost summary-internalRate">{{ customerInternalRate|money(customerCurrency) }}</td>
+                                        <td class="totals cost summary-rate">{{ customerRate|money(customerCurrency) }}</td>
+                                    {% endif %}
                                 </tr>
                                 {% set customerCurrency = summary.currency %}
                                 {% set customer = summary.customer %}
@@ -277,8 +290,10 @@
                                     {% set durationDecimal = summary.duration|duration(true) %}
                                     <span class="duration-format" data-duration-decimal="{{ durationDecimal }}" data-duration="{{ durationNormal }}">{{ decimal ? durationDecimal : durationNormal }}</span>
                                 </td>
-                                <td class="cost summary-internalRate">{{ summary.rate_internal|money(summary.currency) }}</td>
-                                <td class="cost summary-rate">{{ summary.rate|money(summary.currency) }}</td>
+                                {% if showRates %}
+                                    <td class="cost summary-internalRate">{{ summary.rate_internal|money(summary.currency) }}</td>
+                                    <td class="cost summary-rate">{{ summary.rate|money(summary.currency) }}</td>
+                                {% endif %}
                             </tr>
                             {% set customerDuration = customerDuration + summary.duration %}
                             {% set customerRate = customerRate + summary.rate %}
@@ -294,8 +309,10 @@
                                 <td class="totals duration summary-duration">
                                     <span class="duration-format" data-duration-decimal="{{ durationDecimal }}" data-duration="{{ durationNormal }}">{{ decimal ? durationDecimal : durationNormal }}</span>
                                 </td>
-                                <td class="totals cost summary-internalRate">{{ customerInternalRate|money(customerCurrency) }}</td>
-                                <td class="totals cost summary-rate">{{ customerRate|money(customerCurrency) }}</td>
+                                {% if showRates %}
+                                    <td class="totals cost summary-internalRate">{{ customerInternalRate|money(customerCurrency) }}</td>
+                                    <td class="totals cost summary-rate">{{ customerRate|money(customerCurrency) }}</td>
+                                {% endif %}
                             </tr>
                         {% endif %}
                         </tbody>
@@ -316,8 +333,10 @@
                             <th class="center export-timeBudget">{{ 'timeBudget'|trans }}</th>
                             <th class="center export-budget">{{ 'budget'|trans }}</th>
                             <th class="duration summary-duration">{{ 'duration'|trans }}</th>
-                            <th class="cost summary-internalRate">{{ 'internalRate'|trans }}</th>
-                            <th class="cost summary-rate">{{ 'rate'|trans }}</th>
+                            {% if showRates %}
+                                <th class="cost summary-internalRate">{{ 'internalRate'|trans }}</th>
+                                <th class="cost summary-rate">{{ 'rate'|trans }}</th>
+                            {% endif %}
                         </tr>
                         </thead>
                         <tbody>
@@ -341,8 +360,10 @@
                                         {% set durationDecimal = customerDuration|duration(true) %}
                                         <span class="duration-format" data-duration-decimal="{{ durationDecimal }}" data-duration="{{ durationNormal }}">{{ decimal ? durationDecimal : durationNormal }}</span>
                                     </td>
-                                    <td class="totals cost summary-internalRate">{{ customerInternalRate|money(customerCurrency) }}</td>
-                                    <td class="totals cost summary-rate">{{ customerRate|money(customerCurrency) }}</td>
+                                    {% if showRates %}
+                                        <td class="totals cost summary-internalRate">{{ customerInternalRate|money(customerCurrency) }}</td>
+                                        <td class="totals cost summary-rate">{{ customerRate|money(customerCurrency) }}</td>
+                                    {% endif %}
                                 </tr>
                                 {% set customerCurrency = summary.currency %}
                                 {% set customer = summary.customer %}
@@ -377,8 +398,10 @@
                                         {% set durationDecimal = activitySummary.duration|duration(true) %}
                                         <span class="duration-format" data-duration-decimal="{{ durationDecimal }}" data-duration="{{ durationNormal }}">{{ decimal ? durationDecimal : durationNormal }}</span>
                                     </td>
-                                    <td class="cost summary-internalRate">{{ activitySummary.rate_internal|money(activitySummary.currency) }}</td>
-                                    <td class="cost summary-rate">{{ activitySummary.rate|money(activitySummary.currency) }}</td>
+                                    {% if showRates %}
+                                        <td class="cost summary-internalRate">{{ activitySummary.rate_internal|money(activitySummary.currency) }}</td>
+                                        <td class="cost summary-rate">{{ activitySummary.rate|money(activitySummary.currency) }}</td>
+                                    {% endif %}
                                 </tr>
                             {% endfor %}
                             {% set customerDuration = customerDuration + summary.duration %}
@@ -395,8 +418,10 @@
                                     {% set durationDecimal = customerDuration|duration(true) %}
                                     <span class="duration-format" data-duration-decimal="{{ durationDecimal }}" data-duration="{{ durationNormal }}">{{ decimal ? durationDecimal : durationNormal }}</span>
                                 </td>
-                                <td class="totals cost summary-internalRate">{{ customerInternalRate|money(customerCurrency) }}</td>
-                                <td class="totals cost summary-rate">{{ customerRate|money(customerCurrency) }}</td>
+                                {% if showRates %}
+                                    <td class="totals cost summary-internalRate">{{ customerInternalRate|money(customerCurrency) }}</td>
+                                    <td class="totals cost summary-rate">{{ customerRate|money(customerCurrency) }}</td>
+                                {% endif %}
                             </tr>
                         {% endif %}
                         </tbody>
@@ -511,27 +536,31 @@
                                         {% endif %}
                                     </td>
                                 {% endfor %}
-                                <td class="cost column-hourlyRate text-nowrap" {% if not columns.hourlyRate %}style="display: none"{% endif %}>
-                                    {{ entry.hourlyRate|money(entry.project.customer.currency) }}
-                                </td>
-                                <td class="cost column-fixedRate text-nowrap" {% if not columns.fixedRate %}style="display: none"{% endif %}>
-                                    {{ entry.fixedRate|money(entry.project.customer.currency) }}
-                                </td>
+                                {% if showRates %}
+                                    <td class="cost column-hourlyRate text-nowrap" {% if not columns.hourlyRate %}style="display: none"{% endif %}>
+                                        {{ entry.hourlyRate|money(entry.project.customer.currency) }}
+                                    </td>
+                                    <td class="cost column-fixedRate text-nowrap" {% if not columns.fixedRate %}style="display: none"{% endif %}>
+                                        {{ entry.fixedRate|money(entry.project.customer.currency) }}
+                                    </td>
+                                {% endif %}
                                 <td class="duration column-duration text-nowrap" {% if not columns.duration %}style="display: none"{% endif %}>
                                     {% set durationNormal = entry.duration|duration(false) %}
                                     {% set durationDecimal = entry.duration|duration(true) %}
                                     <span class="duration-format" data-duration-decimal="{{ durationDecimal }}" data-duration="{{ durationNormal }}">{{ decimal ? durationDecimal : durationNormal }}</span>
                                 </td>
-                                <td class="cost column-internalRate text-nowrap" {% if not columns.internalRate %}style="display: none"{% endif %}>
-                                    {% if entry.internalRate is defined %}
-                                        {{ entry.internalRate|money(entry.project.customer.currency) }}
-                                    {% else %}
+                                {% if showRates %}
+                                    <td class="cost column-internalRate text-nowrap" {% if not columns.internalRate %}style="display: none"{% endif %}>
+                                        {% if entry.internalRate is defined %}
+                                            {{ entry.internalRate|money(entry.project.customer.currency) }}
+                                        {% else %}
+                                            {{ entry.rate|money(entry.project.customer.currency) }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="cost column-rate text-nowrap" {% if not columns.rate %}style="display: none"{% endif %}>
                                         {{ entry.rate|money(entry.project.customer.currency) }}
-                                    {% endif %}
-                                </td>
-                                <td class="cost column-rate text-nowrap" {% if not columns.rate %}style="display: none"{% endif %}>
-                                    {{ entry.rate|money(entry.project.customer.currency) }}
-                                </td>
+                                    </td>
+                                {% endif %}
                             </tr>
                         {% endfor %}
                         {# leave in tbody instead of adding it to tfoot, as tfoot will be repeated on each page when printing #}
@@ -546,20 +575,22 @@
                                 {% set durationDecimal = timeWorked|duration(true) %}
                                 <span class="duration-format" data-duration-decimal="{{ durationDecimal }}" data-duration="{{ durationNormal }}">{{ decimal ? durationDecimal : durationNormal }}</span>
                             </th>
-                            <th class="text-nowrap column-internalRate">
-                                {%- if currency is not null and currency is not same as(false) %}
-                                    {{ rateInternalTotal|money(currency) }}
-                                {% else %}
-                                    {{ rateInternalTotal|money }}
-                                {% endif -%}
-                            </th>
-                            <th class="text-nowrap column-rate">
-                                {%- if currency is not null and currency is not same as(false) %}
-                                    {{ rateTotal|money(currency) }}
-                                {% else %}
-                                    {{ rateTotal|money }}
-                                {% endif -%}
-                            </th>
+                            {% if showRates %}
+                                <th class="text-nowrap column-internalRate">
+                                    {%- if currency is not null and currency is not same as(false) %}
+                                        {{ rateInternalTotal|money(currency) }}
+                                    {% else %}
+                                        {{ rateInternalTotal|money }}
+                                    {% endif -%}
+                                </th>
+                                <th class="text-nowrap column-rate">
+                                    {%- if currency is not null and currency is not same as(false) %}
+                                        {{ rateTotal|money(currency) }}
+                                    {% else %}
+                                        {{ rateTotal|money }}
+                                    {% endif -%}
+                                </th>
+                            {% endif %}
                         </tr>
                         </tbody>
                     </table>
@@ -627,14 +658,14 @@
             }
             saveVisibility();
         });
-        document.getElementById('summary-rate').addEventListener('click', function(event) {
+        document.getElementById('summary-rate')?.addEventListener('click', function(event) {
             let cells = document.getElementsByClassName('summary-rate');
             for (let columnCell of cells) {
                 columnCell.style.display = event.target.checked ? 'table-cell' : 'none';
             }
             saveVisibility();
         });
-        document.getElementById('summary-internalRate').addEventListener('click', function(event) {
+        document.getElementById('summary-internalRate')?.addEventListener('click', function(event) {
             let cells = document.getElementsByClassName('summary-internalRate');
             for (let columnCell of cells) {
                 columnCell.style.display = event.target.checked ? 'table-cell' : 'none';

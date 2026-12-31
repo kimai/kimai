@@ -39,6 +39,7 @@ class PdfRendererFactoryMock extends AbstractMockFactory
             $this->createMock(LocaleSwitcher::class),
             $converter,
             $sandbox ?? new TemplateSandbox(new Environment(new ArrayLoader())),
+            $this->createMock(Security::class),
         );
     }
 }

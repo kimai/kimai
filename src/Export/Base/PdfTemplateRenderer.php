@@ -20,6 +20,7 @@ use App\Pdf\PdfContext;
 use App\Pdf\PdfRendererTrait;
 use App\Project\ProjectStatisticService;
 use App\Repository\Query\TimesheetQuery;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Exclude;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Translation\LocaleSwitcher;
@@ -37,7 +38,8 @@ final class PdfTemplateRenderer implements DispositionInlineInterface, ExportRen
         private readonly ProjectStatisticService $projectStatisticService,
         private readonly ColumnConverter $columnConverter,
         private readonly LocaleSwitcher $localeSwitcher,
-        private readonly TemplateInterface $template
+        private readonly TemplateInterface $template,
+        private readonly Security $security,
     )
     {
     }
@@ -83,10 +85,13 @@ final class PdfTemplateRenderer implements DispositionInlineInterface, ExportRen
             $summaryColumns = explode(',', $summaryColumns);
             unset($options['summary_columns']);
         }
+        if (!$this->isRateVisible($query, $this->security)) {
+            $summaryColumns = array_values(array_diff($summaryColumns, ['rate', 'internal_rate']));
+        }
         $options['summary'] = $summaryColumns;
         if (\count($summaryColumns) > 0) {
             $options['summaries'] = $this->calculateSummary($exportItems);
-            $options['budgets'] = $this->calculateProjectBudget($exportItems, $query, $this->projectStatisticService);
+            $options['budgets'] = $this->calculateProjectBudget($exportItems, $query, $this->projectStatisticService, $this->security);
         }
 
         $font = 'sans-serif';

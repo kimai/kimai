@@ -9,8 +9,12 @@
         'timeBudget': {'title': 'timeBudget'|trans},
         'durationTotal': {'title': 'duration'|trans},
         'billableTime': {'title': 'billable'|trans},
-        'exported': {'title': 'not_exported'|trans},
     }) %}
+    {% if is_granted('create_export') %}
+        {% set columns = columns|merge({
+            'exported': {'title': 'not_exported'|trans},
+        }) %}
+    {% endif %}
 {% endif %}
 {% if is_granted('budget_money', 'project') %}
     {% set columns = columns|merge({
@@ -21,8 +25,12 @@
         'revenue': {'title': ('revenue'|trans ~ ' (' ~ 'billable'|trans ~ ' - ' ~ 'internalRate'|trans ~ ')')},
         'hourlyBillable': {'title': ('hourlyRate'|trans ~ ' (' ~ 'billable'|trans ~ ' / ' ~  'duration'|trans ~ ')')},
         'hourlyTotal': {'title': ('hourlyRate'|trans ~ ' (' ~ 'revenue'|trans ~ ' / ' ~ 'duration'|trans ~ ')')},
-        'invoiced': {'title': 'not_invoiced'|trans},
     }) %}
+    {% if is_granted('view_invoice') %}
+        {% set columns = columns|merge({
+            'invoiced': {'title': 'not_invoiced'|trans},
+        }) %}
+    {% endif %}
 {% endif %}
 <table>
     <thead>

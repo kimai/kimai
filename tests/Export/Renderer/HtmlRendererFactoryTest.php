@@ -16,6 +16,7 @@ use App\Project\ProjectStatisticService;
 use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
@@ -29,7 +30,8 @@ class HtmlRendererFactoryTest extends TestCase
             new TemplateSandbox(new Environment(new ArrayLoader())),
             $this->createMock(EventDispatcherInterface::class),
             $this->createMock(ProjectStatisticService::class),
-            $this->createMock(ActivityStatisticService::class)
+            $this->createMock(ActivityStatisticService::class),
+            $this->createMock(Security::class),
         );
 
         $renderer = $sut->create('foo', 'bar.html.twig');
