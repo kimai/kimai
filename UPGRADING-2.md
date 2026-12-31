@@ -8,6 +8,19 @@ you can upgrade your Kimai installation to the latest stable release.
 Check below if there are more version specific steps required, which need to be executed after the normal update process.
 Perform EACH version specific task between your version and the new one, otherwise you risk data inconsistency or a broken installation.
 
+## [2.79.0](https://github.com/kimai/kimai/releases/tag/2.79.0)
+
+Changes for installations using SAML, [see docs](https://www.kimai.org/documentation/saml.html#connection-settings):
+
+- `kimai.saml.connection.debug` is only used if Kimai runs in debug mode (`APP_ENV=dev`). In production, the reason of a rejected SAML message is written to the logfile.
+- The URL `/auth/saml/logout` works as "Single Logout Service" now. Logout requests of the identity provider are only processed, 
+  if `kimai.saml.connection.idp.singleLogoutService.url` is configured, otherwise they are rejected with `400`.
+- Logout requests that Kimai sends to the identity provider contain the `NameID` of the login instead of the Kimai username. 
+  These values are only different, if you configured `kimai.saml.usernameAttribute`.
+- Starting the SAML login sets the cookie `__Host-KIMAI_SAML` (only with HTTPS), which is deleted after the login.
+- New settings: `kimai.saml.rememberMe`, `kimai.saml.roles.resetOnMissingAttribute` and further `kimai.saml.connection.security` settings 
+  like `rejectUnsolicitedResponsesWithInResponseTo` and `requireDestination`. The defaults keep the previous behavior.
+
 ## [2.78.0](https://github.com/kimai/kimai/releases/tag/2.78.0)
 
 The required minimum PHP version is now 8.3, read <https://www.php.net/supported-versions.php>. 

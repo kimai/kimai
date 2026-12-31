@@ -10,12 +10,17 @@
 namespace App\Controller\Auth;
 
 use App\Configuration\SamlConfigurationInterface;
+use App\Entity\User;
 use App\Saml\SamlAuthFactory;
+use App\Saml\SamlLogoutSubscriber;
+use App\Saml\SamlRequestStorage;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -31,6 +36,8 @@ final class SamlController extends AbstractController
         private readonly SamlAuthFactory $authFactory,
         private readonly SamlConfigurationInterface $samlConfiguration,
         private readonly Security $security,
+        private readonly SamlRequestStorage $requestStorage,
+        private readonly LoggerInterface $logger,
     )
     {
     }
@@ -79,12 +86,21 @@ final class SamlController extends AbstractController
             }
         }
 
-        $url = $this->authFactory->create()->login($redirectTarget, [], false, false, true);
+        $auth = $this->authFactory->create();
+        $url = $auth->login($redirectTarget, [], false, false, true);
         if ($url === null) {
             throw new \RuntimeException('SAML login failed');
         }
 
-        return new RedirectResponse($url);
+        $response = new RedirectResponse($url);
+
+        // remember the login, to verify that the response of the identity provider belongs to this browser
+        $requestId = $auth->getLastRequestID();
+        if (\is_string($requestId) && $requestId !== '') {
+            $this->requestStorage->addRequestId($request, $response, $requestId);
+        }
+
+        return $response;
     }
 
     #[Route(path: '/metadata', name: 'saml_metadata')]
@@ -97,7 +113,7 @@ final class SamlController extends AbstractController
         $metadata = $this->authFactory->create()->getSettings()->getSPMetadata();
 
         $response = new Response($metadata);
-        $response->headers->set('Content-Type', 'xml');
+        $response->headers->set('Content-Type', 'application/xml');
 
         return $response;
     }
@@ -112,13 +128,68 @@ final class SamlController extends AbstractController
         throw new \RuntimeException('You must configure the check path in your firewall.');
     }
 
+    /**
+     * The "Single Logout Service" for the identity provider, which is called with:
+     * - a logout request, if the user logged out at the identity provider
+     * - a logout response, as answer to the logout request that Kimai sent when the user logged out here
+     */
     #[Route(path: '/logout', name: 'saml_logout')]
-    public function logoutAction(): Response
+    public function logoutAction(Request $request): Response
     {
         if (!$this->samlConfiguration->isActivated()) {
             throw $this->createNotFoundException('SAML deactivated');
         }
 
-        throw new \RuntimeException('You must configure the logout path in your firewall.');
+        $isResponse = $request->query->has('SAMLResponse');
+
+        if (!$isResponse && !$request->query->has('SAMLRequest')) {
+            return $this->redirectToRoute('logout');
+        }
+
+        $auth = $this->authFactory->create();
+
+        // php-saml redirects to the RelayState of the request if the identity provider has no logout URL:
+        // the logout request must not be processed then, as this would be an open redirect
+        if (!$isResponse && empty($auth->getSLOResponseUrl())) {
+            throw new BadRequestHttpException('SAML logout is not configured');
+        }
+
+        $url = null;
+        $error = null;
+
+        try {
+            // php-saml must neither delete the session nor redirect on its own, both is done by Symfony
+            $url = $auth->processSLO(true, null, false, null, true);
+            if (\count($auth->getErrors()) > 0) {
+                $error = (string) $auth->getLastErrorReason();
+            }
+        } catch (\Throwable $ex) {
+            // a message that cannot be decoded or parsed
+            $error = $ex->getMessage();
+        }
+
+        if ($error !== null) {
+            $this->logger->warning('SAML logout failed: ' . $error);
+
+            if (!$isResponse) {
+                throw new BadRequestHttpException('Invalid SAML logout request');
+            }
+        }
+
+        if ($isResponse || !\is_string($url) || $url === '') {
+            // the session was already terminated, before the logout request was sent to the identity provider
+            return $this->redirectToRoute('homepage');
+        }
+
+        // sessions which were restored from a remember-me cookie do not use the SamlToken
+        $user = $this->security->getUser();
+        if ($user instanceof User && $user->isSamlUser()) {
+            // the SamlLogoutSubscriber redirects to the identity provider, after Symfony terminated the session
+            $request->attributes->set(SamlLogoutSubscriber::LOGOUT_URL, $url);
+
+            return $this->security->logout(false) ?? new RedirectResponse($url);
+        }
+
+        return new RedirectResponse($url);
     }
 }

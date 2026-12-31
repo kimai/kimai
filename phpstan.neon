@@ -2193,11 +2193,6 @@ parameters:
             path: src/Saml/SamlAuthenticator.php
 
         -
-            message: "#^Parameter \\#1 \\$userIdentifier of class Symfony\\\\Component\\\\Security\\\\Http\\\\Authenticator\\\\Passport\\\\Badge\\\\UserBadge constructor expects string, string\\|null given\\.$#"
-            count: 1
-            path: src/Saml/SamlAuthenticator.php
-
-        -
             message: "#^Property App\\\\Saml\\\\SamlAuthenticator\\:\\:\\$options type has no value type specified in iterable type array\\.$#"
             count: 1
             path: src/Saml/SamlAuthenticator.php
