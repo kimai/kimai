@@ -178,6 +178,8 @@ services:
 
     App\Repository\ConfigurationRepository:
         class: App\Repository\ConfigurationRepository
+        # injected into the event dispatcher, must not load Doctrine metadata before the cache is warmed up
+        lazy: true
         factory: ['@doctrine.orm.entity_manager', getRepository]
         arguments: ['App\Entity\Configuration']
 

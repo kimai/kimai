@@ -11,7 +11,6 @@ doctrine:
         connections:
             default:
                 profiling_collect_backtrace: '%kernel.debug%'
-                use_savepoints: true
                 # existing migrations will fail if the schema filter is activated
                 #schema_filter: ~^(?!(bundle_migration_|kimai2_sessions))~
                 url: '%env(resolve:DATABASE_URL)%'
@@ -27,7 +26,6 @@ doctrine:
     orm:
         controller_resolver:
             auto_mapping: false
-        auto_generate_proxy_classes: true
         default_entity_manager: default
         enable_native_lazy_objects: true
         entity_managers:
@@ -35,7 +33,6 @@ doctrine:
                 identity_generation_preferences:
                     Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
                 validate_xml_mapping: true
-                report_fields_where_declared: true
                 connection: default
                 naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
                 auto_mapping: true
@@ -62,8 +59,6 @@ when@test:
 when@prod:
     doctrine:
         orm:
-            auto_generate_proxy_classes: false
-            proxy_dir: '%kernel.build_dir%/doctrine/orm/Proxies'
             query_cache_driver:
                 type: pool
                 pool: doctrine.system_cache_pool

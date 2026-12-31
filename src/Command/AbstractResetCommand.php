@@ -93,7 +93,8 @@ abstract class AbstractResetCommand extends Command
         if (!$input->getOption('no-cache')) {
             $command = $this->getApplication()->find('cache:clear');
             try {
-                $command->run(new ArrayInput([]), $output);
+                // entities were loaded above, so the Doctrine metadata cache cannot be warmed up in this process
+                $command->run(new ArrayInput(['--no-optional-warmers' => true]), $output);
             } catch (Exception $ex) {
                 $io->error('Failed to clear cache: ' . $ex->getMessage());
 
