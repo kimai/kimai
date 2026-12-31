@@ -67,6 +67,54 @@ class SamlAuthFactoryTest extends TestCase
         self::assertTrue(Utils::getProxyVars());
     }
 
+    /**
+     * In debug mode php-saml prints the reason of a rejected message into the response.
+     */
+    public function testCreateDeactivatesDebugModeOfLibrary(): void
+    {
+        $connection = $this->createConnection();
+        self::assertTrue($connection['debug']);
+
+        $sut = new SamlAuthFactory(new RequestStack(), $this->createConfiguration($connection));
+        self::assertFalse($sut->create()->getSettings()->isDebugActive());
+
+        $sut = new SamlAuthFactory(new RequestStack(), $this->createConfiguration($connection), false);
+        self::assertFalse($sut->create()->getSettings()->isDebugActive());
+    }
+
+    public function testCreateKeepsDebugModeOfLibraryInDebugEnvironment(): void
+    {
+        $connection = $this->createConnection();
+
+        $sut = new SamlAuthFactory(new RequestStack(), $this->createConfiguration($connection), true);
+        self::assertTrue($sut->create()->getSettings()->isDebugActive());
+
+        $connection['debug'] = false;
+        $sut = new SamlAuthFactory(new RequestStack(), $this->createConfiguration($connection), true);
+        self::assertFalse($sut->create()->getSettings()->isDebugActive());
+
+        unset($connection['debug']);
+        $sut = new SamlAuthFactory(new RequestStack(), $this->createConfiguration($connection), true);
+        self::assertFalse($sut->create()->getSettings()->isDebugActive());
+    }
+
+    /**
+     * php-saml does not know the logins of the browser and would reject every response to a login that was started in Kimai.
+     */
+    public function testCreateDoesNotPassRejectUnsolicitedResponsesToLibrary(): void
+    {
+        $connection = $this->createConnection();
+        $connection['security']['rejectUnsolicitedResponsesWithInResponseTo'] = true;
+        $connection['security']['requireDestination'] = true;
+
+        $sut = new SamlAuthFactory(new RequestStack(), $this->createConfiguration($connection));
+        $security = $sut->create()->getSettings()->getSecurityData();
+
+        self::assertFalse($security['rejectUnsolicitedResponsesWithInResponseTo']);
+        self::assertTrue($security['requireDestination']);
+        self::assertFalse($security['wantAssertionsSigned']);
+    }
+
     private function createConfiguration(array $connection): SamlConfigurationInterface
     {
         $configuration = $this->createMock(SamlConfigurationInterface::class);

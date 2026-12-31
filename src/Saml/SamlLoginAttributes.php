@@ -13,6 +13,8 @@ final class SamlLoginAttributes
 {
     private array $attributes = [];
     private ?string $userIdentifier = null;
+    private ?string $nameId = null;
+    private ?string $nameIdFormat = null;
 
     public function getAttributes(): array
     {
@@ -46,5 +48,24 @@ final class SamlLoginAttributes
     public function setUserIdentifier(?string $userIdentifier): void
     {
         $this->userIdentifier = $userIdentifier;
+    }
+
+    /**
+     * The NameID of the SAML response, which can be different from the user identifier.
+     */
+    public function getNameId(): ?string
+    {
+        return $this->nameId;
+    }
+
+    public function getNameIdFormat(): ?string
+    {
+        return $this->nameIdFormat;
+    }
+
+    public function setNameId(?string $nameId, ?string $nameIdFormat = null): void
+    {
+        $this->nameId = $nameId;
+        $this->nameIdFormat = $nameIdFormat;
     }
 }

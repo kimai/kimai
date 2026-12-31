@@ -60,6 +60,20 @@ class SamlConfigurationTest extends TestCase
         self::assertEquals('', $sut->getRolesAttribute());
         self::assertEquals([], $sut->getAttributeMapping());
         self::assertFalse($sut->isRolesResetOnLogin());
+        self::assertFalse($sut->isRolesResetOnMissingAttribute());
+        self::assertTrue($sut->isRememberMe());
+    }
+
+    public function testRolesResetOnMissingAttribute(): void
+    {
+        self::assertTrue($this->getSut(['roles' => ['resetOnMissingAttribute' => true]])->isRolesResetOnMissingAttribute());
+        self::assertFalse($this->getSut(['roles' => ['resetOnMissingAttribute' => false]])->isRolesResetOnMissingAttribute());
+    }
+
+    public function testRememberMe(): void
+    {
+        self::assertTrue($this->getSut(['rememberMe' => true])->isRememberMe());
+        self::assertFalse($this->getSut(['rememberMe' => false])->isRememberMe());
     }
 
     public function testDefaultSettings(): void

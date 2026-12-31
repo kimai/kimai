@@ -70,4 +70,16 @@ final class SamlConfiguration implements SamlConfigurationInterface
     {
         return $this->configuration->find('saml.usernameAttribute'); // @phpstan-ignore return.type
     }
+
+    public function isRolesResetOnMissingAttribute(): bool
+    {
+        return (bool) $this->configuration->find('saml.roles.resetOnMissingAttribute');
+    }
+
+    public function isRememberMe(): bool
+    {
+        $rememberMe = $this->configuration->find('saml.rememberMe');
+
+        return $rememberMe === null || (bool) $rememberMe;
+    }
 }

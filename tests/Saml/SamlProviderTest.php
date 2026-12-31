@@ -104,6 +104,47 @@ class SamlProviderTest extends TestCase
         self::assertEquals('foo@example.com', $tokenUser->getEmail());
     }
 
+    public static function getMissingRoleAttributeSettings(): iterable
+    {
+        // identity providers often omit an attribute without values, e.g. for a user that was removed from all groups
+        yield 'roles are kept by default' => [['attribute' => 'Roles', 'resetOnLogin' => true], [], ['ROLE_SUPER_ADMIN', 'ROLE_USER']];
+        yield 'roles are kept if deactivated' => [['attribute' => 'Roles', 'resetOnLogin' => true, 'resetOnMissingAttribute' => false], [], ['ROLE_SUPER_ADMIN', 'ROLE_USER']];
+        yield 'roles are reset if activated' => [['attribute' => 'Roles', 'resetOnLogin' => true, 'resetOnMissingAttribute' => true], [], ['ROLE_USER']];
+        yield 'roles are only reset with resetOnLogin' => [['attribute' => 'Roles', 'resetOnLogin' => false, 'resetOnMissingAttribute' => true], [], ['ROLE_SUPER_ADMIN', 'ROLE_USER']];
+        yield 'roles are not managed without attribute' => [['attribute' => '', 'resetOnLogin' => true, 'resetOnMissingAttribute' => true], [], ['ROLE_SUPER_ADMIN', 'ROLE_USER']];
+        yield 'empty attribute resets roles' => [['attribute' => 'Roles', 'resetOnLogin' => true], ['Roles' => []], ['ROLE_USER']];
+        yield 'existing attribute is used' => [['attribute' => 'Roles', 'resetOnLogin' => true, 'resetOnMissingAttribute' => true], ['Roles' => ['Management', 'Unknown']], ['ROLE_TEAMLEAD', 'ROLE_USER']];
+    }
+
+    /**
+     * @param array<string, mixed> $roles
+     * @param array<string, array<string>> $attributes
+     * @param array<string> $expected
+     */
+    #[DataProvider('getMissingRoleAttributeSettings')]
+    public function testFindUserHandlesMissingRoleAttribute(array $roles, array $attributes, array $expected): void
+    {
+        $user = new User();
+        $user->setAuth(User::AUTH_SAML);
+        $user->setUserIdentifier('foo1@example.com');
+        $user->setRoles(['ROLE_SUPER_ADMIN']);
+
+        $token = new SamlLoginAttributes();
+        $token->setUserIdentifier($user->getUserIdentifier());
+        $token->setAttributes(array_merge(['Email' => ['foo@example.com']], $attributes));
+
+        $mapping = [
+            'mapping' => [
+                ['saml' => '$Email', 'kimai' => 'email'],
+            ],
+            'roles' => array_merge(['mapping' => [['saml' => 'Management', 'kimai' => 'ROLE_TEAMLEAD']]], $roles),
+        ];
+
+        $tokenUser = $this->getSamlProvider($mapping, $user)->findUser($token);
+
+        self::assertEqualsCanonicalizing($expected, $tokenUser->getRoles());
+    }
+
     public function testFindUserCreatesNewUser(): void
     {
         $token = new SamlLoginAttributes();

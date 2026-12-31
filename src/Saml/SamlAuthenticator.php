@@ -14,6 +14,7 @@ use App\Saml\Security\SamlAuthenticationFailureHandler;
 use App\Saml\Security\SamlAuthenticationSuccessHandler;
 use OneLogin\Saml2\Auth;
 use OneLogin\Saml2\Constants;
+use OneLogin\Saml2\Utils;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,6 +39,10 @@ class SamlAuthenticator extends AbstractAuthenticator
      * Fallback lifetime (in seconds) for replay protection, if the assertion has no NotOnOrAfter value.
      */
     private const REPLAY_FALLBACK_LIFETIME = 86400;
+    /**
+     * Request attribute with the IDs of the logins, which were answered by the processed response.
+     */
+    private const ANSWERED_REQUESTS = '_saml_answered_requests';
 
     private array $options = [
         'check_path' => 'saml_acs',
@@ -55,6 +60,7 @@ class SamlAuthenticator extends AbstractAuthenticator
         private readonly LoggerInterface $logger,
         #[Autowire(service: 'cache.saml')]
         private readonly CacheInterface $cache,
+        private readonly SamlRequestStorage $requestStorage,
     ) {
     }
 
@@ -84,7 +90,13 @@ class SamlAuthenticator extends AbstractAuthenticator
 
         foreach ($passport->getBadges() as $badge) {
             if ($badge instanceof SamlBadge) {
-                $token->setAttributes($badge->getSamlLoginAttributes()->getAttributes());
+                $loginAttributes = $badge->getSamlLoginAttributes();
+                $token->setAttributes($loginAttributes->getAttributes());
+                // required for the logout at the identity provider, the user identifier can be a different value
+                if ($loginAttributes->getNameId() !== null) {
+                    $token->setAttribute('nameId', $loginAttributes->getNameId());
+                    $token->setAttribute('nameIdFormat', $loginAttributes->getNameIdFormat());
+                }
             }
         }
 
@@ -95,13 +107,27 @@ class SamlAuthenticator extends AbstractAuthenticator
     {
         $oneLoginAuth = $this->samlAuthFactory->create();
 
-        $oneLoginAuth->processResponse();
+        try {
+            $oneLoginAuth->processResponse();
+        } catch (\Throwable $ex) {
+            // a request without a SAML response, or one that cannot be decoded or parsed
+            $this->logger->warning('SAML login failed: ' . $ex->getMessage());
+            throw new AuthenticationException('Invalid SAML response');
+        }
 
         // file_put_contents(__DIR__ . '/../../var/log/saml.xml', $oneLoginAuth->getLastResponseXML());
 
         if (\count($oneLoginAuth->getErrors()) > 0) {
             $this->logger->critical('SAML login failed: ' . $oneLoginAuth->getLastErrorReason());
             throw new AuthenticationException($oneLoginAuth->getLastErrorReason());
+        }
+
+        if ($this->isUnrequestedResponse($request, $oneLoginAuth)) {
+            if ($this->isRejectingUnrequestedResponses()) {
+                $this->logger->critical('SAML login failed: response answers a login that was not started in this browser');
+                throw new AuthenticationException('SAML response answers a login that was not started in this browser');
+            }
+            $this->logger->info('SAML response answers a login that was not started in this browser');
         }
 
         if ($this->isReplayedResponse($oneLoginAuth)) {
@@ -128,18 +154,116 @@ class SamlAuthenticator extends AbstractAuthenticator
                 throw new AuthenticationException($errorMessage);
             }
 
-            $username = $attributes[$usernameAttribute][0];
+            $username = \is_array($attributes[$usernameAttribute]) ? ($attributes[$usernameAttribute][0] ?? null) : null;
+            $nameId = $oneLoginAuth->getNameId();
         } else {
-            $username = $oneLoginAuth->getNameId();
+            $username = $nameId = $oneLoginAuth->getNameId();
+        }
+
+        if (!\is_string($username) || trim($username) === '') {
+            $this->logger->critical('SAML login failed: response contains no user identifier');
+            throw new AuthenticationException('SAML response contains no user identifier');
         }
         $loginAttributes->setUserIdentifier($username);
 
+        if (\is_string($nameId) && $nameId !== '') {
+            $nameIdFormat = $oneLoginAuth->getNameIdFormat();
+            $loginAttributes->setNameId($nameId, \is_string($nameIdFormat) && $nameIdFormat !== '' ? $nameIdFormat : null);
+        }
+
+        $badges = [];
+        // TODO 3.0 remove method_exists()
+        if (!method_exists($this->configuration, 'isRememberMe') || $this->configuration->isRememberMe()) {
+            $badges[] = new RememberMeBadge();
+        }
+        $badges[] = new SamlBadge($loginAttributes);
+
         return new SelfValidatingPassport(
-            new UserBadge($loginAttributes->getUserIdentifier(), function () use ($loginAttributes) {
+            new UserBadge($username, function () use ($loginAttributes) {
                 return $this->samlProvider->findUser($loginAttributes);
             }),
-            [new RememberMeBadge(), new SamlBadge($loginAttributes)]
+            $badges
         );
+    }
+
+    /**
+     * Whether the response answers a login, which was not started in this browser.
+     * A login that was started at the identity provider has no request and is not checked here.
+     */
+    private function isUnrequestedResponse(Request $request, Auth $oneLoginAuth): bool
+    {
+        $inResponseTo = $this->getInResponseTo($oneLoginAuth);
+        if ($inResponseTo === null) {
+            return true;
+        }
+
+        if (\count($inResponseTo) === 0) {
+            return false;
+        }
+
+        if (\count(array_diff($inResponseTo, $this->requestStorage->getRequestIds($request))) > 0) {
+            return true;
+        }
+
+        $request->attributes->set(self::ANSWERED_REQUESTS, $inResponseTo);
+
+        return false;
+    }
+
+    /**
+     * Returns the IDs of the logins, which the validated response claims to answer.
+     *
+     * The message and the assertion are read, because only one of them might be signed: if the attribute
+     * was removed from an unsigned message, the signed assertion still names the login.
+     *
+     * @return list<string>|null null if the response cannot be read
+     */
+    private function getInResponseTo(Auth $oneLoginAuth): ?array
+    {
+        $xml = $oneLoginAuth->getLastResponseXML();
+        if (!\is_string($xml) || $xml === '') {
+            return null;
+        }
+
+        try {
+            $document = Utils::loadXML(new \DOMDocument(), $xml);
+        } catch (\Exception) {
+            return null;
+        }
+
+        if (!$document instanceof \DOMDocument) {
+            return null;
+        }
+
+        $xpath = new \DOMXPath($document);
+        $xpath->registerNamespace('samlp', Constants::NS_SAMLP);
+        $xpath->registerNamespace('saml', Constants::NS_SAML);
+
+        $nodes = $xpath->query(
+            '/samlp:Response/@InResponseTo'
+            . ' | /samlp:Response/saml:Assertion/saml:Subject/saml:SubjectConfirmation/saml:SubjectConfirmationData/@InResponseTo'
+        );
+        if ($nodes === false) {
+            return null;
+        }
+
+        $requestIds = [];
+        foreach ($nodes as $node) {
+            $requestId = trim((string) $node->nodeValue);
+            if ($requestId !== '' && !\in_array($requestId, $requestIds, true)) {
+                $requestIds[] = $requestId;
+            }
+        }
+
+        return $requestIds;
+    }
+
+    private function isRejectingUnrequestedResponses(): bool
+    {
+        $connection = $this->configuration->getConnection();
+
+        return isset($connection['security']) && \is_array($connection['security'])
+            && (bool) ($connection['security']['rejectUnsolicitedResponsesWithInResponseTo'] ?? false);
     }
 
     /**
@@ -190,7 +314,14 @@ class SamlAuthenticator extends AbstractAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        return $this->successHandler->onAuthenticationSuccess($request, $token);
+        $response = $this->successHandler->onAuthenticationSuccess($request, $token);
+
+        $answered = $request->attributes->get(self::ANSWERED_REQUESTS);
+        if (\is_array($answered) && $response !== null) {
+            $this->requestStorage->removeRequestIds($request, $response, array_filter($answered, '\is_string'));
+        }
+
+        return $response;
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response

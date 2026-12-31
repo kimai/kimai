@@ -101,8 +101,13 @@ final class SamlProvider
         $groupAttribute = $this->configuration->getRolesAttribute();
         $groupMapping = $this->configuration->getRolesMapping();
 
+        // identity providers often omit an attribute without values: a user that was removed from all groups
+        // would keep the roles forever, therefore a missing attribute can be handled like an empty one
+        // TODO 3.0 remove method_exists()
+        $resetOnMissingAttribute = method_exists($this->configuration, 'isRolesResetOnMissingAttribute') && $this->configuration->isRolesResetOnMissingAttribute();
+
         // extract user roles from a special saml attribute
-        if (!empty($groupAttribute) && $token->hasAttribute($groupAttribute)) {
+        if (!empty($groupAttribute) && ($token->hasAttribute($groupAttribute) || $resetOnMissingAttribute)) {
             $groupMap = [];
             foreach ($groupMapping as $mapping) {
                 $field = $mapping['kimai'];
@@ -111,7 +116,7 @@ final class SamlProvider
             }
 
             $roles = [];
-            $samlGroups = $token->getAttribute($groupAttribute);
+            $samlGroups = $token->hasAttribute($groupAttribute) ? $token->getAttribute($groupAttribute) : [];
             foreach ($samlGroups as $groupName) {
                 if (\array_key_exists($groupName, $groupMap)) {
                     $roles[] = $groupMap[$groupName];

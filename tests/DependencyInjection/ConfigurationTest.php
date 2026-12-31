@@ -367,6 +367,67 @@ class ConfigurationTest extends TestCase
         $this->assertConfig($config, $finalizedConfig);
     }
 
+    public function testSamlConnectionAcceptsSecuritySettings(): void
+    {
+        $connection = [
+            'compress' => ['requests' => true, 'responses' => false],
+            'idp' => [
+                'entityId' => 'https://idp.example.com/metadata',
+                'singleSignOnService' => ['url' => 'https://idp.example.com/sso'],
+                'singleLogoutService' => ['url' => 'https://idp.example.com/slo', 'responseUrl' => 'https://idp.example.com/slo-return'],
+                'x509certMulti' => ['signing' => ['cert1', 'cert2'], 'encryption' => ['cert3']],
+            ],
+            'sp' => [
+                'entityId' => 'https://kimai.example.com/auth/saml/metadata',
+                'x509cert' => 'cert',
+                'x509certNew' => 'new-cert',
+                'privateKey' => 'key',
+            ],
+            'security' => [
+                'wantMessagesSigned' => true,
+                'wantAssertionsSigned' => true,
+                'requestedAuthnContext' => false,
+                'requestedAuthnContextComparison' => 'minimum',
+                'requireDestination' => true,
+                'relaxDestinationValidation' => false,
+                'destinationStrictlyMatches' => true,
+                'allowRepeatAttributeName' => false,
+                'rejectUnsolicitedResponsesWithInResponseTo' => true,
+                'encryption_algorithm' => 'http://www.w3.org/2009/xmlenc11#aes128-gcm',
+                'allowRSA15KeyTransport' => false,
+                'allowCBCEncryption' => false,
+            ],
+        ];
+
+        $config = $this->getMinConfig();
+        $config['saml'] = [
+            'rememberMe' => false,
+            'roles' => ['resetOnMissingAttribute' => true],
+            'connection' => $connection,
+        ];
+
+        $finalizedConfig = $this->getCompiledConfig($config);
+
+        self::assertFalse($finalizedConfig['saml']['rememberMe']);
+        self::assertTrue($finalizedConfig['saml']['roles']['resetOnMissingAttribute']);
+        foreach ($connection as $key => $values) {
+            self::assertSame($values, $finalizedConfig['saml']['connection'][$key]);
+        }
+    }
+
+    public function testSamlConnectionRejectsUnknownSecuritySetting(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('Unrecognized option "rejectDeprecatedAlgorithm" under "kimai.saml.connection.security"');
+
+        $config = $this->getMinConfig();
+        $config['saml'] = [
+            'connection' => ['security' => ['rejectDeprecatedAlgorithm' => true]],
+        ];
+
+        $this->getCompiledConfig($config);
+    }
+
     public function testDefaultLdapSettings(): void
     {
         $finalizedConfig = $this->getCompiledConfig($this->getMinConfig());
@@ -553,8 +614,10 @@ class ConfigurationTest extends TestCase
                 'activate' => false,
                 'title' => 'Login with SAML',
                 'usernameAttribute' => null,
+                'rememberMe' => true,
                 'roles' => [
                     'resetOnLogin' => true,
+                    'resetOnMissingAttribute' => false,
                     'attribute' => null,
                     'mapping' => []
                 ],

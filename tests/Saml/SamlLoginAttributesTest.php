@@ -57,4 +57,22 @@ class SamlLoginAttributesTest extends TestCase
         $sut->setUserIdentifier(null);
         self::assertNull($sut->getUserIdentifier());
     }
+
+    public function testNameIdAccess(): void
+    {
+        $sut = new SamlLoginAttributes();
+
+        self::assertNull($sut->getNameId());
+        self::assertNull($sut->getNameIdFormat());
+
+        $sut->setNameId('john.doe@example.com', 'urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress');
+        self::assertSame('john.doe@example.com', $sut->getNameId());
+        self::assertSame('urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress', $sut->getNameIdFormat());
+        // the NameID is not the user identifier
+        self::assertNull($sut->getUserIdentifier());
+
+        $sut->setNameId('_transient');
+        self::assertSame('_transient', $sut->getNameId());
+        self::assertNull($sut->getNameIdFormat());
+    }
 }

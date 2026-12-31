@@ -53,4 +53,10 @@ interface SamlConfigurationInterface
 
     // TODO 3.0 activate me
     //public function getUsernameAttribute(): ?string;
+
+    // TODO 3.0 activate me
+    //public function isRolesResetOnMissingAttribute(): bool;
+
+    // TODO 3.0 activate me
+    //public function isRememberMe(): bool;
 }
