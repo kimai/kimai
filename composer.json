@@ -119,13 +119,6 @@
         "platform": {
             "php": "8.3"
         },
-        "policy": {
-            "advisories": {
-                "ignore-id": [
-                    "PKSA-8t27-w1tz-x58n"
-                ]
-            }
-        },
         "preferred-install": {
             "*": "dist"
         },
