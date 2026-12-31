@@ -73,6 +73,9 @@ class Column
         return $this->header ?? $this->name;
     }
 
+    /**
+     * @return non-empty-string|null
+     */
     public function getFormat(): ?string
     {
         if ($this->formatter instanceof CellWithFormatInterface) {

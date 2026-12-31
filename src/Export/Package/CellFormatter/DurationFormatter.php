@@ -11,6 +11,9 @@ namespace App\Export\Package\CellFormatter;
 
 final class DurationFormatter implements CellFormatterInterface, CellWithFormatInterface
 {
+    /**
+     * @param non-empty-string $format
+     */
     public function __construct(private readonly string $format)
     {
     }

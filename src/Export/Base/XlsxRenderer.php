@@ -9,6 +9,7 @@
 
 namespace App\Export\Base;
 
+use App\Constants;
 use App\Entity\ExportableItem;
 use App\Export\ColumnConverter;
 use App\Export\ExportFilename;
@@ -16,6 +17,8 @@ use App\Export\ExportRendererInterface;
 use App\Export\Package\SpoutSpreadsheet;
 use App\Export\TemplateInterface;
 use App\Repository\Query\TimesheetQuery;
+use OpenSpout\Writer\XLSX\Options;
+use OpenSpout\Writer\XLSX\Properties;
 use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -67,7 +70,8 @@ final class XlsxRenderer extends AbstractSpreadsheetRenderer implements ExportRe
             throw new \Exception('Could not open temporary file');
         }
 
-        $spreadsheet = new SpoutSpreadsheet(new Writer(), $this->translator, $this->template->getLocale());
+        $options = new Options(properties: new Properties(creator: Constants::SOFTWARE));
+        $spreadsheet = new SpoutSpreadsheet(new Writer($options), $this->translator, $this->template->getLocale());
         $spreadsheet->open($filename);
 
         $this->writeSpreadsheet($this->columnConverter, $this->template, $spreadsheet, $exportItems, $query);

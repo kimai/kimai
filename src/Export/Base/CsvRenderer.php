@@ -70,13 +70,9 @@ final class CsvRenderer extends AbstractSpreadsheetRenderer implements ExportRen
             throw new \Exception('Could not open temporary file');
         }
 
-        $options = new Options();
-        $options->SHOULD_ADD_BOM = false;
-
         $opts = $this->template->getOptions();
-        if (\array_key_exists('separator', $opts) && $opts['separator'] === ';') {
-            $options->FIELD_DELIMITER = ';';
-        }
+        $separator = \array_key_exists('separator', $opts) && $opts['separator'] === ';' ? ';' : ',';
+        $options = new Options(FIELD_DELIMITER: $separator, SHOULD_ADD_BOM: false);
 
         $spreadsheet = new SpoutSpreadsheet(new Writer($options), $this->translator, $this->template->getLocale());
         $spreadsheet->open($filename);

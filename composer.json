@@ -43,7 +43,7 @@
         "nelmio/api-doc-bundle": "^5.0",
         "nelmio/cors-bundle": "^2.0",
         "onelogin/php-saml": "^4.6",
-        "openspout/openspout": "^4.0",
+        "openspout/openspout": "^5.20",
         "pagerfanta/pagerfanta": "^4.12",
         "phpoffice/phpspreadsheet": "^5.12",
         "phpoffice/phpword": "^1.0",
