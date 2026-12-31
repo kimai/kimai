@@ -14,7 +14,7 @@ use App\Event\AbstractTeamEvent;
 use App\Event\TeamUpdatePostEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(AbstractTeamEventTestCase::class)]
+#[CoversClass(AbstractTeamEvent::class)]
 #[CoversClass(TeamUpdatePostEvent::class)]
 class TeamUpdatePostEventTest extends AbstractTeamEventTestCase
 {

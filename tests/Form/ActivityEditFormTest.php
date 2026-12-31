@@ -25,6 +25,7 @@ class ActivityEditFormTest extends TypeTestCase
         $form = $this->factory->createBuilder(ActivityEditForm::class, $model);
 
         $attr = $form->getFormConfig()->getOption('attr');
+        self::assertIsArray($attr);
         self::assertArrayHasKey('data-form-event', $attr);
         self::assertEquals('kimai.activityUpdate', $attr['data-form-event']);
 

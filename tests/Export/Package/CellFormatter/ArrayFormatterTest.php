@@ -26,7 +26,7 @@ class ArrayFormatterTest extends TestCase
     public function testFormatValueThrowsExceptionForNonArray(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only arrays are supported');
+        $this->expectExceptionMessageIsOrContains('Only arrays are supported');
 
         $formatter = new ArrayFormatter();
         $formatter->formatValue('not an array');

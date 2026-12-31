@@ -39,7 +39,7 @@ class DateTimeFormatterTest extends AbstractFormatterTestCase
     public function testFormattedValueWithInvalidValue(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported value given, only DateTimeInterface is supported');
+        $this->expectExceptionMessageIsOrContains('Unsupported value given, only DateTimeInterface is supported');
 
         $spreadsheet = new Spreadsheet();
         $worksheet = $spreadsheet->getActiveSheet();

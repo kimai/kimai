@@ -69,7 +69,7 @@ class ActivityServiceTest extends TestCase
         $sut = $this->getSut(null, $validator);
 
         $this->expectException(ValidationFailedException::class);
-        $this->expectExceptionMessage('Validation Failed');
+        $this->expectExceptionMessageIsOrContains('Validation Failed');
 
         $sut->saveActivity(new Activity());
     }

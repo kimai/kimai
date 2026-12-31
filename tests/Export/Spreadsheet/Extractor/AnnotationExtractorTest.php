@@ -80,7 +80,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('@Expose only supports string "permissions" on class level hierarchy, check App\Tests\Export\Spreadsheet\Entities\InvalidPermissionOnClass::class');
+        $this->expectExceptionMessageIsOrContains('@Expose only supports string "permissions" on class level hierarchy, check App\Tests\Export\Spreadsheet\Entities\InvalidPermissionOnClass::class');
 
         $sut->extract(InvalidPermissionOnClass::class);
     }
@@ -90,7 +90,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('@Expose only supports string "permissions" on property level hierarchy, check App\Tests\Export\Spreadsheet\Entities\InvalidPermissionOnProperty::$foo');
+        $this->expectExceptionMessageIsOrContains('@Expose only supports string "permissions" on property level hierarchy, check App\Tests\Export\Spreadsheet\Entities\InvalidPermissionOnProperty::$foo');
 
         $sut->extract(InvalidPermissionOnProperty::class);
     }
@@ -100,7 +100,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('@Expose only supports string "permissions" on method level hierarchy, check App\Tests\Export\Spreadsheet\Entities\InvalidPermissionOnMethod::$getFoo()');
+        $this->expectExceptionMessageIsOrContains('@Expose only supports string "permissions" on method level hierarchy, check App\Tests\Export\Spreadsheet\Entities\InvalidPermissionOnMethod::$getFoo()');
 
         $sut->extract(InvalidPermissionOnMethod::class);
     }
@@ -110,7 +110,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('AnnotationExtractor needs a non-empty class name for work');
+        $this->expectExceptionMessageIsOrContains('AnnotationExtractor needs a non-empty class name for work');
 
         /* @phpstan-ignore argument.type */
         $sut->extract(new \stdClass());
@@ -121,7 +121,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('AnnotationExtractor needs a non-empty class name for work');
+        $this->expectExceptionMessageIsOrContains('AnnotationExtractor needs a non-empty class name for work');
 
         $sut->extract('');
     }
@@ -131,7 +131,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('@Expose needs the "exp" attribute on class level hierarchy, check App\Tests\Export\Spreadsheet\Entities\MissingExpressionOnClass::class');
+        $this->expectExceptionMessageIsOrContains('@Expose needs the "exp" attribute on class level hierarchy, check App\Tests\Export\Spreadsheet\Entities\MissingExpressionOnClass::class');
 
         $sut->extract(MissingExpressionOnClass::class);
     }
@@ -141,7 +141,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('@Expose needs the "name" attribute on class level hierarchy, check App\Tests\Export\Spreadsheet\Entities\MissingNameOnClass::class');
+        $this->expectExceptionMessageIsOrContains('@Expose needs the "name" attribute on class level hierarchy, check App\Tests\Export\Spreadsheet\Entities\MissingNameOnClass::class');
 
         $sut->extract(MissingNameOnClass::class);
     }
@@ -151,7 +151,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('@Expose only supports the "exp" attribute on class level hierarchy, check App\Tests\Export\Spreadsheet\Entities\ExpressionOnProperty::$foo');
+        $this->expectExceptionMessageIsOrContains('@Expose only supports the "exp" attribute on class level hierarchy, check App\Tests\Export\Spreadsheet\Entities\ExpressionOnProperty::$foo');
 
         $sut->extract(ExpressionOnProperty::class);
     }
@@ -161,7 +161,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('@Expose only supports the "exp" attribute on method level hierarchy, check App\Tests\Export\Spreadsheet\Entities\ExpressionOnMethod::foo()');
+        $this->expectExceptionMessageIsOrContains('@Expose only supports the "exp" attribute on method level hierarchy, check App\Tests\Export\Spreadsheet\Entities\ExpressionOnMethod::foo()');
 
         $sut->extract(ExpressionOnMethod::class);
     }
@@ -171,7 +171,7 @@ class AnnotationExtractorTest extends TestCase
         $sut = new AnnotationExtractor();
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('@Expose does not support method App\Tests\Export\Spreadsheet\Entities\MethodRequiresParams::foo(...) as it has required parameters.');
+        $this->expectExceptionMessageIsOrContains('@Expose does not support method App\Tests\Export\Spreadsheet\Entities\MethodRequiresParams::foo(...) as it has required parameters.');
 
         $sut->extract(MethodRequiresParams::class);
     }

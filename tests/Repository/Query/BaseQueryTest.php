@@ -227,7 +227,7 @@ class BaseQueryTest extends TestCase
         $sut->addOrderGroup('name', 'foo');
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid sort direction "foo".');
+        $this->expectExceptionMessageIsOrContains('Invalid sort direction "foo".');
 
         $sut->getSortDirectionGroups();
     }

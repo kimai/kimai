@@ -99,7 +99,7 @@ class LdapManagerTest extends TestCase
     public function testFindUserByUsernameOnMultiResults(): void
     {
         $this->expectException(LdapDriverException::class);
-        $this->expectExceptionMessage('This search must only return a single user');
+        $this->expectExceptionMessageIsOrContains('This search must only return a single user');
 
         $expected = [
             'count' => 3
@@ -159,7 +159,7 @@ class LdapManagerTest extends TestCase
     public function testFindUserByOnMultiResults(): void
     {
         $this->expectException(LdapDriverException::class);
-        $this->expectExceptionMessage('This search must only return a single user');
+        $this->expectExceptionMessageIsOrContains('This search must only return a single user');
 
         $expected = [
             'count' => 3
@@ -255,7 +255,7 @@ class LdapManagerTest extends TestCase
     public function testUpdateUserOnMultiResults(): void
     {
         $this->expectException(LdapDriverException::class);
-        $this->expectExceptionMessage('This search must only return a single user');
+        $this->expectExceptionMessageIsOrContains('This search must only return a single user');
 
         $user = new User();
         $user->setUserIdentifier('foobar');
@@ -509,7 +509,7 @@ class LdapManagerTest extends TestCase
     public function testEmptyHydrateThrowsException(): void
     {
         $this->expectException(LdapDriverException::class);
-        $this->expectExceptionMessage('Missing username in LDAP hydration');
+        $this->expectExceptionMessageIsOrContains('Missing username in LDAP hydration');
 
         $ldapConfig = [
             'activate' => true,
@@ -697,7 +697,7 @@ class LdapManagerTest extends TestCase
     public function testThrowsOnMissingMethod(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Unknown mapping method: setAlias2');
+        $this->expectExceptionMessageIsOrContains('Unknown mapping method: setAlias2');
         $ldapConfig = [
             'connection' => [
                 'host' => '1.1.1.1'

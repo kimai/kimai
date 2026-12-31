@@ -17,6 +17,7 @@ use App\Validator\MetaFieldValidator;
 use App\Validator\ValidationFailedException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
@@ -35,10 +36,9 @@ class MetaFieldValidatorTest extends TestCase
         return new MetaFieldValidator(Validation::createValidator());
     }
 
+    #[DoesNotPerformAssertions]
     public function testValidateWithoutConstraints(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class);
         $this->createSut()->validate(new Customer('foo'), $meta, 'javascript:alert(1)');
     }
@@ -57,10 +57,9 @@ class MetaFieldValidatorTest extends TestCase
     }
 
     #[DataProvider('getValidUrls')]
+    #[DoesNotPerformAssertions]
     public function testValidateAcceptsValidValues(mixed $value): void
     {
-        $this->expectNotToPerformAssertions();
-
         $meta = (new CustomerMeta())->setName('homepage')->setType(UrlType::class)->addConstraint(new Url(requireTld: true));
         $this->createSut()->validate(new Customer('foo'), $meta, $value);
     }
@@ -190,10 +189,9 @@ class MetaFieldValidatorTest extends TestCase
         self::assertSame($customer, $root);
     }
 
+    #[DoesNotPerformAssertions]
     public function testValidateDoesNotValidateEntity(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
         $sut = new MetaFieldValidator($validator);
 
@@ -202,17 +200,15 @@ class MetaFieldValidatorTest extends TestCase
         $sut->validate(new Customer(''), $meta, 'https://www.kimai.org');
     }
 
+    #[DoesNotPerformAssertions]
     public function testValidateUserPreferenceWithoutConstraints(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->createSut()->validateUserPreference(new User(), new UserPreference('foo'), -5);
     }
 
+    #[DoesNotPerformAssertions]
     public function testValidateUserPreferenceAcceptsValidValues(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $preference = (new UserPreference(UserPreference::HOURLY_RATE))->addConstraint(new Range(min: 0));
         $sut = $this->createSut();
 

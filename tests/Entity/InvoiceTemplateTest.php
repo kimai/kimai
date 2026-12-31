@@ -183,7 +183,7 @@ class InvoiceTemplateTest extends TestCase
     public function testThrowsOnMetaFieldWithoutName(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Meta-field needs to have a name');
+        $this->expectExceptionMessageIsOrContains('Meta-field needs to have a name');
         $sut = new InvoiceTemplate();
         $sut->setMetaField(new CustomerMeta());
     }
@@ -191,7 +191,7 @@ class InvoiceTemplateTest extends TestCase
     public function testThrowsOnMetaFieldsWrongType(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Meta-field needs to be an instanceof InvoiceTemplateMeta');
+        $this->expectExceptionMessageIsOrContains('Meta-field needs to be an instanceof InvoiceTemplateMeta');
         $sut = new InvoiceTemplate();
         $meta = new CustomerMeta();
         $meta->setName('foo');

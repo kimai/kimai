@@ -38,12 +38,12 @@ class TagRepositoryTest extends AbstractRepositoryTestCase
         self::assertIsArray($result);
         self::assertNotEmpty($result);
         self::assertCount(6, $result);
-        self::assertEquals('#2018-001', $result[0]);
-        self::assertEquals('#2018-002', $result[1]);
-        self::assertEquals('#2018-003', $result[2]);
-        self::assertEquals('#2018-004', $result[3]);
-        self::assertEquals('#2018-005', $result[4]);
-        self::assertEquals('#2018-012', $result[5]);
+        self::assertSame('#2018-001', $result[0]);
+        self::assertSame('#2018-002', $result[1]);
+        self::assertSame('#2018-003', $result[2]);
+        self::assertSame('#2018-004', $result[3]);
+        self::assertSame('#2018-005', $result[4]);
+        self::assertSame('#2018-012', $result[5]);
     }
 
     public function testFindNoTagNames(): void

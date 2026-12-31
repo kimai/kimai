@@ -18,11 +18,12 @@ use App\Tests\Export\Renderer\AbstractRendererTestCase;
 use App\Tests\TemplateSandboxTrait;
 use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Response;
 
-#[CoversClass(RendererTrait::class)]
-#[CoversClass(PdfRendererTrait::class)]
+#[CoversTrait(RendererTrait::class)]
+#[CoversTrait(PdfRendererTrait::class)]
 #[CoversClass(PDFRenderer::class)]
 #[Group('integration')]
 class PdfRendererTest extends AbstractRendererTestCase

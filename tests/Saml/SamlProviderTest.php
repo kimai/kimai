@@ -286,7 +286,7 @@ class SamlProviderTest extends TestCase
     public function testAuthenticateThrowsAuthenticationException(): void
     {
         $this->expectException(AuthenticationException::class);
-        $this->expectExceptionMessage('Failed creating or hydrating user "foo1@example.com": Missing SAML attribute in response: Email');
+        $this->expectExceptionMessageIsOrContains('Failed creating or hydrating user "foo1@example.com": Missing SAML attribute in response: Email');
 
         $user = new User();
         $user->setAuth(User::AUTH_SAML);

@@ -193,7 +193,7 @@ class SerializerTest extends TestCase
         $sut = new Serializer($core);
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot deserialize data. Expected string, got "array"');
+        $this->expectExceptionMessageIsOrContains('Cannot deserialize data. Expected string, got "array"');
 
         $sut->deserialize(['not' => 'string'], \stdClass::class, 'json');
     }
@@ -206,7 +206,7 @@ class SerializerTest extends TestCase
         $sut = new Serializer($core);
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot deserialize data. Expected string, got "NULL"');
+        $this->expectExceptionMessageIsOrContains('Cannot deserialize data. Expected string, got "NULL"');
 
         $sut->deserialize(null, \stdClass::class, 'json');
     }

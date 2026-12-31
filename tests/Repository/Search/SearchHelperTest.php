@@ -56,7 +56,7 @@ class SearchHelperTest extends TestCase
         $sut = new SearchHelper($configuration);
 
         $this->expectException(RepositoryException::class);
-        $this->expectExceptionMessage('No alias was set before invoking addSearchTerm().');
+        $this->expectExceptionMessageIsOrContains('No alias was set before invoking addSearchTerm().');
 
         $sut->addSearchTerm($qb, $query);
     }

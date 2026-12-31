@@ -14,7 +14,7 @@ use App\Event\AbstractTeamEvent;
 use App\Event\TeamDeleteEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(AbstractTeamEventTestCase::class)]
+#[CoversClass(AbstractTeamEvent::class)]
 #[CoversClass(TeamDeleteEvent::class)]
 class TeamDeleteEventTest extends AbstractTeamEventTestCase
 {

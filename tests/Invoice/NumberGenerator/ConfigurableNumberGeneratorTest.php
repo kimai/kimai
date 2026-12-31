@@ -230,7 +230,7 @@ class ConfigurableNumberGeneratorTest extends TestCase
     public function testInvalidGetInvoiceNumber(string $format, \DateTime $invoiceDate, string $brokenPart): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage(\sprintf('Unknown %s found', $brokenPart));
+        $this->expectExceptionMessageIsOrContains(\sprintf('Unknown %s found', $brokenPart));
 
         $sut = $this->getSut($format);
         $model = (new InvoiceModelFactoryFactory($this))->create()->createModel(new DebugFormatter(), new Customer('foo'), new InvoiceTemplate(), new InvoiceQuery());
@@ -255,7 +255,7 @@ class ConfigurableNumberGeneratorTest extends TestCase
     public function testCustomerHasMissingField(string $format, string $message): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         $user = $this->createMock(User::class);
         $user->method('getId')->willReturn(13);

@@ -39,7 +39,7 @@ class UserServiceTest extends TestCase
     {
         $dispatcher = new EventDispatcher();
         $voter = $this->createMock(AuthorizationCheckerInterface::class);
-        $voter->method('isGranted')->with('contract', self::isInstanceOf(User::class))->willReturn(true);
+        $voter->expects(self::atLeastOnce())->method('isGranted')->with('contract', self::isInstanceOf(User::class))->willReturn(true);
         $dispatcher->addSubscriber(new WorkContractPreferenceSubscriber($voter, new WorkingTimeModeFactory([new WorkingTimeModeNone(), new WorkingTimeModeDay()], $this->createStub(LoggerInterface::class))));
 
         $sut = new UserService(

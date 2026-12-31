@@ -17,6 +17,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\AppVariable;
 use Symfony\Component\HttpFoundation\FileBag;
@@ -45,13 +46,13 @@ class StrictPolicyTest extends TestCase
         return new StrictPolicy();
     }
 
+    #[DoesNotPerformAssertions]
     public function testCheckSecurity(): void
     {
         $sut = $this->createPolicy();
         $sut->checkSecurity([], [], []);
         $sut->checkSecurity([], [], [], []);
         $sut->checkSecurity([], [], [], ['constant', 'number', 'weekend', 'today', 'work_day', 'working_day']);
-        $this->expectNotToPerformAssertions();
     }
 
     #[DataProvider('getCheckTestNotAllowedData')]
@@ -60,7 +61,7 @@ class StrictPolicyTest extends TestCase
         $sut = $this->createPolicy();
 
         $this->expectException(SecurityNotAllowedTestError::class);
-        $this->expectExceptionMessage(\sprintf('Test "%s" is not allowed.', $test));
+        $this->expectExceptionMessageIsOrContains(\sprintf('Test "%s" is not allowed.', $test));
 
         $sut->checkSecurity([], [], [], ['number', $test]);
     }
@@ -74,6 +75,7 @@ class StrictPolicyTest extends TestCase
         ];
     }
 
+    #[DoesNotPerformAssertions]
     public function testCheckPropertyAllowed(): void
     {
         $sut = $this->createPolicy();
@@ -87,7 +89,6 @@ class StrictPolicyTest extends TestCase
         $sut->checkPropertyAllowed(new User(), 'username');
         // array access, e.g. collection['foo']
         $sut->checkPropertyAllowed(new ArrayCollection(['foo' => 'bar']), 'foo');
-        $this->expectNotToPerformAssertions();
     }
 
     #[DataProvider('getCheckPropertyNotAllowedData')]
@@ -96,7 +97,7 @@ class StrictPolicyTest extends TestCase
         $sut = $this->createPolicy();
 
         $this->expectException(SecurityNotAllowedPropertyError::class);
-        $this->expectExceptionMessage(\sprintf('Tried to access property "%s" of "%s"', $property, $obj::class));
+        $this->expectExceptionMessageIsOrContains(\sprintf('Tried to access property "%s" of "%s"', $property, $obj::class));
 
         $sut->checkPropertyAllowed($obj, $property);
     }
@@ -169,7 +170,7 @@ class StrictPolicyTest extends TestCase
         $sandbox = new TemplateSandbox(new Environment(new ArrayLoader(['test' => $template, 'other' => '{% block content %}secret{% endblock %}'])));
 
         $this->expectException(SecurityError::class);
-        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionMessageIsOrContains($expectedMessage);
 
         $sandbox->render('test');
     }
@@ -196,7 +197,7 @@ class StrictPolicyTest extends TestCase
         $sandbox = new TemplateSandbox(new Environment(new ArrayLoader(['test' => '{{ teams.getTypeClass().getReflectionClass().getName() }}'])));
 
         $this->expectException(SecurityNotAllowedMethodError::class);
-        $this->expectExceptionMessage('Tried to access runtime internals');
+        $this->expectExceptionMessageIsOrContains('Tried to access runtime internals');
 
         $sandbox->render('test', ['teams' => $teams]);
     }
@@ -235,13 +236,13 @@ class StrictPolicyTest extends TestCase
 
         if ($expectedExceptionMessage !== null) {
             $this->expectException(SecurityNotAllowedMethodError::class);
-            $this->expectExceptionMessage($expectedExceptionMessage);
+            $this->expectExceptionMessageIsOrContains($expectedExceptionMessage);
         }
 
         $sut->checkMethodAllowed($obj, $method);
 
         if ($expectedExceptionMessage === null) {
-            $this->expectNotToPerformAssertions();
+            $this->addToAssertionCount(1);
         }
     }
 

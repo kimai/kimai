@@ -40,7 +40,7 @@ class SamlLoginAttributesTest extends TestCase
         $sut = new SamlLoginAttributes();
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('This SAML login has no "missing" attribute.');
+        $this->expectExceptionMessageIsOrContains('This SAML login has no "missing" attribute.');
 
         $sut->getAttribute('missing');
     }

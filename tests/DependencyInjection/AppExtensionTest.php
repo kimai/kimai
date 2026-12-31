@@ -263,7 +263,7 @@ class AppExtensionTest extends TestCase
     public function testWithBundleConfigurationFailsOnDuplicatedKey(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Invalid bundle configuration "timesheet" found, skipping');
+        $this->expectExceptionMessageIsOrContains('Invalid bundle configuration "timesheet" found, skipping');
 
         $bundleConfig = [
             'timesheet' => ['test'],
@@ -277,7 +277,7 @@ class AppExtensionTest extends TestCase
     public function testWithBundleConfigurationFailsOnNonArray(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Invalid bundle configuration found, skipping all bundle configuration');
+        $this->expectExceptionMessageIsOrContains('Invalid bundle configuration found, skipping all bundle configuration');
 
         $container = $this->getContainer();
         $container->setParameter('kimai.bundles.config', 'asdasd');

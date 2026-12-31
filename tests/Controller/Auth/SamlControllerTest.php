@@ -58,7 +58,7 @@ class SamlControllerTest extends TestCase
     public function testAssertionConsumerServiceAction(): void
     {
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('You must configure the check path in your firewall.');
+        $this->expectExceptionMessageIsOrContains('You must configure the check path in your firewall.');
 
         $factory = $this->createStub(SamlAuthFactory::class);
 
@@ -122,7 +122,7 @@ class SamlControllerTest extends TestCase
     public function testLoginActionThrowsErrorOnSecurityErrorAttribute(): void
     {
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('My test error');
+        $this->expectExceptionMessageIsOrContains('My test error');
 
         $request = new Request();
         $request->setSession($this->createStub(SessionInterface::class));
@@ -137,7 +137,7 @@ class SamlControllerTest extends TestCase
     public function testLoginActionThrowsExceptionOnDisabledSaml(): void
     {
         $this->expectException(NotFoundHttpException::class);
-        $this->expectExceptionMessage('SAML deactivated');
+        $this->expectExceptionMessageIsOrContains('SAML deactivated');
 
         $factory = $this->createStub(SamlAuthFactory::class);
 
@@ -148,7 +148,7 @@ class SamlControllerTest extends TestCase
     public function testMetadataActionThrowsExceptionOnDisabledSaml(): void
     {
         $this->expectException(NotFoundHttpException::class);
-        $this->expectExceptionMessage('SAML deactivated');
+        $this->expectExceptionMessageIsOrContains('SAML deactivated');
 
         $factory = $this->createStub(SamlAuthFactory::class);
 
@@ -159,7 +159,7 @@ class SamlControllerTest extends TestCase
     public function testLogoutActionThrowsExceptionOnDisabledSaml(): void
     {
         $this->expectException(NotFoundHttpException::class);
-        $this->expectExceptionMessage('SAML deactivated');
+        $this->expectExceptionMessageIsOrContains('SAML deactivated');
 
         $factory = $this->createStub(SamlAuthFactory::class);
 
@@ -170,7 +170,7 @@ class SamlControllerTest extends TestCase
     public function testAcsActionThrowsExceptionOnDisabledSaml(): void
     {
         $this->expectException(NotFoundHttpException::class);
-        $this->expectExceptionMessage('SAML deactivated');
+        $this->expectExceptionMessageIsOrContains('SAML deactivated');
 
         $factory = $this->createStub(SamlAuthFactory::class);
 

@@ -12,12 +12,14 @@ namespace App\Tests\Security;
 use App\Entity\User;
 use App\Security\UserChecker;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Exception\DisabledException;
 
 #[CoversClass(UserChecker::class)]
 class UserCheckerTest extends TestCase
 {
+    #[DoesNotPerformAssertions]
     public function testCheckPreAuthReturnsOnUnknownUserClass(): void
     {
         $sut = new UserChecker();
@@ -27,9 +29,9 @@ class UserCheckerTest extends TestCase
         } catch (\Exception $ex) {
             $this->fail('UserChecker should not throw exception in checkPreAuth(), ' . $ex->getMessage());
         }
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     public function testCheckPostAuthReturnsOnUnknownUserClass(): void
     {
         $sut = new UserChecker();
@@ -39,13 +41,12 @@ class UserCheckerTest extends TestCase
         } catch (\Exception $ex) {
             $this->fail('UserChecker should not throw exception in checkPostAuth(), ' . $ex->getMessage());
         }
-        $this->expectNotToPerformAssertions();
     }
 
     public function testDisabledCannotLoginInCheckPreAuth(): void
     {
         $this->expectException(DisabledException::class);
-        $this->expectExceptionMessage('User account is disabled.');
+        $this->expectExceptionMessageIsOrContains('User account is disabled.');
 
         (new UserChecker())->checkPreAuth((new User())->setEnabled(false));
     }
@@ -53,7 +54,7 @@ class UserCheckerTest extends TestCase
     public function testDisabledCannotLoginInCheckPostAuth(): void
     {
         $this->expectException(DisabledException::class);
-        $this->expectExceptionMessage('User account is disabled.');
+        $this->expectExceptionMessageIsOrContains('User account is disabled.');
 
         (new UserChecker())->checkPostAuth((new User())->setEnabled(false));
     }

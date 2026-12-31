@@ -59,7 +59,7 @@ class UserPreferenceExtractorTest extends TestCase
         $sut = new UserPreferenceExtractor($dispatcher);
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('UserPreferenceExtractor needs a UserPreferenceDisplayEvent instance for work');
+        $this->expectExceptionMessageIsOrContains('UserPreferenceExtractor needs a UserPreferenceDisplayEvent instance for work');
 
         /* @phpstan-ignore argument.type */
         $sut->extract(new \stdClass());

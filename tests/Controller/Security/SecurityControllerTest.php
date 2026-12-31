@@ -358,7 +358,7 @@ class SecurityControllerTest extends AbstractControllerBaseTestCase
     public function testCheckAction(): void
     {
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('You must configure the check path to be handled by the firewall using form_login in your security firewall configuration.');
+        $this->expectExceptionMessageIsOrContains('You must configure the check path to be handled by the firewall using form_login in your security firewall configuration.');
 
         self::createClient(); // just to bootstrap the container
         $csrf = $this->createStub(CsrfTokenManagerInterface::class);
@@ -371,7 +371,7 @@ class SecurityControllerTest extends AbstractControllerBaseTestCase
     public function testLogoutAction(): void
     {
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('You must activate the logout in your security firewall configuration.');
+        $this->expectExceptionMessageIsOrContains('You must activate the logout in your security firewall configuration.');
 
         self::createClient(); // just to bootstrap the container
         $csrf = $this->createStub(CsrfTokenManagerInterface::class);

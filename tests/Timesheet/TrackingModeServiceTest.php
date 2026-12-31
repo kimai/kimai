@@ -46,7 +46,7 @@ class TrackingModeServiceTest extends TestCase
     public function testGetActiveModeThrowsExceptionOnlyInvalidMode(): void
     {
         $this->expectException(ServiceNotFoundException::class);
-        $this->expectExceptionMessage('You have requested a non-existent service "xxxxxx"');
+        $this->expectExceptionMessageIsOrContains('You have requested a non-existent service "xxxxxx"');
 
         $sut = (new TrackingModeServiceFactory($this))->create('xxxxxx');
 

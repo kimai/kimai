@@ -42,7 +42,7 @@ class StringFormatterTest extends AbstractFormatterTestCase
     public function testFormattedValueWithInvalidValue(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported value given, only string is supported');
+        $this->expectExceptionMessageIsOrContains('Unsupported value given, only string is supported');
 
         $spreadsheet = new Spreadsheet();
         $worksheet = $spreadsheet->getActiveSheet();

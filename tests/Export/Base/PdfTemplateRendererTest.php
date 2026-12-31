@@ -23,6 +23,7 @@ use App\Repository\Query\TimesheetQuery;
 use App\Tests\Export\Renderer\AbstractRendererTestCase;
 use App\Tests\Mocks\MetaFieldColumnSubscriberMock;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -31,8 +32,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Twig\Environment;
 
-#[CoversClass(PdfRendererTrait::class)]
-#[CoversClass(RendererTrait::class)]
+#[CoversTrait(PdfRendererTrait::class)]
+#[CoversTrait(RendererTrait::class)]
 #[CoversClass(PdfTemplateRenderer::class)]
 #[Group('integration')]
 class PdfTemplateRendererTest extends AbstractRendererTestCase

@@ -29,7 +29,7 @@ class RateFormatterTest extends TestCase
     public function testFormatValueThrowsForNonNumericValue(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only numeric values be formatted');
+        $this->expectExceptionMessageIsOrContains('Only numeric values be formatted');
 
         $formatter = new RateFormatter();
         $result = $formatter->formatValue('not a number');
@@ -60,7 +60,7 @@ class RateFormatterTest extends TestCase
     public function testFormatValueThrowsExceptionForNonNumericNonNullValue(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only numeric values be formatted');
+        $this->expectExceptionMessageIsOrContains('Only numeric values be formatted');
 
         $formatter = new RateFormatter();
         $formatter->formatValue(new \stdClass());
@@ -69,7 +69,7 @@ class RateFormatterTest extends TestCase
     public function testFormatValueThrowsExceptionFoArrayValue(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only numeric values be formatted');
+        $this->expectExceptionMessageIsOrContains('Only numeric values be formatted');
 
         $formatter = new RateFormatter();
         $formatter->formatValue([]);

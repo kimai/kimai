@@ -78,7 +78,7 @@ class MonthTest extends AbstractTimesheetTestCase
     public function testInvalidMonths(string|int $month): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid month given. Expected 1-12, received "' . ((int) $month) . '".');
+        $this->expectExceptionMessageIsOrContains('Invalid month given. Expected 1-12, received "' . ((int) $month) . '".');
         new Month($month);
     }
 

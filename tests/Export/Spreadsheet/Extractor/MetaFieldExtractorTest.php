@@ -60,7 +60,7 @@ class MetaFieldExtractorTest extends TestCase
         $sut = new MetaFieldExtractor($dispatcher);
 
         $this->expectException(ExtractorException::class);
-        $this->expectExceptionMessage('MetaFieldExtractor needs a MetaDisplayEventInterface instance for work');
+        $this->expectExceptionMessageIsOrContains('MetaFieldExtractor needs a MetaDisplayEventInterface instance for work');
 
         /* @phpstan-ignore argument.type */
         $sut->extract(new \stdClass());

@@ -76,6 +76,7 @@ class PaginatedWorkingTimeChartTest extends TestCase
         $sut->setUser(new User());
         $data = $sut->getData($sut->getOptions());
 
+        self::assertIsArray($data);
         self::assertCount(\count($expectedKeys), $data);
         foreach ($expectedKeys as $key) {
             self::assertArrayHasKey($key, $data);

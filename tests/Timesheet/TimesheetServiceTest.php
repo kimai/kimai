@@ -72,7 +72,7 @@ class TimesheetServiceTest extends TestCase
         $sut = $this->getSut($authorizationChecker);
 
         $this->expectException(AccessDeniedHttpException::class);
-        $this->expectExceptionMessage('You are not allowed to start this timesheet record');
+        $this->expectExceptionMessageIsOrContains('You are not allowed to start this timesheet record');
 
         $sut->saveTimesheet(new Timesheet());
     }
@@ -91,7 +91,7 @@ class TimesheetServiceTest extends TestCase
         $sut = $this->getSut($authorizationChecker, null, $validator);
 
         $this->expectException(ValidationFailedException::class);
-        $this->expectExceptionMessage('Validation Failed');
+        $this->expectExceptionMessageIsOrContains('Validation Failed');
 
         $sut->saveTimesheet(new Timesheet());
     }
@@ -161,7 +161,7 @@ class TimesheetServiceTest extends TestCase
         $sut = $this->getSut(null, $dispatcher);
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot create timesheet, already persisted');
+        $this->expectExceptionMessageIsOrContains('Cannot create timesheet, already persisted');
 
         $sut->restartTimesheet($timesheet, new Timesheet());
     }
@@ -206,7 +206,7 @@ class TimesheetServiceTest extends TestCase
         $sut = $this->getSut();
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot prepare timesheet, already persisted');
+        $this->expectExceptionMessageIsOrContains('Cannot prepare timesheet, already persisted');
 
         $sut->prepareNewTimesheet($timesheet);
     }

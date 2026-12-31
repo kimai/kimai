@@ -13,8 +13,9 @@ use App\Entity\CommentTableTypeTrait;
 use App\Entity\Project;
 use App\Entity\ProjectComment;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
-#[CoversClass(CommentTableTypeTrait::class)]
+#[CoversTrait(CommentTableTypeTrait::class)]
 #[CoversClass(ProjectComment::class)]
 class ProjectCommentTest extends AbstractCommentEntityTestCase
 {

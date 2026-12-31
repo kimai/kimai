@@ -159,7 +159,7 @@ class PaginationExtensionTest extends TestCase
     public function testRenderPaginationWithoutRouteName(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Pagination is missing the "routeName" option');
+        $this->expectExceptionMessageIsOrContains('Pagination is missing the "routeName" option');
 
         $sut = $this->getSut();
 

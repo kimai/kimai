@@ -18,12 +18,13 @@ use App\Project\ProjectStatisticService;
 use App\Tests\Mocks\FileHelperFactory;
 use App\Tests\TemplateSandboxTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-#[CoversClass(PDFRendererTrait::class)]
-#[CoversClass(RendererTrait::class)]
+#[CoversTrait(PdfRendererTrait::class)]
+#[CoversTrait(RendererTrait::class)]
 #[CoversClass(PDFRenderer::class)]
 #[Group('integration')]
 class PdfRendererTest extends AbstractRendererTestCase

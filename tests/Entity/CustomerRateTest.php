@@ -14,9 +14,10 @@ use App\Entity\CustomerRate;
 use App\Entity\Rate;
 use App\Entity\User;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(Rate::class)]
+#[CoversTrait(Rate::class)]
 #[CoversClass(CustomerRate::class)]
 class CustomerRateTest extends TestCase
 {

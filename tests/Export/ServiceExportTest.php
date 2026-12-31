@@ -240,7 +240,7 @@ class ServiceExportTest extends TestCase
         $query->setMaxResults(2);
 
         $this->expectException(TooManyItemsExportException::class);
-        $this->expectExceptionMessage('Limit reached! Found more than the allowed maximum of 2 items for export');
+        $this->expectExceptionMessageIsOrContains('Limit reached! Found more than the allowed maximum of 2 items for export');
 
         $sut->getExportItems($query);
     }
@@ -284,7 +284,7 @@ class ServiceExportTest extends TestCase
         $sut->addExportRepository($repository);
 
         $this->expectException(TooManyItemsExportException::class);
-        $this->expectExceptionMessage('Limit reached! Found more than the allowed maximum of 2 items for export');
+        $this->expectExceptionMessageIsOrContains('Limit reached! Found more than the allowed maximum of 2 items for export');
 
         $sut->getExportItems(new ExportQuery());
     }

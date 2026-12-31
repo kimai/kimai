@@ -32,7 +32,7 @@ class TimesheetMetaTest extends AbstractMetaEntityTestCase
     public function testSetEntityThrowsException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected instanceof Timesheet, received "App\Entity\Project"');
+        $this->expectExceptionMessageIsOrContains('Expected instanceof Timesheet, received "App\Entity\Project"');
 
         $sut = new TimesheetMeta();
         $sut->setEntity(new Project());

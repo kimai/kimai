@@ -1869,7 +1869,7 @@ class TimesheetControllerTest extends APIControllerBaseTestCase
         }
     }
 
-    #[DataProvider('getTrackingModeTestData')]
+    #[DataProvider('getTrackingModeTestData', false)]
     public function testRestartActionWithoutBeginAndTrackingMode(string $trackingMode, string $user): void
     {
         $client = $this->getClientForAuthenticatedUser($user);

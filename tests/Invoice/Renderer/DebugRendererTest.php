@@ -13,12 +13,13 @@ use App\Invoice\InvoiceItem;
 use App\Invoice\InvoiceItemHydrator;
 use App\Invoice\InvoiceModel;
 use App\Invoice\InvoiceModelHydrator;
+use App\Invoice\Renderer\AbstractRenderer;
 use App\Model\InvoiceDocument;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(DebugRenderer::class)]
+#[CoversClass(AbstractRenderer::class)]
 class DebugRendererTest extends TestCase
 {
     use RendererTestTrait;

@@ -68,7 +68,7 @@ class ClosureGuardExtensionTest extends KernelTestCase
     public function testForeignClosureIsRejectedInSandbox(string $template): void
     {
         $this->expectException(SecurityError::class);
-        $this->expectExceptionMessage('Sandboxed templates must pass arrow functions directly');
+        $this->expectExceptionMessageIsOrContains('Sandboxed templates must pass arrow functions directly');
 
         $this->createSandbox($template)->render('test', ['cb' => strtoupper(...)]);
     }
@@ -86,7 +86,7 @@ class ClosureGuardExtensionTest extends KernelTestCase
     public function testStringCallableIsRejectedInSandbox(): void
     {
         $this->expectException(Error::class);
-        $this->expectExceptionMessage('must be a Closure in sandbox mode');
+        $this->expectExceptionMessageIsOrContains('must be a Closure in sandbox mode');
 
         $this->createSandbox("{{ ['id']|map('system')|join }}")->render('test');
     }

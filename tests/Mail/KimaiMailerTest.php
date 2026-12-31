@@ -115,7 +115,7 @@ class KimaiMailerTest extends TestCase
     public function testSThrowsOnEmptyFromAddress(): void
     {
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Missing email "from" address');
+        $this->expectExceptionMessageIsOrContains('Missing email "from" address');
 
         $user = $this->createMock(User::class);
         $user->method('isEnabled')->willReturn(true);

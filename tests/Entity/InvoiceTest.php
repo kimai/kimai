@@ -59,7 +59,7 @@ class InvoiceTest extends AbstractEntityTestCase
     public function testSetInvalidStatus(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown invoice status');
+        $this->expectExceptionMessageIsOrContains('Unknown invoice status');
 
         $sut = new Invoice();
         $sut->setStatus('foo');

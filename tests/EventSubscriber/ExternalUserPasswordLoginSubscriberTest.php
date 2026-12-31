@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\EventSubscriber\ExternalUserPasswordLoginSubscriber;
 use App\Ldap\LdapBadge;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
@@ -60,16 +61,16 @@ class ExternalUserPasswordLoginSubscriberTest extends TestCase
         self::assertSame(['onCheckPassport', -10], $config);
     }
 
+    #[DoesNotPerformAssertions]
     public function testInternalUserIsAllowed(): void
     {
         $event = $this->createEvent($this->createUser(User::AUTH_INTERNAL));
 
         $sut = new ExternalUserPasswordLoginSubscriber();
         $sut->onCheckPassport($event);
-
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     public function testPassportWithoutPasswordIsIgnored(): void
     {
         $user = $this->createUser(User::AUTH_SAML);
@@ -78,18 +79,15 @@ class ExternalUserPasswordLoginSubscriberTest extends TestCase
 
         $sut = new ExternalUserPasswordLoginSubscriber();
         $sut->onCheckPassport($event);
-
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     public function testLdapUserVerifiedByLdapIsAllowed(): void
     {
         $event = $this->createEvent($this->createUser(User::AUTH_LDAP), $this->createResolvedLdapBadge());
 
         $sut = new ExternalUserPasswordLoginSubscriber();
         $sut->onCheckPassport($event);
-
-        $this->expectNotToPerformAssertions();
     }
 
     public function testSamlUserIsRejected(): void

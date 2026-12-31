@@ -59,7 +59,7 @@ class InvoiceModelTest extends TestCase
         $sut = (new InvoiceModelFactoryFactory($this))->create()->createModel($formatter, new Customer('foo'), new InvoiceTemplate(), new InvoiceQuery());
 
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('InvoiceModel::getInvoiceNumber() cannot be called before calling setNumberGenerator()');
+        $this->expectExceptionMessageIsOrContains('InvoiceModel::getInvoiceNumber() cannot be called before calling setNumberGenerator()');
         $sut->getInvoiceNumber();
     }
 

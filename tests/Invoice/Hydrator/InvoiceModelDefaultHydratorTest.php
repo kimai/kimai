@@ -53,7 +53,7 @@ class InvoiceModelDefaultHydratorTest extends TestCase
     public function testHydrateThrowsOnMissing(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('InvoiceModel needs a calculator');
+        $this->expectExceptionMessageIsOrContains('InvoiceModel needs a calculator');
 
         $model = $this->getInvoiceModel();
 

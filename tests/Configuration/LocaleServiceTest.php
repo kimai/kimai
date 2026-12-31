@@ -103,7 +103,7 @@ class LocaleServiceTest extends TestCase
     public function testInvalidLocaleWithGivenLocale(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown locale given: xx');
+        $this->expectExceptionMessageIsOrContains('Unknown locale given: xx');
 
         $sut = $this->getSut($this->getDefaultSettings());
         $sut->getDateFormat('xx');
