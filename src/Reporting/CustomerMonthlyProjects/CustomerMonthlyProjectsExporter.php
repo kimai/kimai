@@ -14,13 +14,17 @@ use App\Utils\Duration;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Border;
+use OpenSpout\Common\Entity\Style\BorderName;
 use OpenSpout\Common\Entity\Style\BorderPart;
+use OpenSpout\Common\Entity\Style\BorderStyle;
+use OpenSpout\Common\Entity\Style\BorderWidth;
 use OpenSpout\Common\Entity\Style\CellAlignment;
 use OpenSpout\Common\Entity\Style\CellVerticalAlignment;
 use OpenSpout\Common\Entity\Style\Color;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Entity\SheetView;
 use OpenSpout\Writer\XLSX\Options;
+use OpenSpout\Writer\XLSX\Properties;
 use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -72,7 +76,7 @@ final class CustomerMonthlyProjectsExporter
         $lastColumn = self::FIRST_ACTIVITY_COLUMN + ($activityCount * 3);
 
         // column widths are one-based, all other column indexes are zero-based
-        $options = new Options();
+        $options = new Options(properties: new Properties(creator: Constants::SOFTWARE));
         $options->setColumnWidth(self::COLUMN_WIDTH_CUSTOMER, 1);
         $options->setColumnWidth(self::COLUMN_WIDTH_PROJECT, 2);
         for ($i = 0; $i < $activityCount; $i++) {
@@ -84,27 +88,30 @@ final class CustomerMonthlyProjectsExporter
 
         $writer = new Writer($options);
         $writer->openToFile($filename);
-        $writer->setCreator(Constants::SOFTWARE);
 
-        $sheetView = new SheetView();
-        $sheetView->setFreezeRow(3);
-        $sheetView->setFreezeColumn('C');
-        $writer->getCurrentSheet()->setSheetView($sheetView);
+        $writer->getCurrentSheet()->setSheetView(new SheetView(freezeRow: 3, freezeColumn: 'C'));
 
-        $headerStyle = new Style();
-        $headerStyle->setFontBold();
-        $headerStyle->setBackgroundColor('EEEEEE');
-        $headerStyle->setCellAlignment(CellAlignment::CENTER);
-        $headerStyle->setCellVerticalAlignment(CellVerticalAlignment::CENTER);
-
-        $customerStyle = new Style();
-        $customerStyle->setFontBold();
-        // the line above each customer row separates the customers
-        $customerStyle->setBorder(new Border(new BorderPart(Border::TOP, Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)));
-
-        $projectStyle = new Style();
-        $projectStyle->setFontBold();
-        $projectStyle->setCellVerticalAlignment(CellVerticalAlignment::CENTER);
+        $headerStyle = new Style(
+            fontBold: true,
+            fontSize: Options::DEFAULT_FONT_SIZE,
+            fontName: Options::DEFAULT_FONT_NAME,
+            cellAlignment: CellAlignment::CENTER,
+            cellVerticalAlignment: CellVerticalAlignment::CENTER,
+            backgroundColor: 'EEEEEE',
+        );
+        $customerStyle = new Style(
+            fontBold: true,
+            fontSize: Options::DEFAULT_FONT_SIZE,
+            fontName: Options::DEFAULT_FONT_NAME,
+            // the line above each customer row separates the customers
+            border: new Border(new BorderPart(BorderName::TOP, Color::BLACK, BorderWidth::THIN, BorderStyle::SOLID)),
+        );
+        $projectStyle = new Style(
+            fontBold: true,
+            fontSize: Options::DEFAULT_FONT_SIZE,
+            fontName: Options::DEFAULT_FONT_NAME,
+            cellVerticalAlignment: CellVerticalAlignment::CENTER,
+        );
 
         $valueTitle = $this->translator->trans(match ($dataType) {
             'rate' => 'revenue',
@@ -113,28 +120,28 @@ final class CustomerMonthlyProjectsExporter
         });
 
         // ---------------- header: two rows ----------------
-        $row1 = [Cell::fromValue($this->translator->trans('customer')), Cell::fromValue($this->translator->trans('project'))];
-        $row2 = [Cell::fromValue(null), Cell::fromValue(null)];
+        $row1 = [Cell::fromValue($this->translator->trans('customer'), $headerStyle), Cell::fromValue($this->translator->trans('project'), $headerStyle)];
+        $row2 = [Cell::fromValue(null, $headerStyle), Cell::fromValue(null, $headerStyle)];
         $userTitle = $this->translator->trans('user');
         $sumTitle = $this->translator->trans('sum.total');
         foreach ($activities as $i => $activity) {
             $column = $this->getUserColumn($i);
-            $row1[] = Cell::fromValue($activity['name'] ?? '');
-            $row1[] = Cell::fromValue(null);
-            $row1[] = Cell::fromValue(null);
-            $row2[] = Cell::fromValue($userTitle);
-            $row2[] = Cell::fromValue($valueTitle);
-            $row2[] = Cell::fromValue($sumTitle);
+            $row1[] = Cell::fromValue($activity['name'] ?? '', $headerStyle);
+            $row1[] = Cell::fromValue(null, $headerStyle);
+            $row1[] = Cell::fromValue(null, $headerStyle);
+            $row2[] = Cell::fromValue($userTitle, $headerStyle);
+            $row2[] = Cell::fromValue($valueTitle, $headerStyle);
+            $row2[] = Cell::fromValue($sumTitle, $headerStyle);
             $options->mergeCells($column, 1, $column + 2, 1);
         }
-        $row1[] = Cell::fromValue($valueTitle);
-        $row2[] = Cell::fromValue(null);
+        $row1[] = Cell::fromValue($valueTitle, $headerStyle);
+        $row2[] = Cell::fromValue(null, $headerStyle);
         $options->mergeCells(0, 1, 0, 2);
         $options->mergeCells(1, 1, 1, 2);
         $options->mergeCells($lastColumn, 1, $lastColumn, 2);
 
-        $writer->addRow(new Row($row1, $headerStyle));
-        $writer->addRow(new Row($row2, $headerStyle));
+        $writer->addRow(new Row($row1));
+        $writer->addRow(new Row($row2));
         $currentRow = 3;
 
         // ---------------- body ----------------
@@ -148,11 +155,11 @@ final class CustomerMonthlyProjectsExporter
 
             if ($customer !== $project['customer_id']) {
                 $customer = $project['customer_id'];
-                $cells = [Cell::fromValue($project['customer'] ?? '')];
+                $cells = [Cell::fromValue($project['customer'] ?? '', $customerStyle)];
                 for ($i = 1; $i <= $lastColumn; $i++) {
-                    $cells[] = Cell::fromValue(null);
+                    $cells[] = Cell::fromValue(null, $customerStyle);
                 }
-                $writer->addRow(new Row($cells, $customerStyle));
+                $writer->addRow(new Row($cells));
                 $currentRow++;
             }
 
@@ -243,10 +250,12 @@ final class CustomerMonthlyProjectsExporter
         }
 
         if (!\array_key_exists($format, $this->valueStyles)) {
-            $style = new Style();
-            $style->setFormat($format);
-            $style->setCellVerticalAlignment(CellVerticalAlignment::CENTER);
-            $this->valueStyles[$format] = $style;
+            $this->valueStyles[$format] = new Style(
+                fontSize: Options::DEFAULT_FONT_SIZE,
+                fontName: Options::DEFAULT_FONT_NAME,
+                cellVerticalAlignment: CellVerticalAlignment::CENTER,
+                format: $format,
+            );
         }
 
         return $this->valueStyles[$format];

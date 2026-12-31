@@ -9,12 +9,14 @@
 
 namespace App\Export\Package;
 
-use App\Constants;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Border;
+use OpenSpout\Common\Entity\Style\BorderName;
 use OpenSpout\Common\Entity\Style\BorderPart;
+use OpenSpout\Common\Entity\Style\BorderStyle;
+use OpenSpout\Common\Entity\Style\BorderWidth;
 use OpenSpout\Common\Entity\Style\Color;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\AbstractWriterMultiSheets;
@@ -22,12 +24,13 @@ use OpenSpout\Writer\AutoFilter;
 use OpenSpout\Writer\CSV\Writer as CSVWriter;
 use OpenSpout\Writer\WriterInterface;
 use OpenSpout\Writer\XLSX\Entity\SheetView;
+use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Writer\XLSX\Writer as XLSXWriter;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SpoutSpreadsheet implements SpreadsheetPackage
 {
-    /** @var array<int, Style|null> */
+    /** @var array<int, Style> */
     private array $styles = [];
 
     public function __construct(
@@ -48,24 +51,29 @@ class SpoutSpreadsheet implements SpreadsheetPackage
             throw new \InvalidArgumentException('At least one column is required');
         }
 
+        $headerStyle = new Style(
+            fontBold: true,
+            fontSize: Options::DEFAULT_FONT_SIZE,
+            fontName: Options::DEFAULT_FONT_NAME,
+            shouldWrapText: false,
+            shouldShrinkToFit: true,
+            border: new Border(new BorderPart(BorderName::BOTTOM, Color::BLACK, BorderWidth::THIN, BorderStyle::SOLID)),
+            backgroundColor: 'EEEEEE',
+        );
+
         $tmp = [];
         $i = 0;
         foreach ($columns as $column) {
             $title = $this->translator->trans($column->getHeader(), [], null, $this->locale);
-            $tmp[] = Cell::fromValue($title);
-            $style = null;
-            if (($format = $column->getFormat()) !== null) {
-                $style = (new Style())->setFormat($format);
-            }
-            $this->styles[$i++] = $style;
+            $tmp[] = Cell::fromValue($title, $headerStyle);
+            $this->styles[$i++] = new Style(
+                fontSize: Options::DEFAULT_FONT_SIZE,
+                fontName: Options::DEFAULT_FONT_NAME,
+                shouldWrapText: false,
+                shouldShrinkToFit: true,
+                format: $column->getFormat(),
+            );
         }
-
-        $style = new Style();
-        $style->setShouldWrapText(false);
-        $style->setShouldShrinkToFit(true);
-        $style->setBackgroundColor('EEEEEE');
-        $style->setBorder(new Border(new BorderPart(Border::BOTTOM, Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)));
-        $style->setFontBold();
 
         if ($this->writer instanceof XLSXWriter) {
             $autoFilter = new AutoFilter(0, 1, $columnCounter - 1, 1);
@@ -85,7 +93,7 @@ class SpoutSpreadsheet implements SpreadsheetPackage
             }
         }
 
-        $this->writer->addRow(new Row($tmp, $style));
+        $this->writer->addRow(new Row($tmp));
     }
 
     /**
@@ -94,30 +102,28 @@ class SpoutSpreadsheet implements SpreadsheetPackage
      */
     public function addRow(array $columns, array $options = []): void
     {
-        $style = new Style();
-        $style->setShouldWrapText(false);
-        $style->setShouldShrinkToFit(true);
-
         $isTotalsRow = \array_key_exists('totals', $options) && $options['totals'] === true;
-        if ($isTotalsRow) {
-            if ($this->writer instanceof CSVWriter) {
-                return;
-            }
-            $style->setBorder(new Border(new BorderPart(Border::TOP, Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)));
-            $style->setFontBold();
+        if ($isTotalsRow && $this->writer instanceof CSVWriter) {
+            return;
         }
+
+        $border = new Border(new BorderPart(BorderName::TOP, Color::BLACK, BorderWidth::THIN, BorderStyle::SOLID));
 
         $tmp = [];
         $i = 0;
         foreach ($columns as $column) {
+            $style = $this->styles[$i++];
+            if ($isTotalsRow) {
+                $style = $style->withFontBold(true)->withBorder($border);
+            }
             if (!$isTotalsRow && \is_string($column)) {
-                $tmp[] = new StringCell($column, $this->styles[$i++]);
+                $tmp[] = new StringCell($column, $style);
             } else {
-                $tmp[] = Cell::fromValue($column, $this->styles[$i++]); // @phpstan-ignore argument.type
+                $tmp[] = Cell::fromValue($column, $style); // @phpstan-ignore argument.type
             }
         }
 
-        $this->writer->addRow(new Row($tmp, $style));
+        $this->writer->addRow(new Row($tmp));
     }
 
     public function open(string $filename): void
@@ -128,8 +134,7 @@ class SpoutSpreadsheet implements SpreadsheetPackage
             $sheetView = new SheetView();
 
             // deactivated, because the column order is now configurable
-            //$sheetView->setFreezeColumn('D');
-            //$sheetView->setFreezeRow(2);
+            //$sheetView = new SheetView(freezeRow: 2, freezeColumn: 'D');
 
             $this->writer->getCurrentSheet()->setSheetView($sheetView);
         }
@@ -137,10 +142,6 @@ class SpoutSpreadsheet implements SpreadsheetPackage
 
     public function save(): void
     {
-        if ($this->writer instanceof XLSXWriter) {
-            $this->writer->setCreator(Constants::SOFTWARE);
-        }
-
         $this->writer->close();
     }
 }

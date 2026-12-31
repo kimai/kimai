@@ -11,5 +11,8 @@ namespace App\Export\Package\CellFormatter;
 
 interface CellWithFormatInterface
 {
+    /**
+     * @return non-empty-string
+     */
     public function getFormat(): string;
 }

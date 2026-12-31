@@ -15,12 +15,16 @@ use App\Model\ProjectBudgetStatisticModel;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Border;
+use OpenSpout\Common\Entity\Style\BorderName;
 use OpenSpout\Common\Entity\Style\BorderPart;
+use OpenSpout\Common\Entity\Style\BorderStyle;
+use OpenSpout\Common\Entity\Style\BorderWidth;
 use OpenSpout\Common\Entity\Style\Color;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\AutoFilter;
 use OpenSpout\Writer\XLSX\Entity\SheetView;
 use OpenSpout\Writer\XLSX\Options;
+use OpenSpout\Writer\XLSX\Properties;
 use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -38,11 +42,6 @@ final class ProjectDateRangeExporter
     private const COLUMN_WIDTH_NAME = 30;
     private const COLUMN_WIDTH_VALUE = 15;
 
-    /**
-     * @var array<string, Style>
-     */
-    private array $styles = [];
-
     public function __construct(private readonly TranslatorInterface $translator)
     {
     }
@@ -59,8 +58,6 @@ final class ProjectDateRangeExporter
             throw new \Exception('Could not open temporary file');
         }
 
-        $this->styles = [];
-
         $header = ['customer'];
         if (!$groupByCustomer) {
             $header[] = 'project';
@@ -74,28 +71,31 @@ final class ProjectDateRangeExporter
         $columnCount = \count($header);
         $nameColumns = $groupByCustomer ? 1 : 2;
 
-        $options = new Options();
+        $options = new Options(properties: new Properties(creator: Constants::SOFTWARE));
         $options->setColumnWidthForRange(self::COLUMN_WIDTH_NAME, 1, $nameColumns);
         $options->setColumnWidthForRange(self::COLUMN_WIDTH_VALUE, $nameColumns + 1, $columnCount);
 
         $writer = new Writer($options);
         $writer->openToFile($filename);
-        $writer->setCreator(Constants::SOFTWARE);
 
-        $sheetView = new SheetView();
-        $sheetView->setFreezeRow(2);
-        $writer->getCurrentSheet()->setSheetView($sheetView);
+        $writer->getCurrentSheet()->setSheetView(new SheetView(freezeRow: 2));
 
-        $headerStyle = new Style();
-        $headerStyle->setFontBold();
-        $headerStyle->setBackgroundColor('EEEEEE');
-        $headerStyle->setBorder(new Border(new BorderPart(Border::BOTTOM, Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)));
+        $headerStyle = new Style(
+            fontBold: true,
+            fontSize: Options::DEFAULT_FONT_SIZE,
+            fontName: Options::DEFAULT_FONT_NAME,
+            border: new Border(new BorderPart(BorderName::BOTTOM, Color::BLACK, BorderWidth::THIN, BorderStyle::SOLID)),
+            backgroundColor: 'EEEEEE',
+        );
+        $rowStyle = new Style(fontSize: Options::DEFAULT_FONT_SIZE, fontName: Options::DEFAULT_FONT_NAME);
+        $totalsStyle = new Style(
+            fontBold: true,
+            fontSize: Options::DEFAULT_FONT_SIZE,
+            fontName: Options::DEFAULT_FONT_NAME,
+            border: new Border(new BorderPart(BorderName::TOP, Color::BLACK, BorderWidth::THIN, BorderStyle::SOLID)),
+        );
 
-        $totalsStyle = new Style();
-        $totalsStyle->setFontBold();
-        $totalsStyle->setBorder(new Border(new BorderPart(Border::TOP, Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)));
-
-        $writer->addRow(new Row(array_map(fn (string $title): Cell => Cell::fromValue($this->translator->trans($title)), $header), $headerStyle));
+        $writer->addRow(new Row(array_map(fn (string $title): Cell => Cell::fromValue($this->translator->trans($title), $headerStyle), $header)));
         $currentRow = 1;
 
         uasort($entries, fn (array $a, array $b): int => $a['customer']->getName() <=> $b['customer']->getName());
@@ -128,13 +128,13 @@ final class ProjectDateRangeExporter
                 $customerCosts += $costs;
 
                 if (!$groupByCustomer) {
-                    $writer->addRow(new Row($this->createCells([$customer->getName(), $project->getProject()->getName()], $duration, $revenue, $costs, $currency, $showRates)));
+                    $writer->addRow(new Row($this->createCells([$customer->getName(), $project->getProject()->getName()], $duration, $revenue, $costs, $currency, $showRates, $rowStyle)));
                     $currentRow++;
                 }
             }
 
             if ($groupByCustomer) {
-                $writer->addRow(new Row($this->createCells([$customer->getName()], $customerDuration, $customerRevenue, $customerCosts, $currency, $showRates)));
+                $writer->addRow(new Row($this->createCells([$customer->getName()], $customerDuration, $customerRevenue, $customerCosts, $currency, $showRates, $rowStyle)));
                 $currentRow++;
             }
 
@@ -152,7 +152,7 @@ final class ProjectDateRangeExporter
         if (!$groupByCustomer) {
             $names[] = null;
         }
-        $writer->addRow(new Row($this->createCells($names, $totalDuration, $totalRevenue, $totalCosts, $totalsCurrency, $showRates), $totalsStyle));
+        $writer->addRow(new Row($this->createCells($names, $totalDuration, $totalRevenue, $totalCosts, $totalsCurrency, $showRates, $totalsStyle)));
 
         $writer->close();
 
@@ -163,14 +163,14 @@ final class ProjectDateRangeExporter
      * @param array<string|null> $names
      * @return array<Cell>
      */
-    private function createCells(array $names, int $duration, float $revenue, float $costs, ?string $currency, bool $showRates): array
+    private function createCells(array $names, int $duration, float $revenue, float $costs, ?string $currency, bool $showRates, Style $style): array
     {
-        $cells = array_map(fn (?string $name): Cell => Cell::fromValue($name), $names);
+        $cells = array_map(fn (?string $name): Cell => Cell::fromValue($name, $style), $names);
         // Excel stores durations as fraction of days
-        $cells[] = Cell::fromValue($duration / 86400, $this->getStyle(self::DURATION_FORMAT));
+        $cells[] = Cell::fromValue($duration / 86400, $style->withFormat(self::DURATION_FORMAT));
 
         if ($showRates) {
-            $moneyStyle = $this->getStyle($this->getMoneyFormat($currency));
+            $moneyStyle = $style->withFormat($this->getMoneyFormat($currency));
             foreach ([$revenue, $costs, $revenue - $costs] as $value) {
                 $cells[] = Cell::fromValue(round($value, 2), $moneyStyle);
             }
@@ -188,16 +188,5 @@ final class ProjectDateRangeExporter
         }
 
         return self::MONEY_FORMAT . ' "' . $currency . '"';
-    }
-
-    private function getStyle(string $format): Style
-    {
-        if (!\array_key_exists($format, $this->styles)) {
-            $style = new Style();
-            $style->setFormat($format);
-            $this->styles[$format] = $style;
-        }
-
-        return $this->styles[$format];
     }
 }
