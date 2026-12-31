@@ -9,9 +9,10 @@
 
 namespace App\Tests\Widget\Type;
 
+use App\Widget\Type\AbstractWidgetType;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(More::class)]
+#[CoversClass(AbstractWidgetType::class)]
 class MoreTest extends AbstractWidgetTypeTestCase
 {
     public function createSut(): More

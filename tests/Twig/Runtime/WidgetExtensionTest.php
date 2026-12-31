@@ -64,7 +64,7 @@ class WidgetExtensionTest extends TestCase
     public function testRenderWidgetForInvalidValue(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Widget must be either a WidgetInterface or a string');
+        $this->expectExceptionMessageIsOrContains('Widget must be either a WidgetInterface or a string');
 
         $sut = $this->getSut();
         /* @phpstan-ignore argument.type */
@@ -74,7 +74,7 @@ class WidgetExtensionTest extends TestCase
     public function testRenderWidgetForUnknownWidget(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown widget "test" requested');
+        $this->expectExceptionMessageIsOrContains('Unknown widget "test" requested');
 
         $sut = $this->getSut(false);
         $sut->renderWidget($this->getEnvironment(), 'test');

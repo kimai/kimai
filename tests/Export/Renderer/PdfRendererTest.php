@@ -20,11 +20,12 @@ use App\Tests\TemplateCheckTrait;
 use App\Tests\TemplateSandboxTrait;
 use App\Tests\TwigAppVariableTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Group;
 use Twig\Sandbox\SecurityError;
 
-#[CoversClass(PDFRendererTrait::class)]
-#[CoversClass(RendererTrait::class)]
+#[CoversTrait(PdfRendererTrait::class)]
+#[CoversTrait(RendererTrait::class)]
 #[CoversClass(PDFRenderer::class)]
 #[Group('integration')]
 class PdfRendererTest extends AbstractRendererTestCase

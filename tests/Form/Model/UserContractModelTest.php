@@ -82,7 +82,7 @@ class UserContractModelTest extends TestCase
         $sut = new UserContractModel(new User());
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid value passed');
+        $this->expectExceptionMessageIsOrContains('Invalid value passed');
 
         $sut->__set('customContractField', ['invalid']);
     }

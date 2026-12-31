@@ -112,7 +112,7 @@ class ChangePasswordCommandTest extends KernelTestCase
     public function testWithMissingUsername(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Not enough arguments (missing: "username").');
+        $this->expectExceptionMessageIsOrContains('Not enough arguments (missing: "username").');
 
         $this->callCommand(null, '1234567890');
     }

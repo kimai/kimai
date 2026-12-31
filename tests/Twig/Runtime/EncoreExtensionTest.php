@@ -66,7 +66,7 @@ class EncoreExtensionTest extends TestCase
     public function testGetEncoreEntryCssSourceRejectsUnknownPackage(): void
     {
         $this->expectException(RuntimeError::class);
-        $this->expectExceptionMessage('Unknown CSS package requested: blub');
+        $this->expectExceptionMessageIsOrContains('Unknown CSS package requested: blub');
 
         $sut = $this->getSut([], false);
         $sut->getEncoreEntryCssSource('blub');

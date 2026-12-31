@@ -23,6 +23,7 @@ class ProjectEditFormTest extends TypeTestCase
         $form = $this->factory->createBuilder(ProjectEditForm::class, $model);
 
         $attr = $form->getFormConfig()->getOption('attr');
+        self::assertIsArray($attr);
         self::assertArrayHasKey('data-form-event', $attr);
         self::assertEquals('kimai.projectUpdate', $attr['data-form-event']);
 

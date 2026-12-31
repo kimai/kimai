@@ -119,7 +119,7 @@ class DurationStringToSecondsTransformerTest extends TestCase
         ];
     }
 
-    #[DataProvider('getNegativeTestDataReverseTransform')]
+    #[DataProvider('getNegativeTestDataReverseTransform', false)]
     public function testNegativeReverseTransformThrowsExceptionByDefault(string $transform): void
     {
         $this->expectException(TransformationFailedException::class);

@@ -40,7 +40,7 @@ class TimeFormatValidatorTest extends ConstraintValidatorTestCase
     public function testWrongValueThrowsException(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Expected argument of type "string", "stdClass" given');
+        $this->expectExceptionMessageIsOrContains('Expected argument of type "string", "stdClass" given');
 
         $this->validator->validate(new \stdClass(), new TimeFormat());
     }

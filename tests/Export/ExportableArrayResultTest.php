@@ -102,7 +102,7 @@ class ExportableArrayResultTest extends TestCase
         $sut = new ExportableArrayResult([new Timesheet()]);
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Found export item with empty project or customer');
+        $this->expectExceptionMessageIsOrContains('Found export item with empty project or customer');
 
         $sut->getStatistic();
     }
@@ -115,7 +115,7 @@ class ExportableArrayResultTest extends TestCase
         $sut = new ExportableArrayResult([$timesheet]);
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Found export item with empty project or customer');
+        $this->expectExceptionMessageIsOrContains('Found export item with empty project or customer');
 
         $sut->getStatistic();
     }

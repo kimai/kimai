@@ -32,7 +32,7 @@ class ProjectMetaTest extends AbstractMetaEntityTestCase
     public function testSetEntityThrowsException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected instanceof Project, received "App\Entity\Customer"');
+        $this->expectExceptionMessageIsOrContains('Expected instanceof Project, received "App\Entity\Customer"');
 
         $sut = new ProjectMeta();
         $sut->setEntity(new Customer('foo'));

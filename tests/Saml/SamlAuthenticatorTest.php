@@ -219,7 +219,7 @@ class SamlAuthenticatorTest extends TestCase
         );
 
         $this->expectException(AuthenticationException::class);
-        $this->expectExceptionMessage('Signature validation failed');
+        $this->expectExceptionMessageIsOrContains('Signature validation failed');
 
         $sut->authenticate(Request::create('/saml_acs', 'POST'));
     }
@@ -254,7 +254,7 @@ class SamlAuthenticatorTest extends TestCase
         );
 
         $this->expectException(AuthenticationException::class);
-        $this->expectExceptionMessage('SAML response was already used');
+        $this->expectExceptionMessageIsOrContains('SAML response was already used');
 
         $sut->authenticate(Request::create('/saml_acs', 'POST'));
     }
@@ -282,7 +282,7 @@ class SamlAuthenticatorTest extends TestCase
         );
 
         $this->expectException(AuthenticationException::class);
-        $this->expectExceptionMessage('SAML response was already used');
+        $this->expectExceptionMessageIsOrContains('SAML response was already used');
 
         $sut->authenticate(Request::create('/saml_acs', 'POST'));
     }
@@ -322,7 +322,7 @@ class SamlAuthenticatorTest extends TestCase
         );
 
         $this->expectException(AuthenticationException::class);
-        $this->expectExceptionMessage('SAML response was already used');
+        $this->expectExceptionMessageIsOrContains('SAML response was already used');
 
         $sut->authenticate(Request::create('/saml_acs', 'POST'));
     }
@@ -385,7 +385,7 @@ class SamlAuthenticatorTest extends TestCase
         );
 
         $this->expectException(AuthenticationException::class);
-        $this->expectExceptionMessage("Attribute 'uid' not found in SAML data");
+        $this->expectExceptionMessageIsOrContains("Attribute 'uid' not found in SAML data");
 
         $sut->authenticate(Request::create('/saml_acs', 'POST'));
     }

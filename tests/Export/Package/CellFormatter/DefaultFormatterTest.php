@@ -38,7 +38,7 @@ class DefaultFormatterTest extends TestCase
     public function testFormatValueThrowsExceptionForNonScalar(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only scalar values are supported');
+        $this->expectExceptionMessageIsOrContains('Only scalar values are supported');
 
         $formatter = new DefaultFormatter();
         $formatter->formatValue([]);
@@ -47,7 +47,7 @@ class DefaultFormatterTest extends TestCase
     public function testFormatValueThrowsExceptionForObject(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only scalar values are supported');
+        $this->expectExceptionMessageIsOrContains('Only scalar values are supported');
 
         $formatter = new DefaultFormatter();
         $formatter->formatValue(new \stdClass());

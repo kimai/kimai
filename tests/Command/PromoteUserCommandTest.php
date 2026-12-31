@@ -128,7 +128,7 @@ class PromoteUserCommandTest extends KernelTestCase
     public function testPromoteRoleAndSuperFails(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('You can pass either the role or the --super option (but not both simultaneously).');
+        $this->expectExceptionMessageIsOrContains('You can pass either the role or the --super option (but not both simultaneously).');
 
         $this->callCommand('john_user', 'ROLE_TEAMLEAD', true);
     }
@@ -136,7 +136,7 @@ class PromoteUserCommandTest extends KernelTestCase
     public function testWithMissingUsername(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Not enough arguments (missing: "username").');
+        $this->expectExceptionMessageIsOrContains('Not enough arguments (missing: "username").');
 
         $this->callCommand(null, null, true);
     }

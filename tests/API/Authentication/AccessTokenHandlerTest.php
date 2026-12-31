@@ -31,7 +31,7 @@ class AccessTokenHandlerTest extends TestCase
     public function testUnknownToken(): void
     {
         $this->expectException(BadCredentialsException::class);
-        $this->expectExceptionMessage('Invalid credentials.');
+        $this->expectExceptionMessageIsOrContains('Invalid credentials.');
         $sut = $this->getSut();
         $sut->getUserBadgeFrom('foo');
     }
@@ -44,7 +44,7 @@ class AccessTokenHandlerTest extends TestCase
         $accessToken->setExpiresAt(new \DateTimeImmutable('-1 day'));
 
         $this->expectException(BadCredentialsException::class);
-        $this->expectExceptionMessage('Invalid token.');
+        $this->expectExceptionMessageIsOrContains('Invalid token.');
         $sut = $this->getSut($accessToken);
         $sut->getUserBadgeFrom('foo');
     }

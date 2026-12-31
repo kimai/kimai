@@ -32,7 +32,7 @@ class InvoiceTemplateMetaTest extends AbstractMetaEntityTestCase
     public function testSetEntityThrowsException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected instanceof InvoiceTemplate, received "App\Entity\Timesheet"');
+        $this->expectExceptionMessageIsOrContains('Expected instanceof InvoiceTemplate, received "App\Entity\Timesheet"');
 
         $sut = new InvoiceTemplateMeta();
         $sut->setEntity(new Timesheet());

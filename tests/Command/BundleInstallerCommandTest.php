@@ -66,7 +66,7 @@ class BundleInstallerCommandTest extends KernelTestCase
     public function testInvalidNamespaceWillRaiseException(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Unsupported namespace given, expected "KimaiPlugin" but received "App". Please overwrite getBundleName() and return the correct bundle name.');
+        $this->expectExceptionMessageIsOrContains('Unsupported namespace given, expected "KimaiPlugin" but received "App". Please overwrite getBundleName() and return the correct bundle name.');
 
         $command = $this->getCommand(InvalidNamespaceTestBundleInstallerCommand::class);
         $commandTester = new CommandTester($command);

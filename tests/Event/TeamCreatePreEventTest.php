@@ -14,7 +14,7 @@ use App\Event\AbstractTeamEvent;
 use App\Event\TeamCreatePreEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(AbstractTeamEventTestCase::class)]
+#[CoversClass(AbstractTeamEvent::class)]
 #[CoversClass(TeamCreatePreEvent::class)]
 class TeamCreatePreEventTest extends AbstractTeamEventTestCase
 {

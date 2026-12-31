@@ -37,7 +37,7 @@ class ColumnTest extends TestCase
     public function testThrowsOnMissiungExtractor(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Missing extractor on column: testName');
+        $this->expectExceptionMessageIsOrContains('Missing extractor on column: testName');
 
         $formatter = $this->createStub(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);
@@ -68,7 +68,7 @@ class ColumnTest extends TestCase
     public function testExtractThrowsExceptionWhenExtractorIsNull(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Missing extractor on column: testName');
+        $this->expectExceptionMessageIsOrContains('Missing extractor on column: testName');
 
         $formatter = $this->createStub(CellFormatterInterface::class);
         $column = new Column('testName', $formatter);

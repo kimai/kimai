@@ -52,7 +52,7 @@ class WorkingTimeModeFactoryTest extends TestCase
     public function testException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown working contract mode: foo');
+        $this->expectExceptionMessageIsOrContains('Unknown working contract mode: foo');
 
         $sut = new WorkingTimeModeFactory([], new NullLogger());
         $sut->getMode('foo');

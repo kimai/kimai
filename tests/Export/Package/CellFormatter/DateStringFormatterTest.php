@@ -35,7 +35,7 @@ class DateStringFormatterTest extends TestCase
     public function testFormatValueThrowsExceptionForNonDateTime(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only DateTimeInterface can be formatted');
+        $this->expectExceptionMessageIsOrContains('Only DateTimeInterface can be formatted');
 
         $formatter = new DateStringFormatter();
         $formatter->formatValue('not a date');

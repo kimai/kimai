@@ -23,7 +23,7 @@ class LdapUserProviderTest extends TestCase
     public function testLoadUserByIdentifierReturnsNull(): void
     {
         $this->expectException(UserNotFoundException::class);
-        $this->expectExceptionMessage('User "test" not found');
+        $this->expectExceptionMessageIsOrContains('User "test" not found');
 
         $manager = $this->getMockBuilder(LdapManager::class)->disableOriginalConstructor()->onlyMethods(['findUserByUsername'])->getMock();
         $manager->expects($this->once())->method('findUserByUsername')->willReturn(null);
@@ -66,7 +66,7 @@ class LdapUserProviderTest extends TestCase
     public function testRefreshUserThrowsExceptionOnNonLdapUser(): void
     {
         $this->expectException(UnsupportedUserException::class);
-        $this->expectExceptionMessage('Account "foobar" is not a registered LDAP user.');
+        $this->expectExceptionMessageIsOrContains('Account "foobar" is not a registered LDAP user.');
 
         $user = new User();
         $user->setUserIdentifier('foobar');

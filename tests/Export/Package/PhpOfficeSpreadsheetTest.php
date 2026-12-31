@@ -55,7 +55,7 @@ class PhpOfficeSpreadsheetTest extends TestCase
     public function testsaveThrowsExceptionWhenFilenameIsNull(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Need to call open() first before save()');
+        $this->expectExceptionMessageIsOrContains('Need to call open() first before save()');
 
         $spreadsheetPackage = $this->createSut();
         $spreadsheetPackage->save();
@@ -76,7 +76,7 @@ class PhpOfficeSpreadsheetTest extends TestCase
     public function testsaveThrowsExceptionWhenSpreadsheetIsNull(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Cannot re-use spreadsheet after calling save()');
+        $this->expectExceptionMessageIsOrContains('Cannot re-use spreadsheet after calling save()');
 
         $spreadsheetPackage = $this->createSut();
         $spreadsheetPackage->open($this->filename);
@@ -118,7 +118,7 @@ class PhpOfficeSpreadsheetTest extends TestCase
     public function testaddRowThrowsExceptionWhenSpreadsheetIsNull(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Cannot re-use spreadsheet after calling save()');
+        $this->expectExceptionMessageIsOrContains('Cannot re-use spreadsheet after calling save()');
 
         $spreadsheetPackage = $this->createSut();
         $spreadsheetPackage->open($this->filename);

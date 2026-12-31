@@ -132,7 +132,7 @@ class ConfigurationTest extends TestCase
         $sut = $this->createExtension($this->getDefaultSettings());
 
         $this->expectException(SecurityError::class);
-        $this->expectExceptionMessage(\sprintf('Templates cannot access security configuration %s.', $name));
+        $this->expectExceptionMessageIsOrContains(\sprintf('Templates cannot access security configuration %s.', $name));
 
         $sut->get($this->createEnvironment(), $name);
     }
@@ -143,7 +143,7 @@ class ConfigurationTest extends TestCase
         $sandbox = $this->createSandbox(\sprintf('{{ config("%s") }}', $name));
 
         $this->expectException(SecurityError::class);
-        $this->expectExceptionMessage(\sprintf('Templates cannot access security configuration %s', $name));
+        $this->expectExceptionMessageIsOrContains(\sprintf('Templates cannot access security configuration %s', $name));
 
         $sandbox->render('template');
     }
@@ -153,7 +153,7 @@ class ConfigurationTest extends TestCase
         $sandbox = $this->createSandbox('{{ config("showAbout") ? "1" : "0" }}');
 
         $this->expectException(SecurityError::class);
-        $this->expectExceptionMessage('Sandboxed template tried to access configuration key: showAbout');
+        $this->expectExceptionMessageIsOrContains('Sandboxed template tried to access configuration key: showAbout');
 
         $sandbox->render('template');
     }

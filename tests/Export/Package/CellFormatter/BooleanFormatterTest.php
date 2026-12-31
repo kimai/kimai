@@ -68,7 +68,7 @@ class BooleanFormatterTest extends TestCase
     public function testFormatValueThrowsExceptionForNonScalar(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only scalar values are supported');
+        $this->expectExceptionMessageIsOrContains('Only scalar values are supported');
 
         $formatter = new BooleanFormatter();
         $formatter->formatValue([]);

@@ -32,7 +32,7 @@ class CustomerMetaTest extends AbstractMetaEntityTestCase
     public function testSetEntityThrowsException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected instanceof Customer, received "App\Entity\Activity"');
+        $this->expectExceptionMessageIsOrContains('Expected instanceof Customer, received "App\Entity\Activity"');
 
         $sut = new CustomerMeta();
         $sut->setEntity(new Activity());

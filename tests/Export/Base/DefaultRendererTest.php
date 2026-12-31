@@ -96,7 +96,7 @@ class DefaultRendererTest extends AbstractRendererTestCase
     {
         $searchDir = __DIR__ . '/../../../var/templates';
         if (!is_dir($searchDir)) {
-            $this->expectNotToPerformAssertions();
+            $this->addToAssertionCount(1);
 
             return;
         }
@@ -128,7 +128,7 @@ class DefaultRendererTest extends AbstractRendererTestCase
         $dirs = array_keys($dirs);
 
         if (\count($dirs) === 0) {
-            $this->expectNotToPerformAssertions();
+            $this->addToAssertionCount(1);
 
             return;
         }

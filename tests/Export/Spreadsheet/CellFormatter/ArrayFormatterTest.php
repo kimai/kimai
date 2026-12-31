@@ -38,7 +38,7 @@ class ArrayFormatterTest extends AbstractFormatterTestCase
     public function testFormattedValueWithInvalidValue(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported value given, only array is supported');
+        $this->expectExceptionMessageIsOrContains('Unsupported value given, only array is supported');
 
         $spreadsheet = new Spreadsheet();
         $worksheet = $spreadsheet->getActiveSheet();

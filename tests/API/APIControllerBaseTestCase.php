@@ -15,6 +15,7 @@ use App\Entity\User;
 use App\Repository\Query\BaseQuery;
 use App\Tests\Controller\AbstractControllerBaseTestCase;
 use PHPUnit\Framework\Constraint\IsType;
+use PHPUnit\Framework\NativeType;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernelBrowser;
@@ -580,7 +581,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
                 return [
                     'id' => 'int',
                     'name' => 'string',
-                    'visible' => 'boolean',
+                    'visible' => 'bool',
                     'billable' => 'bool',
                     'color' => '@string',
                     'color-safe' => 'string',
@@ -608,7 +609,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
                 return [
                     'id' => 'int',
                     'name' => 'string',
-                    'visible' => 'boolean',
+                    'visible' => 'bool',
                     'billable' => 'bool',
                     'color' => '@string',
                     'color-safe' => 'string',
@@ -1020,7 +1021,7 @@ abstract class APIControllerBaseTestCase extends AbstractControllerBaseTestCase
 
             static::assertThat(
                 $result[$key],
-                new IsType($value),
+                new IsType(NativeType::from($value)),
                 \sprintf('Found type mismatch in structure for API response type %s. Expected type "%s" for key "%s".', $type, $value, $key)
             );
         }

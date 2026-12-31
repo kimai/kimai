@@ -26,10 +26,10 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 #[CoversClass(WorkContractPreferenceSubscriber::class)]
 class WorkContractPreferenceSubscriberTest extends TestCase
 {
-    private function getSut(bool $isGranted = true): WorkContractPreferenceSubscriber
+    private function getSut(bool $isGranted = true, bool $isCalled = true): WorkContractPreferenceSubscriber
     {
         $voter = $this->createMock(AuthorizationCheckerInterface::class);
-        $voter->method('isGranted')->with('contract', self::isInstanceOf(User::class))->willReturn($isGranted);
+        $voter->expects($isCalled ? self::atLeastOnce() : self::never())->method('isGranted')->with('contract', self::isInstanceOf(User::class))->willReturn($isGranted);
 
         return new WorkContractPreferenceSubscriber($voter, new WorkingTimeModeFactory([new WorkingTimeModeNone(), new WorkingTimeModeDay()], $this->createStub(LoggerInterface::class)));
     }
@@ -150,7 +150,7 @@ class WorkContractPreferenceSubscriberTest extends TestCase
     {
         $user = new User();
 
-        $sut = $this->getSut();
+        $sut = $this->getSut(isCalled: false);
         $sut->registerDefaultUserPreferences(new UserPreferenceEvent($user, []));
 
         self::assertCount(0, $user->getPreferences());

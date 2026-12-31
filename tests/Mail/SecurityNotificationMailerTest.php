@@ -144,7 +144,7 @@ class SecurityNotificationMailerTest extends TestCase
     public function testSendEmailChangedRejectsOtherRecipients(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The recipient must be the previous or the new email address');
+        $this->expectExceptionMessageIsOrContains('The recipient must be the previous or the new email address');
 
         try {
             $this->getSut()->sendEmailChanged($this->createUser(), 'old@example.com', 'attacker@example.com');
@@ -322,7 +322,7 @@ class SecurityNotificationMailerTest extends TestCase
         $dispatcher->expects($this->once())->method('dispatch')->willThrowException(new \RuntimeException('Missing email "from" address'));
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Missing email "from" address');
+        $this->expectExceptionMessageIsOrContains('Missing email "from" address');
 
         $this->getSut($dispatcher)->sendAccessTokenCreated(new AccessToken($this->createUser(), 'secret-token'));
     }

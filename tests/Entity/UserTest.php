@@ -1022,7 +1022,7 @@ class UserTest extends TestCase
     public function testGetTotpAuthenticationConfigurationWithoutSecret(): void
     {
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('Cannot create TOTP configuration, user has no TOTP secret');
+        $this->expectExceptionMessageIsOrContains('Cannot create TOTP configuration, user has no TOTP secret');
 
         (new User())->getTotpAuthenticationConfiguration();
     }

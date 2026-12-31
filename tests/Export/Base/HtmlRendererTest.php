@@ -17,11 +17,12 @@ use App\Tests\Export\Renderer\AbstractRendererTestCase;
 use App\Tests\TemplateSandboxTrait;
 use App\Twig\TemplateSandbox;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Response;
 
-#[CoversClass(RendererTrait::class)]
+#[CoversTrait(RendererTrait::class)]
 #[CoversClass(HtmlRenderer::class)]
 #[Group('integration')]
 class HtmlRendererTest extends AbstractRendererTestCase

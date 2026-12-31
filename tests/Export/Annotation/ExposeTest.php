@@ -39,7 +39,7 @@ class ExposeTest extends TestCase
     public function testUnknownWithValues(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown type "number" on annotation "App\Export\Annotation\Expose".');
+        $this->expectExceptionMessageIsOrContains('Unknown type "number" on annotation "App\Export\Annotation\Expose".');
 
         $sut = new Expose('name', 'label', 'number', 'obj.name === null ? 111 : obj.name');
     }

@@ -75,7 +75,7 @@ class ProjectServiceTest extends TestCase
         $sut = $this->getSut(null, $validator);
 
         $this->expectException(ValidationFailedException::class);
-        $this->expectExceptionMessage('Validation Failed');
+        $this->expectExceptionMessageIsOrContains('Validation Failed');
 
         $sut->saveProject(new Project(), new Context(new User()));
     }

@@ -140,7 +140,7 @@ class LdapCredentialsSubscriberTest extends TestCase
     public function testFailingSaveThrowsException(): void
     {
         $this->expectException(AuthenticationException::class);
-        $this->expectExceptionMessage('Failed creating or updating user "foobar": Duplicate username');
+        $this->expectExceptionMessageIsOrContains('Failed creating or updating user "foobar": Duplicate username');
 
         $user = new User();
         $user->setUserIdentifier('foobar');
@@ -228,7 +228,7 @@ class LdapCredentialsSubscriberTest extends TestCase
     public function testLdapUserIsNotSavedOnFailedBind(): void
     {
         $this->expectException(BadCredentialsException::class);
-        $this->expectExceptionMessage('The presented password is invalid.');
+        $this->expectExceptionMessageIsOrContains('The presented password is invalid.');
 
         $user = new User();
         $user->setUserIdentifier('foobar');

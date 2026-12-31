@@ -23,6 +23,7 @@ class CustomerEditFormTest extends TypeTestCase
         $form = $this->factory->createBuilder(CustomerEditForm::class, $model);
 
         $attr = $form->getFormConfig()->getOption('attr');
+        self::assertIsArray($attr);
         self::assertArrayHasKey('data-form-event', $attr);
         self::assertEquals('kimai.customerUpdate', $attr['data-form-event']);
 

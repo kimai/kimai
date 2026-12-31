@@ -99,7 +99,7 @@ class InvoiceServiceTest extends TestCase
     public function testInvalidExceptionOnChangeState(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown invoice status');
+        $this->expectExceptionMessageIsOrContains('Unknown invoice status');
         $sut = $this->getSut([]);
         $sut->changeInvoiceStatus(new Invoice(), 'foo');
     }
@@ -271,7 +271,7 @@ class InvoiceServiceTest extends TestCase
     public function testCreateModelThrowsOnMissingTemplate(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Cannot create invoice model without template');
+        $this->expectExceptionMessageIsOrContains('Cannot create invoice model without template');
 
         $query = new InvoiceQuery();
         $query->setCustomers([$this->getCustomer('foo', 1)]);
