@@ -33,6 +33,7 @@
 
 {% block _quick_entry_form_rows_entry_timesheets_entry_widget %}
     {{ form_row(form.duration, {row_attr: {class: 'p-0'}}) }}
+    {{ form_widget(form.was_running) }}
 {%- endblock %}
 
 {% block _quick_entry_form_rows_entry_metaFields_entry_widget %}
