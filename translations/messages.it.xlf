@@ -972,7 +972,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows" approved="no">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="needs-translation">Anteprima saltata di %count% righe in più…</target>
+        <target state="translated">Anteprima di altre %count% righe saltata…|Anteprima di altre %count% righe saltata…</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date" approved="yes">
         <source>invoice.payment_date</source>
@@ -1012,7 +1012,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats" approved="no">
         <source>delete_warning.short_stats</source>
-        <target state="needs-translation">Attualmente esistono %count% registrazioni, la cui lunghezza ammonta ad un totale di %duration%.</target>
+        <target state="translated">Attualmente è presente %count% registrazione temporale, per una durata complessiva di %duration%.|Attualmente sono presenti %count% registrazioni temporali, per una durata complessiva di %duration%.</target>
       </trans-unit>
       <trans-unit id="tp.gIrE" resname="team.add_user.help" approved="yes">
         <source>team.add_user.help</source>
@@ -2140,7 +2140,7 @@
       </trans-unit>
       <trans-unit id="8MwThZv" resname="export.too_many_entries" approved="no">
         <source>export.too_many_entries</source>
-        <target state="needs-translation">La ricerca richiesta restituisce %count% risultati. Poiché è possibile esportare al massimo %limit% voci alla volta, occorre restringere ulteriormente la ricerca.</target>
+        <target state="translated">La ricerca effettuata restituisce %count% risultato. Poiché è possibile esportare un massimo di %limit% voci alla volta, è necessario restringere ulteriormente la ricerca.|La ricerca effettuata restituisce %count% risultati. Poiché è possibile esportare un massimo di %limit% voci alla volta, è necessario restringere ulteriormente la ricerca.</target>
       </trans-unit>
       <trans-unit id="LQXTGjm" resname="authentication.help" approved="yes">
         <source>authentication.help</source>
@@ -2236,7 +2236,7 @@
       </trans-unit>
       <trans-unit id="5olf1Sl" resname="too_many_users_filter" approved="no">
         <source>The filter returns %count% users, only the first %limit% are shown and included in the totals. Please select a team or narrow down the search.</source>
-        <target state="needs-translation">Il filtro restituisce %count% utenti: solo i primi %limit% vengono mostrati e inclusi nei totali. Seleziona un team o restringi la ricerca.</target>
+        <target state="translated">Il filtro restituisce %count% utente; vengono mostrati e inclusi nei totali solo i primi %limit%. Seleziona un team o restringi i criteri di ricerca.|Il filtro restituisce %count% utenti; vengono mostrati e inclusi nei totali solo i primi %limit%. Seleziona un team o restringi i criteri di ricerca.</target>
       </trans-unit>
     </body>
   </file>

@@ -359,8 +359,8 @@
         <target state="translated">세금</target>
       </trans-unit>
       <trans-unit id="CT59X9u" resname="contact">
-        <source>contact</source>
-        <target state="translated">연락</target>
+        <source>Contact</source>
+        <target state="translated">연락처</target>
       </trans-unit>
       <trans-unit id="2Ayb_RD" resname="address">
         <source>address</source>
@@ -936,7 +936,7 @@
       </trans-unit>
       <trans-unit id="crrlEUA" resname="preview.skipped_rows">
         <source>Skipped preview of %rows% more rows …</source>
-        <target state="needs-translation">%count%행 이상의 미리보기를 건너뛰었습니다…</target>
+        <target state="translated">%count%행 이상의 미리보기를 건너뛰었습니다…|%count%행 이상의 미리보기를 건너뛰었습니다…</target>
       </trans-unit>
       <trans-unit id="Xij3oQl" resname="invoice.payment_date">
         <source>invoice.payment_date</source>
@@ -1024,7 +1024,7 @@
       </trans-unit>
       <trans-unit id="tvV0NhL" resname="delete_warning.short_stats">
         <source>delete_warning.short_stats</source>
-        <target state="needs-translation">현재 %count%의 시간 기록이 존재하며, %duration%의 전체 총합입니다.</target>
+        <target state="translated">현재 시간 기록이 %count%건 존재하며, 총 기간의 합은 %duration%입니다.|현재 시간 기록이 %count%건 존재하며, 총 기간의 합은 %duration%입니다.</target>
       </trans-unit>
       <trans-unit id="HPhRbtc" resname="stats.workingTimeWeekShort">
         <source>stats.workingTimeWeekShort</source>
@@ -1136,7 +1136,7 @@
       </trans-unit>
       <trans-unit id="mz4ieCN" resname="donate">
         <source>donate</source>
-        <target state="translated">Kimai의 미래를 위해 기부하기</target>
+        <target state="translated">후원</target>
       </trans-unit>
       <trans-unit id="cR5DD88" resname="invoice_number_generator.date">
         <source>invoice_number_generator.date</source>
@@ -1288,7 +1288,7 @@
       </trans-unit>
       <trans-unit id="lt2Y2LO" resname="timesheet">
         <source>Timesheet</source>
-        <target>근무 시간 기록표</target>
+        <target state="translated">근무 시간 기록표</target>
       </trans-unit>
       <trans-unit id="FxwWVFI" resname="help.globalActivity" xml:space="preserve">
         <source>help.globalActivity</source>
@@ -1560,7 +1560,7 @@
       </trans-unit>
       <trans-unit id="iaJj4va" resname="work_times_account" xml:space="preserve">
         <source>Account working times</source>
-        <target state="needs-translation">계정 운영 시간</target>
+        <target state="translated">초과근무 시간</target>
       </trans-unit>
       <trans-unit id="1btzNDa" resname="work_times_should" xml:space="preserve">
         <source>Expected number of hours</source>
@@ -1792,11 +1792,11 @@
       </trans-unit>
       <trans-unit id="8MwThZv" resname="export.too_many_entries">
         <source>export.too_many_entries</source>
-        <target state="needs-translation">요청하신 검색이 결과 %count%건을 반환합니다. 항목을 한 번에 최대 %limit%개만 보낼 수 있으므로, 좀 더 구체적으로 검색해야 합니다.</target>
+        <target state="translated">요청하신 검색이 결과 %count%건을 반환합니다. 항목을 한 번에 최대 %limit%개만 보낼 수 있으므로, 좀 더 구체적으로 검색해야 합니다.|요청하신 검색이 결과 %count%건을 반환합니다. 항목을 한 번에 최대 %limit%개만 보낼 수 있으므로, 좀 더 구체적으로 검색해야 합니다.</target>
       </trans-unit>
       <trans-unit id="5olf1Sl" resname="too_many_users_filter">
         <source>The filter returns %count% users, only the first %limit% are shown and included in the totals. Please select a team or narrow down the search.</source>
-        <target state="needs-translation">필터가 사용자 %count%명을 반환했으며, 첫 %limit%명만 표시되고 총합에 포함됩니다. 팀을 선택하거나 더 구체적으로 검색하세요.</target>
+        <target state="translated">필터가 사용자 %count%명을 반환했으며, 첫 %limit%명만 표시되고 총합에 포함됩니다. 팀을 선택하거나 더 구체적으로 검색하세요.|필터가 사용자 %count%명을 반환했으며, 첫 %limit%명만 표시되고 총합에 포함됩니다. 팀을 선택하거나 더 구체적으로 검색하세요.</target>
       </trans-unit>
       <trans-unit id="LDsHBXd" resname="modal.columns.label">
         <source>modal.columns.label</source>
@@ -2233,6 +2233,10 @@
       <trans-unit id="c1z3ItA" resname="absence_type.overbooking.help.time_off">
         <source>absence_type.overbooking.help.time_off</source>
         <target state="translated">0 = 초과 예약 불가. 초과근무 시간을 음수로 둘 수 있는 시간입니다.</target>
+      </trans-unit>
+      <trans-unit id="ElDyzrx" resname="export.page_of">
+        <source>export.page_of</source>
+        <target state="translated">페이지 %page% / %pages%</target>
       </trans-unit>
     </body>
   </file>
