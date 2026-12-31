@@ -16,6 +16,7 @@ use App\Event\TimesheetDuplicatePostEvent;
 use App\Event\TimesheetDuplicatePreEvent;
 use App\Event\TimesheetMetaDefinitionEvent;
 use App\Event\TimesheetMetaDisplayEvent;
+use App\Event\TimesheetQueryEvent;
 use App\Export\ServiceExport;
 use App\Form\MultiUpdate\MultiUpdateTable;
 use App\Form\MultiUpdate\MultiUpdateTableDTO;
@@ -66,6 +67,7 @@ abstract class TimesheetAbstractController extends AbstractController
 
         $this->prepareQuery($query);
 
+        $this->dispatcher->dispatch(new TimesheetQueryEvent($query));
         $result = $this->repository->getTimesheetResult($query);
         $metaColumns = $this->findMetaColumns($query, $location);
 
@@ -261,6 +263,7 @@ abstract class TimesheetAbstractController extends AbstractController
             $query->getEnd()->setTime(23, 59, 59);
         }
 
+        $this->dispatcher->dispatch(new TimesheetQueryEvent($query));
         $entries = $this->repository->getTimesheetResult($query);
 
         $oldMaxExecTime = \ini_get('max_execution_time');

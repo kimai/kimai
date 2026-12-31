@@ -15,6 +15,7 @@ use App\Entity\Team;
 use App\Entity\Timesheet;
 use App\Entity\TimesheetMeta;
 use App\Entity\User;
+use App\Event\TimesheetQueryEvent;
 use App\Tests\DataFixtures\ActivityFixtures;
 use App\Tests\DataFixtures\CustomerFixtures;
 use App\Tests\DataFixtures\ProjectFixtures;
@@ -66,6 +67,22 @@ class QuickEntryControllerTest extends AbstractControllerBaseTestCase
         }
         // project + activity + 7 days (duration) + row totals
         self::assertCount(10, $columns);
+    }
+
+    public function testIndexActionDispatchesQueryEvent(): void
+    {
+        $client = $this->getClientForAuthenticatedUser();
+
+        $names = [];
+        /** @var EventDispatcher $dispatcher */
+        $dispatcher = self::getContainer()->get('event_dispatcher');
+        $dispatcher->addListener(TimesheetQueryEvent::class, function (TimesheetQueryEvent $event) use (&$names): void {
+            $names[] = $event->getQuery()->getName();
+        });
+
+        $this->request($client, '/quick_entry/');
+        self::assertTrue($client->getResponse()->isSuccessful());
+        self::assertSame(['quickEntryForm'], $names);
     }
 
     public function testIndexActionWith(): void
