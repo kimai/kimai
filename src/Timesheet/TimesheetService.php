@@ -54,6 +54,11 @@ final class TimesheetService
     ) {
     }
 
+    public function loadMetaFields(Timesheet $timesheet): void
+    {
+        $this->dispatcher->dispatch(new TimesheetMetaDefinitionEvent($timesheet));
+    }
+
     /**
      * Calls prepareNewTimesheet() automatically if $request is not null.
      *
@@ -79,8 +84,7 @@ final class TimesheetService
             throw new InvalidArgumentException('Cannot prepare timesheet, already persisted');
         }
 
-        $event = new TimesheetMetaDefinitionEvent($timesheet);
-        $this->dispatcher->dispatch($event);
+        $this->loadMetaFields($timesheet);
 
         $mode = $this->trackingModeService->getActiveMode();
         $mode->create($timesheet, $request);

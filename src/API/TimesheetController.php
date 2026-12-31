@@ -581,8 +581,7 @@ final class TimesheetController extends BaseApiController
     #[Rest\RequestParam(name: 'value', strict: true, nullable: false, description: 'The meta-field value')]
     public function metaAction(Timesheet $timesheet, ParamFetcherInterface $paramFetcher, MetaFieldValidator $metaFieldValidator): Response
     {
-        $event = new TimesheetMetaDefinitionEvent($timesheet);
-        $this->dispatcher->dispatch($event);
+        $this->service->loadMetaFields($timesheet);
 
         $name = $paramFetcher->get('name');
         $value = $paramFetcher->get('value');
