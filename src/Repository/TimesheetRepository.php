@@ -939,6 +939,8 @@ class TimesheetRepository extends EntityRepository
             $em->commit();
         } catch (\Exception $ex) {
             $em->rollback();
+
+            throw $ex;
         }
     }
 
