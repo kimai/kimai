@@ -24,9 +24,13 @@ final class ClosestRounding implements RoundingInterface
             return;
         }
 
+        if ($record->getBegin() === null) {
+            return;
+        }
+
         $timestamp = $record->getBegin()->getTimestamp();
         $seconds = $minutes * 60;
-        $diff = $timestamp % $seconds;
+        $diff = ($timestamp + $record->getBegin()->getOffset()) % $seconds;
 
         if (0 === $diff) {
             return;
@@ -47,9 +51,13 @@ final class ClosestRounding implements RoundingInterface
             return;
         }
 
+        if ($record->getEnd() === null) {
+            return;
+        }
+
         $timestamp = $record->getEnd()->getTimestamp();
         $seconds = $minutes * 60;
-        $diff = $timestamp % $seconds;
+        $diff = ($timestamp + $record->getEnd()->getOffset()) % $seconds;
 
         if (0 === $diff) {
             return;
